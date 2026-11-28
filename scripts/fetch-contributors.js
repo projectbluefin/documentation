@@ -36,21 +36,38 @@ function isBotAccount(login) {
   );
 }
 
+/**
+ * The URL for rel="next" in a GitHub Link header, or null.
+ * The same parser as parseLinkNext in fetch-feeds.js.
+ */
+function parseLinkNext(linkHeader) {
+  if (!linkHeader) return null;
+  const match = linkHeader.match(/<([^>]+)>;\s*rel="next"/);
+  return match ? match[1] : null;
+}
+
 async function fetchCommits(filePath) {
-  const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits?path=${filePath}`;
+  // 100 is GitHub's largest page; without per_page a page holds 30 commits.
+  let url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits?path=${filePath}&per_page=100`;
   const headers = githubHeaders(GITHUB_TOKEN);
 
   try {
-    const response = await fetch(url, { headers });
+    // Follow every page, so the authors of a file's older commits are kept.
+    // A failed page returns [] for the whole file, never a partial list.
+    const commits = [];
+    while (url) {
+      const response = await fetch(url, { headers });
 
-    if (!response.ok) {
-      console.error(
-        `Failed to fetch commits for ${filePath}: ${response.status} ${response.statusText}`,
-      );
-      return [];
+      if (!response.ok) {
+        console.error(
+          `Failed to fetch commits for ${filePath}: ${response.status} ${response.statusText}`,
+        );
+        return [];
+      }
+
+      commits.push(...(await response.json()));
+      url = parseLinkNext(response.headers.get("link"));
     }
-
-    const commits = await response.json();
 
     // Extract unique contributors, filtering out bots
     const contributorMap = new Map();
@@ -260,4 +277,5 @@ module.exports = {
   isBotAccount,
   buildPayload,
   fetchAllContributors,
+  fetchCommits,
 };
