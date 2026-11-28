@@ -87,8 +87,9 @@ test("navbar i18n translation and css suppress duplicate title", () => {
     css.includes(".navbar__title"),
     "custom.css must style .navbar__title",
   );
-  assert.ok(
-    css.includes("display: none"),
+  assert.match(
+    css,
+    /\.navbar__title\s*\{[^}]*display:\s*none/,
     "custom.css must hide .navbar__title",
   );
 
@@ -111,12 +112,14 @@ test("custom.css hides inactive theme logo to prevent stacking flash", () => {
     "custom.css must style .navbar__logo img",
   );
   // Verify inactive logos are hidden to prevent stacking flash
-  assert.ok(
-    css.includes("themedComponent--dark") && css.includes("display: none"),
+  assert.match(
+    css,
+    /html\[data-theme="light"\] \.navbar__logo img\[class\*="themedComponent--dark"\][^{]*\{\s*display:\s*none/,
     "custom.css must hide dark logo in light mode to prevent flash",
   );
-  assert.ok(
-    css.includes("themedComponent--light") && css.includes("display: none"),
+  assert.match(
+    css,
+    /html\[data-theme="dark"\] \.navbar__logo img\[class\*="themedComponent--light"\][^{]*\{\s*display:\s*none/,
     "custom.css must hide light logo in dark mode to prevent flash",
   );
 });
