@@ -8,6 +8,7 @@ import {
   buildLane,
   buildPayload,
   classifyRun,
+  fetchLaneRuns,
   isPublishRun,
   median,
   normalizeRun,
@@ -340,4 +341,27 @@ test("buildPayload reports an explicit unavailable state when every lane fails",
   assert.equal(payload.stateReason, "HTTP 500");
   assert.equal(payload.totals.total, 0);
   assert.equal(payload.totals.successRate, null);
+});
+
+test("fetchLaneRuns asks GitHub for runs created on or after the window start", async () => {
+  // GitHub answers a malformed created filter (created=>=>=...) with an empty
+  // list, not an error, so the panel would report zero builds.
+  const urls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    return new Response(JSON.stringify({ workflow_runs: [] }), { status: 200 });
+  };
+  try {
+    await fetchLaneRuns(
+      "projectbluefin/dakota",
+      "2026-11-21T00:00:00.000Z",
+      "t",
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.deepEqual(urls, [
+    "https://api.github.com/repos/projectbluefin/dakota/actions/runs?created=%3E%3D2026-11-21&per_page=100&page=1",
+  ]);
 });
