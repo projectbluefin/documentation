@@ -279,9 +279,9 @@ export function buildPayload(lanes, { from, to, generatedAt }) {
   };
 }
 
-async function fetchLaneRuns(repo, fromISO, token) {
+export async function fetchLaneRuns(repo, fromISO, token) {
   const runs = await ghPaginate(
-    `${GH_API}/repos/${repo}/actions/runs?created=>=${encodeURIComponent(
+    `${GH_API}/repos/${repo}/actions/runs?created=${encodeURIComponent(
       `>=${fromISO.slice(0, 10)}`,
     )}`,
     {
