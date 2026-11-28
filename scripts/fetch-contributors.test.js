@@ -10,6 +10,7 @@ const {
   getAllMarkdownFiles,
   isBotAccount,
   buildPayload,
+  fetchCommits,
 } = require("./fetch-contributors.js");
 
 function loadPageContributors() {
@@ -217,4 +218,81 @@ test("PageContributors component renders contributors when available in build da
   assert.ok(html.includes("contributor1"));
   assert.ok(html.includes("https://github.com/contributor1"));
   assert.ok(html.includes("https://avatars.githubusercontent.com/u/12345?v=4"));
+});
+
+function commitBy(login) {
+  return {
+    author: {
+      login,
+      html_url: `https://github.com/${login}`,
+      avatar_url: `https://avatars.example/${login}`,
+    },
+  };
+}
+
+async function withFetch(stub, run) {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = stub;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+const PAGE_2 =
+  "https://api.github.com/repositories/1/commits?path=docs%2Fx.md&per_page=100&page=2";
+
+test("fetchCommits reads every page of a file's history", async () => {
+  const urls = [];
+  const contributors = await withFetch(
+    async (url) => {
+      urls.push(String(url));
+      if (urls.length === 1) {
+        return new Response(
+          JSON.stringify(Array.from({ length: 100 }, () => commitBy("alice"))),
+          {
+            status: 200,
+            headers: {
+              link: `<${PAGE_2}>; rel="next", <${PAGE_2}>; rel="last"`,
+            },
+          },
+        );
+      }
+      return new Response(JSON.stringify([commitBy("early-author")]), {
+        status: 200,
+      });
+    },
+    () => fetchCommits("docs/x.md"),
+  );
+
+  assert.equal(urls.length, 2);
+  assert.match(urls[0], /[?&]per_page=100(&|$)/);
+  assert.equal(urls[1], PAGE_2);
+  assert.deepEqual(
+    contributors.map((c) => c.login),
+    ["alice", "early-author"],
+  );
+});
+
+test("fetchCommits returns no contributors when a later page fails", async () => {
+  // A partial list would silently drop people; no list marks the file as
+  // having no data, as a failed first page already does.
+  const contributors = await withFetch(
+    async (url) => {
+      if (String(url) === PAGE_2) {
+        return new Response("bad gateway", {
+          status: 502,
+          statusText: "Bad Gateway",
+        });
+      }
+      return new Response(JSON.stringify([commitBy("alice")]), {
+        status: 200,
+        headers: { link: `<${PAGE_2}>; rel="next"` },
+      });
+    },
+    () => fetchCommits("docs/x.md"),
+  );
+
+  assert.deepEqual(contributors, []);
 });
