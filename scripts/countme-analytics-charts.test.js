@@ -70,7 +70,6 @@ const mod = loadComponent();
 const {
   parseCount,
   compactWeek,
-  BLUEFIN_FAMILY_IMAGES,
   PerImageUsage,
   default: CountmeAnalyticsCharts,
 } = mod;
@@ -88,35 +87,6 @@ const { familyDaily } = loadTsxModule(
   (id) => (id.endsWith(".css") ? {} : undefined),
 );
 
-const REGISTRY_FIXTURE = {
-  generatedAt: "2026-09-10T04:08:30.490Z",
-  source: "public-registry",
-  packages: [
-    {
-      name: "bluefin",
-      family: "os",
-      streams: [
-        {
-          tag: "testing",
-          publishedAt: "2026-09-08T18:31:26Z",
-          ageDays: 1,
-          state: "fresh",
-          stateReason: null,
-        },
-        {
-          tag: "stable",
-          publishedAt: "2026-09-08T18:31:26Z",
-          ageDays: 1,
-          state: "fresh",
-          stateReason: null,
-        },
-      ],
-    },
-  ],
-  unavailable: false,
-  stateReason: null,
-};
-
 test("parseCount distinguishes 0 from null/undefined", () => {
   assert.equal(parseCount(0), 0);
   assert.equal(parseCount("0"), 0);
@@ -129,26 +99,11 @@ test("parseCount distinguishes 0 from null/undefined", () => {
   assert.equal(parseCount(NaN), null);
 });
 
-test("the catalogue names every family common ships into", () => {
-  const ids = BLUEFIN_FAMILY_IMAGES.map((img) => img.id);
-  assert.deepEqual(ids, ["dakota", "bluefin", "utah", "server"]);
-
-  // Display names are the user-facing contract and are not derived from `id`.
-  const names = BLUEFIN_FAMILY_IMAGES.map((img) => img.name);
-  assert.deepEqual(names, [
-    "Bluefin",
-    "Bluefin Classic",
-    "Project Bluefin Utah",
-    "Bluefin Server",
-  ]);
-});
-
 test("empty count cards say no raptors are reporting, naming no infrastructure", () => {
   // Presentation rule 6 requires each panel to say it is unavailable and why.
   // AGENTS.md requires that it never emit a host address or an internal URL.
   const html = renderToStaticMarkup(
     React.createElement(CountmeAnalyticsCharts, {
-      registry: REGISTRY_FIXTURE,
       daily: { days: [] },
     }),
   );
@@ -162,80 +117,7 @@ test("empty count cards say no raptors are reporting, naming no infrastructure",
     assert.equal(panel[1], "No raptors reporting in, life finds a way");
   }
   assert.doesNotMatch(html, /data-reason="[^"]*projectbluefin\.io/);
-});
-
-const PROMOTED = [
-  "dakota",
-  "dakota-nvidia",
-  "dakota-gaming",
-  "dakota-nvidia-gaming",
-  "bluefin",
-  "bluefin-nvidia",
-  "utah",
-  "utah-nvidia",
-  "utah-gaming",
-  "utah-nvidia-gaming",
-];
-
-test("the catalogue lists the images the release workflows promote", () => {
-  const images = BLUEFIN_FAMILY_IMAGES.filter(
-    (f) => f.delivery === "oci",
-  ).flatMap((f) => f.images);
-
-  // Each repo's execute-release.yml promotion matrix, verbatim. The family
-  // cards render these lists row by row, so a wrong entry is a wrong claim.
-  assert.deepEqual(images, PROMOTED);
-
-  // Bluefin Server delivers a DDI, not a container tag, so it has no stream
-  // chips even though it is a counted family.
-  const server = BLUEFIN_FAMILY_IMAGES.find((f) => f.id === "server");
-  assert.equal(server.delivery, "ddi");
-  assert.deepEqual(server.images, []);
-});
-
-test("the promotion axis is testing then stable, and nothing else", () => {
-  // :gts and :latest linger on some images from retired schemes. A chip that
-  // is always a dash is not a measurement.
-  assert.deepEqual(mod.STREAM_COLUMNS, ["testing", "stable"]);
-});
-
-test("freshness splits stale by drift and treats a missing tag as unknown", () => {
-  const { freshnessLevel } = mod;
-  assert.equal(freshnessLevel(undefined), "unknown");
-  assert.equal(freshnessLevel({ tag: "stable", ageDays: null }), "unknown");
-  assert.equal(
-    freshnessLevel({ tag: "stable", ageDays: 0, state: "fresh" }),
-    "ok",
-  );
-  assert.equal(
-    freshnessLevel({ tag: "stable", ageDays: 12, state: "stale" }),
-    "watch",
-  );
-  assert.equal(
-    freshnessLevel({ tag: "stable", ageDays: 72, state: "stale" }),
-    "alert",
-  );
-});
-
-test("the family section shows stream ages, and states a missing snapshot instead of dashes", () => {
-  const present = renderToStaticMarkup(
-    React.createElement(CountmeAnalyticsCharts, { registry: REGISTRY_FIXTURE }),
-  );
-  assert.match(present, /testing 1d/);
-  assert.doesNotMatch(present, /data-what="Image stream freshness"/);
-
-  const missing = renderToStaticMarkup(
-    React.createElement(CountmeAnalyticsCharts, {
-      registry: { packages: [], unavailable: true, stateReason: "no token" },
-      daily: { days: [] },
-    }),
-  );
-  assert.match(missing, /data-what="Image stream freshness"/);
-  assert.match(missing, /data-reason="no token"/);
-  // "testing —" would read as "that tag never published" rather than
-  // "the snapshot could not be read".
-  assert.doesNotMatch(missing, /testing —/);
-  assert.match(missing, /dakota-gaming/, "the catalogue still renders");
+  assert.doesNotMatch(html, /Project Bluefin Image Family/);
 });
 
 /**
@@ -371,7 +253,6 @@ test("Utah daily counts sum its flavors per stream and never include Dakota", ()
 test("the Utah card charts only its own measured streams", () => {
   const html = renderToStaticMarkup(
     React.createElement(CountmeAnalyticsCharts, {
-      registry: REGISTRY_FIXTURE,
       daily: DAILY_FIXTURE,
     }),
   );
@@ -393,7 +274,6 @@ test("the Utah card charts only its own measured streams", () => {
 test("the Utah card stays empty while only Dakota reports", () => {
   const html = renderToStaticMarkup(
     React.createElement(CountmeAnalyticsCharts, {
-      registry: REGISTRY_FIXTURE,
       daily: {
         days: [{ day: "2026-09-22", image: "dakota/main:stable", n: 9 }],
       },
@@ -472,7 +352,6 @@ test("daily aggregation excludes the ongoing UTC day to chart full days only", (
 function renderDaily(daily, classic = null, history = CLASSIC_HISTORY) {
   return renderToStaticMarkup(
     React.createElement(CountmeAnalyticsCharts, {
-      registry: REGISTRY_FIXTURE,
       daily,
       classic,
       history,
