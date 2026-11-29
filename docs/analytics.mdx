@@ -44,8 +44,9 @@ Daily Dakota ISO download counts come from Cloudflare R2 Data Access Logs (`r2`
 dataset) for the `testing` bucket (`projectbluefin.dev`), counting public HTTP
 `200` `GetObject` requests for Dakota `.iso` objects published by
 `projectbluefin/dakota-iso` and `projectbluefin/dakota` (excluding checksums and
-signatures). Because R2 Data Access Logs retain 7 days, each scheduled build
-merges recent daily totals into `static/data/iso-downloads.json`.
+signatures). R2 Data Access Logs retain 7 days. A scheduled refresh merges the
+recent counts into an Actions cache, which site builds use alongside the
+committed seed. Cached history can be lost if the cache expires or is evicted.
 
 ### First-party Countme Service & Privacy Guarantees
 
