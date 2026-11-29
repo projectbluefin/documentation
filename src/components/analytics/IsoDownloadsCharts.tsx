@@ -59,7 +59,7 @@ export default function IsoDownloadsCharts({
     return (
       <div ref={themeRef} className={`fxRoot ${styles.container}`}>
         <Unavailable
-          what="ISO downloads"
+          what="Dakota ISO downloads"
           reason="The ISO download dataset is missing"
         />
       </div>
@@ -71,7 +71,7 @@ export default function IsoDownloadsCharts({
     return (
       <div ref={themeRef} className={`fxRoot ${styles.container}`}>
         <Unavailable
-          what="ISO downloads"
+          what="Dakota ISO downloads"
           reason={
             data.stateReason ||
             "Cloudflare R2 Data Access Logs are not yet available."
@@ -83,26 +83,33 @@ export default function IsoDownloadsCharts({
 
   const dates = days.map((d) => d.date);
   const dakotaSeries = days.map((d) => d.dakota);
-  const utahSeries = days.map((d) => d.utah);
   const latest = days.at(-1);
   const nonNullPoints = dakotaSeries.filter(
     (v) => typeof v === "number" && Number.isFinite(v),
   ).length;
+  const dakotaLast7d =
+    days.length > 0
+      ? days
+          .slice(-7)
+          .reduce(
+            (sum, d) => sum + (typeof d.dakota === "number" ? d.dakota : 0),
+            0,
+          )
+      : null;
 
   const cards = [
-    ["Last 7 days", summary.last7dTotal, "Public HTTP 200 ISO downloads"],
     ["Dakota ISOs", summary.dakotaDownloads, "dakota-iso & dakota PR builds"],
-    ["Utah ISOs", summary.utahDownloads, "utah-live-*.iso downloads"],
+    ["Last 7 days", dakotaLast7d, "Public HTTP 200 Dakota ISO downloads"],
+    ["Latest day", latest?.dakota ?? null, latest?.date ?? "No recorded days"],
   ] as const;
 
   const dakotaColor = theme.categorical[0];
-  const utahColor = theme.categorical[2] ?? theme.categorical[1];
 
   return (
     <div ref={themeRef} className={`fxRoot ${styles.container}`}>
       {data.unavailable && (
         <Unavailable
-          what="Current ISO downloads"
+          what="Current Dakota ISO downloads"
           reason={`${data.stateReason || "Latest refresh failed."} Values below are the retained snapshot.`}
         />
       )}
@@ -127,25 +134,25 @@ export default function IsoDownloadsCharts({
         ) : (
           "refresh date unavailable"
         )}
-        . Counts public HTTP 200 <code>GetObject</code> requests for{" "}
+        . Counts public HTTP 200 <code>GetObject</code> requests for Dakota{" "}
         <code>.iso</code> files in the <code>{data.bucket}</code> R2 bucket.
       </p>
       <section className={styles.chartSection}>
         <EChart
-          title="Daily ISO downloads"
-          summary={`Dakota: ${display(latest?.dakota ?? null)} · Utah: ${display(latest?.utah ?? null)} (${latest?.date ?? "no recorded days"}).`}
+          title="Daily Dakota ISO downloads"
+          summary={`Dakota: ${display(latest?.dakota ?? null)} (${latest?.date ?? "no recorded days"}).`}
           points={nonNullPoints}
           minPoints={2}
           height={280}
-          tableCaption="Daily public HTTP 200 ISO downloads by UTC date"
+          tableCaption="Daily public HTTP 200 Dakota ISO downloads by UTC date"
           option={{
             animation: false,
-            legend: { show: true, top: 0 },
+            legend: { show: false },
             tooltip: { trigger: "axis" },
             grid: {
               left: 16,
               right: 16,
-              top: 32,
+              top: 20,
               bottom: 24,
               containLabel: true,
             },
@@ -171,17 +178,6 @@ export default function IsoDownloadsCharts({
                 itemStyle: { color: dakotaColor },
                 areaStyle: { color: withAlpha(dakotaColor, 0.18) },
                 data: gapSafe(dakotaSeries),
-              },
-              {
-                name: "Utah",
-                type: "line",
-                smooth: false,
-                connectNulls: false,
-                symbol: "triangle",
-                showSymbol: nonNullPoints === 1,
-                lineStyle: { color: utahColor, width: 2, type: seriesDash(1) },
-                itemStyle: { color: utahColor },
-                data: gapSafe(utahSeries),
               },
             ],
           }}
