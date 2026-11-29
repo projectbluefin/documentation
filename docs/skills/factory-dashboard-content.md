@@ -357,29 +357,15 @@ No match means fetch it at runtime from `/data/thing.json` and render
 `Unavailable` with the reason on failure, the way `FactoryDataProvider` and
 `CountmeAnalyticsCharts` do.
 
-### The catalogue drives the cards, and source drives the catalogue
+### GHCR image lists are derived from `execute-release.yml`
 
-`/analytics` renders a family card for every image family
-`projectbluefin/common` ships into. The image list comes from
-`BLUEFIN_FAMILY_IMAGES` in
-`src/components/analytics/CountmeAnalyticsCharts.tsx`; the GHCR snapshot only
-fills the `:testing` / `:stable` chips with each stream's age.
-
-That order matters. If the snapshot drove the cards, an image that stopped
-publishing would quietly vanish from the page and it would look healthy. Driven
-by the catalogue, the image keeps its row and the chip reads `—`. When the
-snapshot itself cannot be read, the section states that with an `Unavailable`
-block and hides the chips rather than drawing a card full of `—`.
-
-**The catalogue is derived from each repository's `execute-release.yml`
+**The promoted image list is derived from each repository's `execute-release.yml`
 promotion matrix — not from `common` → `docs/skills/image-registry.md`.** That
-file is a convenient summary and it was wrong when the catalogue was built
-against it: it omitted `dakota-gaming` and `dakota-nvidia-gaming` entirely.
-Both are promoted; neither could appear on the dashboard, because
-`FALLBACK_LANES` in `scripts/fetch-ghcr-packages.js` had been written from the
-same summary.
+file is a convenient summary and omitted `dakota-gaming` and `dakota-nvidia-gaming`
+entirely, so `FALLBACK_LANES` in `scripts/fetch-ghcr-packages.js` had been
+written from the same incomplete summary.
 
-Re-derive before editing either list:
+Re-derive before editing `FALLBACK_LANES`:
 
 ```bash
 for r in bluefin dakota; do
@@ -395,17 +381,8 @@ curl -s -H "Authorization: Bearer $tok" https://ghcr.io/v2/projectbluefin/dakota
 **`FALLBACK_LANES` is not a nicety — in CI it is the only list.**
 `github.token` is repository-scoped and cannot list an org's packages, so the
 Packages API returns nothing and the fetcher falls back to those lanes every
-time. An image missing from it is an image the dashboard can never show,
-however correct the component is. `scripts/fetch-ghcr-packages.test.js` pins
+time. `scripts/fetch-ghcr-packages.test.js` pins
 `PROMOTED_IMAGES ⊆ FALLBACK_LANES`.
-
-Two more distinctions the cards keep straight:
-
-- **Only promotion streams become chips.** `:latest` and `:gts` still sit on
-  some images from older schemes; nothing promotes through them, so a chip for
-  one would be a permanent dash.
-- **Bluefin Server ships a DDI**, not a container tag, so it is a counted
-  family with no stream chips at all — `delivery: "ddi"` marks it.
 
 ### Tests pin the copy
 

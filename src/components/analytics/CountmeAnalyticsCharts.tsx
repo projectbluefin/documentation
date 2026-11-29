@@ -3,11 +3,7 @@ import Link from "@docusaurus/Link";
 import Heading from "@theme/Heading";
 import EChart from "../factory/EChart";
 import Unavailable from "../factory/Unavailable";
-import {
-  seriesDash,
-  withAlpha,
-  type SeverityLevel,
-} from "../factory/chartTheme";
+import { seriesDash, withAlpha } from "../factory/chartTheme";
 import { FIRST_PARTY_PENDING_REASON } from "@site/scripts/lib/countme-sources.mjs";
 import {
   DAILY_URL,
@@ -23,25 +19,13 @@ import { useFactoryTheme } from "../factory/useFactoryTheme";
 import "../factory/tokens.css";
 import styles from "./CountmeAnalyticsCharts.module.css";
 
-/**
- * The registry snapshot is generated at build time and is not a tracked seed,
- * so it is fetched rather than imported: a static import of a file that may not
- * exist fails the build instead of rendering a panel that says why. The path is
- * root-absolute on purpose: translated builds ship no copy of static/ and read
- * the English one (see scripts/lib/translated-locales.mjs).
- */
-const REGISTRY_URL = "/data/ghcr-packages.json";
 const CLASSIC_HISTORY_URL = "/data/classic-countme-history.json";
 
 /**
  * First-party image counts come from the first-party service and nothing else.
  *
  * The reader lives in `./firstPartyCountme`, and is imported rather than
- * re-exported from here. This file holds the image catalogue, and
- * `scripts/countme-first-party.test.js` forbids one file from holding both a
- * catalogue of our image ids and a computed index into a countme week. That
- * pairing twice published a Fedora-derived number under a Project Bluefin name,
- * so the two stay in separate files and the gate stays a real gate.
+ * re-exported from here.
  */
 
 /**
@@ -70,10 +54,10 @@ export function compactWeek(week: string): string {
   return Number.isNaN(d.getTime())
     ? week
     : d.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      timeZone: "UTC",
-    });
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      });
 }
 
 /**
@@ -85,30 +69,6 @@ export function compactWeek(week: string): string {
  */
 export const SERIES_SYMBOLS = ["circle", "triangle", "diamond"] as const;
 
-/** One published tag of one GHCR package, as `scripts/fetch-ghcr-packages.js` writes it. */
-export interface GhcrStream {
-  tag: string;
-  publishedAt?: string | null;
-  ageDays?: number | null;
-  state?: string | null;
-  stateReason?: string | null;
-}
-
-export interface GhcrPackage {
-  name: string;
-  family: string;
-  streams?: GhcrStream[];
-  versionCount?: number;
-}
-
-export interface GhcrDataset {
-  generatedAt?: string;
-  source?: string;
-  packages?: GhcrPackage[];
-  unavailable?: boolean;
-  stateReason?: string | null;
-}
-
 /**
  * Parse a raw count value, preserving 0 as a valid measurement.
  * Returns null for undefined, null, empty string, or non-finite values.
@@ -117,127 +77,6 @@ export function parseCount(val: unknown): number | null {
   if (val === null || val === undefined || val === "") return null;
   const n = typeof val === "number" ? val : Number(val);
   return Number.isFinite(n) ? n : null;
-}
-
-/**
- * The promotion axis, in promotion order.
- *
- * Read from source: every repo's `execute-release.yml` targets `stable`:
- *
- *   bluefin      {"source_tag":"testing","target_tag":"stable"}
- *   dakota       {"source_tag":"<build sha>","target_tag":"stable"}
- *
- * `:gts` and `:latest` still sit on some images as leftovers from retired
- * schemes. Nothing promotes through them, so they do not become chips — a
- * chip that is always a dash teaches nobody anything.
- */
-export const STREAM_COLUMNS = ["testing", "stable"] as const;
-
-export interface ProjectBluefinImageSpec {
-  id: "bluefin" | "dakota" | "utah" | "server";
-  name: string;
-  edition: string;
-  /** Upstream the image is composed from. */
-  base: string;
-  /** Index into the resolved `--fx-cat-*` ramp. Never a literal colour. */
-  cat: number;
-  link: string;
-  status: "active" | "bootstrapping" | "provisioning";
-  statusText: string;
-  /** GHCR packages this family promotes, in release-workflow order. */
-  images: string[];
-  /** `oci` families appear in the stream matrix; `ddi` families ship no container tags. */
-  delivery: "oci" | "ddi";
-}
-
-/**
- * Every image family `projectbluefin/common` ships into, with the GHCR packages
- * each one promotes.
- *
- * **Derived from each repo's `execute-release.yml` promotion matrix, not from
- * `common` → `docs/skills/image-registry.md`**, which omits both dakota gaming
- * images. Re-derive before editing this list:
- *
- * ```bash
- * for r in bluefin dakota; do
- *   gh api "repos/projectbluefin/$r/contents/.github/workflows/execute-release.yml" \
- *     --jq .content | base64 -d | grep -E '"image"'
- * done
- * ```
- *
- * Utah's `execute-release.yml` reads its variants from the build matrix
- * instead (`build.yml`), and promotes the same four flavors as Dakota.
- *
- * `id` is the first-party countme `repo` identifier.
- */
-export const BLUEFIN_FAMILY_IMAGES: ProjectBluefinImageSpec[] = [
-  {
-    id: "dakota",
-    name: "Bluefin",
-    edition: "Flagship Workstation",
-    base: "GNOME OS / BuildStream 2",
-    cat: 2,
-    link: "/dakota",
-    status: "bootstrapping",
-    statusText: "Beta · Collecting",
-    images: [
-      "dakota",
-      "dakota-nvidia",
-      "dakota-gaming",
-      "dakota-nvidia-gaming",
-    ],
-    delivery: "oci",
-  },
-  {
-    id: "bluefin",
-    name: "Bluefin Classic",
-    edition: "Legacy Workstation",
-    base: "Fedora",
-    cat: 0,
-    link: "/downloads",
-    status: "active",
-    statusText: "Active Tracking",
-    images: ["bluefin", "bluefin-nvidia"],
-    delivery: "oci",
-  },
-  {
-    id: "utah",
-    name: "Project Bluefin Utah",
-    edition: "Modular Hummingbird Prototype",
-    base: "Fedora Hummingbird",
-    cat: 3,
-    link: "/utah",
-    status: "bootstrapping",
-    statusText: "Alpha · Collecting",
-    images: ["utah", "utah-nvidia", "utah-gaming", "utah-nvidia-gaming"],
-    delivery: "oci",
-  },
-  {
-    id: "server",
-    name: "Bluefin Server",
-    edition: "Kubernetes Platform",
-    base: "freedesktop-sdk 26.08",
-    cat: 4,
-    link: "https://github.com/projectbluefin/server",
-    status: "provisioning",
-    statusText: "Alpha · DDI",
-    images: [],
-    delivery: "ddi",
-  },
-];
-
-/**
- * Publication recency as one hue at four intensities plus a glyph.
- *
- * `fetch-ghcr-packages.js` already decides `fresh` vs `stale` per tag against
- * that lane's own cadence budget, so this only splits `stale` by how far past
- * the budget it has drifted. An absent stream is `unknown` — a gap, not a zero.
- */
-export function freshnessLevel(stream?: GhcrStream | null): SeverityLevel {
-  const age = parseCount(stream?.ageDays);
-  if (!stream || age === null) return "unknown";
-  if (stream.state === "fresh") return "ok";
-  return age >= 30 ? "alert" : "watch";
 }
 
 /** What an empty daily card says until its image family reports. */
@@ -557,7 +396,6 @@ export function PerImageUsage({
 }
 
 export interface CountmeAnalyticsChartsProps {
-  registry?: GhcrDataset;
   /** Injected by tests; production fetches the daily ping counts. */
   daily?: DailyDataset;
   /** Injected snapshot; production reads the permitted Classic badge. */
@@ -566,34 +404,12 @@ export interface CountmeAnalyticsChartsProps {
 }
 
 export default function CountmeAnalyticsCharts({
-  registry,
   daily,
   classic,
   history,
 }: CountmeAnalyticsChartsProps = {}): React.JSX.Element {
   const [themeRef, fxTheme] = useFactoryTheme();
   const cat = fxTheme.categorical;
-  const sev = fxTheme.severity;
-  const [fetchedRegistry, setFetchedRegistry] = useState<GhcrDataset | null>(
-    null,
-  );
-  const [registryReason, setRegistryReason] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (registry) return;
-    void (async () => {
-      try {
-        const res = await fetch(REGISTRY_URL);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setFetchedRegistry((await res.json()) as GhcrDataset);
-      } catch (err) {
-        setRegistryReason(
-          `${REGISTRY_URL} could not be read (${(err as Error).message}). ` +
-          `It is generated at build time and may not exist in this environment.`,
-        );
-      }
-    })();
-  }, [registry]);
 
   // Classic is ublue-os/bluefin from ublue-os/countme: the current badge is
   // proxied by our worker; real badge revisions are collected at build time.
@@ -683,17 +499,6 @@ export default function CountmeAnalyticsCharts({
     });
     return { days: allDays, series };
   }, [printerRows]);
-
-  const ghcr = registry ?? fetchedRegistry;
-  const ghcrPackages = ghcr?.packages ?? [];
-  // Rule 6: the family cards read stream ages out of this snapshot, so a
-  // missing snapshot is stated, not rendered as a card full of "—".
-  const snapshotUnavailable =
-    (ghcr?.unavailable ?? false) || ghcrPackages.length === 0;
-  const snapshotReason =
-    ghcr?.stateReason ?? registryReason ?? "Reading the registry snapshot…";
-
-  const packageIndex = new Map(ghcrPackages.map((p) => [p.name, p]));
 
   return (
     <div ref={themeRef} className={`fxRoot ${styles.container}`}>
@@ -803,98 +608,6 @@ export default function CountmeAnalyticsCharts({
           cat={cat}
           theme={fxTheme}
         />
-      </section>
-
-      {/* ── 5. Family cards ─────────────────────────────────────────────── */}
-      <section className={styles.familySection}>
-        <header className={styles.sectionHeader}>
-          <Heading as="h3" className={styles.sectionTitle}>
-            Project Bluefin Image Family
-          </Heading>
-          <p className={styles.sectionSubtext}>
-            Every image <code>projectbluefin/common</code> ships into, with the
-            GHCR flavors each family publishes.
-          </p>
-        </header>
-
-        {snapshotUnavailable ? (
-          <Unavailable what="Image stream freshness" reason={snapshotReason} />
-        ) : null}
-
-        <div className={styles.familyGrid}>
-          {BLUEFIN_FAMILY_IMAGES.map((img) => (
-            <article key={img.id} className={styles.familyCard}>
-              <div className={styles.familyCardHeader}>
-                <div className={styles.familyCardTitleGroup}>
-                  <Heading as="h4" className={styles.familyName}>
-                    {img.name}
-                  </Heading>
-                  <span className={styles.familyEdition}>
-                    {img.edition} · {img.base}
-                  </span>
-                </div>
-                <span
-                  className={`${styles.statusPill} ${img.status === "active"
-                      ? styles.statusActive
-                      : styles.statusPending
-                    }`}
-                >
-                  {img.statusText}
-                </span>
-              </div>
-
-              <ul className={styles.variantList}>
-                {img.images.length === 0 ? (
-                  <li className={styles.variantEmpty}>
-                    {img.delivery === "ddi"
-                      ? "DDI + systemd-sysupdate delivery — no container stream"
-                      : "No image published to GHCR yet"}
-                  </li>
-                ) : (
-                  img.images.map((name) => (
-                    <li key={name} className={styles.variantRow}>
-                      <code className={styles.variantName}>{name}</code>
-                      {snapshotUnavailable ? null : (
-                        <span className={styles.variantStreams}>
-                          {STREAM_COLUMNS.map((stream) => {
-                            const published = packageIndex
-                              .get(name)
-                              ?.streams?.find((s) => s.tag === stream);
-                            const level = freshnessLevel(published);
-                            const age = parseCount(published?.ageDays);
-                            return (
-                              <span
-                                key={stream}
-                                className={styles.streamChip}
-                                title={`${name}:${stream} — ${sev[level].word}${age === null ? "" : `, ${age} days old`
-                                  }`}
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className={styles.legendGlyph}
-                                  style={{ color: sev[level].color }}
-                                >
-                                  {sev[level].glyph}
-                                </span>
-                                {stream} {age === null ? "—" : `${age}d`}
-                              </span>
-                            );
-                          })}
-                        </span>
-                      )}
-                    </li>
-                  ))
-                )}
-              </ul>
-
-              <div className={styles.familyFooter}>
-                <Link to={img.link} className={styles.familyLink}>
-                  {img.name} details &rarr;
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
       </section>
     </div>
   );
