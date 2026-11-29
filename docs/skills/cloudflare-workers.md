@@ -20,9 +20,10 @@ metadata:
 
 # Cloudflare Workers
 
-This repository is the org's home for Cloudflare Workers. Two ship today:
-`workers/countme-proxy` (`countme.projectbluefin.io`) and
-`workers/knowledge-mcp` (`mcp.projectbluefin.io`).
+This repository is the org's home for Cloudflare Workers. Three ship today:
+`workers/countme-proxy` (`countme.projectbluefin.io`),
+`workers/knowledge-mcp` (`mcp.projectbluefin.io`), and
+`workers/iso-downloads` (`projectbluefin.dev/*`).
 
 ## Layout convention
 

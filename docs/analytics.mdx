@@ -40,12 +40,9 @@ combined chart is an estimate, not a deduplicated device inventory.
 
 ### ISO Downloads Methodology
 
-Daily Dakota ISO download counts come from Cloudflare R2 Data Access Logs (`r2`
-dataset) for the `testing` bucket (`projectbluefin.dev`), counting public HTTP
-`200` `GetObject` requests for Dakota `.iso` objects published by
-`projectbluefin/dakota-iso` and `projectbluefin/dakota` (excluding checksums and
-signatures). Because R2 Data Access Logs retain 7 days, each scheduled build
-merges recent daily totals into `static/data/iso-downloads.json`.
+Daily Bluefin ISO download counts are recorded directly by the download
+endpoint on `projectbluefin.dev` whenever a Bluefin `.iso` download starts
+(excluding checksums, signatures, `HEAD` checks, and continuation range chunks).
 
 ### First-party Countme Service & Privacy Guarantees
 

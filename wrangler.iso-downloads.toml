@@ -1,0 +1,18 @@
+name = "projectbluefin-iso-downloads"
+main = "workers/iso-downloads/index.mjs"
+compatibility_date = "2026-07-01"
+
+workers_dev = false
+
+routes = [
+  { pattern = "projectbluefin.dev/*", zone_name = "projectbluefin.dev" }
+]
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "testing"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "projectbluefin-countme"
+database_id = "3704849e-b4f6-4e90-9d20-cae873b6244b"
