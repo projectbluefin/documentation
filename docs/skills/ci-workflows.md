@@ -107,8 +107,10 @@ stops firing, or a cache entry that carries corrupt build state.
 
 6. **Gate secrets on trusted refs.** A pull request can change scripts run by
    the workflow, including when it comes from the same repository. If a job
-   needs a secret, make the expression return an empty value unless
-   `github.ref` is the trusted branch; do not rely on `pull_request` being
+   needs a secret, put it in an environment whose deployment branch rule
+   allows only the trusted branch. An expression that returns an empty value
+   unless `github.ref` is trusted only blocks changes to scripts, not to the
+   workflow file itself; do not rely on `pull_request` being
    safe for same-repository branches or on `harden-runner` audit mode.
 
 7. **Keep gates out of workflow-level `cancel-in-progress`.** A workflow-level
