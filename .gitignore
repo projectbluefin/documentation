@@ -32,6 +32,7 @@
 !/static/data/scorecard-history.json
 !/static/data/update-churn.json
 !/static/data/contributor-metrics.json
+!/static/data/iso-downloads.json
 # github-profiles.json is intentionally gitignored — it is populated at build
 # time by scripts/fetch-github-profiles.js and cached via GHA cache key
 # github-profiles-v1-* (see .github/workflows/update-github-profiles-cache.yml).
