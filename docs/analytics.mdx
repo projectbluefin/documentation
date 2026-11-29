@@ -7,10 +7,15 @@ displayed_sidebar: null
 import CountmeAnalyticsCharts from "@site/src/components/analytics/CountmeAnalyticsCharts";
 import ContributorMetricsCharts from "@site/src/components/analytics/ContributorMetricsCharts";
 import DevelopmentMetricsCharts from "@site/src/components/analytics/DevelopmentMetricsCharts";
+import IsoDownloadsCharts from "@site/src/components/analytics/IsoDownloadsCharts";
 
 ## Device Count
 
 <CountmeAnalyticsCharts />
+
+## ISO Downloads
+
+<IsoDownloadsCharts />
 
 ## Contributor Metrics
 
@@ -26,6 +31,15 @@ import DevelopmentMetricsCharts from "@site/src/components/analytics/Development
 
 Bluefin and Bluefin Utah use `countme.projectbluefin.io`. Classic is
 `ublue-os/bluefin`, counted by `ublue-os/countme`.
+
+### ISO Downloads Methodology
+
+Daily ISO download counts come from Cloudflare R2 Data Access Logs (`r2` dataset)
+for the `testing` bucket (`projectbluefin.dev`), counting public HTTP `200`
+`GetObject` requests for `.iso` objects published by `projectbluefin/dakota-iso`
+and `projectbluefin/dakota` (excluding checksums and signatures). Because R2 Data
+Access Logs retain 7 days, each scheduled build merges recent daily totals into
+`static/data/iso-downloads.json`.
 
 All Bluefins adds Bluefin, Bluefin Utah, and Classic on each date. Classic uses the
 recorded Bluefin badge history from `ublue-os/countme`; its last published weekly

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "bucket": "testing",
+  "generatedAt": null,
+  "unavailable": true,
+  "stateReason": "Awaiting first Cloudflare R2 Data Access Logs collection",
+  "summary": {
+    "totalDownloads": null,
+    "dakotaDownloads": null,
+    "utahDownloads": null,
+    "last7dTotal": null
+  },
+  "days": []
+}
