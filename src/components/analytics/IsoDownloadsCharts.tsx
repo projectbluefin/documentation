@@ -3,7 +3,7 @@ import staticIsoDownloads from "@site/static/data/iso-downloads.json";
 import EChart from "../factory/EChart";
 import Unavailable from "../factory/Unavailable";
 import { useFactoryTheme } from "../factory/useFactoryTheme";
-import { gapSafe, seriesDash, withAlpha } from "../factory/chartTheme";
+import { gapSafe } from "../factory/chartTheme";
 import "../factory/tokens.css";
 import styles from "./ContributorMetricsCharts.module.css";
 
@@ -159,24 +159,15 @@ export default function IsoDownloadsCharts({
             xAxis: {
               type: "category",
               data: dates,
-              boundaryGap: false,
+              boundaryGap: true,
             },
             yAxis: { type: "value", min: 0, minInterval: 1 },
             series: [
               {
                 name: "Dakota",
-                type: "line",
-                smooth: false,
-                connectNulls: false,
-                symbol: "circle",
-                showSymbol: nonNullPoints === 1,
-                lineStyle: {
-                  color: dakotaColor,
-                  width: 2,
-                  type: seriesDash(0),
-                },
-                itemStyle: { color: dakotaColor },
-                areaStyle: { color: withAlpha(dakotaColor, 0.18) },
+                type: "bar",
+                barMaxWidth: 40,
+                itemStyle: { color: dakotaColor, borderRadius: [4, 4, 0, 0] },
                 data: gapSafe(dakotaSeries),
               },
             ],
