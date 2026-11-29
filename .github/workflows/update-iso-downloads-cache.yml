@@ -40,8 +40,6 @@ jobs:
             iso-downloads-history-v1-
 
       - name: Fetch and validate ISO download history
-        env:
-          CF_OBSERVABILITY_TOKEN: ${{ secrets.CF_OBSERVABILITY_TOKEN }}
         run: |
           node scripts/fetch-iso-downloads.js --force
           node -e '

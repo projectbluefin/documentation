@@ -59,7 +59,7 @@ export default function IsoDownloadsCharts({
     return (
       <div ref={themeRef} className={`fxRoot ${styles.container}`}>
         <Unavailable
-          what="Dakota ISO downloads"
+          what="Bluefin Downloads"
           reason="The ISO download dataset is missing"
         />
       </div>
@@ -71,11 +71,8 @@ export default function IsoDownloadsCharts({
     return (
       <div ref={themeRef} className={`fxRoot ${styles.container}`}>
         <Unavailable
-          what="Dakota ISO downloads"
-          reason={
-            data.stateReason ||
-            "Cloudflare R2 Data Access Logs are not yet available."
-          }
+          what="Bluefin Downloads"
+          reason={data.stateReason || "ISO download data is not yet available."}
         />
       </div>
     );
@@ -98,8 +95,12 @@ export default function IsoDownloadsCharts({
       : null;
 
   const cards = [
-    ["Dakota ISOs", summary.dakotaDownloads, "dakota-iso & dakota PR builds"],
-    ["Last 7 days", dakotaLast7d, "Public HTTP 200 Dakota ISO downloads"],
+    [
+      "Bluefin Downloads",
+      summary.dakotaDownloads,
+      "All recorded Bluefin ISO downloads",
+    ],
+    ["Last 7 days", dakotaLast7d, "Bluefin ISO downloads in the last 7 days"],
     ["Latest day", latest?.dakota ?? null, latest?.date ?? "No recorded days"],
   ] as const;
 
@@ -109,7 +110,7 @@ export default function IsoDownloadsCharts({
     <div ref={themeRef} className={`fxRoot ${styles.container}`}>
       {data.unavailable && (
         <Unavailable
-          what="Current Dakota ISO downloads"
+          what="Current Bluefin Downloads"
           reason={`${data.stateReason || "Latest refresh failed."} Values below are the retained snapshot.`}
         />
       )}
@@ -134,17 +135,16 @@ export default function IsoDownloadsCharts({
         ) : (
           "refresh date unavailable"
         )}
-        . Counts public HTTP 200 <code>GetObject</code> requests for Dakota{" "}
-        <code>.iso</code> files in the <code>{data.bucket}</code> R2 bucket.
+        .
       </p>
       <section className={styles.chartSection}>
         <EChart
-          title="Daily Dakota ISO downloads"
-          summary={`Dakota: ${display(latest?.dakota ?? null)} (${latest?.date ?? "no recorded days"}).`}
+          title="Daily Bluefin Downloads"
+          summary={`Bluefin: ${display(latest?.dakota ?? null)} (${latest?.date ?? "no recorded days"}).`}
           points={nonNullPoints}
           minPoints={2}
           height={280}
-          tableCaption="Daily public HTTP 200 Dakota ISO downloads by UTC date"
+          tableCaption="Daily Bluefin ISO downloads by UTC date"
           option={{
             animation: false,
             legend: { show: false },
@@ -164,7 +164,7 @@ export default function IsoDownloadsCharts({
             yAxis: { type: "value", min: 0, minInterval: 1 },
             series: [
               {
-                name: "Dakota",
+                name: "Bluefin",
                 type: "bar",
                 barMaxWidth: 40,
                 itemStyle: { color: dakotaColor, borderRadius: [4, 4, 0, 0] },
