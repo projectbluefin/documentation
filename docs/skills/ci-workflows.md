@@ -105,29 +105,35 @@ stops firing, or a cache entry that carries corrupt build state.
    other run can read (PR merge ref, `gh-readonly-queue/*`). PRs already read
    main's entries. Gate saves on `github.event_name` and let main populate.
 
-6. **Keep gates out of workflow-level `cancel-in-progress`.** A workflow-level
+6. **Gate secrets on trusted refs.** A pull request can change scripts run by
+   the workflow, including when it comes from the same repository. If a job
+   needs a secret, make the expression return an empty value unless
+   `github.ref` is the trusted branch; do not rely on `pull_request` being
+   safe for same-repository branches or on `harden-runner` audit mode.
+
+7. **Keep gates out of workflow-level `cancel-in-progress`.** A workflow-level
    cancel kills every job in the run, so a test job there gives superseded main
    pushes no result. Put `concurrency` on the jobs that should be latest-wins
    (`build`, `deploy`), and none on the gate (`verify`).
 
-7. **Install only what a job runs.** Cron workflows whose scripts use only Node
+8. **Install only what a job runs.** Cron workflows whose scripts use only Node
    builtins skip `npm ci`. Prove it before removing the install: run the exact
    command from a `git archive` copy with no `node_modules` and check for
    `MODULE_NOT_FOUND`.
 
-8. **Containers are not a speedup here.** Jobs run on the bare
+9. **Containers are not a speedup here.** Jobs run on the bare
    `ubuntu-latest` VM, with no image to pull. A `container:` adds a pull on
    every run, and the org's fsdk-containers images are distroless: even
    `review-runtime` (Node 24) has no `sh` or `npm`, so it cannot host `run:`
    steps.
 
-9. **Exercise alert shell steps offline.** Run the checked-in shell with a
-   strict `gh` stub on `PATH` and a temporary `GITHUB_OUTPUT`. Reject unknown
-   flags and require an explicit GET method for requests using `-f` query
-   fields; otherwise the CLI defaults to POST. Include paginated newer eligible
-   runs, PR/merge-queue-only results, and no newer run. Verify both the output
-   and continuation into alert handling without cancelling a live deployment.
-   `node --test scripts/ci-alert.test.js` covers this pattern.
+10. **Exercise alert shell steps offline.** Run the checked-in shell with a
+    strict `gh` stub on `PATH` and a temporary `GITHUB_OUTPUT`. Reject unknown
+    flags and require an explicit GET method for requests using `-f` query
+    fields; otherwise the CLI defaults to POST. Include paginated newer eligible
+    runs, PR/merge-queue-only results, and no newer run. Verify both the output
+    and continuation into alert handling without cancelling a live deployment.
+    `node --test scripts/ci-alert.test.js` covers this pattern.
 
 ## Common Rationalizations
 
