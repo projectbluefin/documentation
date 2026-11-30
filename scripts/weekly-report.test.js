@@ -9,6 +9,8 @@ import {
   formatWeekRange,
   isHighlightTitle,
   isoWeek,
+  donutProps,
+  HIVE_URL,
   mergeKind,
   mergedSearchQuery,
   normalizePullRequest,
@@ -322,6 +324,32 @@ test("renderWeeklyReport writes front matter, sections and an empty intro", () =
   assert.match(post, /- and 2 more \(\[all merged pull requests in utah\]/);
   assert.equal((post.match(/- feat: feature/g) ?? []).length, 6);
   assert.match(post, /\| Person +\| Wrote \| Merged \| Approved \|/);
+});
+
+test("donutProps splits merged and written pull requests three ways", () => {
+  const s = summarizeWeek([
+    pr({ number: 1, author: HIVE, mergedBy: HIVE, title: "fix: hive" }),
+    pr({ number: 2, author: RENOVATE, mergedBy: RENOVATE, title: "chore(deps): bump" }),
+    pr({ number: 3, author: RENOVATE, mergedBy: HIVE, title: "ci(promote): x" }),
+    pr({ number: 4, author: PERSON, mergedBy: PERSON, title: "feat: y" }),
+  ]);
+  assert.deepEqual(donutProps(s), {
+    merged: "{ hive: 2, people: 1, automation: 1 }",
+    wrote: "{ hive: 1, people: 1, automation: 2 }",
+  });
+});
+
+test("renderWeeklyReport puts the donuts and the Hive link above the tables", () => {
+  const post = renderWeeklyReport(
+    summarizeWeek([pr({ number: 1, author: HIVE, mergedBy: HIVE, title: "fix: a" })]),
+    weekWindow("2026-11-23"),
+  );
+  assert.match(post, /\n---\n\nimport WeeklyDonuts from "@site\/src\/components\/reports\/WeeklyDonuts";\n/);
+  const donuts = post.indexOf("<WeeklyDonuts merged={{ hive: 1, people: 0, automation: 0 }} wrote={{ hive: 1, people: 0, automation: 0 }} />");
+  assert.ok(donuts > post.indexOf("<!-- truncate -->"));
+  assert.ok(donuts < post.indexOf("## The week at a glance"));
+  assert.ok(post.includes(`[Hive](${HIVE_URL}) from Hive Commons`));
+  assert.equal(HIVE_URL, "https://hive.hivecommons.dev");
 });
 
 test("renderWeeklyReport says so when a section is empty", () => {

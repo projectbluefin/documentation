@@ -231,8 +231,20 @@ merged across the organization in one week.
 - **Source:** GitHub search for merged pull requests in public
   `projectbluefin` repositories, with each pull request's author and merger.
   Unlike the monthly report, it is not limited to the report portfolio.
-- **Sections:** at a glance, what merged by kind, by repository, totals by
-  repository, contributors, and where the numbers come from.
+- **Sections:** two donut charts, a line pointing readers at Hive, at a
+  glance, what merged by kind, by repository, totals by repository,
+  contributors, and where the numbers come from.
+- **Donuts:** `src/components/reports/WeeklyDonuts.tsx`, plain SSR-safe SVG
+  (no chart library). *Who merged it* (the hive / a person / other
+  automation) and *Who wrote it* (the hive / people / dependency updates and
+  other automation), the same group in the same color in both. The colors
+  are categorical slots 1-3 of the dataviz reference palette with separate
+  light and dark steps, validated all-pairs on the light (#ffffff) and dark
+  (#242526) card surfaces; each slice also has a text legend with its count.
+  The generator writes the props from `donutProps()`.
+- **Hive link:** a fixed line under the donuts says "the hive" is Hive from
+  Hive Commons and links to `https://hive.hivecommons.dev` (`HIVE_URL`) so
+  readers can run their own.
 - **By repository:** one section per repository that has hive-written or
   feature/fix pull requests. Each shows the repository's GitHub description
   (fix a poor description on GitHub and the next report picks it up; a missing
@@ -267,8 +279,9 @@ merged across the organization in one week.
 - **Workflow:** `.github/workflows/weekly-reports.yml` runs Mondays at
   10:00 UTC and opens the post as a **draft** PR through the mergeraptor app.
   The intro is an MDX comment for a maintainer to replace before marking the
-  PR ready. The generator writes no prose: every line is a count, a pull
-  request title as merged, or a repository description as set on GitHub.
+  PR ready. The generator writes no prose: every line is a count, a chart of
+  those counts, a pull request title as merged, a repository description as
+  set on GitHub, or the fixed Hive line.
 
 ## Common Rationalizations
 
