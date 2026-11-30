@@ -251,7 +251,7 @@ test("renderWeeklyReport writes front matter, sections and an empty intro", () =
   ];
   const post = renderWeeklyReport(summarizeWeek(prs), week);
   assert.match(post, /^---\ntitle: "This Week in Bluefin: Week 49"\n/);
-  assert.match(post, /\nslug: weekly-report-2026-49\n/);
+  assert.match(post, /\nslug: weekly-report-49\n/);
   assert.match(post, /\ntags: \[weekly-report, project-activity\]\n/);
   assert.match(post, /\n\{\/\* Maintainer intro goes here/);
   assert.match(post, /Monday, November 23 12:00 AM EST to Sunday, November 29 11:59 PM EST\./);
