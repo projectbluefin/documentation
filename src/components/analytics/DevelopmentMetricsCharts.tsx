@@ -137,12 +137,6 @@ export default function DevelopmentMetricsCharts({
     );
   }
 
-  const notice = data.unavailable
-    ? data.stateReason || "The latest development metrics refresh failed."
-    : !data.coverage.complete
-      ? "Public repository coverage is incomplete; values shown are from a partial scan."
-      : null;
-
   const current = dev.current;
 
   const cards = [
@@ -181,13 +175,6 @@ export default function DevelopmentMetricsCharts({
 
   return (
     <div ref={themeRef} className={`fxRoot ${styles.container}`}>
-      {notice && (
-        <Unavailable
-          what="Current development metrics"
-          reason={`${notice} Values below are the retained snapshot.`}
-        />
-      )}
-
       <div className={styles.developmentCardsGrid}>
         {cards.map(([label, value, subtitle]) => (
           <div key={label} className={styles.metricCard}>

@@ -120,12 +120,13 @@ test("DevelopmentMetricsCharts handles null counts and missing development paylo
   assert.match(missing, /Development metrics unavailable/);
 });
 
-test("DevelopmentMetricsCharts displays visible notice when data is unavailable or coverage incomplete", () => {
+test("DevelopmentMetricsCharts renders retained values without an unavailability warning", () => {
   const data = sampleFixture();
   data.unavailable = true;
   data.stateReason = "Upstream GitHub rate limit";
   const html = render(data);
-  assert.match(html, /Current development metrics unavailable/);
-  assert.match(html, /Upstream GitHub rate limit/);
-  assert.match(html, /Values below are the retained snapshot/);
+  assert.doesNotMatch(html, /Current development metrics unavailable/);
+  assert.doesNotMatch(html, /Upstream GitHub rate limit/);
+  assert.match(html, /Merged PRs \(7 days\)<\/span><strong[^>]*>5<\/strong>/);
+  assert.equal(charts.length, 1);
 });

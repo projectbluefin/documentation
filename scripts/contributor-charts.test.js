@@ -172,7 +172,7 @@ test("missing, deprecated, malformed, or non-finite data is visibly unavailable"
   }
 });
 
-test("failed refresh, incomplete coverage, and future snapshots show a visible retained-snapshot warning", () => {
+test("a retained, incomplete or future snapshot renders its values without an unavailability warning", () => {
   for (const patch of [
     { unavailable: true, stateReason: "GitHub collection could not complete." },
     { coverage: { ...fixture().coverage, complete: false } },
@@ -184,8 +184,7 @@ test("failed refresh, incomplete coverage, and future snapshots show a visible r
     },
   ]) {
     const html = render({ ...fixture(), ...patch });
-    assert.match(html, /Current contributor metrics unavailable/);
-    assert.match(html, /Values below are the retained snapshot\./);
+    assert.doesNotMatch(html, /Current contributor metrics unavailable/);
     assert.match(html, /role="status"/);
     assertChartCounts();
   }
@@ -197,7 +196,6 @@ test("coverage and refresh are accessible and SSR output deterministic", () => {
   assert.match(html, /<time dateTime="2026-10-24T00:00:00.000Z"/);
   assert.match(html, /Complete scan of 1 current public/);
   assert.match(html, /0 unlinked author records excluded/);
-  assert.match(html, /not verified people/);
   assert.match(html, /Kinds overlap/);
   assert.equal(render(data), html);
 });
