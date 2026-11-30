@@ -1159,6 +1159,11 @@ function runContributorMetricsPrStep(t, snapshot, { existingPr = "" } = {}) {
     encoding: "utf8",
   }).stdout.trim();
   assert.ok(realGit, "git must be installed");
+  assert.equal(
+    spawnSync("jq", ["--version"]).status,
+    0,
+    "jq must be installed",
+  );
 
   const dir = fs.mkdtempSync(
     path.join(os.tmpdir(), "contributor-workflow-pr-"),
@@ -1318,6 +1323,10 @@ test("workflow PR step marks failed scans unavailable in commit, PR title, and P
     assert.match(
       flagValue(ghCalls[1], "--body"),
       /unavailable.*failed scheduled collection/i,
+    );
+    assert.match(
+      flagValue(ghCalls[1], "--body"),
+      /Retains the last verified snapshot and adds no newly collected data/,
     );
     assert.doesNotMatch(flagValue(ghCalls[1], "--body"), /^Refreshes /);
   }

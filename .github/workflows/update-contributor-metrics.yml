@@ -101,7 +101,7 @@ jobs:
             PR_BODY="Refreshes the complete public GitHub participation snapshot. Known bots and imported fork commit history are excluded; failed collection preserves last-good history and marks unavailability. The hive merges it once the site build and tests pass."
           else
             PR_TITLE="chore(analytics): mark contributor participation scan unavailable"
-            PR_BODY="Marks the public GitHub participation scan unavailable after a failed scheduled collection. Retains the last verified snapshot without adding new data so the analytics page displays the unavailability notice. The hive merges it once the site build and tests pass."
+            PR_BODY="Marks the public GitHub participation scan unavailable after a failed scheduled collection. Retains the last verified snapshot and adds no newly collected data, so the analytics page displays the unavailability notice. The hive merges it once the site build and tests pass."
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
