@@ -31,6 +31,7 @@
     "fetch-portal-contributors": "node scripts/fetch-portal-contributors.js",
     "fetch-gnome-extensions": "node scripts/fetch-gnome-extensions.js",
     "generate-report": "node scripts/generate-report.mjs",
+    "generate-weekly-report": "node scripts/generate-weekly-report.mjs",
     "fetch-sbom": "node scripts/fetch-github-sbom.js",
     "fetch-hive-history": "node scripts/fetch-hive-history.js",
     "fetch-registry-data": "node scripts/fetch-registry-data.js",

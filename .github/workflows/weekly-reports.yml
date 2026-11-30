@@ -1,0 +1,123 @@
+name: Generate Weekly Report
+
+on:
+  schedule:
+    # Mondays at 10:00 UTC (5 AM EST / 6 AM EDT), after the Eastern week closes.
+    - cron: "0 10 * * 1"
+  workflow_dispatch:
+    inputs:
+      monday:
+        description: "Monday that starts the week to report (YYYY-MM-DD). Empty = last full week."
+        required: false
+        type: string
+
+permissions:
+  # Pushes and PRs use the mergeraptor app token (#1625), so the built-in
+  # token only reads.
+  contents: read
+
+concurrency:
+  group: weekly-report
+  cancel-in-progress: false
+
+jobs:
+  generate-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "26"
+
+      # The generator uses only Node built-ins, so no npm install is needed.
+      - name: Generate weekly report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MONDAY: ${{ inputs.monday }}
+        run: |
+          if [ -n "$MONDAY" ]; then
+            node scripts/generate-weekly-report.mjs "$MONDAY"
+          else
+            node scripts/generate-weekly-report.mjs
+          fi
+
+      - name: Commit the post to a branch
+        id: commit
+        run: |
+          mapfile -t REPORT_FILES < <(
+            git status --short --untracked-files=all |
+              awk '$2 ~ /^blog\/.*-weekly-report-.*\.mdx$/ {print $2}'
+          )
+          if [ "${#REPORT_FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one generated weekly report, found ${#REPORT_FILES[@]}"
+            printf '%s\n' "${REPORT_FILES[@]}"
+            exit 1
+          fi
+          FILE="${REPORT_FILES[0]}"
+          # blog/<publish date>-weekly-report-<sunday>.mdx
+          SUNDAY="$(basename "$FILE" .mdx | sed 's/.*-weekly-report-//')"
+          BRANCH="weekly-report/$SUNDAY"
+          TITLE="$(sed -n 's/^title: "\(.*\)"$/\1/p' "$FILE" | head -1)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add "$FILE"
+          git commit -m "docs(reports): add the weekly report for the week ending $SUNDAY"
+          {
+            echo "branch=$BRANCH"
+            echo "file=$FILE"
+            echo "title=$TITLE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate mergeraptor app token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          app-id: ${{ secrets.MERGERAPTOR_APP_ID }}
+          private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
+
+      - name: Push branch and open a draft PR
+        env:
+          # An app token, not GITHUB_TOKEN: GitHub starts no CI for PRs or pushes
+          # made with the built-in token (#1625).
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BRANCH: ${{ steps.commit.outputs.branch }}
+          FILE: ${{ steps.commit.outputs.file }}
+          TITLE: ${{ steps.commit.outputs.title }}
+        run: |
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/projectbluefin/documentation"
+          # Safe: the branch is always rebuilt from this run's checkout.
+          git push -u origin "$BRANCH" --force
+          if gh pr view "$BRANCH" --json number --jq '.number' > /dev/null 2>&1; then
+            echo "PR already exists for $BRANCH; skipping creation"
+            exit 0
+          fi
+          # Draft, so nothing merges before a maintainer writes the intro and
+          # marks it ready.
+          gh pr create --draft \
+            --base main \
+            --head "$BRANCH" \
+            --title "docs(reports): $TITLE" \
+            --body "$(cat <<EOFBODY
+          ## Weekly report
+
+          The automated weekly report post: \`$FILE\`.
+
+          To publish it:
+          - [ ] Write the intro where the post has the \`Maintainer intro goes here\` comment.
+          - [ ] Adjust anything else you want, then mark this PR ready for review.
+
+          Every count and pull request title comes from GitHub; the generator writes no prose.
+          It was opened by the weekly-reports workflow.
+          EOFBODY
+          )"
