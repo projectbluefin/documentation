@@ -6,6 +6,15 @@ const { mapWithConcurrency } = require("./lib/request-queue");
 // Descriptions will be fetched from YouTube at build time
 const PLAYLISTS = [
   {
+    id: "PLUbqEYtoZhoI",
+    title: "Bluefin and the Dueling Worlds",
+  },
+  {
+    id: "PLVX54_KfdSpU",
+    title: "Final Form Perfected",
+    localThumbnail: "/img/playlists/PLVX54_KfdSpU.jpg",
+  },
+  {
     id: "PLDrClbL5OBKY",
     title: "Harbringer: All Shall Burn",
   },
@@ -155,7 +164,7 @@ function extractMetadataFromHtml(html) {
  * Gets the playlist cover art thumbnail (not the first video) and description
  * This is the most reliable method as it uses the same data YouTube uses
  */
-async function fetchPlaylistMetadata(playlistId, title) {
+async function fetchPlaylistMetadata(playlistId, title, localThumbnail = null) {
   console.log(`Fetching: ${title}`);
 
   const playlistUrl = `https://www.youtube.com/playlist?list=${playlistId}`;
@@ -185,6 +194,17 @@ async function fetchPlaylistMetadata(playlistId, title) {
       console.log(
         `  ✓ Description: ${String(description).substring(0, Math.min(60, String(description).length))}...`,
       );
+    }
+
+    if (localThumbnail) {
+      console.log(`  ✓ Using tracked local thumbnail: ${localThumbnail}`);
+      return {
+        id: playlistId,
+        title,
+        thumbnailUrl: localThumbnail,
+        description: description || "",
+        playlistUrl,
+      };
     }
 
     if (thumbnailUrl) {
@@ -253,7 +273,7 @@ async function fetchPlaylistMetadata(playlistId, title) {
     return {
       id: playlistId,
       title,
-      thumbnailUrl: null,
+      thumbnailUrl: localThumbnail || null,
       description: "",
       playlistUrl,
     };
@@ -267,7 +287,12 @@ async function main() {
   // PLAYLISTS order.
   const metadata = await mapWithConcurrency(
     PLAYLISTS,
-    (playlist) => fetchPlaylistMetadata(playlist.id, playlist.title),
+    (playlist) =>
+      fetchPlaylistMetadata(
+        playlist.id,
+        playlist.title,
+        playlist.localThumbnail || null,
+      ),
     { concurrency: 4 },
   );
 
@@ -305,4 +330,5 @@ if (require.main === module) {
 module.exports = {
   decodeHtmlEntities,
   extractMetadataFromHtml,
+  fetchPlaylistMetadata,
 };

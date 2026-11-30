@@ -88,7 +88,9 @@ checkout` stamps every tracked file with the current time and the TTL never
   thumbnails under `static/img/playlists/` are tracked. Adding a playlist
   requires updating both `docs/music.md` and the `PLAYLISTS` list in
   `scripts/fetch-playlist-metadata.js`, running `npm run fetch-playlists`, and
-  committing only the new thumbnail.
+  committing only the new thumbnail. For a playlist that uses custom local
+  cover art instead of YouTube's thumbnail, set `localThumbnail` on its
+  `PLAYLISTS` entry so `npm run fetch-playlists` preserves the tracked file.
 - Stream registries are easier to keep correct when exported as a test seam;
   pair each new GHCR stream with a canonical dated-tag fixture so configuration
   and tag matching are verified together.

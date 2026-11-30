@@ -8,9 +8,27 @@ import styles from '@site/src/components/ExtensionsGrid.module.css';
 
 The Bluefin team releases music playlists regularly. Each song and album has a theme and reason for being included. How do the songs speak to you?
 
+## Rebirth
+
+<div className={styles.extensionsGrid}>
+
+<MusicPlaylist
+  title="Bluefin and the Dueling Worlds"
+  playlistId="PLUbqEYtoZhoI"
+  variant="card"
+/>
+
+<MusicPlaylist
+  title="Final Form Perfected"
+  playlistId="PLVX54_KfdSpU"
+  variant="card"
+/>
+
+</div>
+
 ## Seven Days to the Wolves
 
-The people are out of time, the end is coming. Bluefin and her friends go to war ... 
+The people are out of time, the end is coming. Bluefin and her friends go to war ...
 
 <div className={styles.extensionsGrid}>
 
