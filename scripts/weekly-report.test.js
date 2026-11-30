@@ -173,13 +173,34 @@ test("summarizeWeek counts kinds, merges, repositories and contributors", () => 
     { login: "bob", wrote: 1, merged: 1, approved: 2 },
     { login: "alice", wrote: 2, merged: 0, approved: 0 },
   ]);
+  // Only utah has hive-written or feature/fix work to list; common had docs only.
   assert.deepEqual(
-    s.peopleHighlights.map((g) => [g.repository, g.items.map((p) => p.number)]),
-    [["projectbluefin/utah", [4]]],
+    s.repoSections.map((r) => [
+      r.repository,
+      r.hive.map((p) => p.number),
+      r.people.map((p) => p.number),
+    ]),
+    [["projectbluefin/utah", [1], [4]]],
   );
+});
+
+test("repoSections carry the repository description and counts", () => {
+  const s = summarizeWeek([
+    pr({ number: 1, author: HIVE, title: "fix: a", repositoryDescription: null }),
+    pr({ number: 2, title: "feat: b", mergedBy: PERSON, repositoryDescription: "Utah: the image" }),
+    pr({ number: 3, author: RENOVATE, mergedBy: RENOVATE, title: "chore(deps): c" }),
+  ]);
   assert.deepEqual(
-    s.hiveByRepo.map((g) => [g.repository, g.items.map((p) => p.number)]),
-    [["projectbluefin/utah", [1]]],
+    { ...s.repoSections[0], hive: s.repoSections[0].hive.length, people: s.repoSections[0].people.length },
+    {
+      repository: "projectbluefin/utah",
+      description: "Utah: the image",
+      merged: 3,
+      automatic: 2,
+      dependency: 1,
+      hive: 1,
+      people: 1,
+    },
   );
 });
 
@@ -191,7 +212,7 @@ test("people highlights list features before fixes, newest first", () => {
     pr({ number: 13, title: "feat: new feature", mergedAt: "2026-11-25T11:00:00Z" }),
   ]);
   assert.deepEqual(
-    s.peopleHighlights[0].items.map((p) => p.number),
+    s.repoSections[0].people.map((p) => p.number),
     [13, 11, 12, 10],
   );
 });
@@ -218,6 +239,7 @@ test("normalizePullRequest keeps merged pull requests only", () => {
     }),
     {
       repository: "projectbluefin/utah",
+      repositoryDescription: null,
       number: 7,
       title: "t",
       url: "u",
@@ -260,10 +282,17 @@ test("renderTable pads and right-aligns columns", () => {
 test("renderWeeklyReport writes front matter, sections and an empty intro", () => {
   const week = weekWindow("2026-11-23");
   const prs = [
-    pr({ number: 1, author: HIVE, title: "fix: hive work" }),
+    pr({ number: 1, author: HIVE, title: "fix: hive work", repositoryDescription: "Utah: the image" }),
     ...Array.from({ length: 8 }, (_, i) =>
       pr({ number: 100 + i, title: `feat: feature ${i}`, mergedBy: PERSON }),
     ),
+    pr({
+      number: 200,
+      repository: "projectbluefin/common",
+      url: "https://github.com/projectbluefin/common/pull/200",
+      title: "feat: shared thing",
+      mergedBy: PERSON,
+    }),
   ];
   const post = renderWeeklyReport(summarizeWeek(prs), week);
   assert.match(post, /^---\ntitle: "This Week in Bluefin: Week 49"\n/);
@@ -274,15 +303,21 @@ test("renderWeeklyReport writes front matter, sections and an empty intro", () =
   for (const heading of [
     "The week at a glance",
     "What merged",
-    "What the hive did",
-    "What people did",
     "By repository",
+    "Totals by repository",
     "Contributors",
     "About the numbers",
   ]) {
     assert.match(post, new RegExp(`\\n## ${heading}\\n`));
   }
-  assert.match(post, /- fix: hive work \(\[utah#1\]/);
+  // Per repository: title, description, counts, then hive and people lists.
+  assert.match(
+    post,
+    /\n### \[utah\]\(https:\/\/github.com\/projectbluefin\/utah\)\n\n_Utah: the image_\n\n9 merged · 1 automatic · 0 dependency updates\n\n\*\*From the hive\*\*\n\n- fix: hive work \(\[utah#1\]/,
+  );
+  assert.match(post, /\n### \[common\][^\n]*\n\n_No description on GitHub yet\._\n/);
+  assert.ok(post.indexOf("### [utah]") < post.indexOf("### [common]"));
+  assert.ok(post.indexOf("**From the hive**") < post.indexOf("**From people**"));
   // Eight people features: six listed, then a link to the rest.
   assert.match(post, /- and 2 more \(\[all merged pull requests in utah\]/);
   assert.equal((post.match(/- feat: feature/g) ?? []).length, 6);
@@ -291,7 +326,7 @@ test("renderWeeklyReport writes front matter, sections and an empty intro", () =
 
 test("renderWeeklyReport says so when a section is empty", () => {
   const post = renderWeeklyReport(summarizeWeek([]), weekWindow("2026-11-23"));
-  assert.equal((post.match(/None this week\./g) ?? []).length, 2);
+  assert.match(post, /\nNothing to list this week\.\n/);
 });
 
 test("weeklyReportFileName dates the post on the Monday it publishes", () => {

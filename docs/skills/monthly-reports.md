@@ -231,10 +231,15 @@ merged across the organization in one week.
 - **Source:** GitHub search for merged pull requests in public
   `projectbluefin` repositories, with each pull request's author and merger.
   Unlike the monthly report, it is not limited to the report portfolio.
-- **Sections:** at a glance, what merged by kind, what the hive did (merges
-  plus every pull request the hive wrote), what people did (feature and fix
-  titles by repository, six per repository, then a link to the rest), per
+- **Sections:** at a glance, what merged by kind, by repository, totals by
   repository, contributors, and where the numbers come from.
+- **By repository:** one section per repository that has hive-written or
+  feature/fix pull requests. Each shows the repository's GitHub description
+  (fix a poor description on GitHub and the next report picks it up; a missing
+  one shows "No description on GitHub yet"), its merged / automatic /
+  dependency counts, then **From the hive** (every pull request the hive wrote,
+  eight shown) and **From people** (feature and fix titles, six shown), each
+  followed by a link to the rest.
 - **Contributors:** one row per person who wrote, merged or approved a pull
   request that merged that week, with *Wrote* (authored, excluding bots),
   *Merged* (merged by hand) and *Approved* (approving reviews, once per pull
