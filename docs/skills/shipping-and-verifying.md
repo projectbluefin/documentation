@@ -1,7 +1,7 @@
 ---
 name: shipping-and-verifying
-version: "1.2"
-last_updated: "2026-09-21"
+version: "1.3"
+last_updated: "2026-11-30"
 id: shipping-and-verifying
 one_line_purpose: Land changes on main and verify live deployment on docs site.
 entry_point: docs/skills/shipping-and-verifying.md
@@ -28,6 +28,8 @@ check that silently proves nothing.
 - A pull request shows `mergeStateStatus: BLOCKED` with every check green.
 - Two pull requests are stacked and both need to land.
 - You need to confirm a change is live, not merely merged.
+- You touched `feedOptions`, the footer's "RSS Feeds" column, or
+  `/feeds/moments-of-triumph.xml`, or you need to audit published feeds.
 
 ## When NOT to Use
 
@@ -146,6 +148,49 @@ Two supporting habits:
   classes with a substring (`[class*="pill_"]`), because build-time names
   are hashed.
 
+### Auditing every published feed
+
+A feed can be published and still be broken: wrong content type, invalid XML,
+or item links that 404. Audit the whole inventory, not one URL.
+
+| Feed                                  | Written by                                                                          |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/blog/rss.xml`, `/blog/atom.xml`     | Docusaurus blog `feedOptions` in `docusaurus.config.ts`                             |
+| `/feeds/moments-of-triumph.xml`       | `scripts/generate-leaderboard-feed.js` at build time; advertised on `/leaderboards` |
+| `projectbluefin/dakota/releases.atom` | footer "RSS Feeds" column, "Releases Feed"                                          |
+| `ublue-os/bluefin/discussions.atom`   | footer "RSS Feeds" column, "Discussions Feed"                                       |
+| `ublue-os/bluefin/releases.atom`      | consumed by `scripts/fetch-feeds.js`                                                |
+| `release.gnome.org/atom.xml`          | consumed for GNOME release seasons on `/leaderboards`                               |
+
+For each feed assert HTTP 200, an XML content type, `xmllint --noout` clean, and
+every **unique** item URL resolving with 2xx. Collapse duplicates first — blog
+RSS and Atom repeat the same posts, and one Moments link appears once per
+milestone — then check the whole set. Sampling a few links proves nothing.
+
+```bash
+for u in https://docs.projectbluefin.io/blog/rss.xml \
+         https://docs.projectbluefin.io/blog/atom.xml \
+         https://docs.projectbluefin.io/feeds/moments-of-triumph.xml \
+         https://github.com/projectbluefin/dakota/releases.atom \
+         https://github.com/ublue-os/bluefin/discussions.atom; do
+  printf '%-62s ' "$u"
+  curl -sS -o /tmp/feed.xml -w '%{http_code} %{content_type}\n' -L --max-time 25 "$u"
+  xmllint --noout /tmp/feed.xml || echo "INVALID $u"
+done
+```
+
+Two 404s are correct, not regressions:
+
+- `/reports/rss.xml` — the `reports` blog plugin was removed; `docs/reports.md`
+  points readers at `/blog/rss.xml`.
+- `blog.projectbluefin.io/rss.xml` and `changelogs.projectbluefin.io/rss.xml` —
+  those hosts are 301s to `/blog` and `/changelogs`; the feed lives at
+  `docs.projectbluefin.io/blog/rss.xml`.
+
+`scripts/fetch-feeds.js` also writes `/feeds/bluefin-releases.json` and
+`/feeds/dakota-releases.json`. Those are product-page data, not subscribable
+feeds; do not list them as RSS.
+
 ### Do not mistake a passing build for a deploy
 
 `Deploy to GitHub Pages` reports `skipping` on pull requests; it only runs on
@@ -173,14 +218,15 @@ git branch -D <branch>
 
 ## Common Rationalizations
 
-| Rationalization                             | Reality                                                                         |
-| ------------------------------------------- | ------------------------------------------------------------------------------- |
-| "All checks are green, so it will merge."   | `BLOCKED` with green checks is a ruleset problem. Read the ruleset.             |
-| "The build passed, so the change is live."  | `Deploy to GitHub Pages` skips on pull requests. It only publishes from `main`. |
-| "I loaded the page and saw it."             | The CDN serves the old copy. Request it cache-busted.                           |
-| "`gh run watch` finished, so it succeeded." | Watch can exit without a conclusion. Confirm with `gh run view`.                |
-| "I'll squash the stack into one merge."     | Stacked pull requests merge, not squash — squashing orphans the child.          |
-| "`--delete-branch` will tidy it up."        | The queue rejects it. Delete the local branch after the merge lands.            |
+| Rationalization                             | Reality                                                                                                                      |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| "All checks are green, so it will merge."   | `BLOCKED` with green checks is a ruleset problem. Read the ruleset.                                                          |
+| "The build passed, so the change is live."  | `Deploy to GitHub Pages` skips on pull requests. It only publishes from `main`.                                              |
+| "I loaded the page and saw it."             | The CDN serves the old copy. Request it cache-busted.                                                                        |
+| "`gh run watch` finished, so it succeeded." | Watch can exit without a conclusion. Confirm with `gh run view`.                                                             |
+| "The feed URL returns 200, so it works."    | A feed can 200 and still be invalid XML or link to dead items. Check the content type, `xmllint`, and every unique item URL. |
+| "I'll squash the stack into one merge."     | Stacked pull requests merge, not squash — squashing orphans the child.                                                       |
+| "`--delete-branch` will tidy it up."        | The queue rejects it. Delete the local branch after the merge lands.                                                         |
 
 ## Red Flags
 

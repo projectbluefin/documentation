@@ -390,10 +390,6 @@ const config: Config = {
               href: "https://issues.projectbluefin.io",
             },
             {
-              label: "Open Pull Requests",
-              href: "https://pullrequests.projectbluefin.io",
-            },
-            {
               label: "Contributor's Guide",
               href: "https://contribute.projectbluefin.io",
             },
