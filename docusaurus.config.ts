@@ -130,6 +130,10 @@ const config: Config = {
       {
         hashed: true,
         docsRouteBasePath: "/",
+        // Both blogs are searchable; blogDir also feeds the index hash, so a
+        // new weekly post changes it.
+        blogRouteBasePath: ["/blog", "/weekly"],
+        blogDir: ["blog", "weekly"],
         // One list for every locale: the plugin sets up lunr once per build
         // process and reuses it for each locale that follows. English stays
         // first; untranslated pages fall back to it.
@@ -158,7 +162,10 @@ const config: Config = {
                 "What merged across Project Bluefin each week, from the hive and from people.",
               blogSidebarCount: "ALL",
               blogSidebarTitle: "This Week in Bluefin",
-              authorsMapPath: "../blog/authors.yaml",
+              // Its own list: only the Project Bluefin account writes these
+              // posts, and sharing blog/authors.yaml would publish an empty
+              // /weekly/authors/ page for every main-blog author.
+              authorsMapPath: "authors.yaml",
               truncateMarker: /(?!.*)/,
               editUrl:
                 "https://github.com/projectbluefin/documentation/edit/main/",

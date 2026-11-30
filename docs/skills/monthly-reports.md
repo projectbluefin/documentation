@@ -258,7 +258,9 @@ merged across the organization in one week.
   (`/weekly/rss.xml`, `/weekly/atom.xml`) and a **Weekly** navbar link. It is
   kept off the main blog so automation does not crowd out human-written posts;
   the monthly reports stay on the main blog. Authors come from
-  `blog/authors.yaml`. Like the main blog it is English-only, so `weekly` is in
+  `weekly/authors.yaml`, which lists only the `bluefin` account (a shared list
+  would publish empty author pages). Weekly posts are in site search
+  (`blogRouteBasePath` and `blogDir` in the search plugin options). Like the main blog it is English-only, so `weekly` is in
   `englishOnlyRoutes()` (`scripts/lib/translated-locales.mjs`). Week 49 was
   first published at `/blog/weekly-report-49`; a client redirect keeps that
   link working.
