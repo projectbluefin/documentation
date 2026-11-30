@@ -35,9 +35,83 @@ Monday, November 23 12:00 AM EST to Sunday, November 29 11:59 PM EST.
 | … of which tests                                                                                  |            88 |
 | … of which docs                                                                                   |            47 |
 
-## Highlights
+## What the hive did
 
-Pull request titles as merged, grouped by area.
+The hive merged 634 pull requests this week, and wrote 34 of its own. These are the 34 it wrote, by repository.
+
+### chairlift
+
+- test(flatpak): cover installed apps that publish no version ([chairlift#860](https://github.com/projectbluefin/chairlift/pull/860))
+- fix(setup): stop the busy-update toast greeting the Welcome step ([chairlift#868](https://github.com/projectbluefin/chairlift/pull/868))
+- test(screenshots): make the release walkthrough screenshots clean and repeatable ([chairlift#869](https://github.com/projectbluefin/chairlift/pull/869))
+- fix(compass): report a Super+Space shortcut that could not be set ([chairlift#879](https://github.com/projectbluefin/chairlift/pull/879))
+- fix(updates): treat dismissed Restart Now password prompt as cancellation ([chairlift#898](https://github.com/projectbluefin/chairlift/pull/898))
+- fix(homebrew): ignore tap line comments and advisory-only trust warnings ([chairlift#899](https://github.com/projectbluefin/chairlift/pull/899))
+- docs: correct ADR-0001 helper subcommand count to sixteen ([chairlift#900](https://github.com/projectbluefin/chairlift/pull/900))
+- fix(updates): show available version on Developer Tools update rows ([chairlift#929](https://github.com/projectbluefin/chairlift/pull/929))
+- fix(updates): name the network in What's Changing failures only when it was the cause ([chairlift#930](https://github.com/projectbluefin/chairlift/pull/930))
+- docs: say USB printers are now passed through to printer apps ([chairlift#936](https://github.com/projectbluefin/chairlift/pull/936))
+
+### actions
+
+- 🐛 fix(issue-policy-preview): move the hashed PyYAML lock to 6.0.4 ([actions#781](https://github.com/projectbluefin/actions/pull/781))
+- test(sync-branches): run the divergence guard against real git history ([actions#789](https://github.com/projectbluefin/actions/pull/789))
+- fix(sync-branches): give the diverge step a token, and fix the force-reset docs ([actions#795](https://github.com/projectbluefin/actions/pull/795))
+- fix: verify chunkah vendor download against a reviewed checksum ([actions#797](https://github.com/projectbluefin/actions/pull/797))
+
+### dakota-iso
+
+- fix(graduation-check): update the open weekly reminder instead of opening a duplicate ([dakota-iso#398](https://github.com/projectbluefin/dakota-iso/pull/398))
+- docs(utah): remove duplicated Resync section from README ([dakota-iso#434](https://github.com/projectbluefin/dakota-iso/pull/434))
+- test(fisherman): exercise the partition-busy retry paths ([dakota-iso#445](https://github.com/projectbluefin/dakota-iso/pull/445))
+- docs(ci): show the current build machine version in the CI guide ([dakota-iso#480](https://github.com/projectbluefin/dakota-iso/pull/480))
+
+### common
+
+- feat(udev): let the logged-in user print to USB printers ([common#1696](https://github.com/projectbluefin/common/pull/1696))
+- test(bling): fail if ujust bluefin-cli prints its internal steps again ([common#1723](https://github.com/projectbluefin/common/pull/1723))
+- fix(ujust): export bazaar-preview source parameter ([common#1759](https://github.com/projectbluefin/common/pull/1759))
+
+### utah
+
+- test: check the stuck-image alarm opens, refreshes and closes its report correctly ([utah#1515](https://github.com/projectbluefin/utah/pull/1515))
+- refactor: split test_image_installer.py into four test modules ([utah#1626](https://github.com/projectbluefin/utah/pull/1626))
+- fix(readme): link verified screenshot to the record tree ([utah#1640](https://github.com/projectbluefin/utah/pull/1640))
+
+### utah-packages
+
+- test(sources): check that four source repacks refuse a tampered download ([utah-packages#1314](https://github.com/projectbluefin/utah-packages/pull/1314))
+- docs: correct Fedora primary-source rule descriptions ([utah-packages#1339](https://github.com/projectbluefin/utah-packages/pull/1339))
+- fix(bump): skip a package whose response is cut off instead of failing the run ([utah-packages#1347](https://github.com/projectbluefin/utah-packages/pull/1347))
+
+### ghostscript-printer-app
+
+- test(entrypoint): check the usage counter starts after the printer service and stops first ([ghostscript-printer-app#266](https://github.com/projectbluefin/ghostscript-printer-app/pull/266))
+- test: make image absence checks able to fail ([ghostscript-printer-app#304](https://github.com/projectbluefin/ghostscript-printer-app/pull/304))
+
+### documentation
+
+- test(leaderboards): cover the helpers that build past leaderboard seasons ([documentation#1763](https://github.com/projectbluefin/documentation/pull/1763))
+
+### fsdk-containers
+
+- fix(renovate): let Renovate refresh pip hashes ([fsdk-containers#582](https://github.com/projectbluefin/fsdk-containers/pull/582))
+
+### ps-printer-app
+
+- test(entrypoint): check the usage counter starts after setup and before the printer service ([ps-printer-app#233](https://github.com/projectbluefin/ps-printer-app/pull/233))
+
+### server
+
+- test(countme): pin the opt-out file that switches off the daily usage ping ([server#733](https://github.com/projectbluefin/server/pull/733))
+
+### testsuite
+
+- test(smoke): check Utah SELinux modules in the policy store directly ([testsuite#1449](https://github.com/projectbluefin/testsuite/pull/1449))
+
+## What people did
+
+290 pull requests from contributors and their AI agents merged this week. Highlights, by area:
 
 ### Utah
 
@@ -64,14 +138,12 @@ Pull request titles as merged, grouped by area.
 - feat(maintenance): show which system version will install or be restored ([chairlift#867](https://github.com/projectbluefin/chairlift/pull/867))
 - fix(updates): clear rows when password prompt is cancelled ([chairlift#908](https://github.com/projectbluefin/chairlift/pull/908))
 - fix: clear updates when a source is turned off ([chairlift#903](https://github.com/projectbluefin/chairlift/pull/903))
-- fix(updates): show available version on Developer Tools update rows ([chairlift#929](https://github.com/projectbluefin/chairlift/pull/929))
 - fix(printers): give slow driver downloads five minutes ([chairlift#904](https://github.com/projectbluefin/chairlift/pull/904))
 - fix(apps): show one activity entry for app collections ([chairlift#935](https://github.com/projectbluefin/chairlift/pull/935))
 - fix(apps): show each font only once ([chairlift#885](https://github.com/projectbluefin/chairlift/pull/885))
 
 ### Printing
 
-- feat(udev): let the logged-in user print to USB printers ([common#1696](https://github.com/projectbluefin/common/pull/1696))
 - fix(chairlift): install the printers settings file so ChairLift can save the USB printer choice ([homebrew-tap#91](https://github.com/projectbluefin/homebrew-tap/pull/91))
 - fix(ci): keep printer app builds working during GNOME outages ([hplip-printer-app#307](https://github.com/projectbluefin/hplip-printer-app/pull/307))
 - test: catch downloads before signature checks ([gutenprint-printer-app#300](https://github.com/projectbluefin/gutenprint-printer-app/pull/300))
@@ -90,9 +162,7 @@ Pull request titles as merged, grouped by area.
 
 ### Packages and builds
 
-- fix(bump): skip a package whose response is cut off instead of failing the run ([utah-packages#1347](https://github.com/projectbluefin/utah-packages/pull/1347))
 - fix(hermetic): a corrupt gzip-wrapped RPM is discarded and fetched again ([utah-packages#1325](https://github.com/projectbluefin/utah-packages/pull/1325))
-- test(sources): check that four source repacks refuse a tampered download ([utah-packages#1314](https://github.com/projectbluefin/utah-packages/pull/1314))
 - fix: keep second-user setup when Homebrew fails ([common#1748](https://github.com/projectbluefin/common/pull/1748))
 - fix(homebrew): make rebuilds of the system image identical again ([server#725](https://github.com/projectbluefin/server/pull/725))
 - fix(os-release): advertise the freedesktop-sdk base via ID_LIKE ([server#686](https://github.com/projectbluefin/server/pull/686))
@@ -103,7 +173,6 @@ Pull request titles as merged, grouped by area.
 - feat: add first contributions to leaderboard timelines ([documentation#1758](https://github.com/projectbluefin/documentation/pull/1758))
 - fix(build): stop random website publish failures caused by look-alike file codes ([documentation#1761](https://github.com/projectbluefin/documentation/pull/1761))
 - feat(issue-policy): let a maintainer close a reported bug after 14 days with no reply ([actions#783](https://github.com/projectbluefin/actions/pull/783))
-- fix: verify chunkah vendor download against a reviewed checksum ([actions#797](https://github.com/projectbluefin/actions/pull/797))
 - feat(syncthing-toggle): associate paired peer devices with Sync folder (~/Sync) ([bluefin-bling#182](https://github.com/projectbluefin/bluefin-bling/pull/182))
 
 ## By repository
