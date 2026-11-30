@@ -6,7 +6,7 @@
  * light aqua is below 3:1 against white, so every slice also has a text legend
  * with its count.
  */
-.row {
+.wrap {
   --weekly-hive: #2a78d6;
   --weekly-people: #eb6834;
   --weekly-automation: #1baf7a;
@@ -19,13 +19,24 @@
   --weekly-text: var(--ifm-font-color-base);
   --weekly-muted: var(--ifm-color-emphasis-700);
 
+  margin: 1.5rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  margin: 1.5rem 0;
 }
 
-:global([data-theme="dark"]) .row {
+.note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--weekly-muted);
+}
+
+:global([data-theme="dark"]) .wrap {
   --weekly-hive: #3987e5;
   --weekly-people: #d95926;
   --weekly-automation: #199e70;
@@ -164,6 +175,7 @@
 
 .legendLabel {
   min-width: 0;
+  white-space: nowrap;
 }
 
 .legendValue {

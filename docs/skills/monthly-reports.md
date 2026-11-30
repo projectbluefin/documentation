@@ -235,9 +235,11 @@ merged across the organization in one week.
   glance, what merged by kind, by repository, totals by repository,
   contributors, and where the numbers come from.
 - **Donuts:** `src/components/reports/WeeklyDonuts.tsx`, plain SSR-safe SVG
-  (no chart library). *Who merged it* (the hive / a person / other
-  automation) and *Who wrote it* (the hive / people / dependency updates and
-  other automation), the same group in the same color in both. The colors
+  (no chart library). *Who merged it* and *Who wrote it*, each split into
+  the same three short groups, **The hive**, **People** and **Automation**,
+  in the same colors, with one note under the charts defining People and
+  Automation. The center of each donut shows the hive's share; the card
+  subheading carries the total. Legend labels never wrap. The colors
   are categorical slots 1-3 of the dataviz reference palette with separate
   light and dark steps, validated all-pairs on the light (#ffffff) and dark
   (#242526) card surfaces; each slice also has a text legend with its count.

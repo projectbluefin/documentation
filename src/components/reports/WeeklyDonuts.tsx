@@ -64,11 +64,12 @@ function Donut({
   data,
 }: {
   title: string;
-  subtitle: string;
+  subtitle: (total: string) => string;
   centerLabel: string;
   data: Slice[];
 }): React.JSX.Element {
   const total = data.reduce((sum, slice) => sum + slice.value, 0);
+  const hiveValue = data.find((slice) => slice.key === "hive")?.value ?? 0;
   const shown = data.filter((slice) => slice.value > 0);
   let offset = 0;
 
@@ -76,7 +77,9 @@ function Donut({
     <figure className={styles.card}>
       <figcaption className={styles.caption}>
         <span className={styles.title}>{title}</span>
-        <span className={styles.subtitle}>{subtitle}</span>
+        <span className={styles.subtitle}>
+          {subtitle(total.toLocaleString("en-US"))}
+        </span>
       </figcaption>
       <div className={styles.chart}>
         <svg
@@ -127,7 +130,7 @@ function Donut({
             y={CENTER + 2}
             textAnchor="middle"
           >
-            {total.toLocaleString("en-US")}
+            {percent(hiveValue, total)}%
           </text>
           <text
             className={styles.centerLabel}
@@ -160,32 +163,38 @@ function Donut({
   );
 }
 
+/** The same three short names in both charts; the note below defines them. */
+const LABELS: Record<SliceKey, string> = {
+  hive: "The hive",
+  people: "People",
+  automation: "Automation",
+};
+
 export default function WeeklyDonuts({
   merged,
   wrote,
 }: WeeklyDonutsProps): React.JSX.Element {
   return (
-    <div className={styles.row}>
-      <Donut
-        title="Who merged it"
-        subtitle="Pull requests merged this week"
-        centerLabel="merged"
-        data={slices(merged, {
-          hive: "The hive",
-          people: "A person",
-          automation: "Other automation",
-        })}
-      />
-      <Donut
-        title="Who wrote it"
-        subtitle="The same pull requests, by author"
-        centerLabel="merged"
-        data={slices(wrote, {
-          hive: "The hive",
-          people: "People and their AI agents",
-          automation: "Dependency updates and other automation",
-        })}
-      />
+    <div className={styles.wrap}>
+      <div className={styles.row}>
+        <Donut
+          title="Who merged it"
+          subtitle={(total) => `${total} pull requests merged this week`}
+          centerLabel="by the hive"
+          data={slices(merged, LABELS)}
+        />
+        <Donut
+          title="Who wrote it"
+          subtitle={(total) => `The same ${total} pull requests, by author`}
+          centerLabel="by the hive"
+          data={slices(wrote, LABELS)}
+        />
+      </div>
+      <p className={styles.note}>
+        <strong>People</strong> includes work done with their AI agents.{" "}
+        <strong>Automation</strong> is dependency updates and other bots, such
+        as Renovate.
+      </p>
     </div>
   );
 }
