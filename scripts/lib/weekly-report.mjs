@@ -1,8 +1,9 @@
 /**
  * Weekly report: pure helpers.
  *
- * The weekly report is a short blog post covering one Monday-to-Sunday week
- * (America/New_York) of merged pull requests across the organization. Each
+ * The weekly report is a short blog post covering one week of merged pull
+ * requests across the organization. Weeks match the leaderboards: Sunday
+ * 00:00 UTC to the next Sunday 00:00 UTC, published on that next Sunday. Each
  * repository with something to list gets a section: its GitHub description,
  * its counts, then the pull requests the hive wrote and the features and fixes
  * people merged.
@@ -14,11 +15,13 @@
  * comment for a maintainer to write (AGENTS.md, "Never write in a maintainer's
  * voice"); every other line is a count, a chart of those counts, a pull
  * request title as merged, a repository description as set on GitHub, or a
- * fixed line pointing readers at Hive.
+ * fixed line pointing readers at Hive. The subtitle names the leaderboard
+ * season and season week, computed the same way the leaderboards do.
  */
 
 export const DEFAULT_ORG = "projectbluefin";
-export const DEFAULT_TIME_ZONE = "America/New_York";
+/** Shown with the UTC week so readers in the Eastern US can place it. */
+export const DISPLAY_TIME_ZONE = "America/New_York";
 /** GitHub login (without the "[bot]" suffix) the hive merges and authors as. */
 export const DEFAULT_HIVE_LOGIN = "hivecommons-hive";
 /** Highlights listed per repository before "and N more". */
@@ -68,113 +71,85 @@ export function addDays(dateStr, days) {
     .slice(0, 10);
 }
 
-/**
- * ISO 8601 week number and week-year of a "YYYY-MM-DD" date.
- * The report is numbered by the week it publishes in (the Monday after the
- * reported week), so the week of November 23-29, 2026 is "Week 49".
- */
-export function isoWeek(dateStr) {
+function utcDay(dateStr) {
   const { year, month, day } = parseDate(dateStr);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  const weekday = (date.getUTCDay() + 6) % 7; // Monday = 0
-  date.setUTCDate(date.getUTCDate() - weekday + 3); // Thursday of this week
-  const weekYear = date.getUTCFullYear();
-  const firstThursday = new Date(Date.UTC(weekYear, 0, 4));
-  firstThursday.setUTCDate(firstThursday.getUTCDate() - ((firstThursday.getUTCDay() + 6) % 7) + 3);
-  return { year: weekYear, week: 1 + Math.round((date - firstThursday) / (7 * DAY_MS)) };
-}
-
-/** The local calendar date ("YYYY-MM-DD") of an instant in a time zone. */
-export function localDate(instant, timeZone = DEFAULT_TIME_ZONE) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
-}
-
-/** Offset of a time zone from UTC at an instant, in milliseconds. */
-function zoneOffsetMs(instant, timeZone) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    })
-      .formatToParts(instant)
-      .map((p) => [p.type, p.value]),
-  );
-  const asUtc = Date.UTC(
-    Number(parts.year),
-    Number(parts.month) - 1,
-    Number(parts.day),
-    Number(parts.hour),
-    Number(parts.minute),
-    Number(parts.second),
-  );
-  return asUtc - Math.floor(instant.getTime() / 1000) * 1000;
-}
-
-/** The UTC instant of local midnight at the start of a date in a time zone. */
-export function zonedMidnight(dateStr, timeZone = DEFAULT_TIME_ZONE) {
-  const { year, month, day } = parseDate(dateStr);
-  const guess = Date.UTC(year, month - 1, day);
-  // Two passes settle the offset even when the guess lands across a DST change.
-  let instant = guess - zoneOffsetMs(new Date(guess), timeZone);
-  instant = guess - zoneOffsetMs(new Date(instant), timeZone);
-  return new Date(instant);
+  return new Date(Date.UTC(year, month - 1, day));
 }
 
 /**
- * The reporting window for the week that starts on `monday`.
- *
- * `start` is inclusive and `end` exclusive; both are UTC instants of local
- * midnight, so a week spanning a DST change is 167 or 169 hours long.
+ * Week of the year for a Sunday-start week, the US convention: week 1 is the
+ * Sunday-to-Saturday week that contains January 1. The year is the year of
+ * that week's Saturday, so the week of Sunday, December 27, 2026 is week 1 of
+ * 2027. The report is numbered by the week it publishes in, which is the week
+ * the leaderboards are showing on publish day: the report for November
+ * 22-28, 2026 publishes on November 29, in Week 49.
  */
-export function weekWindow(monday, timeZone = DEFAULT_TIME_ZONE) {
-  const { year, month, day } = parseDate(monday);
-  if (new Date(Date.UTC(year, month - 1, day)).getUTCDay() !== 1) {
-    throw new Error(`${monday} is not a Monday`);
-  }
-  const sunday = addDays(monday, 6);
-  const nextMonday = addDays(monday, 7);
+export function weekOfYear(sundayStr) {
+  const sunday = utcDay(sundayStr);
+  if (sunday.getUTCDay() !== 0) throw new Error(`${sundayStr} is not a Sunday`);
+  const year = new Date(sunday.getTime() + 6 * DAY_MS).getUTCFullYear();
+  const jan1 = new Date(Date.UTC(year, 0, 1));
+  const firstSunday = jan1.getTime() - jan1.getUTCDay() * DAY_MS;
+  return { year, week: Math.floor((sunday.getTime() - firstSunday) / (7 * DAY_MS)) + 1 };
+}
+
+/**
+ * The reporting window for the week that starts on `sunday`, as the
+ * leaderboards count weeks: Sunday 00:00 UTC (inclusive) to the next Sunday
+ * 00:00 UTC (exclusive). The post publishes on that next Sunday.
+ */
+export function weekWindow(sunday) {
+  const start = utcDay(sunday);
+  if (start.getUTCDay() !== 0) throw new Error(`${sunday} is not a Sunday`);
+  const publishDate = addDays(sunday, 7);
   return {
-    monday,
     sunday,
-    publishDate: nextMonday,
-    timeZone,
-    start: zonedMidnight(monday, timeZone),
-    end: zonedMidnight(nextMonday, timeZone),
+    saturday: addDays(sunday, 6),
+    publishDate,
+    start,
+    end: utcDay(publishDate),
   };
 }
 
-/** The Monday of the last full week before `now` in a time zone. */
-export function previousWeekMonday(now = new Date(), timeZone = DEFAULT_TIME_ZONE) {
-  const today = localDate(now, timeZone);
-  const { year, month, day } = parseDate(today);
-  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  const daysSinceMonday = (weekday + 6) % 7;
-  return addDays(today, -daysSinceMonday - 7);
+/** The Sunday that starts the last full week (UTC) before `now`. */
+export function previousWeekSunday(now = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  return addDays(today, -utcDay(today).getUTCDay() - 7);
 }
 
-/** One search window per local day, so no single search nears GitHub's 1,000-result cap. */
+/** One search window per UTC day, so no single search nears GitHub's 1,000-result cap. */
 export function dailyWindows(window) {
   const days = [];
   for (let i = 0; i < 7; i += 1) {
-    const date = addDays(window.monday, i);
-    days.push({
-      date,
-      start: zonedMidnight(date, window.timeZone),
-      end: zonedMidnight(addDays(date, 1), window.timeZone),
-    });
+    const date = addDays(window.sunday, i);
+    days.push({ date, start: utcDay(date), end: utcDay(addDays(date, 1)) });
   }
   return days;
+}
+
+/**
+ * The leaderboard season a report belongs to: the latest GNOME release at or
+ * before the moment the report publishes, and the season week the
+ * leaderboards show at that moment (weeks count from the release, starting at
+ * Week 1). `releases` are parseGnomeReleases() entries ({ version, timestamp }).
+ */
+export function seasonAt(releases, instant) {
+  const at = instant.getTime();
+  const current = [...(releases ?? [])]
+    .filter((r) => Number.isFinite(r.timestamp) && r.timestamp <= at)
+    .sort((a, b) => b.timestamp - a.timestamp)[0];
+  if (!current) return null;
+  return {
+    version: current.version,
+    week: Math.floor((at - current.timestamp) / (7 * DAY_MS)) + 1,
+  };
+}
+
+/** "✦ Season of A Coruña · Week 11", matching the leaderboards' wording. */
+export function seasonLine(season) {
+  if (!season) return null;
+  const name = season.name ? `Season of ${season.name}` : `Season of GNOME ${season.version}`;
+  return `✦ ${name} · Week ${season.week}`;
 }
 
 /** GitHub search qualifier for merged pull requests in [start, end). */
@@ -381,12 +356,22 @@ export function formatWeekRange(monday, sunday) {
   return `${MONTHS[a.month - 1]} ${a.day}–${b.day}, ${b.year}`;
 }
 
-function zoneLabel(instant, timeZone) {
-  return (
-    new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" })
+/** "7:00 PM EST on Saturday, November 21": where a UTC instant falls in Eastern time. */
+export function easternTime(instant) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: DISPLAY_TIME_ZONE,
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+    })
       .formatToParts(instant)
-      .find((p) => p.type === "timeZoneName")?.value ?? timeZone
+      .map((p) => [p.type, p.value]),
   );
+  return `${parts.hour}:${parts.minute} ${parts.dayPeriod} ${parts.timeZoneName} on ${parts.weekday}, ${parts.month} ${parts.day}`;
 }
 
 function percent(part, whole) {
@@ -492,10 +477,13 @@ export function donutProps(summary) {
 }
 
 /** The blog post for one week. */
-export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
-  const { year: weekYear, week } = isoWeek(window.publishDate);
-  const startZone = zoneLabel(window.start, window.timeZone);
-  const endZone = zoneLabel(new Date(window.end.getTime() - 1000), window.timeZone);
+export function renderWeeklyReport(
+  summary,
+  window,
+  { org = DEFAULT_ORG, hiveLogin = DEFAULT_HIVE_LOGIN, season = null, seasonError = null } = {},
+) {
+  const { year: weekYear, week } = weekOfYear(window.publishDate);
+  const subtitle = seasonLine(season);
   const automatic = summary.mergedByHive + summary.mergedByOtherBots;
   const k = summary.kinds;
 
@@ -555,16 +543,20 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
     "---",
     `title: "This Week in Bluefin: Week ${week}"`,
     // Explicit date overrides Docusaurus's filename date parser, which takes the
-    // last date in <publish Monday>-weekly-report-<Sunday>.mdx.
+    // last date in <publish Sunday>-weekly-report-<Saturday>.mdx.
     `date: ${window.publishDate}`,
-    // The ISO week-year keeps week numbers unique across years.
+    // The year keeps week numbers unique across years.
     `slug: weekly-report-${weekYear}-${week}`,
     "authors: [bluefin]",
     "tags: [weekly-report, project-activity]",
-    `description: "What merged across Project Bluefin from Monday, ${formatDay(window.monday)} to Sunday, ${formatDay(window.sunday, { withYear: true })}."`,
+    `description: "What merged across Project Bluefin from Sunday, ${formatDay(window.sunday)} to Saturday, ${formatDay(window.saturday, { withYear: true })}."`,
     "---",
     "",
     'import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";',
+    "",
+    subtitle
+      ? `<p className="blog-post-subtitle">${escapeMdx(subtitle)}</p>`
+      : `{/* Season subtitle unavailable: ${String(seasonError ?? "no GNOME release found").replace(/\*\//g, "* /")}. Add it by hand from the leaderboards. */}`,
     "",
     "{/* Maintainer intro goes here: a few sentences in your own words. Agents do not write this part (AGENTS.md, \"Never write in a maintainer's voice\"). */}",
     "",
@@ -576,7 +568,7 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
     "",
     "## The week at a glance",
     "",
-    `Monday, ${formatDay(window.monday)} 12:00 AM ${startZone} to Sunday, ${formatDay(window.sunday)} 11:59 PM ${endZone}.`,
+    `Sunday, ${formatDay(window.sunday)} to Saturday, ${formatDay(window.saturday, { withYear: true })}, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at ${easternTime(window.start)}.`,
     "",
     glance,
     "",
@@ -613,5 +605,5 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
 
 /** Blog file name for a week's post. */
 export function weeklyReportFileName(window) {
-  return `${window.publishDate}-weekly-report-${window.sunday}.mdx`;
+  return `${window.publishDate}-weekly-report-${window.saturday}.mdx`;
 }

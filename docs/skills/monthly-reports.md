@@ -222,12 +222,27 @@ merged across the organization in one week.
   `scripts/lib/weekly-report.mjs` (tested by `scripts/weekly-report.test.js`).
   It uses only Node built-ins, so it runs without `npm ci`.
 - **Run it:** `npm run generate-weekly-report` for the last full week, or
-  `node scripts/generate-weekly-report.mjs 2026-11-23` for the week starting
-  that Monday. `--stdout` prints the post instead of writing it. Needs
-  `GITHUB_TOKEN` or `GH_TOKEN`.
-- **Week:** Monday 12:00 AM to Sunday 11:59 PM, America/New_York. Searches run
-  one day at a time so none nears GitHub's 1,000-result search cap; a day over
+  `node scripts/generate-weekly-report.mjs 2026-11-22` for the week starting
+  that Sunday. `--stdout` prints the post instead of writing it. Needs
+  `GITHUB_TOKEN` or `GH_TOKEN`, and reaches `release.gnome.org` for the season.
+- **Week:** the leaderboards' week, Sunday 00:00 UTC to the next Sunday
+  00:00 UTC (the post also gives the Eastern start time). Searches run one
+  UTC day at a time so none nears GitHub's 1,000-result search cap; a day over
   the cap fails the run instead of undercounting.
+- **Numbering:** the title is "This Week in Bluefin: Week N", where N is the
+  week of the year the report publishes in, counting Sunday-start weeks with
+  week 1 holding January 1 (`weekOfYear()`; the week ending Saturday,
+  November 28, 2026 publishes as Week 49, and the week holding January 1,
+  2027 is Week 1 of 2027).
+- **Season subtitle:** `<p className="blog-post-subtitle">✦ Season of A Coruña
+  · Week 11</p>`, computed like the leaderboards: the season is the latest
+  GNOME release at or before the publish moment (Sunday 00:00 UTC), named by
+  its release nickname, and season weeks count from the release day starting
+  at Week 1 (`seasonAt()`, `seasonLine()`). The generator reads the release
+  feed with `parseGnomeReleases()` and `parseGnomeNickname()` from
+  `scripts/lib/gnome-season.js`, the same parsing the leaderboards use. If
+  the feed is unreachable the draft gets an MDX comment saying so instead of
+  a subtitle; a missing nickname falls back to "Season of GNOME N".
 - **Source:** GitHub search for merged pull requests in public
   `projectbluefin` repositories, with each pull request's author and merger.
   Unlike the monthly report, it is not limited to the report portfolio.
@@ -263,11 +278,11 @@ merged across the organization in one week.
   updates (a bot author and a `chore(deps)` / `fix(deps)` / `build(deps)`
   title); routine automated refreshes (any other bot author); and people
   (everyone else, including work their AI agents did).
-- **Output:** `weekly/<publish Monday>-weekly-report-<Sunday>.mdx`, with
-  explicit `date: <publish Monday>` front matter (the file name carries two
-  dates, and Docusaurus otherwise takes the last one, Sunday),
-  `slug: weekly-report-<ISO year>-<ISO week>` (so week numbers do not collide
-  across years), author `[bluefin]`, and tags
+- **Output:** `weekly/<publish Sunday>-weekly-report-<Saturday>.mdx`, with
+  explicit `date: <publish Sunday>` front matter (the file name carries two
+  dates, and Docusaurus otherwise takes the last one, Saturday),
+  `slug: weekly-report-<year>-<week>` (so week numbers do not collide across
+  years), author `[bluefin]`, and tags
   `[weekly-report, project-activity]`. Written with an exclusive write; an
   existing post is never overwritten.
 - **Where it publishes:** a second blog at `/weekly` ("This Week in Bluefin"),
@@ -283,8 +298,8 @@ merged across the organization in one week.
   first published at `/blog/weekly-report-49` (and briefly at
   `/weekly/weekly-report-49`); client redirects keep both links pointing to
   `/weekly/weekly-report-2026-49`.
-- **Workflow:** `.github/workflows/weekly-reports.yml` runs Mondays at
-  10:00 UTC and opens the post as a **draft** PR through the mergeraptor app.
+- **Workflow:** `.github/workflows/weekly-reports.yml` runs Sundays at
+  10:00 UTC, after the leaderboard week closes, and opens the post as a **draft** PR through the mergeraptor app.
   The intro is an MDX comment for a maintainer to replace before marking the
   PR ready. The generator writes no prose: every line is a count, a chart of
   those counts, a pull request title as merged, a repository description as

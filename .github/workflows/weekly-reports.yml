@@ -2,12 +2,13 @@ name: Generate Weekly Report
 
 on:
   schedule:
-    # Mondays at 10:00 UTC (5 AM EST / 6 AM EDT), after the Eastern week closes.
-    - cron: "0 10 * * 1"
+    # Sundays at 10:00 UTC (5 AM EST / 6 AM EDT). The week, like the
+    # leaderboards', closes at Sunday 00:00 UTC.
+    - cron: "0 10 * * 0"
   workflow_dispatch:
     inputs:
-      monday:
-        description: "Monday that starts the week to report (YYYY-MM-DD). Empty = last full week."
+      sunday:
+        description: "Sunday that starts the week to report (YYYY-MM-DD, weeks run Sunday-Saturday UTC). Empty = last full week."
         required: false
         type: string
 
@@ -43,10 +44,10 @@ jobs:
       - name: Generate weekly report
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MONDAY: ${{ inputs.monday }}
+          SUNDAY: ${{ inputs.sunday }}
         run: |
-          if [ -n "$MONDAY" ]; then
-            node scripts/generate-weekly-report.mjs "$MONDAY"
+          if [ -n "$SUNDAY" ]; then
+            node scripts/generate-weekly-report.mjs "$SUNDAY"
           else
             node scripts/generate-weekly-report.mjs
           fi
@@ -64,15 +65,15 @@ jobs:
             exit 1
           fi
           FILE="${REPORT_FILES[0]}"
-          # weekly/<publish date>-weekly-report-<sunday>.mdx
-          SUNDAY="$(basename "$FILE" .mdx | sed 's/.*-weekly-report-//')"
-          BRANCH="weekly-report/$SUNDAY"
+          # weekly/<publish Sunday>-weekly-report-<Saturday>.mdx
+          SATURDAY="$(basename "$FILE" .mdx | sed 's/.*-weekly-report-//')"
+          BRANCH="weekly-report/$SATURDAY"
           TITLE="$(sed -n 's/^title: "\(.*\)"$/\1/p' "$FILE" | head -1)"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add "$FILE"
-          git commit -m "docs(reports): add the weekly report for the week ending $SUNDAY"
+          git commit -m "docs(reports): add the weekly report for the week ending $SATURDAY"
           {
             echo "branch=$BRANCH"
             echo "file=$FILE"

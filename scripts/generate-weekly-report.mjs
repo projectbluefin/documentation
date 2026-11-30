@@ -4,17 +4,18 @@
  *
  * Usage:
  *   node scripts/generate-weekly-report.mjs              # the last full week
- *   node scripts/generate-weekly-report.mjs 2026-11-23   # the week starting that Monday
+ *   node scripts/generate-weekly-report.mjs 2026-11-22   # the week starting that Sunday
  *   node scripts/generate-weekly-report.mjs --stdout     # print instead of writing
  *
- * Weeks run Monday 12:00 AM to Sunday 11:59 PM, America/New_York. The post is
- * written to weekly/<next Monday>-weekly-report-<Sunday>.mdx (the /weekly
- * blog, separate from the main blog) with an exclusive
+ * Weeks match the leaderboards: Sunday 00:00 UTC to the next Sunday 00:00 UTC.
+ * The post is written to weekly/<publish Sunday>-weekly-report-<Saturday>.mdx
+ * (the /weekly blog, separate from the main blog) with an exclusive
  * write, so rerunning a week whose post already exists fails instead of
  * overwriting it. Needs GITHUB_TOKEN or GH_TOKEN for the GraphQL search API.
  */
 
 import { writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,14 +25,20 @@ import {
   dailyWindows,
   mergedSearchQuery,
   normalizePullRequest,
-  previousWeekMonday,
+  previousWeekSunday,
   renderWeeklyReport,
+  seasonAt,
   summarizeWeek,
   weekWindow,
   weeklyReportFileName,
 } from "./lib/weekly-report.mjs";
 
+const require = createRequire(import.meta.url);
+// The leaderboards' own GNOME release parsing, so seasons match them exactly.
+const { parseGnomeReleases, parseGnomeNickname } = require("./lib/gnome-season.js");
+
 const GRAPHQL_URL = "https://api.github.com/graphql";
+const GNOME_FEED_URL = "https://release.gnome.org/atom.xml";
 const SEARCH_CAP = 1000;
 
 const SEARCH_QUERY = `
@@ -100,12 +107,45 @@ export async function fetchWeek(window, { org = DEFAULT_ORG, token = githubToken
   return prs;
 }
 
+async function fetchText(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
+  return response.text();
+}
+
+/**
+ * The leaderboard season at the moment the report publishes, with its GNOME
+ * nickname. Returns { season, seasonError }: a failure leaves a note in the
+ * draft instead of stopping the report.
+ */
+export async function fetchSeason(window) {
+  try {
+    const releases = parseGnomeReleases(await fetchText(GNOME_FEED_URL), window.end.getTime());
+    const season = seasonAt(releases, window.end);
+    if (!season) return { season: null, seasonError: "no GNOME release before this week" };
+    let name = null;
+    try {
+      name = parseGnomeNickname(
+        season.version,
+        await fetchText(`https://release.gnome.org/${season.version}/`),
+      );
+    } catch (error) {
+      console.warn(`GNOME ${season.version} nickname unavailable: ${error.message}`);
+    }
+    return { season: { ...season, name }, seasonError: null };
+  } catch (error) {
+    console.warn(`Season unavailable: ${error.message}`);
+    return { season: null, seasonError: error.message };
+  }
+}
+
 async function main(argv) {
   const toStdout = argv.includes("--stdout");
-  const monday = argv.find((arg) => !arg.startsWith("--")) ?? previousWeekMonday();
-  const window = weekWindow(monday);
+  const sunday = argv.find((arg) => !arg.startsWith("--")) ?? previousWeekSunday();
+  const window = weekWindow(sunday);
   const prs = await fetchWeek(window);
-  const post = renderWeeklyReport(summarizeWeek(prs), window);
+  const { season, seasonError } = await fetchSeason(window);
+  const post = renderWeeklyReport(summarizeWeek(prs), window, { season, seasonError });
   if (toStdout) {
     process.stdout.write(post);
     return;
