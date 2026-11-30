@@ -2,16 +2,18 @@
  * Weekly report: pure helpers.
  *
  * The weekly report is a short blog post covering one Monday-to-Sunday week
- * (America/New_York) of merged pull requests across the organization. It
- * splits the week into what the hive did (pull requests it merged and wrote)
- * and what people did (pull requests from contributors and their AI agents).
+ * (America/New_York) of merged pull requests across the organization. Each
+ * repository with something to list gets a section: its GitHub description,
+ * its counts, then the pull requests the hive wrote and the features and fixes
+ * people merged.
  *
  * Everything here is deterministic and network-free so it can be unit tested;
  * scripts/generate-weekly-report.mjs does the fetching and file writing.
  *
  * The post never contains agent-written prose. The intro is left as an MDX
  * comment for a maintainer to write (AGENTS.md, "Never write in a maintainer's
- * voice"); every other line is a count or a pull request title as merged.
+ * voice"); every other line is a count, a pull request title as merged, or a
+ * repository description as set on GitHub.
  */
 
 export const DEFAULT_ORG = "projectbluefin";
@@ -549,7 +551,7 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
     "",
     "## By repository",
     "",
-    `For each repository: the pull requests the hive wrote, then new features and fixes from people. Under each name is the repository's description on GitHub. Repositories with only dependency updates or routine refreshes are in the totals below.`,
+    `For each repository: the pull requests the hive wrote, then new features and fixes from people. Under each name is the repository's description on GitHub. Repositories with neither are in the totals below.`,
     "",
     ...(summary.repoSections.length
       ? renderRepoSections(summary.repoSections, window, hiveLogin)

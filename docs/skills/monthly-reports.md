@@ -267,8 +267,8 @@ merged across the organization in one week.
 - **Workflow:** `.github/workflows/weekly-reports.yml` runs Mondays at
   10:00 UTC and opens the post as a **draft** PR through the mergeraptor app.
   The intro is an MDX comment for a maintainer to replace before marking the
-  PR ready. The generator writes no prose: every line is a count or a pull
-  request title as merged.
+  PR ready. The generator writes no prose: every line is a count, a pull
+  request title as merged, or a repository description as set on GitHub.
 
 ## Common Rationalizations
 
