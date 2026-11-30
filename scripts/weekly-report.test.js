@@ -298,7 +298,8 @@ test("renderWeeklyReport writes front matter, sections and an empty intro", () =
   ];
   const post = renderWeeklyReport(summarizeWeek(prs), week);
   assert.match(post, /^---\ntitle: "This Week in Bluefin: Week 49"\n/);
-  assert.match(post, /\nslug: weekly-report-49\n/);
+  assert.match(post, /\ndate: 2026-11-30\n/);
+  assert.match(post, /\nslug: weekly-report-2026-49\n/);
   assert.match(post, /\ntags: \[weekly-report, project-activity\]\n/);
   assert.match(post, /\n\{\/\* Maintainer intro goes here/);
   assert.match(post, /Monday, November 23 12:00 AM EST to Sunday, November 29 11:59 PM EST\./);
@@ -355,6 +356,18 @@ test("renderWeeklyReport puts the donuts and the Hive link above the tables", ()
 test("renderWeeklyReport says so when a section is empty", () => {
   const post = renderWeeklyReport(summarizeWeek([]), weekWindow("2026-11-23"));
   assert.match(post, /\nNothing to list this week\.\n/);
+});
+
+test("renderWeeklyReport uses the publish Monday as date and the ISO week-year in the slug", () => {
+  // Monday 2025-12-29 is in ISO week 1 of 2026: date stays calendar publish Monday, slug uses ISO year 2026.
+  const yearBoundary = renderWeeklyReport(summarizeWeek([]), weekWindow("2025-12-22"));
+  assert.match(yearBoundary, /\ndate: 2025-12-29\n/);
+  assert.match(yearBoundary, /\nslug: weekly-report-2026-1\n/);
+
+  // Week 49 of 2027 does not collide with Week 49 of 2026.
+  const nextYear = renderWeeklyReport(summarizeWeek([]), weekWindow("2027-11-29"));
+  assert.match(nextYear, /\ndate: 2027-12-06\n/);
+  assert.match(nextYear, /\nslug: weekly-report-2027-49\n/);
 });
 
 test("weeklyReportFileName dates the post on the Monday it publishes", () => {

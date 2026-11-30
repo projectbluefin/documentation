@@ -261,9 +261,13 @@ merged across the organization in one week.
   updates (a bot author and a `chore(deps)` / `fix(deps)` / `build(deps)`
   title); routine automated refreshes (any other bot author); and people
   (everyone else, including work their AI agents did).
-- **Output:** `weekly/<publish Monday>-weekly-report-<Sunday>.mdx`, author
-  `[bluefin]`, tags `[weekly-report, project-activity]`. Written with an
-  exclusive write; an existing post is never overwritten.
+- **Output:** `weekly/<publish Monday>-weekly-report-<Sunday>.mdx`, with
+  explicit `date: <publish Monday>` front matter (the file name carries two
+  dates, and Docusaurus otherwise takes the last one, Sunday),
+  `slug: weekly-report-<ISO year>-<ISO week>` (so week numbers do not collide
+  across years), author `[bluefin]`, and tags
+  `[weekly-report, project-activity]`. Written with an exclusive write; an
+  existing post is never overwritten.
 - **Where it publishes:** a second blog at `/weekly` ("This Week in Bluefin"),
   set up as its own `@docusaurus/plugin-content-blog` instance (`id: "weekly"`)
   in `docusaurus.config.ts`, with its own RSS/Atom feeds
@@ -274,8 +278,9 @@ merged across the organization in one week.
   would publish empty author pages). Weekly posts are in site search
   (`blogRouteBasePath` and `blogDir` in the search plugin options). Like the main blog it is English-only, so `weekly` is in
   `englishOnlyRoutes()` (`scripts/lib/translated-locales.mjs`). Week 49 was
-  first published at `/blog/weekly-report-49`; a client redirect keeps that
-  link working.
+  first published at `/blog/weekly-report-49` (and briefly at
+  `/weekly/weekly-report-49`); client redirects keep both links pointing to
+  `/weekly/weekly-report-2026-49`.
 - **Workflow:** `.github/workflows/weekly-reports.yml` runs Mondays at
   10:00 UTC and opens the post as a **draft** PR through the mergeraptor app.
   The intro is an MDX comment for a maintainer to replace before marking the
