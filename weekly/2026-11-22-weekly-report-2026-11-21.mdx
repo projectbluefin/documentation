@@ -1,0 +1,415 @@
+---
+title: "This Week in Bluefin: Week 48"
+date: 2026-11-22
+slug: weekly-report-2026-48
+authors: [bluefin]
+tags: [weekly-report, project-activity]
+description: "What merged across Project Bluefin from Sunday, November 15 to Saturday, November 21, 2026."
+---
+
+import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
+
+<p className="blog-post-subtitle">✦ Season of A Coruña · Week 10</p>
+
+{/* Maintainer intro goes here: a few sentences in your own words. Agents do not write this part (AGENTS.md, "Never write in a maintainer's voice"). */}
+
+<!-- truncate -->
+
+<WeeklyDonuts merged={{ hive: 320, people: 345, automation: 127 }} wrote={{ hive: 16, people: 356, automation: 420 }} />
+
+"The hive" is [Hive](https://hive.hivecommons.dev) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](https://hive.hivecommons.dev).
+
+## The week at a glance
+
+Sunday, November 15 to Saturday, November 21, 2026, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at 7:00 PM EST on Saturday, November 14.
+
+|                                                               |     Count |
+| ------------------------------------------------------------- | --------: |
+| Pull requests merged                                          |       792 |
+| Merged with no person clicking merge                          | 447 (56%) |
+| … merged by the hive                                          |       320 |
+| … merged by other automation (Renovate automerge and similar) |       127 |
+| Merged by a person                                            |       345 |
+| Repositories with merges                                      |        26 |
+| People who wrote merged pull requests                         |        17 |
+
+## What merged
+
+| Kind                                        | Pull requests |
+| ------------------------------------------- | ------------: |
+| Dependency and pin updates                  |           381 |
+| Routine automated refreshes                 |            39 |
+| Written by the hive                         |            16 |
+| Written by contributors and their AI agents |           356 |
+| … of which tests                            |            10 |
+| … of which docs                             |            17 |
+
+## By repository
+
+For each repository: the pull requests the hive wrote, then new features and fixes from people. Under each name is the repository's description on GitHub. Repositories with neither are in the totals below.
+
+### [utah](https://github.com/projectbluefin/utah)
+
+_Bluefin built with Fedora Hummingbird technology_
+
+121 merged · 57 automatic · 47 dependency updates
+
+**From the hive**
+
+- fix(packages): keep GNU coreutils so bootupd can copy GRUB to the ESP ([utah#1433](https://github.com/projectbluefin/utah/pull/1433))
+- fix(selinux): silence systemd-nsresourced dac\_read\_search denial in E2E gate ([utah#1393](https://github.com/projectbluefin/utah/pull/1393))
+
+**From people**
+
+- feat(iso): build the image installer medium on bootc's composefs backend where the kernel allows ([utah#1423](https://github.com/projectbluefin/utah/pull/1423))
+- feat(iso): bake offline Flatpaks into the image installer's medium /var ([utah#1413](https://github.com/projectbluefin/utah/pull/1413))
+- feat(iso): experimental image-based installer track beside fisherman ([utah#1408](https://github.com/projectbluefin/utah/pull/1408))
+- feat(virt): install qemu-kvm, virtiofsd and libvirt (opt-in), as on Dakota ([utah#1411](https://github.com/projectbluefin/utah/pull/1411))
+- feat(cli): uutils as coreutils and sudo-rs as sudo, as on Dakota ([utah#1305](https://github.com/projectbluefin/utah/pull/1305))
+- feat(packages): install sysprof-cli (sysprofd) and erofs-utils, as on Dakota ([utah#1392](https://github.com/projectbluefin/utah/pull/1392))
+- and 34 more ([all merged pull requests in utah](https://github.com/projectbluefin/utah/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-15T00%3A00%3A00Z..2026-11-21T23%3A59%3A59Z))
+
+### [utah-packages](https://github.com/projectbluefin/utah-packages)
+
+_GNOME 51 and desktop-stack RPMs for Fedora Hummingbird, built from verified upstream sources. Consumed by projectbluefin/utah._
+
+118 merged · 34 automatic · 2 dependency updates
+
+**From the hive**
+
+- fix: resolve Utah install set with swap and move uutils-coreutils to 0.10.0 ([utah-packages#1262](https://github.com/projectbluefin/utah-packages/pull/1262))
+
+**From people**
+
+- feat(bluefin-cli): build Utah's terminal experience from source ([utah-packages#1235](https://github.com/projectbluefin/utah-packages/pull/1235))
+- feat(uutils-coreutils): add uutils-coreutils-replace and gnu-env, as Dakota ships uutils ([utah-packages#1234](https://github.com/projectbluefin/utah-packages/pull/1234))
+- feat(gstreamer-plugins-rs): build Dakota's gst-plugins-rs and retire rust-gst-plugin-dav1d ([utah-packages#1153](https://github.com/projectbluefin/utah-packages/pull/1153))
+- feat(packages): import kasumi and cldr-emoji-annotation for Utah input methods ([utah-packages#1232](https://github.com/projectbluefin/utah-packages/pull/1232))
+- feat(dakota): compare factory recipes' patches and options; re-pin token only in a job that fetched nothing (re-land #1212) ([utah-packages#1224](https://github.com/projectbluefin/utah-packages/pull/1224))
+- feat(dakota): compare every factory element's patches and options ([utah-packages#1212](https://github.com/projectbluefin/utah-packages/pull/1212))
+- and 89 more ([all merged pull requests in utah-packages](https://github.com/projectbluefin/utah-packages/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-15T00%3A00%3A00Z..2026-11-21T23%3A59%3A59Z))
+
+### [server](https://github.com/projectbluefin/server)
+
+_The world's premier FSDK server operating system_
+
+55 merged · 17 automatic · 29 dependency updates
+
+**From people**
+
+- feat(os): let new installs have usr slots of up to 4G ([server#708](https://github.com/projectbluefin/server/pull/708))
+- feat: ship Homebrew as a first-boot seed archive in the base image ([server#639](https://github.com/projectbluefin/server/pull/639))
+- fix(sysext): keep the uncompressed EROFS image out of the artifact ([server#711](https://github.com/projectbluefin/server/pull/711))
+- fix(diskless): keep a stable DHCP client ID, and document stable SSH host keys ([server#709](https://github.com/projectbluefin/server/pull/709))
+- fix(release): publish the GitHub Release only after its assets are uploaded and checked ([server#706](https://github.com/projectbluefin/server/pull/706))
+- fix(homelab): stop pinning GPU operator images to the hash of nothing ([server#705](https://github.com/projectbluefin/server/pull/705))
+- and 13 more ([all merged pull requests in server](https://github.com/projectbluefin/server/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-15T00%3A00%3A00Z..2026-11-21T23%3A59%3A59Z))
+
+### [chairlift](https://github.com/projectbluefin/chairlift)
+
+_Manage your system_
+
+49 merged · 29 automatic · 10 dependency updates
+
+**From the hive**
+
+- chore(renovate): let the hive decide updates to human-merge paths ([chairlift#856](https://github.com/projectbluefin/chairlift/pull/856))
+- test(compass): check that turning on Compass keeps the user's Compass settings ([chairlift#848](https://github.com/projectbluefin/chairlift/pull/848))
+- fix(deps): update module github.com/frostyard/updex to v2 ([chairlift#796](https://github.com/projectbluefin/chairlift/pull/796))
+
+**From people**
+
+- feat(branding): display distribution logo for Bazzite and Aurora ([chairlift#799](https://github.com/projectbluefin/chairlift/pull/799))
+- fix(updates): show installed and available versions for pending updates ([chairlift#849](https://github.com/projectbluefin/chairlift/pull/849))
+- fix(ui): keep the Activity indicator in the page title bar ([chairlift#844](https://github.com/projectbluefin/chairlift/pull/844))
+- fix(docker): run managed Docker with native nftables firewall backend ([chairlift#809](https://github.com/projectbluefin/chairlift/pull/809))
+- fix(homebrew): resolve installed casks by receipt, not token ([chairlift#839](https://github.com/projectbluefin/chairlift/pull/839))
+- fix(updates): check ostree hosts for updates without root ([chairlift#838](https://github.com/projectbluefin/chairlift/pull/838))
+- and 14 more ([all merged pull requests in chairlift](https://github.com/projectbluefin/chairlift/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-15T00%3A00%3A00Z..2026-11-21T23%3A59%3A59Z))
+
+### [testsuite](https://github.com/projectbluefin/testsuite)
+
+_Cloud-native QA pipeline for Project Bluefin — Argo Workflows + KubeVirt + qecore/behave AT-SPI tests_
+
+48 merged · 32 automatic · 27 dependency updates
+
+**From the hive**
+
+- chore(renovate): let the hive decide updates to human-merge paths ([testsuite#1287](https://github.com/projectbluefin/testsuite/pull/1287))
+
+**From people**
+
+- feat(quarantine): name each quarantine's cause and file a follow-up when it is fixed ([testsuite#1220](https://github.com/projectbluefin/testsuite/pull/1220))
+- feat(gnome): offer Shade in the extension-validation gate ([testsuite#1245](https://github.com/projectbluefin/testsuite/pull/1245))
+- feat(ci): build the dashboard on PRs and alert when its publish fails ([testsuite#1236](https://github.com/projectbluefin/testsuite/pull/1236))
+- Fix(lifecycle): install dakota with the composefs backend so its upgrade and rollback reboots work ([testsuite#1273](https://github.com/projectbluefin/testsuite/pull/1273))
+- fix(dashboard): use named js-yaml import ([testsuite#1248](https://github.com/projectbluefin/testsuite/pull/1248))
+- fix(renovate): let the dependency updater keep the KDE test machine's Python libraries current ([testsuite#1241](https://github.com/projectbluefin/testsuite/pull/1241))
+- and 1 more ([all merged pull requests in testsuite](https://github.com/projectbluefin/testsuite/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-15T00%3A00%3A00Z..2026-11-21T23%3A59%3A59Z))
+
+### [website](https://github.com/projectbluefin/website)
+
+_Website_
+
+45 merged · 25 automatic · 38 dependency updates
+
+**From people**
+
+- fix: fail the test gate when the runner cannot run tests ([website#1054](https://github.com/projectbluefin/website/pull/1054))
+- fix(wolves): remove unused flipViewport template ref ([website#1047](https://github.com/projectbluefin/website/pull/1047))
+
+### [documentation](https://github.com/projectbluefin/documentation)
+
+_Bluefin Documentation_
+
+44 merged · 14 automatic · 11 dependency updates
+
+**From people**
+
+- feat(countme): count Bluefin Server in the daily Worker and site ([documentation#1730](https://github.com/projectbluefin/documentation/pull/1730))
+- feat(leaderboards): backfill GNOME contribution seasons and add season tabs ([documentation#1733](https://github.com/projectbluefin/documentation/pull/1733))
+- feat(analytics): count printer containers and add dashboard panel ([documentation#1693](https://github.com/projectbluefin/documentation/pull/1693))
+- fix(leaderboards): wrap season tabs to prevent horizontal overflow ([documentation#1744](https://github.com/projectbluefin/documentation/pull/1744))
+- fix(lts): source the LTS page from ublue-os/bluefin-lts ([documentation#1737](https://github.com/projectbluefin/documentation/pull/1737))
+- fix: keep website build alerts working after cancellation ([documentation#1735](https://github.com/projectbluefin/documentation/pull/1735))
+- and 6 more ([all merged pull requests in documentation](https://github.com/projectbluefin/documentation/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-15T00%3A00%3A00Z..2026-11-21T23%3A59%3A59Z))
+
+### [finpilot](https://github.com/projectbluefin/finpilot)
+
+_Build your own custom Bluefin_
+
+44 merged · 38 automatic · 37 dependency updates
+
+**From the hive**
+
+- chore(renovate): let the hive decide updates to human-merge paths ([finpilot#764](https://github.com/projectbluefin/finpilot/pull/764))
+
+**From people**
+
+- fix(ci): gate promotion on build instead of push ([finpilot#754](https://github.com/projectbluefin/finpilot/pull/754))
+
+### [dakota-iso](https://github.com/projectbluefin/dakota-iso)
+
+_Bootable UEFI live ISO for Dakota — offline installation via tuna-installer_
+
+34 merged · 27 automatic · 22 dependency updates
+
+**From the hive**
+
+- fix: mask brew-setup in live ISO so the RAM overlay does not fill during install ([dakota-iso#375](https://github.com/projectbluefin/dakota-iso/pull/375))
+
+**From people**
+
+- feat(ci): count R2 ISO downloads from Data Access Logs ([dakota-iso#369](https://github.com/projectbluefin/dakota-iso/pull/369))
+- fix(ci): show the download-report error instead of hiding it ([dakota-iso#372](https://github.com/projectbluefin/dakota-iso/pull/372))
+- fix(ci): show what actually fills the live system's memory when a test install runs out of space ([dakota-iso#366](https://github.com/projectbluefin/dakota-iso/pull/366))
+- fix(live): undo the TAG digest pin that breaks the ISO build ([dakota-iso#338](https://github.com/projectbluefin/dakota-iso/pull/338))
+
+### [common](https://github.com/projectbluefin/common)
+
+_OCI layer for things that need to be on every bluefin_
+
+30 merged · 12 automatic · 14 dependency updates
+
+**From the hive**
+
+- fix(uwelcome): greet only a terminal so login doesn't stall the portals ([common#1710](https://github.com/projectbluefin/common/pull/1710))
+- fix(countme): read the booted image ref without running bootc (utah#1198) ([common#1708](https://github.com/projectbluefin/common/pull/1708))
+
+**From people**
+
+- feat(flatpak): preinstall Papers, Baobab, and Nautilus Previewer ([common#1720](https://github.com/projectbluefin/common/pull/1720))
+- feat: enable xdg-native-messaging-proxy for Bluefin Flatpak Firefox ([common#1694](https://github.com/projectbluefin/common/pull/1694))
+- feat: replace uwelcome json config with toml + drop umotd ([common#1662](https://github.com/projectbluefin/common/pull/1662))
+- fix(flatpak): start the appstream refresh from a timer, not graphical.target ([common#1722](https://github.com/projectbluefin/common/pull/1722))
+- fix(bazaar): point Antigravity IDE hook at antigravity-ide-linux ([common#1717](https://github.com/projectbluefin/common/pull/1717))
+- fix: turn off tracing in ublue-bling script ([common#1672](https://github.com/projectbluefin/common/pull/1672))
+- and 2 more ([all merged pull requests in common](https://github.com/projectbluefin/common/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-15T00%3A00%3A00Z..2026-11-21T23%3A59%3A59Z))
+
+### [bluefin-bling](https://github.com/projectbluefin/bluefin-bling)
+
+_Desktop enhancements and GNOME Shell extensions for Project Bluefin_
+
+27 merged · 25 automatic · 23 dependency updates
+
+**From people**
+
+- fix(ci-alert): cancelled main builds no longer slip past the failure alert ([bluefin-bling#193](https://github.com/projectbluefin/bluefin-bling/pull/193))
+
+### [ghostscript-printer-app](https://github.com/projectbluefin/ghostscript-printer-app)
+
+_Ghostscript Printer Application_
+
+24 merged · 23 automatic · 21 dependency updates
+
+**From people**
+
+- fix: check release metadata before merging ([ghostscript-printer-app#235](https://github.com/projectbluefin/ghostscript-printer-app/pull/235))
+
+### [homebrew-tap](https://github.com/projectbluefin/homebrew-tap)
+
+_Homebrew tap for Project Bluefin_
+
+16 merged · 9 automatic · 4 dependency updates
+
+**From the hive**
+
+- chore(renovate): let the hive decide updates to human-merge paths ([homebrew-tap#88](https://github.com/projectbluefin/homebrew-tap/pull/88))
+
+### [ps-printer-app](https://github.com/projectbluefin/ps-printer-app)
+
+_PostScript Printer Application_
+
+16 merged · 14 automatic · 11 dependency updates
+
+**From the hive**
+
+- fix: match job secrets as whole words in PIN diagnostics check ([ps-printer-app#222](https://github.com/projectbluefin/ps-printer-app/pull/222))
+
+**From people**
+
+- fix(prepare-parent): retry the signed printing runtime layer fetch ([ps-printer-app#221](https://github.com/projectbluefin/ps-printer-app/pull/221))
+
+### [fsdk-containers](https://github.com/projectbluefin/fsdk-containers)
+
+_Distroless OCI images carved from freedesktop-sdk components via BuildStream_
+
+13 merged · 10 automatic · 8 dependency updates
+
+**From the hive**
+
+- chore(renovate): let the hive decide updates to human-merge paths ([fsdk-containers#573](https://github.com/projectbluefin/fsdk-containers/pull/573))
+
+### [bluefin-report](https://github.com/projectbluefin/bluefin-report)
+
+_Review and share a privacy-scrubbed systemd-report as a GitHub issue_
+
+11 merged · 6 automatic · 3 dependency updates
+
+**From the hive**
+
+- test(publish): resume a report on a repository without Prow ([bluefin-report#100](https://github.com/projectbluefin/bluefin-report/pull/100))
+
+**From people**
+
+- feat(publish): report Bluefin images to ublue-os/bluefin ([bluefin-report#98](https://github.com/projectbluefin/bluefin-report/pull/98))
+- feat(ui): turn New Issue project into repository dropdown ([bluefin-report#90](https://github.com/projectbluefin/bluefin-report/pull/90))
+
+### [dakota](https://github.com/projectbluefin/dakota)
+
+_The buildstream for making Bluefin._
+
+8 merged · 0 automatic · 1 dependency update
+
+**From people**
+
+- feat(auth): package pam-u2f and pamu2fcfg ([dakota#1901](https://github.com/projectbluefin/dakota/pull/1901))
+- feat(bluefin): package ddcutil in base install ([dakota#1899](https://github.com/projectbluefin/dakota/pull/1899))
+- fix(secure-boot): find the boot entry in any locale and only on this ESP ([dakota#1922](https://github.com/projectbluefin/dakota/pull/1922))
+- fix(nvidia): keep simpledrm so the LUKS prompt is visible ([dakota#1918](https://github.com/projectbluefin/dakota/pull/1918))
+- fix(deps): drop stale tilingshell and buildstream-plugins patches ([dakota#1911](https://github.com/projectbluefin/dakota/pull/1911))
+- fix(bluefin): show subtle official wordmark on GDM ([dakota#1892](https://github.com/projectbluefin/dakota/pull/1892))
+
+### [actions](https://github.com/projectbluefin/actions)
+
+_Shared GitHub Actions for bootc image builders_
+
+6 merged · 0 automatic · 2 dependency updates
+
+**From people**
+
+- fix(consumer-contract): fail when a required action input is removed ([actions#772](https://github.com/projectbluefin/actions/pull/772))
+- fix(ci): move the secrets-inherit zizmor pin to the uses line ([actions#768](https://github.com/projectbluefin/actions/pull/768))
+
+### [renovate-config](https://github.com/projectbluefin/renovate-config)
+
+_Self-hosted Renovate configuration for Project Bluefin_
+
+4 merged · 2 automatic · 2 dependency updates
+
+**From people**
+
+- feat(org): third-party Actions wait 3 days; majors wait for a person ([renovate-config#56](https://github.com/projectbluefin/renovate-config/pull/56))
+- fix(org): limit the 3-day Actions wait and majors label to hive repos ([renovate-config#57](https://github.com/projectbluefin/renovate-config/pull/57))
+
+### [bonedigger](https://github.com/projectbluefin/bonedigger)
+
+_Pastebin driven data donation - ujust report + issue lifecycle bot_
+
+2 merged · 2 automatic · 1 dependency update
+
+**From the hive**
+
+- chore(renovate): let the hive decide updates to human-merge paths ([bonedigger#118](https://github.com/projectbluefin/bonedigger/pull/118))
+
+### [lab](https://github.com/projectbluefin/lab)
+
+_Bluefin QA pipeline — Argo Workflows, KubeVirt, behave/dogtail GNOME smoke tests_
+
+2 merged · 0 automatic · 0 dependency updates
+
+**From people**
+
+- feat(contribute): run two isolated review-backed workers ([lab#1185](https://github.com/projectbluefin/lab/pull/1185))
+- feat(llm-d): serve Ornith at its native context window ([lab#1184](https://github.com/projectbluefin/lab/pull/1184))
+
+## Totals by repository
+
+"Automatic" counts merges by the hive or other automation.
+
+| Repository                                                                           | Merged | Automatic | Dependency updates |
+| ------------------------------------------------------------------------------------ | -----: | --------: | -----------------: |
+| [utah](https://github.com/projectbluefin/utah)                                       |    121 |        57 |                 47 |
+| [utah-packages](https://github.com/projectbluefin/utah-packages)                     |    118 |        34 |                  2 |
+| [server](https://github.com/projectbluefin/server)                                   |     55 |        17 |                 29 |
+| [chairlift](https://github.com/projectbluefin/chairlift)                             |     49 |        29 |                 10 |
+| [testsuite](https://github.com/projectbluefin/testsuite)                             |     48 |        32 |                 27 |
+| [website](https://github.com/projectbluefin/website)                                 |     45 |        25 |                 38 |
+| [documentation](https://github.com/projectbluefin/documentation)                     |     44 |        14 |                 11 |
+| [finpilot](https://github.com/projectbluefin/finpilot)                               |     44 |        38 |                 37 |
+| [dakota-iso](https://github.com/projectbluefin/dakota-iso)                           |     34 |        27 |                 22 |
+| [common](https://github.com/projectbluefin/common)                                   |     30 |        12 |                 14 |
+| [bluefin-bling](https://github.com/projectbluefin/bluefin-bling)                     |     27 |        25 |                 23 |
+| [hplip-printer-app](https://github.com/projectbluefin/hplip-printer-app)             |     25 |        22 |                 21 |
+| [ghostscript-printer-app](https://github.com/projectbluefin/ghostscript-printer-app) |     24 |        23 |                 21 |
+| [gutenprint-printer-app](https://github.com/projectbluefin/gutenprint-printer-app)   |     24 |        23 |                 21 |
+| [contribute](https://github.com/projectbluefin/contribute)                           |     22 |        22 |                 22 |
+| [homebrew-tap](https://github.com/projectbluefin/homebrew-tap)                       |     16 |         9 |                  4 |
+| [ps-printer-app](https://github.com/projectbluefin/ps-printer-app)                   |     16 |        14 |                 11 |
+| [fsdk-containers](https://github.com/projectbluefin/fsdk-containers)                 |     13 |        10 |                  8 |
+| [bluefin-report](https://github.com/projectbluefin/bluefin-report)                   |     11 |         6 |                  3 |
+| [dakota](https://github.com/projectbluefin/dakota)                                   |      8 |         0 |                  1 |
+| [actions](https://github.com/projectbluefin/actions)                                 |      6 |         0 |                  2 |
+| [renovate-config](https://github.com/projectbluefin/renovate-config)                 |      4 |         2 |                  2 |
+| [artwork](https://github.com/projectbluefin/artwork)                                 |      3 |         3 |                  3 |
+| [bonedigger](https://github.com/projectbluefin/bonedigger)                           |      2 |         2 |                  1 |
+| [lab](https://github.com/projectbluefin/lab)                                         |      2 |         0 |                  0 |
+| [.project](https://github.com/projectbluefin/.project)                               |      1 |         1 |                  1 |
+
+## Contributors
+
+Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.
+
+| Person                                                      | Wrote | Merged | Approved |
+| ----------------------------------------------------------- | ----: | -----: | -------: |
+| [Danathar](https://github.com/Danathar)                     |    77 |     98 |      176 |
+| [hanthor](https://github.com/hanthor)                       |   131 |    141 |       20 |
+| [castrojo](https://github.com/castrojo)                     |    47 |     75 |       36 |
+| [Karibhou](https://github.com/Karibhou)                     |    35 |      0 |        0 |
+| [juanresendiz813](https://github.com/juanresendiz813)       |     4 |      8 |       22 |
+| [jeefy](https://github.com/jeefy)                           |    14 |     19 |        0 |
+| [kylerankin](https://github.com/kylerankin)                 |    31 |      0 |        0 |
+| [ahmedadan](https://github.com/ahmedadan)                   |     2 |      3 |        2 |
+| [bketelsen](https://github.com/bketelsen)                   |     4 |      0 |        0 |
+| [mendezr](https://github.com/mendezr)                       |     4 |      0 |        0 |
+| [HuntedRaven7](https://github.com/HuntedRaven7)             |     1 |      1 |        1 |
+| [arteeh](https://github.com/arteeh)                         |     1 |      0 |        0 |
+| [KristofersJurevics](https://github.com/KristofersJurevics) |     1 |      0 |        0 |
+| [pedrohqb](https://github.com/pedrohqb)                     |     1 |      0 |        0 |
+| [sebjag](https://github.com/sebjag)                         |     1 |      0 |        0 |
+| [thatguywob](https://github.com/thatguywob)                 |     1 |      0 |        0 |
+| [theMimolet](https://github.com/theMimolet)                 |     1 |      0 |        0 |
+
+## About the numbers
+
+Counts come from GitHub: every pull request merged in a public `projectbluefin` repository during the week, with the account that wrote it, the account that merged it, and the people who approved it. Pull request titles are shown as merged.
