@@ -152,18 +152,6 @@ export default function ContributorMetricsCharts({
     );
   }
   const { coverage, summary, months } = data;
-  const future =
-    data.generatedAt !== null && Date.parse(data.generatedAt) > Date.now();
-  const futureMonths = months.some(
-    (m) => m.month > (data.generatedAt ?? new Date().toISOString()).slice(0, 7),
-  );
-  const notice = data.unavailable
-    ? data.stateReason || "The latest contributor refresh failed."
-    : future || futureMonths
-      ? "The snapshot contains future dates; current contributor metrics are unavailable."
-      : !coverage.complete
-        ? "Public repository coverage is incomplete; current contributor metrics are unavailable."
-        : null;
   const cards = [
     [
       "Total contributors",
@@ -184,12 +172,6 @@ export default function ContributorMetricsCharts({
 
   return (
     <div ref={themeRef} className={`fxRoot ${styles.container}`}>
-      {notice && (
-        <Unavailable
-          what="Current contributor metrics"
-          reason={`${notice} Values below are the retained snapshot.`}
-        />
-      )}
       <div className={styles.summaryCardsGrid}>
         {cards.map(([label, value, subtitle]) => (
           <div key={label} className={styles.metricCard}>
@@ -203,7 +185,6 @@ export default function ContributorMetricsCharts({
         ))}
       </div>
       <p className={styles.scope} role="status">
-        {notice ? "Retained snapshot" : "Snapshot refreshed"}:{" "}
         {data.generatedAt ? (
           <time dateTime={data.generatedAt}>
             {data.generatedAt.replace("T", " ").replace(/\.\d{3}Z$/, " UTC")}
@@ -215,13 +196,6 @@ export default function ContributorMetricsCharts({
         {coverage.repositories.length} current public projectbluefin
         repositories, including archived repositories and forks.{" "}
         {coverage.unlinkedAuthors} unlinked author records excluded.
-      </p>
-      <p className={styles.scope}>
-        Contributors are distinct linked GitHub accounts, not verified people.
-        Changes, issues, comments, reviews and discussions all count. Only
-        recognized bots are excluded; AI use by user accounts cannot be
-        detected. Months use UTC and the current month is partial. Full scope
-        and exclusions are documented in the methodology below.
       </p>
       {(
         [
@@ -237,7 +211,7 @@ export default function ContributorMetricsCharts({
           <section className={styles.chartSection} key={field}>
             <EChart
               title={title}
-              summary={`${display(current)} accounts · ${latest?.month ?? "no recorded months"}${current === null ? " · Count unavailable in this snapshot" : ""}${notice ? " · retained snapshot" : ""}.`}
+              summary={`${display(current)} accounts · ${latest?.month ?? "no recorded months"}${current === null ? " · Count unavailable in this snapshot" : ""}.`}
               points={
                 values.filter(
                   (value) =>

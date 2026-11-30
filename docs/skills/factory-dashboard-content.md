@@ -242,8 +242,10 @@ history, not a leaderboard, monthly report snapshots, or hosted Hive.
   GitHub users. Add verified legacy logins to the shared exact-match bot filter,
   and test both the classification and its effect on contributor totals.
 - **Require complete pagination.** Follow all repository, resource and nested
-  comment/review/reply cursors. A failed page invalidates the refreshed snapshot;
-  keep the last good history and `generatedAt` with visible unavailability.
+  comment/review/reply cursors. A failed page invalidates the refreshed snapshot
+  and the last good history and `generatedAt` are kept. The analytics panels show
+  those retained values with no unavailability notice, so on the page itself a
+  stale snapshot is not distinguishable from a fresh one.
 - **Do not sum overlapping participation.** Each contribution-type figure is a
   distinct-account count; one account may appear in several types. Monthly active
   counts are not cumulative growth. The cumulative curve uses first observed

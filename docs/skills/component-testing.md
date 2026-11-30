@@ -225,7 +225,10 @@ checks. `build:ci` can compile successfully while a runtime data file is missing
   They must never return `null` from top-level component guards when data is
   missing, in-flight, or unavailable; render `<Unavailable what={...} reason={...} />`
   instead, and ensure `minPoints` (e.g. 3) suppresses premature trends with
-  "accumulating data" rather than failing silently.
+  "accumulating data" rather than failing silently. A *retained* snapshot is the
+  exception: `ContributorMetricsCharts` and `DevelopmentMetricsCharts` render the
+  retained values with no unavailability notice, so the rule covers missing,
+  malformed or in-flight data, never a stale-but-valid dataset.
 
 ## Sources
 
