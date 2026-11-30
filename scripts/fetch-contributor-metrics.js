@@ -24,6 +24,7 @@ const AUTH_REASON =
   "GitHub authentication is unavailable. Previous verified data is retained when available.";
 const TRANSIENT_STATUSES = new Set([500, 502, 503, 504]);
 const TRANSIENT_BACKOFF_MS = 5_000;
+const REST_PAGE_SIZE = 100;
 const PAGE = "totalCount pageInfo { hasNextPage endCursor }";
 const AUTHOR =
   "author { __typename login ... on User { id } ... on Bot { id } }";
@@ -455,17 +456,25 @@ function createClient(fetchImpl, token, stats, waitImpl) {
     },
     async restPages(route, visit) {
       let page = 1;
+      let previousPageFull = false;
       const seen = new Set();
       while (true) {
         stats.restRequests++;
         const response = await request(
-          `https://api.github.com${route}&per_page=100&page=${page}`,
+          `https://api.github.com${route}&per_page=${REST_PAGE_SIZE}&page=${page}`,
         );
         const nodes = await response.json();
         requireValue(Array.isArray(nodes), "rest_page_not_array");
         const next = /rel="next"/.test(response.headers.get("link") || "");
+        // `/commits` builds its Link header from the size of the page it just
+        // returned, not from a known total, so a listing whose length is an
+        // exact multiple of the page size ends with a full page that advertises
+        // a next page and an empty terminal page after it. That one shape is the
+        // end of the listing; any other empty page lost data.
         requireValue(
-          (!next && page === 1) || nodes.length > 0,
+          nodes.length > 0 ||
+            (page === 1 && !next) ||
+            (previousPageFull && !next),
           "rest_empty_page",
         );
         for (const node of nodes) {
@@ -478,6 +487,7 @@ function createClient(fetchImpl, token, stats, waitImpl) {
           visit(node);
         }
         if (!next) return;
+        previousPageFull = nodes.length === REST_PAGE_SIZE;
         page++;
       }
     },

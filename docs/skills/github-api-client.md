@@ -136,6 +136,11 @@ instead of restating a token read or a header object.
     Repository-wide REST inline review comments include replies on old PRs;
     paginated REST default-branch commits count linked authors on non-merge
     commits only, and skip fork git history while retaining fork-native resources.
+    `/commits` builds its `Link` header from the size of the page it just
+    returned rather than from a known total, so a default-branch history whose
+    length is an exact multiple of the page size ends with a full page that
+    advertises a next page and an empty page after it. Accept that one shape as
+    the end of the listing; every other empty page is still lost data.
     Deduplicate accounts by public node ID, filter the canonical
     `contributor-tracker.mjs` bot policy plus GitHub's Bot type, and count missing
     or ghost identities separately instead of inventing account IDs.

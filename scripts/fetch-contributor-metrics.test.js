@@ -1071,6 +1071,36 @@ test("each bare requireValue on the repository_activity REST path records its ow
     );
   }
 });
+
+test("a full commits page followed by an empty terminal page ends the listing instead of failing the scan", async () => {
+  // GitHub builds the /commits Link header from the size of the page it just
+  // returned, not from a known total: a default-branch history whose length is an
+  // exact multiple of 100 ends with a full page advertising a next page and an
+  // empty page after it. That is the end of the listing, not a lost page.
+  const baseline = await collect(apiFixture());
+  const fullPage = Array.from({ length: 100 }, (_, index) => ({
+    sha: `full-${index}`,
+    parents: [{}],
+    author: restUser(`FULL${index}`, `full-${index}`),
+    commit: { committer: { date: "2026-10-12T00:00:00Z" } },
+  }));
+  const data = await collect(
+    apiFixture({
+      mutate: (key, body) => {
+        if (key.endsWith("/commits:1")) return fullPage;
+        if (key.endsWith("/commits:2")) return [];
+        return body;
+      },
+    }),
+  );
+  assert.equal(data.unavailable, false);
+  assert.equal(data.coverage.complete, true);
+  assert.equal(
+    data.summary.totalContributors,
+    baseline.summary.totalContributors + 100,
+  );
+});
+
 test("computeQuantile calculates median and percentiles accurately", () => {
   const { computeQuantile } = require("./fetch-contributor-metrics");
   assert.equal(computeQuantile([], 0.5), null);
