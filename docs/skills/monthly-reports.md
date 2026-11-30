@@ -3,7 +3,7 @@ name: monthly-reports
 version: "1.1"
 last_updated: "2026-10-05"
 id: monthly-reports
-one_line_purpose: Generate, validate, and publish automated monthly factory report blog posts.
+one_line_purpose: Generate, validate, and publish automated monthly and weekly report blog posts.
 entry_point: docs/skills/monthly-reports.md
 category: meta
 status: active
@@ -212,6 +212,42 @@ rules:
   creating `"undefined"` buckets. Add adapter tests before implementation and
   observe the expected red test run before writing production code.
 
+## Weekly reports
+
+A shorter companion to the monthly report, on the same weekly cadence as the
+leaderboards. It is plain Markdown (no infogram components) and covers what
+merged across the organization in one week.
+
+- **Generator:** `scripts/generate-weekly-report.mjs`, with pure helpers in
+  `scripts/lib/weekly-report.mjs` (tested by `scripts/weekly-report.test.js`).
+  It uses only Node built-ins, so it runs without `npm ci`.
+- **Run it:** `npm run generate-weekly-report` for the last full week, or
+  `node scripts/generate-weekly-report.mjs 2026-11-23` for the week starting
+  that Monday. `--stdout` prints the post instead of writing it. Needs
+  `GITHUB_TOKEN` or `GH_TOKEN`.
+- **Week:** Monday 12:00 AM to Sunday 11:59 PM, America/New_York. Searches run
+  one day at a time so none nears GitHub's 1,000-result search cap; a day over
+  the cap fails the run instead of undercounting.
+- **Source:** GitHub search for merged pull requests in public
+  `projectbluefin` repositories, with each pull request's author and merger.
+  Unlike the monthly report, it is not limited to the report portfolio.
+- **Sections:** at a glance, what merged by kind, what the hive did (merges
+  plus every pull request the hive wrote), what people did (feature and fix
+  titles by repository, six per repository, then a link to the rest), per
+  repository, contributors, and where the numbers come from.
+- **Kinds:** written by the hive (`hivecommons-hive`); dependency and pin
+  updates (a bot author and a `chore(deps)` / `fix(deps)` / `build(deps)`
+  title); routine automated refreshes (any other bot author); and people
+  (everyone else, including work their AI agents did).
+- **Output:** `blog/<publish Monday>-weekly-report-<Sunday>.mdx`, author
+  `[bluefin]`, tags `[weekly-report, project-activity]`. Written with an
+  exclusive write; an existing post is never overwritten.
+- **Workflow:** `.github/workflows/weekly-reports.yml` runs Mondays at
+  10:00 UTC and opens the post as a **draft** PR through the mergeraptor app.
+  The intro is an MDX comment for a maintainer to replace before marking the
+  PR ready. The generator writes no prose: every line is a count or a pull
+  request title as merged.
+
 ## Common Rationalizations
 
 - _"We should just put a live dashboard iframe in the post instead of static props."_
@@ -237,6 +273,8 @@ rules:
 ## Sources
 
 - `scripts/generate-report.mjs`
+- `scripts/generate-weekly-report.mjs`
+- `scripts/lib/weekly-report.mjs`
 - `scripts/lib/factory-monthly-metrics.mjs`
 - `scripts/lib/report-history.mjs`
 - `scripts/lib/report-portfolio.mjs`
