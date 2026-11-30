@@ -130,6 +130,10 @@ const config: Config = {
       {
         hashed: true,
         docsRouteBasePath: "/",
+        // Both blogs are searchable; blogDir also feeds the index hash, so a
+        // new weekly post changes it.
+        blogRouteBasePath: ["/blog", "/weekly"],
+        blogDir: ["blog", "weekly"],
         // One list for every locale: the plugin sets up lunr once per build
         // process and reuses it for each locale that follows. English stays
         // first; untranslated pages fall back to it.
@@ -141,6 +145,40 @@ const config: Config = {
         ],
       },
     ],
+    // The automated weekly report: a second blog beside the main one, so
+    // weekly posts do not fill the human-written blog. English-only, like the
+    // main blog. Posts come from scripts/generate-weekly-report.mjs.
+    ...(isTranslation
+      ? []
+      : [
+          [
+            "@docusaurus/plugin-content-blog",
+            {
+              id: "weekly",
+              path: "weekly",
+              routeBasePath: "weekly",
+              blogTitle: "This Week in Bluefin",
+              blogDescription:
+                "What merged across Project Bluefin each week, from the hive and from people.",
+              blogSidebarCount: "ALL",
+              blogSidebarTitle: "This Week in Bluefin",
+              // Its own list: only the Project Bluefin account writes these
+              // posts, and sharing blog/authors.yaml would publish an empty
+              // /weekly/authors/ page for every main-blog author.
+              authorsMapPath: "authors.yaml",
+              truncateMarker: /(?!.*)/,
+              editUrl:
+                "https://github.com/projectbluefin/documentation/edit/main/",
+              feedOptions: {
+                type: ["rss", "atom"],
+                xslt: true,
+                title: "This Week in Bluefin",
+                description:
+                  "What merged across Project Bluefin each week, from the hive and from people.",
+              },
+            },
+          ],
+        ]),
     // Legacy URL redirects are English-only; several target the blog.
     ...(isTranslation
       ? []
@@ -172,6 +210,11 @@ const config: Config = {
                 {
                   to: "/blog/tags/monthly-report",
                   from: ["/reports", "/reports/about-monthly-reports"],
+                },
+                {
+                  // Week 49 was published on the main blog before /weekly existed.
+                  to: "/weekly/weekly-report-49",
+                  from: "/blog/weekly-report-49",
                 },
                 {
                   to: "/blog/nodosaurus-november-2025",
@@ -282,6 +325,13 @@ const config: Config = {
         {
           href: "https://docs.projectbluefin.io/reports",
           label: "Reports",
+          position: "right",
+        },
+        {
+          ...(isTranslation
+            ? { href: `${siteUrl}/weekly/` }
+            : { to: "/weekly/" }),
+          label: "Weekly",
           position: "right",
         },
         {

@@ -56,7 +56,7 @@ jobs:
         run: |
           mapfile -t REPORT_FILES < <(
             git status --short --untracked-files=all |
-              awk '$2 ~ /^blog\/.*-weekly-report-.*\.mdx$/ {print $2}'
+              awk '$2 ~ /^weekly\/.*-weekly-report-.*\.mdx$/ {print $2}'
           )
           if [ "${#REPORT_FILES[@]}" -ne 1 ]; then
             echo "Expected exactly one generated weekly report, found ${#REPORT_FILES[@]}"
@@ -64,7 +64,7 @@ jobs:
             exit 1
           fi
           FILE="${REPORT_FILES[0]}"
-          # blog/<publish date>-weekly-report-<sunday>.mdx
+          # weekly/<publish date>-weekly-report-<sunday>.mdx
           SUNDAY="$(basename "$FILE" .mdx | sed 's/.*-weekly-report-//')"
           BRANCH="weekly-report/$SUNDAY"
           TITLE="$(sed -n 's/^title: "\(.*\)"$/\1/p' "$FILE" | head -1)"

@@ -8,7 +8,8 @@
  *   node scripts/generate-weekly-report.mjs --stdout     # print instead of writing
  *
  * Weeks run Monday 12:00 AM to Sunday 11:59 PM, America/New_York. The post is
- * written to blog/<next Monday>-weekly-report-<Sunday>.mdx with an exclusive
+ * written to weekly/<next Monday>-weekly-report-<Sunday>.mdx (the /weekly
+ * blog, separate from the main blog) with an exclusive
  * write, so rerunning a week whose post already exists fails instead of
  * overwriting it. Needs GITHUB_TOKEN or GH_TOKEN for the GraphQL search API.
  */
@@ -110,7 +111,7 @@ async function main(argv) {
     return;
   }
   const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
-  const file = join(root, "blog", weeklyReportFileName(window));
+  const file = join(root, "weekly", weeklyReportFileName(window));
   writeFileSync(file, post, { flag: "wx" });
   console.log(`Wrote ${file} (${prs.length} pull requests)`);
 }
