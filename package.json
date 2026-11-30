@@ -91,7 +91,7 @@
     "@types/react-dom": "19.3.0",
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
-    "eslint": "10.15.0",
+    "eslint": "10.16.0",
     "prettier": "3.10.1",
     "satori": "0.63.2",
     "typescript": "6.0.3",
