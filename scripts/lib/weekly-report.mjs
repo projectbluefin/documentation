@@ -244,6 +244,7 @@ export function normalizePullRequest(node) {
   if (!node?.mergedAt || !node.repository?.nameWithOwner) return null;
   return {
     repository: node.repository.nameWithOwner,
+    repositoryDescription: node.repository.description || null,
     number: node.number,
     title: node.title,
     url: node.url,
@@ -311,17 +312,21 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
     dependency: items.filter((pr) => pr.kind === "dependency").length,
   }));
 
-  const peopleHighlights = groupByRepo(people.filter((pr) => isHighlightTitle(pr.title))).map(
-    ({ repository, items }) => ({
+  // One section per repository with something to list: every pull request
+  // the hive wrote, then features and fixes from people.
+  const repoSections = groupByRepo(unique)
+    .map(({ repository, items }) => ({
       repository,
-      items: items.sort((a, b) => highlightRank(a.title) - highlightRank(b.title) || byNewest(a, b)),
-    }),
-  );
-
-  const hiveByRepo = groupByRepo(hiveWritten).map(({ repository, items }) => ({
-    repository,
-    items: items.sort(byNewest),
-  }));
+      description: items.find((pr) => pr.repositoryDescription)?.repositoryDescription ?? null,
+      merged: items.length,
+      automatic: items.filter((pr) => pr.merge !== "person").length,
+      dependency: items.filter((pr) => pr.kind === "dependency").length,
+      hive: items.filter((pr) => pr.kind === "hive").sort(byNewest),
+      people: items
+        .filter((pr) => pr.kind === "people" && isHighlightTitle(pr.title))
+        .sort((a, b) => highlightRank(a.title) - highlightRank(b.title) || byNewest(a, b)),
+    }))
+    .filter((section) => section.hive.length || section.people.length);
 
   return {
     total: unique.length,
@@ -343,8 +348,7 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
         b.wrote + b.merged + b.approved - (a.wrote + a.merged + a.approved) ||
         a.login.localeCompare(b.login),
     ),
-    peopleHighlights,
-    hiveByRepo,
+    repoSections,
   };
 }
 
@@ -409,18 +413,53 @@ function prLine(pr) {
   return `- ${escapeMdx(pr.title)} ([${repoName(pr.repository)}#${pr.number}](${pr.url}))`;
 }
 
-function renderGroups(groups, perRepo, window, extraQuery, moreLabel) {
+function renderList(items, perRepo, moreLink) {
+  const out = items.slice(0, perRepo).map(prLine);
+  const more = items.length - perRepo;
+  if (more > 0) out.push(`- and ${more} more (${moreLink})`);
+  return out;
+}
+
+function plural(n, one, many = `${one}s`) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function renderRepoSections(sections, window, hiveLogin) {
   const out = [];
-  for (const { repository, items } of groups) {
-    out.push(`### ${repoName(repository)}`, "");
-    for (const pr of items.slice(0, perRepo)) out.push(prLine(pr));
-    const more = items.length - perRepo;
-    if (more > 0) {
+  for (const section of sections) {
+    const name = repoName(section.repository);
+    out.push(
+      `### [${name}](https://github.com/${section.repository})`,
+      "",
+      section.description ? `_${escapeMdx(section.description)}_` : "_No description on GitHub yet._",
+      "",
+      `${section.merged} merged · ${section.automatic} automatic · ${plural(section.dependency, "dependency update")}`,
+      "",
+    );
+    if (section.hive.length) {
       out.push(
-        `- and ${more} more ([${moreLabel} ${repoName(repository)}](${mergedSearchUrl(repository, window, extraQuery)}))`,
+        "**From the hive**",
+        "",
+        ...renderList(
+          section.hive,
+          HIVE_ITEMS_PER_REPO,
+          `[everything the hive wrote in ${name}](${mergedSearchUrl(section.repository, window, ` author:app/${hiveLogin}`)})`,
+        ),
+        "",
       );
     }
-    out.push("");
+    if (section.people.length) {
+      out.push(
+        "**From people**",
+        "",
+        ...renderList(
+          section.people,
+          PEOPLE_HIGHLIGHTS_PER_REPO,
+          `[all merged pull requests in ${name}](${mergedSearchUrl(section.repository, window, "")})`,
+        ),
+        "",
+      );
+    }
   }
   return out;
 }
@@ -508,33 +547,14 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
     "",
     kinds,
     "",
-    "## What the hive did",
-    "",
-    `The hive merged ${summary.mergedByHive} pull requests this week and wrote ${k.hive} of its own. The pull requests it wrote, by repository:`,
-    "",
-    ...(summary.hiveByRepo.length
-      ? renderGroups(
-          summary.hiveByRepo,
-          HIVE_ITEMS_PER_REPO,
-          window,
-          ` author:app/${hiveLogin}`,
-          "everything the hive wrote in",
-        )
-      : ["None this week.", ""]),
-    "## What people did",
-    "",
-    `${k.people} pull requests from contributors and their AI agents merged this week. New features and fixes, by repository:`,
-    "",
-    ...(summary.peopleHighlights.length
-      ? renderGroups(
-          summary.peopleHighlights,
-          PEOPLE_HIGHLIGHTS_PER_REPO,
-          window,
-          "",
-          "all merged pull requests in",
-        )
-      : ["None this week.", ""]),
     "## By repository",
+    "",
+    `For each repository: the pull requests the hive wrote, then new features and fixes from people. Under each name is the repository's description on GitHub. Repositories with only dependency updates or routine refreshes are in the totals below.`,
+    "",
+    ...(summary.repoSections.length
+      ? renderRepoSections(summary.repoSections, window, hiveLogin)
+      : ["Nothing to list this week.", ""]),
+    "## Totals by repository",
     "",
     "\"Automatic\" counts merges by the hive or other automation.",
     "",

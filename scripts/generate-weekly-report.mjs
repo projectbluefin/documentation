@@ -44,7 +44,7 @@ const SEARCH_QUERY = `
           title
           url
           mergedAt
-          repository { nameWithOwner }
+          repository { nameWithOwner description }
           author { __typename login }
           mergedBy { __typename login }
           reviews(states: APPROVED, first: 20) {
