@@ -252,7 +252,22 @@ export function normalizePullRequest(node) {
     mergedBy: node.mergedBy
       ? { login: node.mergedBy.login, type: node.mergedBy.__typename }
       : null,
+    approvedBy: uniqueActors(
+      (node.reviews?.nodes ?? [])
+        .map((review) => review?.author)
+        .filter(Boolean)
+        .map((a) => ({ login: a.login, type: a.__typename })),
+    ),
   };
+}
+
+function uniqueActors(actors) {
+  const seen = new Set();
+  return actors.filter((a) => {
+    if (!a.login || seen.has(a.login)) return false;
+    seen.add(a.login);
+    return true;
+  });
 }
 
 /** Count and group one week of merged pull requests. */
@@ -274,10 +289,19 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
   const people = unique.filter((pr) => pr.kind === "people");
   const hiveWritten = unique.filter((pr) => pr.kind === "hive");
 
-  const authors = new Map();
-  for (const pr of people) {
-    const login = pr.author?.login ?? "ghost";
-    authors.set(login, (authors.get(login) ?? 0) + 1);
+  // What each person did this week: wrote, merged by hand, or approved.
+  const activity = new Map();
+  const bump = (login, field) => {
+    const row = activity.get(login) ?? { login, wrote: 0, merged: 0, approved: 0 };
+    row[field] += 1;
+    activity.set(login, row);
+  };
+  for (const pr of people) bump(pr.author?.login ?? "ghost", "wrote");
+  for (const pr of unique) {
+    if (pr.merge === "person" && pr.mergedBy?.login) bump(pr.mergedBy.login, "merged");
+    for (const approver of pr.approvedBy ?? []) {
+      if (!isBotActor(approver)) bump(approver.login, "approved");
+    }
   }
 
   const repositories = groupByRepo(unique).map(({ repository, items }) => ({
@@ -313,9 +337,12 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
       peopleDocs: people.filter((pr) => DOCS_TYPE.test(pr.title)).length,
     },
     repositories,
-    contributors: [...authors.entries()]
-      .map(([login, merged]) => ({ login, merged }))
-      .sort((a, b) => b.merged - a.merged || a.login.localeCompare(b.login)),
+    authors: people.length ? new Set(people.map((pr) => pr.author?.login ?? "ghost")).size : 0,
+    contributors: [...activity.values()].sort(
+      (a, b) =>
+        b.wrote + b.merged + b.approved - (a.wrote + a.merged + a.approved) ||
+        a.login.localeCompare(b.login),
+    ),
     peopleHighlights,
     hiveByRepo,
   };
@@ -418,7 +445,7 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
       ["… merged by other automation (Renovate automerge and similar)", summary.mergedByOtherBots],
       ["Merged by a person", summary.mergedByPeople],
       ["Repositories with merges", summary.repositories.length],
-      ["People with merged pull requests", summary.contributors.length],
+      ["People who wrote merged pull requests", summary.authors],
     ],
     ["l", "r"],
   );
@@ -448,9 +475,14 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
   );
 
   const contributors = renderTable(
-    ["Author", "Merged"],
-    summary.contributors.map((c) => [`[${c.login}](https://github.com/${c.login})`, c.merged]),
-    ["l", "r"],
+    ["Person", "Wrote", "Merged", "Approved"],
+    summary.contributors.map((c) => [
+      `[${c.login}](https://github.com/${c.login})`,
+      c.wrote,
+      c.merged,
+      c.approved,
+    ]),
+    ["l", "r", "r", "r"],
   );
 
   const lines = [
@@ -510,13 +542,13 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
     "",
     "## Contributors",
     "",
-    "Pull requests merged this week, by author. Bot accounts are not listed.",
+    "Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.",
     "",
     contributors,
     "",
     "## About the numbers",
     "",
-    `Counts come from GitHub: every pull request merged in a public \`${org}\` repository during the week, with the account that wrote it and the account that merged it. Pull request titles are shown as merged.`,
+    `Counts come from GitHub: every pull request merged in a public \`${org}\` repository during the week, with the account that wrote it, the account that merged it, and the people who approved it. Pull request titles are shown as merged.`,
     "",
   ];
   return lines.join("\n");

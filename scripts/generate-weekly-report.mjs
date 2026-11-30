@@ -47,6 +47,9 @@ const SEARCH_QUERY = `
           repository { nameWithOwner }
           author { __typename login }
           mergedBy { __typename login }
+          reviews(states: APPROVED, first: 20) {
+            nodes { author { __typename login } }
+          }
         }
       }
     }

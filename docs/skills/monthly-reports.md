@@ -235,6 +235,11 @@ merged across the organization in one week.
   plus every pull request the hive wrote), what people did (feature and fix
   titles by repository, six per repository, then a link to the rest), per
   repository, contributors, and where the numbers come from.
+- **Contributors:** one row per person who wrote, merged or approved a pull
+  request that merged that week, with *Wrote* (authored, excluding bots),
+  *Merged* (merged by hand) and *Approved* (approving reviews, once per pull
+  request). The *Merged* column adds up to the at-a-glance "Merged by a
+  person" count.
 - **Kinds:** written by the hive (`hivecommons-hive`); dependency and pin
   updates (a bot author and a `chore(deps)` / `fix(deps)` / `build(deps)`
   title); routine automated refreshes (any other bot author); and people
