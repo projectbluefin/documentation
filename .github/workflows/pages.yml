@@ -177,7 +177,6 @@ jobs:
       - name: Fetch data
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          CF_OBSERVABILITY_TOKEN: ${{ secrets.CF_OBSERVABILITY_TOKEN }}
           ISO_DOWNLOADS_CACHE_HOURS: "0"
           # Always re-fetch image metadata on every build so hasAttestation,
           # versions, and security info stay current. IMAGES_REFRESH_HOURS: "0"
