@@ -1127,3 +1127,256 @@ test("buildDevelopmentMetrics aggregates 52 rolling 7-day UTC windows and exclud
   assert.equal(dev.windows[1].mergedPRs, 1);
   assert.equal(dev.windows[2].mergedPRs, 0);
 });
+
+function extractWorkflowStepScript(workflowPath, stepName) {
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+  const marker = `      - name: ${stepName}\n`;
+  const afterStep = workflow.split(marker)[1];
+  assert.ok(afterStep, `Missing workflow step: ${stepName}`);
+  const afterRun = afterStep.split("        run: |\n")[1];
+  assert.ok(afterRun, `Missing shell script for step: ${stepName}`);
+  const lines = [];
+  for (const line of afterRun.split("\n")) {
+    if (line === "" || line.startsWith("          ")) {
+      lines.push(line.slice(10));
+    } else {
+      break;
+    }
+  }
+  return lines.join("\n").trimEnd() + "\n";
+}
+
+function runContributorMetricsPrStep(t, snapshot, { existingPr = "" } = {}) {
+  const workflowPath = path.join(
+    __dirname,
+    "../.github/workflows/update-contributor-metrics.yml",
+  );
+  const script = extractWorkflowStepScript(
+    workflowPath,
+    "Create or update contributor metrics PR",
+  );
+  const realGit = spawnSync("which", ["git"], {
+    encoding: "utf8",
+  }).stdout.trim();
+  assert.ok(realGit, "git must be installed");
+  assert.equal(
+    spawnSync("jq", ["--version"]).status,
+    0,
+    "jq must be installed",
+  );
+
+  const dir = fs.mkdtempSync(
+    path.join(os.tmpdir(), "contributor-workflow-pr-"),
+  );
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const repoDir = path.join(dir, "repo");
+  const binDir = path.join(dir, "bin");
+  const callsFile = path.join(dir, "calls.jsonl");
+  fs.mkdirSync(path.join(repoDir, "static/data"), { recursive: true });
+  fs.mkdirSync(binDir, { recursive: true });
+
+  const git = (args) => {
+    const res = spawnSync(realGit, args, { cwd: repoDir, encoding: "utf8" });
+    assert.equal(res.status, 0, res.stderr || res.stdout);
+    return res.stdout.trim();
+  };
+  git(["init", "-b", "main"]);
+  git(["config", "user.name", "test"]);
+  git(["config", "user.email", "test@example.com"]);
+  git(["config", "commit.gpgsign", "false"]);
+  const dataFile = path.join(repoDir, "static/data/contributor-metrics.json");
+  fs.writeFileSync(
+    dataFile,
+    JSON.stringify({
+      schemaVersion: 2,
+      unavailable: false,
+      generatedAt: "2026-11-28T00:00:00.000Z",
+    }) + "\n",
+  );
+  git(["add", "static/data/contributor-metrics.json"]);
+  git(["commit", "-m", "seed"]);
+  fs.writeFileSync(dataFile, JSON.stringify(snapshot, null, 2) + "\n");
+  git(["add", "static/data/contributor-metrics.json"]);
+
+  fs.writeFileSync(
+    path.join(binDir, "git"),
+    `#!/usr/bin/env node
+const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
+const args = process.argv.slice(2);
+if (args[0] === "remote" || args[0] === "push") {
+  fs.appendFileSync(process.env.CALLS_FILE, JSON.stringify({ tool: "git", args }) + "\\n");
+  process.exit(0);
+}
+const res = spawnSync(process.env.REAL_GIT, args, { stdio: "inherit" });
+process.exit(res.status ?? 1);
+`,
+    { mode: 0o755 },
+  );
+
+  fs.writeFileSync(
+    path.join(binDir, "gh"),
+    `#!/usr/bin/env node
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const args = process.argv.slice(2);
+fs.appendFileSync(process.env.CALLS_FILE, JSON.stringify({ tool: "gh", args }) + "\\n");
+if (args[0] === "pr" && args[1] === "list") {
+  assert.deepEqual(args, [
+    "pr", "list",
+    "--repo", "projectbluefin/documentation",
+    "--head", "chore/update-contributor-metrics",
+    "--state", "open",
+    "--json", "number",
+    "--jq", ".[0].number",
+  ]);
+  if (process.env.EXISTING_PR) process.stdout.write(process.env.EXISTING_PR + "\\n");
+} else if (args[0] === "pr" && (args[1] === "create" || args[1] === "edit")) {
+  process.exit(0);
+} else {
+  throw new Error("Unexpected gh invocation: " + JSON.stringify(args));
+}
+`,
+    { mode: 0o755 },
+  );
+
+  const result = spawnSync("bash", ["-euo", "pipefail", "-c", script], {
+    cwd: repoDir,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: `${binDir}${path.delimiter}${process.env.PATH}`,
+      REAL_GIT: realGit,
+      CALLS_FILE: callsFile,
+      GH_TOKEN: "offline-test-token",
+      EXISTING_PR: existingPr,
+    },
+    timeout: 10000,
+  });
+  assert.equal(result.status, 0, result.stderr || String(result.error));
+
+  const commitSubject = git(["log", "-1", "--pretty=%s"]);
+  const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  const calls = fs
+    .readFileSync(callsFile, "utf8")
+    .trim()
+    .split("\n")
+    .map(JSON.parse);
+  return { commitSubject, branch, calls, stdout: result.stdout };
+}
+
+function flagValue(args, flag) {
+  const index = args.indexOf(flag);
+  assert.notEqual(index, -1, `Missing flag ${flag} in ${JSON.stringify(args)}`);
+  return args[index + 1];
+}
+
+test("workflow PR step titles and describes a verified refresh accurately", (t) => {
+  const { commitSubject, branch, calls } = runContributorMetricsPrStep(t, {
+    schemaVersion: 2,
+    unavailable: false,
+    generatedAt: "2026-11-30T02:00:00.000Z",
+  });
+  assert.equal(branch, "chore/update-contributor-metrics");
+  assert.equal(
+    commitSubject,
+    "chore(analytics): refresh public contributor participation",
+  );
+  const ghCalls = calls.filter((c) => c.tool === "gh").map((c) => c.args);
+  assert.equal(ghCalls.length, 2);
+  assert.deepEqual(ghCalls[1].slice(0, 2), ["pr", "create"]);
+  assert.equal(
+    flagValue(ghCalls[1], "--title"),
+    "chore(analytics): refresh public contributor participation",
+  );
+  assert.match(
+    flagValue(ghCalls[1], "--body"),
+    /^Refreshes the complete public GitHub participation snapshot\./,
+  );
+});
+
+test("workflow PR step marks failed scans unavailable in commit, PR title, and PR body", (t) => {
+  for (const snapshot of [
+    {
+      schemaVersion: 2,
+      unavailable: true,
+      stateReason: FAILURE_REASON,
+      generatedAt: "2026-11-29T02:13:07.504Z",
+    },
+    {
+      schemaVersion: 2,
+      generatedAt: "2026-11-29T02:13:07.504Z",
+    },
+  ]) {
+    const { commitSubject, calls } = runContributorMetricsPrStep(t, snapshot);
+    assert.equal(
+      commitSubject,
+      "chore(analytics): mark contributor participation scan unavailable",
+    );
+    const ghCalls = calls.filter((c) => c.tool === "gh").map((c) => c.args);
+    assert.equal(ghCalls.length, 2);
+    assert.deepEqual(ghCalls[1].slice(0, 2), ["pr", "create"]);
+    assert.equal(
+      flagValue(ghCalls[1], "--title"),
+      "chore(analytics): mark contributor participation scan unavailable",
+    );
+    assert.match(
+      flagValue(ghCalls[1], "--body"),
+      /unavailable.*failed scheduled collection/i,
+    );
+    assert.match(
+      flagValue(ghCalls[1], "--body"),
+      /Retains the last verified snapshot and adds no newly collected data/,
+    );
+    assert.doesNotMatch(flagValue(ghCalls[1], "--body"), /^Refreshes /);
+  }
+});
+
+test("workflow PR step updates an existing PR title and body when scan status changes", (t) => {
+  const unavailableRun = runContributorMetricsPrStep(
+    t,
+    {
+      schemaVersion: 2,
+      unavailable: true,
+      stateReason: FAILURE_REASON,
+      generatedAt: "2026-11-29T02:13:07.504Z",
+    },
+    { existingPr: "1807" },
+  );
+  const unavailableGh = unavailableRun.calls
+    .filter((c) => c.tool === "gh")
+    .map((c) => c.args);
+  assert.equal(unavailableGh.length, 2);
+  assert.deepEqual(unavailableGh[1].slice(0, 3), ["pr", "edit", "1807"]);
+  assert.equal(
+    flagValue(unavailableGh[1], "--title"),
+    "chore(analytics): mark contributor participation scan unavailable",
+  );
+  assert.match(
+    flagValue(unavailableGh[1], "--body"),
+    /unavailable.*failed scheduled collection/i,
+  );
+
+  const recoveredRun = runContributorMetricsPrStep(
+    t,
+    {
+      schemaVersion: 2,
+      unavailable: false,
+      generatedAt: "2026-11-30T02:00:00.000Z",
+    },
+    { existingPr: "1807" },
+  );
+  const recoveredGh = recoveredRun.calls
+    .filter((c) => c.tool === "gh")
+    .map((c) => c.args);
+  assert.equal(recoveredGh.length, 2);
+  assert.deepEqual(recoveredGh[1].slice(0, 3), ["pr", "edit", "1807"]);
+  assert.equal(
+    flagValue(recoveredGh[1], "--title"),
+    "chore(analytics): refresh public contributor participation",
+  );
+  assert.match(
+    flagValue(recoveredGh[1], "--body"),
+    /^Refreshes the complete public GitHub participation snapshot\./,
+  );
+});
