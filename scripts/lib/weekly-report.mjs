@@ -12,8 +12,9 @@
  *
  * The post never contains agent-written prose. The intro is left as an MDX
  * comment for a maintainer to write (AGENTS.md, "Never write in a maintainer's
- * voice"); every other line is a count, a pull request title as merged, or a
- * repository description as set on GitHub.
+ * voice"); every other line is a count, a chart of those counts, a pull
+ * request title as merged, a repository description as set on GitHub, or a
+ * fixed line pointing readers at Hive.
  */
 
 export const DEFAULT_ORG = "projectbluefin";
@@ -23,6 +24,8 @@ export const DEFAULT_HIVE_LOGIN = "hivecommons-hive";
 /** Highlights listed per repository before "and N more". */
 export const PEOPLE_HIGHLIGHTS_PER_REPO = 6;
 export const HIVE_ITEMS_PER_REPO = 8;
+/** Where readers can get a hive of their own. */
+export const HIVE_URL = "https://hive.hivecommons.dev";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEPENDENCY_TITLE = /^(?:chore|fix|build)\(deps(?:-dev)?\)!?:/i;
@@ -466,6 +469,28 @@ function renderRepoSections(sections, window, hiveLogin) {
   return out;
 }
 
+/**
+ * Props for the WeeklyDonuts chart: who merged and who wrote the week's pull
+ * requests, each split the same three ways. Returned as JSX object literals.
+ */
+export function donutProps(summary) {
+  const k = summary.kinds;
+  const literal = (split) =>
+    `{ hive: ${split.hive}, people: ${split.people}, automation: ${split.automation} }`;
+  return {
+    merged: literal({
+      hive: summary.mergedByHive,
+      people: summary.mergedByPeople,
+      automation: summary.mergedByOtherBots,
+    }),
+    wrote: literal({
+      hive: k.hive,
+      people: k.people,
+      automation: k.dependency + k.routine,
+    }),
+  };
+}
+
 /** The blog post for one week. */
 export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
   const { week } = isoWeek(window.publishDate);
@@ -535,9 +560,15 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
     `description: "What merged across Project Bluefin from Monday, ${formatDay(window.monday)} to Sunday, ${formatDay(window.sunday, { withYear: true })}."`,
     "---",
     "",
+    'import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";',
+    "",
     "{/* Maintainer intro goes here: a few sentences in your own words. Agents do not write this part (AGENTS.md, \"Never write in a maintainer's voice\"). */}",
     "",
     "<!-- truncate -->",
+    "",
+    `<WeeklyDonuts merged={${donutProps(summary).merged}} wrote={${donutProps(summary).wrote}} />`,
+    "",
+    `"The hive" is [Hive](${HIVE_URL}) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](${HIVE_URL}).`,
     "",
     "## The week at a glance",
     "",
