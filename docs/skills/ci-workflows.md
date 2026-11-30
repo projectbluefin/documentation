@@ -132,6 +132,15 @@ stops firing, or a cache entry that carries corrupt build state.
    and continuation into alert handling without cancelling a live deployment.
    `node --test scripts/ci-alert.test.js` covers this pattern.
 
+10. **Match automated PR metadata to the dataset's availability state.**
+    Scheduled data-refresh workflows that still open or update a PR on failure
+    (to publish `unavailable: true`) must not hardcode a "refresh" commit
+    message, PR title, or PR body. Read `.unavailable` from the generated JSON
+    (failing closed when it is not strictly `false`), choose distinct commit/PR
+    copy for unavailable runs, and run `gh pr edit` when an open PR already
+    exists on the branch so its title and body stay accurate if status flips
+    between runs.
+
 ## Common Rationalizations
 
 - _"Caching all of `node_modules` is simpler."_ It archives rspack state that
@@ -148,6 +157,8 @@ stops firing, or a cache entry that carries corrupt build state.
 - `restore-keys` beside a `cache-hit`-gated `npm ci`.
 - A `concurrency` block with `cancel-in-progress: true` at workflow level in a
   workflow that also runs a gate.
+- Hardcoded "refresh" commit/PR copy in a workflow that commits `unavailable: true`
+  markers on failed scans, or skipping `gh pr edit` when reusing an open branch.
 
 ## Verification
 
@@ -159,6 +170,9 @@ stops firing, or a cache entry that carries corrupt build state.
 
 - `gh api --help` — query fields select POST unless `--method GET` is explicit.
 - `scripts/ci-alert.test.js` — offline execution of cancellation and alert steps.
+- `.github/workflows/update-contributor-metrics.yml` and
+  `scripts/fetch-contributor-metrics.test.js` — availability-aware PR titles,
+  existing-PR edits, and offline shell-step verification.
 - `.github/workflows/pages.yml` — build/verify/deploy split, cache layout.
 - `Justfile` — `clear` / `dev-safe` document rspack cache corruption.
 - actions/cache README — branch scoping, 10 GB LRU, restore/save split.

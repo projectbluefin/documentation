@@ -88,7 +88,7 @@ jobs:
           app-id: ${{ secrets.MERGERAPTOR_APP_ID }}
           private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
 
-      - name: Create or update PR with fresh contributor data
+      - name: Create or update contributor metrics PR
         if: steps.check-changes.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         env:
           # An app token, not github.token: GitHub starts no CI for PRs or pushes
@@ -96,24 +96,35 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           BRANCH="chore/update-contributor-metrics"
+          if [ "$(jq -r '.unavailable == false' static/data/contributor-metrics.json)" = "true" ]; then
+            PR_TITLE="chore(analytics): refresh public contributor participation"
+            PR_BODY="Refreshes the complete public GitHub participation snapshot. Known bots and imported fork commit history are excluded; failed collection preserves last-good history and marks unavailability. The hive merges it once the site build and tests pass."
+          else
+            PR_TITLE="chore(analytics): mark contributor participation scan unavailable"
+            PR_BODY="Marks the public GitHub participation scan unavailable after a failed scheduled collection. Retains the last verified snapshot without adding new data so the analytics page displays the unavailability notice. The hive merges it once the site build and tests pass."
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git commit -m "chore(analytics): refresh public contributor participation"
+          git commit -m "$PR_TITLE"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/projectbluefin/documentation"
           git push -u origin "$BRANCH" --force-with-lease
 
           # Check if PR already exists before opening duplicate
           EXISTING_PR=$(gh pr list --repo projectbluefin/documentation --head "$BRANCH" --state open --json number --jq '.[0].number')
           if [ -n "$EXISTING_PR" ]; then
-            echo "PR #$EXISTING_PR already exists for $BRANCH — skipping creation."
+            echo "PR #$EXISTING_PR already exists for $BRANCH — updating title and body."
+            gh pr edit "$EXISTING_PR" \
+              --repo projectbluefin/documentation \
+              --title "$PR_TITLE" \
+              --body "$PR_BODY"
           else
             gh pr create \
               --repo projectbluefin/documentation \
               --base main \
               --head "$BRANCH" \
-              --title "chore(analytics): refresh public contributor participation" \
-              --body "Refreshes the complete public GitHub participation snapshot. Known bots and imported fork commit history are excluded; failed collection preserves last-good history and marks unavailability. The hive merges it once the site build and tests pass."
+              --title "$PR_TITLE" \
+              --body "$PR_BODY"
           fi
 
       # Publish the unavailable state first, then report a failed refresh honestly.
