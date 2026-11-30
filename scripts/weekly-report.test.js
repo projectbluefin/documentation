@@ -132,8 +132,14 @@ test("summarizeWeek counts kinds, merges, repositories and contributors", () => 
     pr({ number: 1, author: HIVE, mergedBy: HIVE, title: "fix: hive work" }),
     pr({ number: 2, author: RENOVATE, mergedBy: RENOVATE, title: "chore(deps): bump" }),
     pr({ number: 3, author: RENOVATE, mergedBy: HIVE, title: "docs: refresh link" }),
-    pr({ number: 4, author: PERSON, mergedBy: PERSON, title: "feat: new thing" }),
-    pr({ number: 5, author: PERSON, mergedBy: HIVE, title: "test: check it" }),
+    pr({
+      number: 4,
+      author: PERSON,
+      mergedBy: OTHER,
+      title: "feat: new thing",
+      approvedBy: [OTHER, { login: "copilot-reviewer", type: "Bot" }],
+    }),
+    pr({ number: 5, author: PERSON, mergedBy: HIVE, title: "test: check it", approvedBy: [OTHER] }),
     pr({
       number: 6,
       repository: "projectbluefin/common",
@@ -142,7 +148,7 @@ test("summarizeWeek counts kinds, merges, repositories and contributors", () => 
       title: "docs: explain",
     }),
     // A duplicate from overlapping searches counts once.
-    pr({ number: 4, author: PERSON, mergedBy: PERSON, title: "feat: new thing" }),
+    pr({ number: 4, author: PERSON, mergedBy: OTHER, title: "feat: new thing" }),
   ];
   const s = summarizeWeek(prs);
   assert.equal(s.total, 6);
@@ -161,9 +167,11 @@ test("summarizeWeek counts kinds, merges, repositories and contributors", () => 
     { repository: "projectbluefin/utah", merged: 5, automatic: 4, dependency: 1 },
     { repository: "projectbluefin/common", merged: 1, automatic: 1, dependency: 0 },
   ]);
+  // bob wrote one, merged one by hand and approved two; the bot approval is dropped.
+  assert.equal(s.authors, 2);
   assert.deepEqual(s.contributors, [
-    { login: "alice", merged: 2 },
-    { login: "bob", merged: 1 },
+    { login: "bob", wrote: 1, merged: 1, approved: 2 },
+    { login: "alice", wrote: 2, merged: 0, approved: 0 },
   ]);
   assert.deepEqual(
     s.peopleHighlights.map((g) => [g.repository, g.items.map((p) => p.number)]),
@@ -200,6 +208,13 @@ test("normalizePullRequest keeps merged pull requests only", () => {
       repository: { nameWithOwner: "projectbluefin/utah" },
       author: { __typename: "Bot", login: "hivecommons-hive" },
       mergedBy: { __typename: "User", login: "alice" },
+      reviews: {
+        nodes: [
+          { author: { __typename: "User", login: "bob" } },
+          { author: { __typename: "User", login: "bob" } },
+          { author: null },
+        ],
+      },
     }),
     {
       repository: "projectbluefin/utah",
@@ -209,6 +224,7 @@ test("normalizePullRequest keeps merged pull requests only", () => {
       mergedAt: "2026-11-24T00:00:00Z",
       author: { login: "hivecommons-hive", type: "Bot" },
       mergedBy: { login: "alice", type: "User" },
+      approvedBy: [{ login: "bob", type: "User" }],
     },
   );
 });
@@ -270,6 +286,7 @@ test("renderWeeklyReport writes front matter, sections and an empty intro", () =
   // Eight people features: six listed, then a link to the rest.
   assert.match(post, /- and 2 more \(\[all merged pull requests in utah\]/);
   assert.equal((post.match(/- feat: feature/g) ?? []).length, 6);
+  assert.match(post, /\| Person +\| Wrote \| Merged \| Approved \|/);
 });
 
 test("renderWeeklyReport says so when a section is empty", () => {
