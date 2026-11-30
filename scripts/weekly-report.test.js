@@ -8,19 +8,21 @@ import {
   escapeMdx,
   formatWeekRange,
   isHighlightTitle,
-  isoWeek,
+  weekOfYear,
+  seasonAt,
+  seasonLine,
+  easternTime,
   donutProps,
   HIVE_URL,
   mergeKind,
   mergedSearchQuery,
   normalizePullRequest,
-  previousWeekMonday,
+  previousWeekSunday,
   renderTable,
   renderWeeklyReport,
   summarizeWeek,
   weekWindow,
   weeklyReportFileName,
-  zonedMidnight,
 } from "./lib/weekly-report.mjs";
 
 const HIVE = { login: "hivecommons-hive", type: "Bot" };
@@ -43,53 +45,84 @@ function pr(overrides = {}) {
   };
 }
 
-test("zonedMidnight follows Eastern standard and daylight time", () => {
-  assert.equal(zonedMidnight("2026-11-23").toISOString(), "2026-11-23T05:00:00.000Z");
-  assert.equal(zonedMidnight("2026-07-06").toISOString(), "2026-07-06T04:00:00.000Z");
+test("weekWindow runs Sunday to Sunday in UTC, like the leaderboards", () => {
+  const week = weekWindow("2026-11-22");
+  assert.equal(week.saturday, "2026-11-28");
+  assert.equal(week.publishDate, "2026-11-29");
+  assert.equal(week.start.toISOString(), "2026-11-22T00:00:00.000Z");
+  assert.equal(week.end.toISOString(), "2026-11-29T00:00:00.000Z");
+  // No daylight-time shift: always exactly seven days.
+  const dst = weekWindow("2026-10-25");
+  assert.equal(dst.end.getTime() - dst.start.getTime(), 7 * 24 * 60 * 60 * 1000);
 });
 
-test("weekWindow covers Monday to the next Monday, across a DST change", () => {
-  const week = weekWindow("2026-11-23");
-  assert.equal(week.sunday, "2026-11-29");
-  assert.equal(week.publishDate, "2026-11-30");
-  assert.equal(week.start.toISOString(), "2026-11-23T05:00:00.000Z");
-  assert.equal(week.end.toISOString(), "2026-11-30T05:00:00.000Z");
-
-  // Daylight time ends Sunday, November 1, 2026: the week is 169 hours long.
-  const dst = weekWindow("2026-10-26");
-  assert.equal(dst.start.toISOString(), "2026-10-26T04:00:00.000Z");
-  assert.equal(dst.end.toISOString(), "2026-11-02T05:00:00.000Z");
-});
-
-test("weekWindow refuses a day that is not a Monday", () => {
-  assert.throws(() => weekWindow("2026-11-24"), /not a Monday/);
+test("weekWindow refuses a day that is not a Sunday", () => {
+  assert.throws(() => weekWindow("2026-11-24"), /not a Sunday/);
   assert.throws(() => weekWindow("2026-02-30"), /Not a calendar date/);
 });
 
-test("previousWeekMonday picks the last full week in Eastern time", () => {
-  // Monday 10:00 UTC (the workflow's schedule) is 5 AM Eastern on Monday.
-  assert.equal(previousWeekMonday(new Date("2026-11-30T10:00:00Z")), "2026-11-23");
-  // Sunday evening Eastern is still inside the current week.
-  assert.equal(previousWeekMonday(new Date("2026-11-30T03:00:00Z")), "2026-11-16");
-  assert.equal(previousWeekMonday(new Date("2026-12-02T15:00:00Z")), "2026-11-23");
+test("previousWeekSunday picks the last full UTC week", () => {
+  // The workflow runs Sundays at 10:00 UTC, just after the week closes.
+  assert.equal(previousWeekSunday(new Date("2026-11-29T10:00:00Z")), "2026-11-22");
+  // Saturday 23:59 UTC is still inside the current week.
+  assert.equal(previousWeekSunday(new Date("2026-11-28T23:59:00Z")), "2026-11-15");
+  assert.equal(previousWeekSunday(new Date("2026-12-02T15:00:00Z")), "2026-11-22");
 });
 
-test("dailyWindows splits a week into seven touching days", () => {
-  const days = dailyWindows(weekWindow("2026-11-23"));
+test("dailyWindows splits a week into seven touching UTC days", () => {
+  const days = dailyWindows(weekWindow("2026-11-22"));
   assert.equal(days.length, 7);
-  assert.equal(days[0].start.toISOString(), "2026-11-23T05:00:00.000Z");
-  assert.equal(days[6].end.toISOString(), "2026-11-30T05:00:00.000Z");
+  assert.equal(days[0].start.toISOString(), "2026-11-22T00:00:00.000Z");
+  assert.equal(days[6].end.toISOString(), "2026-11-29T00:00:00.000Z");
   for (let i = 1; i < 7; i += 1) {
     assert.equal(days[i].start.getTime(), days[i - 1].end.getTime());
   }
 });
 
 test("mergedSearchQuery is public-only and ends one second before the window", () => {
-  const week = weekWindow("2026-11-23");
+  const week = weekWindow("2026-11-22");
   assert.equal(
     mergedSearchQuery("projectbluefin", week.start, week.end),
-    "org:projectbluefin is:public is:pr is:merged merged:2026-11-23T05:00:00Z..2026-11-30T04:59:59Z",
+    "org:projectbluefin is:public is:pr is:merged merged:2026-11-22T00:00:00Z..2026-11-28T23:59:59Z",
   );
+});
+
+test("weekOfYear counts Sunday-start weeks, week 1 holding January 1", () => {
+  assert.deepEqual(weekOfYear("2026-11-29"), { year: 2026, week: 49 });
+  assert.deepEqual(weekOfYear("2026-05-24"), { year: 2026, week: 22 });
+  assert.deepEqual(weekOfYear("2025-12-28"), { year: 2026, week: 1 });
+  // The week holding January 1, 2027 is week 1 of 2027, not week 53 of 2026.
+  assert.deepEqual(weekOfYear("2026-12-27"), { year: 2027, week: 1 });
+  assert.deepEqual(weekOfYear("2027-01-03"), { year: 2027, week: 2 });
+  assert.throws(() => weekOfYear("2026-11-30"), /not a Sunday/);
+});
+
+const RELEASES = [
+  { version: 50, timestamp: Date.parse("2026-03-18T00:00:00Z") },
+  { version: 51, timestamp: Date.parse("2026-09-16T00:00:00Z") },
+];
+
+test("seasonAt picks the GNOME release in effect and counts season weeks from it", () => {
+  // Publish moment of the November 22-28 week: A Coruna (GNOME 51), Week 11.
+  assert.deepEqual(seasonAt(RELEASES, new Date("2026-11-29T00:00:00Z")), { version: 51, week: 11 });
+  // Release day itself is Week 1; six days later is still Week 1.
+  assert.deepEqual(seasonAt(RELEASES, new Date("2026-09-16T00:00:00Z")), { version: 51, week: 1 });
+  assert.deepEqual(seasonAt(RELEASES, new Date("2026-09-22T23:59:59Z")), { version: 51, week: 1 });
+  // Before GNOME 51 shipped, the season is GNOME 50.
+  assert.deepEqual(seasonAt(RELEASES, new Date("2026-05-24T00:00:00Z")), { version: 50, week: 10 });
+  assert.equal(seasonAt(RELEASES, new Date("2020-01-01T00:00:00Z")), null);
+  assert.equal(seasonAt([], new Date()), null);
+});
+
+test("seasonLine matches the leaderboards' wording", () => {
+  assert.equal(seasonLine({ name: "A Coruña", version: 51, week: 11 }), "✦ Season of A Coruña · Week 11");
+  assert.equal(seasonLine({ name: null, version: 52, week: 2 }), "✦ Season of GNOME 52 · Week 2");
+  assert.equal(seasonLine(null), null);
+});
+
+test("easternTime places the UTC start in Eastern time", () => {
+  assert.equal(easternTime(new Date("2026-11-22T00:00:00Z")), "7:00 PM EST on Saturday, November 21");
+  assert.equal(easternTime(new Date("2026-07-05T00:00:00Z")), "8:00 PM EDT on Saturday, July 4");
 });
 
 test("classifyPullRequest separates hive, dependency, routine and people", () => {
@@ -266,14 +299,6 @@ test("formatWeekRange handles one month, two months and two years", () => {
   );
 });
 
-test("isoWeek numbers weeks the ISO way, including year edges", () => {
-  assert.deepEqual(isoWeek("2026-11-30"), { year: 2026, week: 49 });
-  assert.deepEqual(isoWeek("2026-11-23"), { year: 2026, week: 48 });
-  assert.deepEqual(isoWeek("2025-12-29"), { year: 2026, week: 1 });
-  assert.deepEqual(isoWeek("2027-01-03"), { year: 2026, week: 53 });
-  assert.deepEqual(isoWeek("2027-01-04"), { year: 2027, week: 1 });
-});
-
 test("renderTable pads and right-aligns columns", () => {
   assert.equal(
     renderTable(["Name", "N"], [["a", 5], ["bbbb", 10]], ["l", "r"]),
@@ -282,7 +307,7 @@ test("renderTable pads and right-aligns columns", () => {
 });
 
 test("renderWeeklyReport writes front matter, sections and an empty intro", () => {
-  const week = weekWindow("2026-11-23");
+  const week = weekWindow("2026-11-22");
   const prs = [
     pr({ number: 1, author: HIVE, title: "fix: hive work", repositoryDescription: "Utah: the image" }),
     ...Array.from({ length: 8 }, (_, i) =>
@@ -298,11 +323,14 @@ test("renderWeeklyReport writes front matter, sections and an empty intro", () =
   ];
   const post = renderWeeklyReport(summarizeWeek(prs), week);
   assert.match(post, /^---\ntitle: "This Week in Bluefin: Week 49"\n/);
-  assert.match(post, /\ndate: 2026-11-30\n/);
+  assert.match(post, /\ndate: 2026-11-29\n/);
   assert.match(post, /\nslug: weekly-report-2026-49\n/);
   assert.match(post, /\ntags: \[weekly-report, project-activity\]\n/);
   assert.match(post, /\n\{\/\* Maintainer intro goes here/);
-  assert.match(post, /Monday, November 23 12:00 AM EST to Sunday, November 29 11:59 PM EST\./);
+  assert.match(
+    post,
+    /Sunday, November 22 to Saturday, November 28, 2026, midnight to midnight UTC: the same week as the leaderboards\. In Eastern time it starts at 7:00 PM EST on Saturday, November 21\./,
+  );
   for (const heading of [
     "The week at a glance",
     "What merged",
@@ -343,7 +371,7 @@ test("donutProps splits merged and written pull requests three ways", () => {
 test("renderWeeklyReport puts the donuts and the Hive link above the tables", () => {
   const post = renderWeeklyReport(
     summarizeWeek([pr({ number: 1, author: HIVE, mergedBy: HIVE, title: "fix: a" })]),
-    weekWindow("2026-11-23"),
+    weekWindow("2026-11-22"),
   );
   assert.match(post, /\n---\n\nimport WeeklyDonuts from "@site\/src\/components\/reports\/WeeklyDonuts";\n/);
   const donuts = post.indexOf("<WeeklyDonuts merged={{ hive: 1, people: 0, automation: 0 }} wrote={{ hive: 1, people: 0, automation: 0 }} />");
@@ -354,26 +382,41 @@ test("renderWeeklyReport puts the donuts and the Hive link above the tables", ()
 });
 
 test("renderWeeklyReport says so when a section is empty", () => {
-  const post = renderWeeklyReport(summarizeWeek([]), weekWindow("2026-11-23"));
+  const post = renderWeeklyReport(summarizeWeek([]), weekWindow("2026-11-22"));
   assert.match(post, /\nNothing to list this week\.\n/);
 });
 
-test("renderWeeklyReport uses the publish Monday as date and the ISO week-year in the slug", () => {
-  // Monday 2025-12-29 is in ISO week 1 of 2026: date stays calendar publish Monday, slug uses ISO year 2026.
-  const yearBoundary = renderWeeklyReport(summarizeWeek([]), weekWindow("2025-12-22"));
-  assert.match(yearBoundary, /\ndate: 2025-12-29\n/);
-  assert.match(yearBoundary, /\nslug: weekly-report-2026-1\n/);
+test("renderWeeklyReport dates the post on its publish Sunday and keeps slugs unique by year", () => {
+  // The week holding January 1, 2027 publishes as Week 1 of 2027.
+  const yearBoundary = renderWeeklyReport(summarizeWeek([]), weekWindow("2026-12-20"));
+  assert.match(yearBoundary, /\ndate: 2026-12-27\n/);
+  assert.match(yearBoundary, /\ntitle: "This Week in Bluefin: Week 1"\n/);
+  assert.match(yearBoundary, /\nslug: weekly-report-2027-1\n/);
 
   // Week 49 of 2027 does not collide with Week 49 of 2026.
-  const nextYear = renderWeeklyReport(summarizeWeek([]), weekWindow("2027-11-29"));
-  assert.match(nextYear, /\ndate: 2027-12-06\n/);
+  const nextYear = renderWeeklyReport(summarizeWeek([]), weekWindow("2027-11-21"));
+  assert.match(nextYear, /\ndate: 2027-11-28\n/);
   assert.match(nextYear, /\nslug: weekly-report-2027-49\n/);
 });
 
-test("weeklyReportFileName dates the post on the Monday it publishes", () => {
+test("renderWeeklyReport shows the season as the subtitle, or a note when it is unavailable", () => {
+  const week = weekWindow("2026-11-22");
+  const withSeason = renderWeeklyReport(summarizeWeek([]), week, {
+    season: { name: "A Coruña", version: 51, week: 11 },
+  });
+  const subtitle = withSeason.indexOf('<p className="blog-post-subtitle">✦ Season of A Coruña · Week 11</p>');
+  assert.ok(subtitle > withSeason.indexOf("import WeeklyDonuts"));
+  assert.ok(subtitle < withSeason.indexOf("Maintainer intro goes here"));
+
+  const without = renderWeeklyReport(summarizeWeek([]), week, { seasonError: "feed returned HTTP 503 */" });
+  assert.ok(!without.includes("blog-post-subtitle"));
+  assert.match(without, /\{\/\* Season subtitle unavailable: feed returned HTTP 503 \* \/\. Add it by hand/);
+});
+
+test("weeklyReportFileName dates the post on the Sunday it publishes", () => {
   assert.equal(
-    weeklyReportFileName(weekWindow("2026-11-23")),
-    "2026-11-30-weekly-report-2026-11-29.mdx",
+    weeklyReportFileName(weekWindow("2026-11-22")),
+    "2026-11-29-weekly-report-2026-11-28.mdx",
   );
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
 });
