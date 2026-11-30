@@ -1,0 +1,58 @@
+name: Update ISO Download History Cache
+
+on:
+  schedule:
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  update-iso-downloads:
+    name: Fetch and cache ISO download history
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "26"
+
+      - name: Restore ISO download history
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: static/data/iso-downloads-history.json
+          key: iso-downloads-history-v1-${{ github.run_id }}
+          restore-keys: |
+            iso-downloads-history-v1-
+
+      - name: Fetch and validate ISO download history
+        run: |
+          node scripts/fetch-iso-downloads.js --force
+          node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync("static/data/iso-downloads.json", "utf8"));
+            if (data.unavailable || !Array.isArray(data.days)) {
+              throw new Error("ISO download history is unavailable; retaining the previous cache");
+            }
+          '
+          cp static/data/iso-downloads.json static/data/iso-downloads-history.json
+
+      - name: Save ISO download history
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: static/data/iso-downloads-history.json
+          key: iso-downloads-history-v1-${{ github.run_id }}

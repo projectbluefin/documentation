@@ -5,6 +5,7 @@ import {
   parseWorkerResponse,
   mergeDays,
   buildSummary,
+  mergeHistory,
 } from "./fetch-iso-downloads.js";
 
 describe("classifyIsoKey", () => {
@@ -79,5 +80,25 @@ describe("mergeDays and buildSummary", () => {
       utahDownloads: 7,
       last7dTotal: 34,
     });
+  });
+});
+
+describe("mergeHistory", () => {
+  it("combines the committed seed with cached history, preferring recent readings", () => {
+    const day = (date, total) => ({ date, dakota: total, total });
+    const seed = { days: [day("2026-01-01", 1), day("2026-01-02", 2)] };
+    const history = { days: [day("2026-01-02", 3), day("2026-01-03", 4)] };
+    assert.deepEqual(
+      mergeHistory(seed, history).days.map(({ date, total }) => ({
+        date,
+        total,
+      })),
+      [
+        { date: "2026-01-01", total: 1 },
+        { date: "2026-01-02", total: 3 },
+        { date: "2026-01-03", total: 4 },
+      ],
+    );
+    assert.equal(mergeHistory(seed, { unavailable: true, days: [] }), seed);
   });
 });

@@ -138,6 +138,15 @@ jobs:
           restore-keys: |
             hive-history-
 
+      - name: Restore ISO download history
+        # The scheduled refresh saves an ignored history file, not the tracked seed.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: static/data/iso-downloads-history.json
+          key: iso-downloads-history-v1-${{ github.run_id }}
+          restore-keys: |
+            iso-downloads-history-v1-
+
       - name: Restore SBOM attestation cache
         id: sbom-cache
         # Populated by update-sbom-cache.yml nightly at 04:00 UTC.

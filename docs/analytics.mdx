@@ -43,6 +43,10 @@ combined chart is an estimate, not a deduplicated device inventory.
 Daily Bluefin ISO download counts are recorded directly by the download
 endpoint on `projectbluefin.dev` whenever a Bluefin `.iso` download starts
 (excluding checksums, signatures, `HEAD` checks, and continuation range chunks).
+The download endpoint keeps the full daily history. Site builds merge it with
+the committed seed and an Actions cache. A scheduled job refreshes the backup
+every six hours; if the endpoint is unreachable during a build, the backup
+may be stale. The cache can expire or be evicted.
 
 ### First-party Countme Service & Privacy Guarantees
 

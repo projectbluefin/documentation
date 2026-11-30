@@ -90,6 +90,9 @@ stops firing, or a cache entry that carries corrupt build state.
    before adding a path to "Restore GitHub data cache". A tracked seed in that
    list is restored after checkout and replaces freshly committed data with a
    stale entry — and the cache re-saves the stale copy.
+   For rolling histories, restore a separate gitignored cache file, merge it
+   with the tracked seed, and save it from a scheduled default-branch job.
+   Actions caches can expire or be evicted, so they are not permanent archives.
 
 3. **`node_modules`: split restore and save, and save before the build.**
    `future.faster` turns on rspack's persistent cache, which writes

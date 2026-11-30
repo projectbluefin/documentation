@@ -110,6 +110,18 @@ export function readExistingSeed(file = OUT) {
   }
 }
 
+// The CI history cache is separate from the tracked seed so restoring a cache
+// cannot replace newly committed seed data.
+export function mergeHistory(seed, history) {
+  if (!history || history.unavailable || !Array.isArray(history.days))
+    return seed;
+  return {
+    ...seed,
+    ...history,
+    days: mergeDays(seed?.days, history.days),
+  };
+}
+
 export function buildSummary(days) {
   const totalDownloads = days.reduce(
     (sum, d) => sum + (typeof d.total === "number" ? d.total : 0),
@@ -157,7 +169,12 @@ function degrade(file, existing, reason, nowIso) {
 async function main() {
   const force = process.argv.includes("--force");
   const ttlHours = Number(process.env.ISO_DOWNLOADS_CACHE_HOURS ?? 6);
-  const existing = readExistingSeed(OUT);
+  const existing = mergeHistory(
+    readExistingSeed(OUT),
+    readExistingSeed(
+      resolve(__dirname, "../static/data/iso-downloads-history.json"),
+    ),
+  );
 
   if (
     !force &&
