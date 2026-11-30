@@ -212,9 +212,11 @@ const config: Config = {
                   from: ["/reports", "/reports/about-monthly-reports"],
                 },
                 {
-                  // Week 49 was published on the main blog before /weekly existed.
-                  to: "/weekly/weekly-report-49",
-                  from: "/blog/weekly-report-49",
+                  // Week 49 was published at /blog/weekly-report-49 (and briefly
+                  // at /weekly/weekly-report-49) before the ISO year was added
+                  // to weekly report slugs.
+                  to: "/weekly/weekly-report-2026-49",
+                  from: ["/blog/weekly-report-49", "/weekly/weekly-report-49"],
                 },
                 {
                   to: "/blog/nodosaurus-november-2025",

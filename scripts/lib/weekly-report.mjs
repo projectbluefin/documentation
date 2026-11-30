@@ -468,7 +468,7 @@ function renderRepoSections(sections, window, hiveLogin) {
 
 /** The blog post for one week. */
 export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
-  const { week } = isoWeek(window.publishDate);
+  const { year: weekYear, week } = isoWeek(window.publishDate);
   const startZone = zoneLabel(window.start, window.timeZone);
   const endZone = zoneLabel(new Date(window.end.getTime() - 1000), window.timeZone);
   const automatic = summary.mergedByHive + summary.mergedByOtherBots;
@@ -529,7 +529,11 @@ export function renderWeeklyReport(summary, window, { org = DEFAULT_ORG, hiveLog
   const lines = [
     "---",
     `title: "This Week in Bluefin: Week ${week}"`,
-    `slug: weekly-report-${week}`,
+    // Explicit date overrides Docusaurus's filename date parser, which takes the
+    // last date in <publish Monday>-weekly-report-<Sunday>.mdx.
+    `date: ${window.publishDate}`,
+    // The ISO week-year keeps week numbers unique across years.
+    `slug: weekly-report-${weekYear}-${week}`,
     "authors: [bluefin]",
     "tags: [weekly-report, project-activity]",
     `description: "What merged across Project Bluefin from Monday, ${formatDay(window.monday)} to Sunday, ${formatDay(window.sunday, { withYear: true })}."`,
