@@ -192,8 +192,8 @@ export default function WeeklyDonuts({
       </div>
       <p className={styles.note}>
         <strong>People</strong> includes work done with their AI agents.{" "}
-        <strong>Automation</strong> is dependency updates and other bots, such
-        as Renovate.
+        <strong>Automation</strong> is bots other than the hive, such as
+        Renovate writing dependency updates and merging them automatically.
       </p>
     </div>
   );
