@@ -96,13 +96,25 @@ jobs:
           FILE: ${{ steps.commit.outputs.file }}
           TITLE: ${{ steps.commit.outputs.title }}
         run: |
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/projectbluefin/documentation"
-          # Safe: the branch is always rebuilt from this run's checkout.
-          git push -u origin "$BRANCH" --force
-          if gh pr view "$BRANCH" --json number --jq '.number' > /dev/null 2>&1; then
-            echo "PR already exists for $BRANCH; skipping creation"
+          # Check for an open PR before pushing: a maintainer writes the intro on
+          # this branch while the draft PR is open, so force-pushing over an open
+          # PR would erase their commit. Close the PR or delete the branch first
+          # to regenerate a draft.
+          EXISTING_PR="$(gh pr list \
+            --repo projectbluefin/documentation \
+            --head "$BRANCH" \
+            --state open \
+            --json number,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Open PR #$EXISTING_PR already exists for $BRANCH; skipping push to avoid overwriting draft edits."
+            echo "Close the PR or delete the branch first to regenerate the draft."
             exit 0
           fi
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/projectbluefin/documentation"
+          # Safe: no open PR exists on this branch (for example, a leftover branch
+          # from a failed run), and the branch is rebuilt from this run's checkout.
+          git push -u origin "$BRANCH" --force
           # Draft, so nothing merges before a maintainer writes the intro and
           # marks it ready.
           gh pr create --draft \

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -633,5 +634,35 @@ test("renderWeeklyReport shows maintenance chores percentage in at-a-glance and 
   assert.match(
     post,
     /\| Written by contributors and their AI agents +\| +1 \(25%\) \|/,
+  );
+});
+
+test("weekly-reports workflow checks for an open PR before force-pushing", () => {
+  const workflow = readFileSync(".github/workflows/weekly-reports.yml", "utf8");
+  const stepStart = workflow.indexOf("- name: Push branch and open a draft PR");
+  assert.ok(
+    stepStart !== -1,
+    "Push branch and open a draft PR step must exist",
+  );
+  const step = workflow.slice(stepStart);
+
+  const checkMatch = step.match(/gh pr list(?:[^\n]*\\\n)*[^\n]*/);
+  assert.ok(checkMatch, "step must check for an open PR with gh pr list");
+  assert.match(checkMatch[0], /--state open\b/);
+  assert.match(checkMatch[0], /--head "\$BRANCH"/);
+
+  const pushMatch = step.match(/\bgit push\b[^\n]*/);
+  assert.ok(pushMatch, "step must push the branch");
+
+  assert.ok(
+    checkMatch.index < pushMatch.index,
+    "open-PR check must run before git push so re-runs do not overwrite draft edits",
+  );
+
+  const betweenCheckAndPush = step.slice(checkMatch.index, pushMatch.index);
+  assert.match(
+    betweenCheckAndPush,
+    /\bexit 0\b/,
+    "step must exit before git push when an open PR already exists",
   );
 });
