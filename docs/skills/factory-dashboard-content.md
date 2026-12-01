@@ -285,11 +285,12 @@ counter from `ublue-os/countme`. Fedora's `totals.csv` and the tracked
 - `fetch-classic-countme-history.mjs` collects real revisions of the permitted
   Bluefin badge, never other upstream counters. `classicPopulation` supplies
   the same weekly-publication series to Classic and `sumBluefinHistories`.
-- The top curve adds same-day family totals (`dakota`, `server`) and
-  Classic's latest reading published on or before that date. A missing family or
-  explicit Classic gap leaves the total null. Never substitute a daily-only
-  curve beneath a combined headline, backfill today's badge through the past, or
-  add days into weekly users.
+- The top curve adds same-day family totals (`dakota`, plus `server` from its
+  first reporting day onward) and Classic's latest reading published on or before
+  that date. A missing family after it has started reporting or an explicit
+  Classic gap leaves the total null. Never substitute a daily-only curve beneath
+  a combined headline, backfill today's badge through the past, or add days into
+  weekly users.
 - Empty first-party cards show their generic countme reason; missing Classic
   history is visible rather than silently omitted from the sum.
 

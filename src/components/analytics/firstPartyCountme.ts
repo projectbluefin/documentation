@@ -212,7 +212,11 @@ function dailyTotals(daily: FamilyDaily): Map<string, number | null> {
   return totals;
 }
 
-/** Date-aligned daily totals with the latest Classic publication as of each day. */
+/**
+ * Date-aligned daily totals with the latest Classic publication as of each day.
+ * Server is added from its first reporting day onward so earlier Bluefin +
+ * Classic history is preserved; a missing day after a family starts remains null.
+ */
 export function sumBluefinHistories(
   bluefin: FamilyDaily,
   classic: PopulationSeries,
@@ -220,6 +224,12 @@ export function sumBluefinHistories(
 ): PopulationSeries {
   const bluefinTotals = dailyTotals(bluefin);
   const serverTotals = server ? dailyTotals(server) : null;
+  const serverStartDay = serverTotals
+    ? ([...serverTotals.entries()]
+        .filter(([, value]) => value !== null)
+        .map(([day]) => day)
+        .sort()[0] ?? null)
+    : null;
   const days = [
     ...new Set([
       ...bluefinTotals.keys(),
@@ -245,7 +255,8 @@ export function sumBluefinHistories(
       nextPublication += 1;
     }
     const bluefinCount = bluefinTotals.get(day);
-    const serverCount = serverTotals ? serverTotals.get(day) : 0;
+    const serverRequired = serverStartDay !== null && day >= serverStartDay;
+    const serverCount = serverRequired ? serverTotals!.get(day) : 0;
     if (bluefinCount == null || classicCount === null || serverCount == null) {
       return null;
     }

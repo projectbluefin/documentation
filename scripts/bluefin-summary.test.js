@@ -76,7 +76,7 @@ test("the plotted total includes recorded Classic history, not just daily active
   assert.notEqual(total.values.at(-1), 129 + 50);
 });
 
-test("the plotted total leaves dates before Server null", () => {
+test("the plotted total preserves history before Server starts reporting and includes Server once it starts", () => {
   const classic = classicPopulation(dataset(), null, "2026-10-24");
   const server = daily(
     [
@@ -89,7 +89,8 @@ test("the plotted total leaves dates before Server null", () => {
   const total = sumBluefinHistories(BLUEFIN, classic, server);
   assert.deepEqual(total.days, DAYS);
   assert.deepEqual(total.values, [
-    ...Array(14).fill(null),
+    ...Array(7).fill(4500 + 129),
+    ...Array(7).fill(4100 + 129),
     4600 + 129 + 50,
     4600 + 129 + 60,
     4600 + 129 + 70,
@@ -113,7 +114,7 @@ test("different family start days use a sorted union, never index-wise addition"
   );
   assert.deepEqual(total, {
     days: ["2026-10-22", "2026-10-23", "2026-10-24"],
-    values: [null, 4623, null],
+    values: [4610, 4623, null],
   });
 });
 
@@ -265,10 +266,6 @@ test("missing or invalid daily readings cannot become a partial Classic total", 
     days: DAYS,
     values: DAYS.map(() => null),
   });
-  assert.deepEqual(sumBluefinHistories(BLUEFIN, classic, familyDaily([])), {
-    days: DAYS,
-    values: DAYS.map(() => null),
-  });
   for (const n of [NaN, Infinity, -1, Number.MAX_VALUE]) {
     const total = sumBluefinHistories(
       daily([
@@ -279,6 +276,22 @@ test("missing or invalid daily readings cannot become a partial Classic total", 
       daily([["2026-10-24", 50]], "server"),
     );
     assert.deepEqual(total.values, [null]);
+    const invalidServer = sumBluefinHistories(
+      daily([
+        ["2026-10-22", 129],
+        ["2026-10-24", 129],
+      ]),
+      classic,
+      daily(
+        [
+          ["2026-10-22", 50],
+          ["2026-10-24", n],
+          ["2026-10-24", Number.MAX_VALUE, "unknown"],
+        ],
+        "server",
+      ),
+    );
+    assert.deepEqual(invalidServer.values, [4779, null, null]);
   }
 });
 
