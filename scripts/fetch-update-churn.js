@@ -19,15 +19,9 @@ const fs = require("fs");
 const path = require("path");
 const { seedIsFresh } = require("./lib/seed-cache.js");
 const { fetchGhcrTags } = require("./lib/sbom/api.js");
-
-/**
- * A GitHub token for the packages API, if this environment has one. The
- * packages API is the only source of a per-tag build time, and it is
- * authenticated; the OCI `tags/list` endpoint carries no timestamps at all.
- */
-function githubToken() {
-  return process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null;
-}
+// The packages API is the only source of a per-tag build time, and it is
+// authenticated; the OCI `tags/list` endpoint carries no timestamps at all.
+const { githubToken, githubHeaders } = require("./lib/request-queue");
 
 const OUTPUT_FILE = path.join(
   __dirname,
@@ -601,12 +595,10 @@ async function fetchGhcrTagCreatedAt(
   }
   if (!org || !pkg) return createdAt;
 
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/vnd.github+json",
-    "User-Agent": "BluefinDocsChurn/1.0",
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
+  const headers = githubHeaders(token, {
+    accept: "application/vnd.github+json",
+    apiVersion: "2022-11-28",
+  });
 
   const requested = Array.isArray(requiredTags)
     ? new Set(requiredTags.filter((t) => typeof t === "string"))

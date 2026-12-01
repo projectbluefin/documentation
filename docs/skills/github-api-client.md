@@ -205,8 +205,10 @@ instead of restating a token read or a header object.
 
 ## Verification
 
-- `node --test scripts/gh-lib.test.js scripts/request-queue.test.js` passes:
-  the shared contract, including that `authorization` is absent with no token.
+- `node --test scripts/gh-lib.test.js scripts/request-queue.test.js scripts/github-client-contract.test.js`
+  passes: the shared contract, including that `authorization` is absent with no
+  token, and that no `scripts/*.js` fetcher restates `githubToken()` or the
+  `x-github-api-version` header.
 - The `*.test.js` for every migrated module passes — for the ESM report modules
   that means `scripts/build-metrics.test.js`, `scripts/graphql-queries.test.js`,
   `scripts/tap-promotions.test.js`, and `scripts/update-artwork.test.js`, and
@@ -224,7 +226,8 @@ instead of restating a token read or a header object.
 - `scripts/lib/request-queue.js` — CJS client: `githubToken`, `githubHeaders`,
   `retryWithBackoff`, `sequentialFetchWithDelay`, `mapWithConcurrency`,
   `isNetworkError`.
-- `scripts/gh-lib.test.js`, `scripts/request-queue.test.js` — the contract tests.
+- `scripts/gh-lib.test.js`, `scripts/request-queue.test.js`,
+  `scripts/github-client-contract.test.js` — the contract tests.
 - `AGENTS.md` → _Data pipelines_ — the never-fail-the-build and null-vs-zero
   rules restated in steps 6 and 8.
 - `eslint.config.mjs` — the `files` glob that excludes `.mjs`.
