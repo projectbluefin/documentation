@@ -32,9 +32,11 @@ export const HIVE_URL = "https://hive.hivecommons.dev";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEPENDENCY_TITLE = /^(?:chore|fix|build)\(deps(?:-dev)?\)!?:/i;
-const HIGHLIGHT_TYPE = /^(?:\p{Extended_Pictographic}️?\s*)*(feat|fix)(?:\([^)]*\))?!?:/iu;
+const HIGHLIGHT_TYPE =
+  /^(?:\p{Extended_Pictographic}️?\s*)*(feat|fix)(?:\([^)]*\))?!?:/iu;
 const TEST_TYPE = /^(?:\p{Extended_Pictographic}️?\s*)*test(?:\([^)]*\))?!?:/iu;
-const DOCS_TYPE = /^(?:\p{Extended_Pictographic}️?\s*)*docs(?:\([^)]*\)|\[[^\]]*\])?!?:/iu;
+const DOCS_TYPE =
+  /^(?:\p{Extended_Pictographic}️?\s*)*docs(?:\([^)]*\)|\[[^\]]*\])?!?:/iu;
 
 const MONTHS = [
   "January",
@@ -90,7 +92,10 @@ export function weekOfYear(sundayStr) {
   const year = new Date(sunday.getTime() + 6 * DAY_MS).getUTCFullYear();
   const jan1 = new Date(Date.UTC(year, 0, 1));
   const firstSunday = jan1.getTime() - jan1.getUTCDay() * DAY_MS;
-  return { year, week: Math.floor((sunday.getTime() - firstSunday) / (7 * DAY_MS)) + 1 };
+  return {
+    year,
+    week: Math.floor((sunday.getTime() - firstSunday) / (7 * DAY_MS)) + 1,
+  };
 }
 
 /**
@@ -148,7 +153,9 @@ export function seasonAt(releases, instant) {
 /** "✦ Season of A Coruña · Week 11", matching the leaderboards' wording. */
 export function seasonLine(season) {
   if (!season) return null;
-  const name = season.name ? `Season of ${season.name}` : `Season of GNOME ${season.version}`;
+  const name = season.name
+    ? `Season of ${season.name}`
+    : `Season of GNOME ${season.version}`;
   return `✦ ${name} · Week ${season.week}`;
 }
 
@@ -176,7 +183,10 @@ function isBotActor(actor) {
  * - `routine`: any other bot-written pull request (promotions, data refreshes).
  * - `people`: written by a person, including work their AI agents did.
  */
-export function classifyPullRequest(pr, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
+export function classifyPullRequest(
+  pr,
+  { hiveLogin = DEFAULT_HIVE_LOGIN } = {},
+) {
   const author = pr.author;
   if (bareLogin(author?.login) === hiveLogin) return "hive";
   if (isBotActor(author)) {
@@ -213,7 +223,11 @@ function groupByRepo(prs) {
   }
   return [...groups.entries()]
     .map(([repository, items]) => ({ repository, items }))
-    .sort((a, b) => b.items.length - a.items.length || a.repository.localeCompare(b.repository));
+    .sort(
+      (a, b) =>
+        b.items.length - a.items.length ||
+        a.repository.localeCompare(b.repository),
+    );
 }
 
 /**
@@ -229,7 +243,9 @@ export function normalizePullRequest(node) {
     title: node.title,
     url: node.url,
     mergedAt: node.mergedAt,
-    author: node.author ? { login: node.author.login, type: node.author.__typename } : null,
+    author: node.author
+      ? { login: node.author.login, type: node.author.__typename }
+      : null,
     mergedBy: node.mergedBy
       ? { login: node.mergedBy.login, type: node.mergedBy.__typename }
       : null,
@@ -273,13 +289,19 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
   // What each person did this week: wrote, merged by hand, or approved.
   const activity = new Map();
   const bump = (login, field) => {
-    const row = activity.get(login) ?? { login, wrote: 0, merged: 0, approved: 0 };
+    const row = activity.get(login) ?? {
+      login,
+      wrote: 0,
+      merged: 0,
+      approved: 0,
+    };
     row[field] += 1;
     activity.set(login, row);
   };
   for (const pr of people) bump(pr.author?.login ?? "ghost", "wrote");
   for (const pr of unique) {
-    if (pr.merge === "person" && pr.mergedBy?.login) bump(pr.mergedBy.login, "merged");
+    if (pr.merge === "person" && pr.mergedBy?.login)
+      bump(pr.mergedBy.login, "merged");
     for (const approver of pr.approvedBy ?? []) {
       if (!isBotActor(approver)) bump(approver.login, "approved");
     }
@@ -297,14 +319,19 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
   const repoSections = groupByRepo(unique)
     .map(({ repository, items }) => ({
       repository,
-      description: items.find((pr) => pr.repositoryDescription)?.repositoryDescription ?? null,
+      description:
+        items.find((pr) => pr.repositoryDescription)?.repositoryDescription ??
+        null,
       merged: items.length,
       automatic: items.filter((pr) => pr.merge !== "person").length,
       dependency: items.filter((pr) => pr.kind === "dependency").length,
       hive: items.filter((pr) => pr.kind === "hive").sort(byNewest),
       people: items
         .filter((pr) => pr.kind === "people" && isHighlightTitle(pr.title))
-        .sort((a, b) => highlightRank(a.title) - highlightRank(b.title) || byNewest(a, b)),
+        .sort(
+          (a, b) =>
+            highlightRank(a.title) - highlightRank(b.title) || byNewest(a, b),
+        ),
     }))
     .filter((section) => section.hive.length || section.people.length);
 
@@ -322,7 +349,9 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
       peopleDocs: people.filter((pr) => DOCS_TYPE.test(pr.title)).length,
     },
     repositories,
-    authors: people.length ? new Set(people.map((pr) => pr.author?.login ?? "ghost")).size : 0,
+    authors: people.length
+      ? new Set(people.map((pr) => pr.author?.login ?? "ghost")).size
+      : 0,
     contributors: [...activity.values()].sort(
       (a, b) =>
         b.wrote + b.merged + b.approved - (a.wrote + a.merged + a.approved) ||
@@ -381,8 +410,11 @@ function percent(part, whole) {
 /** Render a Markdown table with padded, aligned columns. */
 export function renderTable(header, rows, align) {
   const all = [header, ...rows].map((row) => row.map(String));
-  const widths = header.map((_, i) => Math.max(3, ...all.map((row) => row[i].length)));
-  const cell = (value, i) => (align[i] === "r" ? value.padStart(widths[i]) : value.padEnd(widths[i]));
+  const widths = header.map((_, i) =>
+    Math.max(3, ...all.map((row) => row[i].length)),
+  );
+  const cell = (value, i) =>
+    align[i] === "r" ? value.padStart(widths[i]) : value.padEnd(widths[i]);
   const line = (row) => `| ${row.map(cell).join(" | ")} |`;
   const rule = `| ${widths.map((w, i) => (align[i] === "r" ? `${"-".repeat(w - 1)}:` : "-".repeat(w))).join(" | ")} |`;
   return [line(all[0]), rule, ...all.slice(1).map(line)].join("\n");
@@ -421,7 +453,9 @@ function renderRepoSections(sections, window, hiveLogin) {
     out.push(
       `### [${name}](https://github.com/${section.repository})`,
       "",
-      section.description ? `_${escapeMdx(section.description)}_` : "_No description on GitHub yet._",
+      section.description
+        ? `_${escapeMdx(section.description)}_`
+        : "_No description on GitHub yet._",
       "",
       `${section.merged} merged · ${section.automatic} automatic · ${plural(section.dependency, "dependency update")}`,
       "",
@@ -480,24 +514,36 @@ export function donutProps(summary) {
 export function renderWeeklyReport(
   summary,
   window,
-  { org = DEFAULT_ORG, hiveLogin = DEFAULT_HIVE_LOGIN, season = null, seasonError = null } = {},
+  {
+    org = DEFAULT_ORG,
+    hiveLogin = DEFAULT_HIVE_LOGIN,
+    season = null,
+    seasonError = null,
+  } = {},
 ) {
   const { year: weekYear, week } = weekOfYear(window.publishDate);
   const subtitle = seasonLine(season);
   const automatic = summary.mergedByHive + summary.mergedByOtherBots;
   const k = summary.kinds;
+  const maintenance = k.dependency + k.routine;
+  const countWithPercent = (part) =>
+    `${part} (${percent(part, summary.total)}%)`;
 
   const glance = renderTable(
     ["", "Count"],
     [
       ["Pull requests merged", summary.total],
-      [
-        "Merged with no person clicking merge",
-        `${automatic} (${percent(automatic, summary.total)}%)`,
-      ],
+      ["Merged with no person clicking merge", countWithPercent(automatic)],
       ["… merged by the hive", summary.mergedByHive],
-      ["… merged by other automation (Renovate automerge and similar)", summary.mergedByOtherBots],
+      [
+        "… merged by other automation (Renovate automerge and similar)",
+        summary.mergedByOtherBots,
+      ],
       ["Merged by a person", summary.mergedByPeople],
+      [
+        "Maintenance chores (dependency updates, version bumps, refreshes)",
+        countWithPercent(maintenance),
+      ],
       ["Repositories with merges", summary.repositories.length],
       ["People who wrote merged pull requests", summary.authors],
     ],
@@ -507,10 +553,17 @@ export function renderWeeklyReport(
   const kinds = renderTable(
     ["Kind", "Pull requests"],
     [
-      ["Dependency and pin updates", k.dependency],
-      ["Routine automated refreshes", k.routine],
-      ["Written by the hive", k.hive],
-      ["Written by contributors and their AI agents", k.people],
+      [
+        "Maintenance chores (dependency updates and refreshes)",
+        countWithPercent(maintenance),
+      ],
+      ["… dependency and pin updates", countWithPercent(k.dependency)],
+      ["… routine automated refreshes", countWithPercent(k.routine)],
+      ["Written by the hive", countWithPercent(k.hive)],
+      [
+        "Written by contributors and their AI agents",
+        countWithPercent(k.people),
+      ],
       ["… of which tests", k.peopleTests],
       ["… of which docs", k.peopleDocs],
     ],
@@ -558,7 +611,7 @@ export function renderWeeklyReport(
       ? `<p className="blog-post-subtitle">${escapeMdx(subtitle)}</p>`
       : `{/* Season subtitle unavailable: ${String(seasonError ?? "no GNOME release found").replace(/\*\//g, "* /")}. Add it by hand from the leaderboards. */}`,
     "",
-    "{/* Maintainer intro goes here: a few sentences in your own words. Agents do not write this part (AGENTS.md, \"Never write in a maintainer's voice\"). */}",
+    '{/* Maintainer intro goes here: a few sentences in your own words. Agents do not write this part (AGENTS.md, "Never write in a maintainer\'s voice"). */}',
     "",
     "<!-- truncate -->",
     "",
@@ -585,7 +638,7 @@ export function renderWeeklyReport(
       : ["Nothing to list this week.", ""]),
     "## Totals by repository",
     "",
-    "\"Automatic\" counts merges by the hive or other automation.",
+    '"Automatic" counts merges by the hive or other automation.',
     "",
     repos,
     "",

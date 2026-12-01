@@ -15,7 +15,10 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 <!-- truncate -->
 
-<WeeklyDonuts merged={{ hive: 222, people: 390, automation: 138 }} wrote={{ hive: 78, people: 330, automation: 342 }} />
+<WeeklyDonuts
+  merged={{ hive: 222, people: 390, automation: 138 }}
+  wrote={{ hive: 78, people: 330, automation: 342 }}
+/>
 
 "The hive" is [Hive](https://hive.hivecommons.dev) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](https://hive.hivecommons.dev).
 
@@ -23,26 +26,28 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 Sunday, October 25 to Saturday, October 31, 2026, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at 8:00 PM EDT on Saturday, October 24.
 
-|                                                               |     Count |
-| ------------------------------------------------------------- | --------: |
-| Pull requests merged                                          |       750 |
-| Merged with no person clicking merge                          | 360 (48%) |
-| … merged by the hive                                          |       222 |
-| … merged by other automation (Renovate automerge and similar) |       138 |
-| Merged by a person                                            |       390 |
-| Repositories with merges                                      |        27 |
-| People who wrote merged pull requests                         |        16 |
+|                                                                   |     Count |
+| ----------------------------------------------------------------- | --------: |
+| Pull requests merged                                              |       750 |
+| Merged with no person clicking merge                              | 360 (48%) |
+| … merged by the hive                                              |       222 |
+| … merged by other automation (Renovate automerge and similar)     |       138 |
+| Merged by a person                                                |       390 |
+| Maintenance chores (dependency updates, version bumps, refreshes) | 342 (46%) |
+| Repositories with merges                                          |        27 |
+| People who wrote merged pull requests                             |        16 |
 
 ## What merged
 
-| Kind                                        | Pull requests |
-| ------------------------------------------- | ------------: |
-| Dependency and pin updates                  |           291 |
-| Routine automated refreshes                 |            51 |
-| Written by the hive                         |            78 |
-| Written by contributors and their AI agents |           330 |
-| … of which tests                            |             6 |
-| … of which docs                             |            34 |
+| Kind                                                  | Pull requests |
+| ----------------------------------------------------- | ------------: |
+| Maintenance chores (dependency updates and refreshes) |     342 (46%) |
+| … dependency and pin updates                          |     291 (39%) |
+| … routine automated refreshes                         |       51 (7%) |
+| Written by the hive                                   |      78 (10%) |
+| Written by contributors and their AI agents           |     330 (44%) |
+| … of which tests                                      |             6 |
+| … of which docs                                       |            34 |
 
 ## By repository
 
@@ -57,7 +62,7 @@ _GNOME 51 and desktop-stack RPMs for Fedora Hummingbird, built from verified ups
 **From the hive**
 
 - feat: add five missing video codec libraries ([utah-packages#633](https://github.com/projectbluefin/utah-packages/pull/633))
-- feat: add SSSD client libraries, libcaca and lsb\_release recipes ([utah-packages#848](https://github.com/projectbluefin/utah-packages/pull/848))
+- feat: add SSSD client libraries, libcaca and lsb_release recipes ([utah-packages#848](https://github.com/projectbluefin/utah-packages/pull/848))
 - feat: add build instructions for the paper-size library ([utah-packages#853](https://github.com/projectbluefin/utah-packages/pull/853))
 - feat: import uvg266 VVC encoder library from negativo17 ([utah-packages#847](https://github.com/projectbluefin/utah-packages/pull/847))
 - fix: refresh recipe counts after the disk-caching tool was added ([utah-packages#842](https://github.com/projectbluefin/utah-packages/pull/842))
@@ -112,7 +117,7 @@ _Cloud-native QA pipeline for Project Bluefin — Argo Workflows + KubeVirt + qe
 **From the hive**
 
 - feat(e2e): record unrequired startup services in the startup lane ([testsuite#1074](https://github.com/projectbluefin/testsuite/pull/1074))
-- test(app\_support): cover SSH launch paths and atspi\_click ([testsuite#1067](https://github.com/projectbluefin/testsuite/pull/1067))
+- test(app_support): cover SSH launch paths and atspi_click ([testsuite#1067](https://github.com/projectbluefin/testsuite/pull/1067))
 
 **From people**
 
@@ -247,8 +252,8 @@ _Distroless OCI images carved from freedesktop-sdk components via BuildStream_
 - ci: add zizmor baseline and scope the documented MergeRaptor token ([fsdk-containers#486](https://github.com/projectbluefin/fsdk-containers/pull/486))
 - chore(deps): bump freedesktop-sdk to 26.08.4 and drop printing fixes it now includes ([fsdk-containers#482](https://github.com/projectbluefin/fsdk-containers/pull/482))
 - fix(printing): keep shared startup state checks in line with the printer apps ([fsdk-containers#483](https://github.com/projectbluefin/fsdk-containers/pull/483))
-- test(brew): exercise every verify\_root refusal and guest path guard ([fsdk-containers#473](https://github.com/projectbluefin/fsdk-containers/pull/473))
-- fix(node): bump Node.js to 24.22.1 and let Renovate track node\_version ([fsdk-containers#463](https://github.com/projectbluefin/fsdk-containers/pull/463))
+- test(brew): exercise every verify_root refusal and guest path guard ([fsdk-containers#473](https://github.com/projectbluefin/fsdk-containers/pull/473))
+- fix(node): bump Node.js to 24.22.1 and let Renovate track node_version ([fsdk-containers#463](https://github.com/projectbluefin/fsdk-containers/pull/463))
 
 **From people**
 
@@ -294,7 +299,7 @@ _Shared GitHub Actions for bootc image builders_
 **From people**
 
 - feat(pinned-fetches): supply-chain gate for unpinned, unverified downloads ([actions#703](https://github.com/projectbluefin/actions/pull/703))
-- feat(promote-squash): forward a merge\_note override to the PR body ([actions#680](https://github.com/projectbluefin/actions/pull/680))
+- feat(promote-squash): forward a merge_note override to the PR body ([actions#680](https://github.com/projectbluefin/actions/pull/680))
 - fix(renovate-automerge): skip instead of failing when a dependency update changed just before merge ([actions#701](https://github.com/projectbluefin/actions/pull/701))
 - fix(reusable-build): fail the build when a published image is left unsigned ([actions#693](https://github.com/projectbluefin/actions/pull/693))
 - fix: pass branch-sync inputs via environment instead of inline shell ([actions#675](https://github.com/projectbluefin/actions/pull/675))
@@ -479,7 +484,7 @@ _.project metadata for Project Bluefin_
 
 ## Contributors
 
-Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.
+Everyone who wrote, merged or approved a pull request that merged this week. _Wrote_: pull requests they authored. _Merged_: pull requests they merged themselves. _Approved_: pull requests they approved in review. Bot accounts are not listed.
 
 | Person                                              | Wrote | Merged | Approved |
 | --------------------------------------------------- | ----: | -----: | -------: |
