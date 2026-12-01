@@ -11,6 +11,12 @@ const path = require("node:path");
 
 const SCRIPTS_DIR = __dirname;
 
+// Declarations and function/arrow expressions bound to the name.
+const TOKEN_DEFINITION =
+  /function\s+githubToken\s*\(|\b(?:const|let|var)\s+githubToken\s*=/;
+// Any mention counts: object key, bracket assignment, or Headers.set().
+const API_VERSION_HEADER = /x-github-api-version/i;
+
 function fetchSources() {
   return fs
     .readdirSync(SCRIPTS_DIR)
@@ -24,7 +30,7 @@ function fetchSources() {
 
 test("no fetch script defines its own githubToken()", () => {
   const offenders = fetchSources()
-    .filter(({ text }) => /function\s+githubToken\s*\(/.test(text))
+    .filter(({ text }) => TOKEN_DEFINITION.test(text))
     .map(({ name }) => name);
   assert.deepEqual(
     offenders,
@@ -35,7 +41,7 @@ test("no fetch script defines its own githubToken()", () => {
 
 test("no fetch script pins x-github-api-version by hand", () => {
   const offenders = fetchSources()
-    .filter(({ text }) => /["']x-github-api-version["']\s*:/i.test(text))
+    .filter(({ text }) => API_VERSION_HEADER.test(text))
     .map(({ name }) => name);
   assert.deepEqual(
     offenders,
