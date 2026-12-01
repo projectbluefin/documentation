@@ -300,6 +300,10 @@ merged across the organization in one week.
   `/weekly/weekly-report-2026-49`.
 - **Workflow:** `.github/workflows/weekly-reports.yml` runs Sundays at
   10:00 UTC, after the leaderboard week closes, and opens the post as a **draft** PR through the mergeraptor app.
+  Before pushing, it checks for an open PR on `weekly-report/<Saturday>` and
+  exits without pushing if one exists, so re-runs cannot overwrite a
+  maintainer's intro commit (close the PR or delete the branch first to
+  regenerate).
   The intro is an MDX comment for a maintainer to replace before marking the
   PR ready. The generator writes no prose: every line is a count, a chart of
   those counts, a pull request title as merged, a repository description as
