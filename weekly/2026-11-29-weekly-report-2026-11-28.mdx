@@ -15,7 +15,10 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 <!-- truncate -->
 
-<WeeklyDonuts merged={{ hive: 548, people: 168, automation: 82 }} wrote={{ hive: 41, people: 223, automation: 534 }} />
+<WeeklyDonuts
+  merged={{ hive: 548, people: 168, automation: 82 }}
+  wrote={{ hive: 41, people: 223, automation: 534 }}
+/>
 
 "The hive" is [Hive](https://hive.hivecommons.dev) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](https://hive.hivecommons.dev).
 
@@ -23,26 +26,28 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 Sunday, November 22 to Saturday, November 28, 2026, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at 7:00 PM EST on Saturday, November 21.
 
-|                                                               |     Count |
-| ------------------------------------------------------------- | --------: |
-| Pull requests merged                                          |       798 |
-| Merged with no person clicking merge                          | 630 (79%) |
-| … merged by the hive                                          |       548 |
-| … merged by other automation (Renovate automerge and similar) |        82 |
-| Merged by a person                                            |       168 |
-| Repositories with merges                                      |        28 |
-| People who wrote merged pull requests                         |        12 |
+|                                                                   |     Count |
+| ----------------------------------------------------------------- | --------: |
+| Pull requests merged                                              |       798 |
+| Merged with no person clicking merge                              | 630 (79%) |
+| … merged by the hive                                              |       548 |
+| … merged by other automation (Renovate automerge and similar)     |        82 |
+| Merged by a person                                                |       168 |
+| Maintenance chores (dependency updates, version bumps, refreshes) | 534 (67%) |
+| Repositories with merges                                          |        28 |
+| People who wrote merged pull requests                             |        12 |
 
 ## What merged
 
-| Kind                                        | Pull requests |
-| ------------------------------------------- | ------------: |
-| Dependency and pin updates                  |           454 |
-| Routine automated refreshes                 |            80 |
-| Written by the hive                         |            41 |
-| Written by contributors and their AI agents |           223 |
-| … of which tests                            |            43 |
-| … of which docs                             |            35 |
+| Kind                                                  | Pull requests |
+| ----------------------------------------------------- | ------------: |
+| Maintenance chores (dependency updates and refreshes) |     534 (67%) |
+| … dependency and pin updates                          |     454 (57%) |
+| … routine automated refreshes                         |      80 (10%) |
+| Written by the hive                                   |       41 (5%) |
+| Written by contributors and their AI agents           |     223 (28%) |
+| … of which tests                                      |            43 |
+| … of which docs                                       |            35 |
 
 ## By repository
 
@@ -57,7 +62,7 @@ _Bluefin built with Fedora Hummingbird technology_
 **From the hive**
 
 - fix(readme): link verified screenshot to the record tree ([utah#1640](https://github.com/projectbluefin/utah/pull/1640))
-- refactor: split test\_image\_installer.py into four test modules ([utah#1626](https://github.com/projectbluefin/utah/pull/1626))
+- refactor: split test_image_installer.py into four test modules ([utah#1626](https://github.com/projectbluefin/utah/pull/1626))
 - test: check the stuck-image alarm opens, refreshes and closes its report correctly ([utah#1515](https://github.com/projectbluefin/utah/pull/1515))
 - fix: set image revision and created labels on the final image ([utah#1466](https://github.com/projectbluefin/utah/pull/1466))
 
@@ -277,7 +282,7 @@ _The world's premier FSDK server operating system_
 **From people**
 
 - feat(countme): report Bluefin Server without consuming common ([server#699](https://github.com/projectbluefin/server/pull/699))
-- fix(os-release): advertise the freedesktop-sdk base via ID\_LIKE ([server#686](https://github.com/projectbluefin/server/pull/686))
+- fix(os-release): advertise the freedesktop-sdk base via ID_LIKE ([server#686](https://github.com/projectbluefin/server/pull/686))
 - fix(homebrew): make rebuilds of the system image identical again ([server#725](https://github.com/projectbluefin/server/pull/725))
 
 ### [bluefin-bling](https://github.com/projectbluefin/bluefin-bling)
@@ -443,7 +448,7 @@ _Build Bluefin ISOs_
 
 ## Contributors
 
-Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.
+Everyone who wrote, merged or approved a pull request that merged this week. _Wrote_: pull requests they authored. _Merged_: pull requests they merged themselves. _Approved_: pull requests they approved in review. Bot accounts are not listed.
 
 | Person                                                | Wrote | Merged | Approved |
 | ----------------------------------------------------- | ----: | -----: | -------: |

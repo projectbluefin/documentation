@@ -15,7 +15,10 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 <!-- truncate -->
 
-<WeeklyDonuts merged={{ hive: 209, people: 207, automation: 125 }} wrote={{ hive: 10, people: 244, automation: 287 }} />
+<WeeklyDonuts
+  merged={{ hive: 209, people: 207, automation: 125 }}
+  wrote={{ hive: 10, people: 244, automation: 287 }}
+/>
 
 "The hive" is [Hive](https://hive.hivecommons.dev) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](https://hive.hivecommons.dev).
 
@@ -23,26 +26,28 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 Sunday, November 8 to Saturday, November 14, 2026, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at 7:00 PM EST on Saturday, November 7.
 
-|                                                               |     Count |
-| ------------------------------------------------------------- | --------: |
-| Pull requests merged                                          |       541 |
-| Merged with no person clicking merge                          | 334 (62%) |
-| … merged by the hive                                          |       209 |
-| … merged by other automation (Renovate automerge and similar) |       125 |
-| Merged by a person                                            |       207 |
-| Repositories with merges                                      |        29 |
-| People who wrote merged pull requests                         |        10 |
+|                                                                   |     Count |
+| ----------------------------------------------------------------- | --------: |
+| Pull requests merged                                              |       541 |
+| Merged with no person clicking merge                              | 334 (62%) |
+| … merged by the hive                                              |       209 |
+| … merged by other automation (Renovate automerge and similar)     |       125 |
+| Merged by a person                                                |       207 |
+| Maintenance chores (dependency updates, version bumps, refreshes) | 287 (53%) |
+| Repositories with merges                                          |        29 |
+| People who wrote merged pull requests                             |        10 |
 
 ## What merged
 
-| Kind                                        | Pull requests |
-| ------------------------------------------- | ------------: |
-| Dependency and pin updates                  |           248 |
-| Routine automated refreshes                 |            39 |
-| Written by the hive                         |            10 |
-| Written by contributors and their AI agents |           244 |
-| … of which tests                            |             9 |
-| … of which docs                             |            21 |
+| Kind                                                  | Pull requests |
+| ----------------------------------------------------- | ------------: |
+| Maintenance chores (dependency updates and refreshes) |     287 (53%) |
+| … dependency and pin updates                          |     248 (46%) |
+| … routine automated refreshes                         |       39 (7%) |
+| Written by the hive                                   |       10 (2%) |
+| Written by contributors and their AI agents           |     244 (45%) |
+| … of which tests                                      |             9 |
+| … of which docs                                       |            21 |
 
 ## By repository
 
@@ -426,7 +431,7 @@ _Configurable CLI Banner for your favorite Linux systems ! _
 
 ## Contributors
 
-Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.
+Everyone who wrote, merged or approved a pull request that merged this week. _Wrote_: pull requests they authored. _Merged_: pull requests they merged themselves. _Approved_: pull requests they approved in review. Bot accounts are not listed.
 
 | Person                                      | Wrote | Merged | Approved |
 | ------------------------------------------- | ----: | -----: | -------: |

@@ -15,7 +15,10 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 <!-- truncate -->
 
-<WeeklyDonuts merged={{ hive: 224, people: 234, automation: 112 }} wrote={{ hive: 69, people: 221, automation: 280 }} />
+<WeeklyDonuts
+  merged={{ hive: 224, people: 234, automation: 112 }}
+  wrote={{ hive: 69, people: 221, automation: 280 }}
+/>
 
 "The hive" is [Hive](https://hive.hivecommons.dev) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](https://hive.hivecommons.dev).
 
@@ -23,26 +26,28 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 Sunday, November 1 to Saturday, November 7, 2026, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at 8:00 PM EDT on Saturday, October 31.
 
-|                                                               |     Count |
-| ------------------------------------------------------------- | --------: |
-| Pull requests merged                                          |       570 |
-| Merged with no person clicking merge                          | 336 (59%) |
-| … merged by the hive                                          |       224 |
-| … merged by other automation (Renovate automerge and similar) |       112 |
-| Merged by a person                                            |       234 |
-| Repositories with merges                                      |        30 |
-| People who wrote merged pull requests                         |        17 |
+|                                                                   |     Count |
+| ----------------------------------------------------------------- | --------: |
+| Pull requests merged                                              |       570 |
+| Merged with no person clicking merge                              | 336 (59%) |
+| … merged by the hive                                              |       224 |
+| … merged by other automation (Renovate automerge and similar)     |       112 |
+| Merged by a person                                                |       234 |
+| Maintenance chores (dependency updates, version bumps, refreshes) | 280 (49%) |
+| Repositories with merges                                          |        30 |
+| People who wrote merged pull requests                             |        17 |
 
 ## What merged
 
-| Kind                                        | Pull requests |
-| ------------------------------------------- | ------------: |
-| Dependency and pin updates                  |           244 |
-| Routine automated refreshes                 |            36 |
-| Written by the hive                         |            69 |
-| Written by contributors and their AI agents |           221 |
-| … of which tests                            |             3 |
-| … of which docs                             |            19 |
+| Kind                                                  | Pull requests |
+| ----------------------------------------------------- | ------------: |
+| Maintenance chores (dependency updates and refreshes) |     280 (49%) |
+| … dependency and pin updates                          |     244 (43%) |
+| … routine automated refreshes                         |       36 (6%) |
+| Written by the hive                                   |      69 (12%) |
+| Written by contributors and their AI agents           |     221 (39%) |
+| … of which tests                                      |             3 |
+| … of which docs                                       |            19 |
 
 ## By repository
 
@@ -59,7 +64,7 @@ _Bluefin built with Fedora Hummingbird technology_
 - feat: add ujust recipe to install shell hang debug tools ([utah#1151](https://github.com/projectbluefin/utah/pull/1151))
 - test(iso): drive luks-unlock.py's unlock and boot verdicts ([utah#1146](https://github.com/projectbluefin/utah/pull/1146))
 - test: pin first-boot unit enablement policy ([utah#1122](https://github.com/projectbluefin/utah/pull/1122))
-- fix(media): probe supported H.264 decoder, document avdec\_h264 gap ([utah#1121](https://github.com/projectbluefin/utah/pull/1121))
+- fix(media): probe supported H.264 decoder, document avdec_h264 gap ([utah#1121](https://github.com/projectbluefin/utah/pull/1121))
 - docs(iso): say composefs is the install default in the boot-file check ([utah#1104](https://github.com/projectbluefin/utah/pull/1104))
 - feat(iso): switch Utah iso to install composefs backend by default ([utah#938](https://github.com/projectbluefin/utah/pull/938))
 - 🐛 fix(build): keep image builds working with the shared base's new banner script ([utah#1095](https://github.com/projectbluefin/utah/pull/1095))
@@ -71,7 +76,7 @@ _Bluefin built with Fedora Hummingbird technology_
 - fix(kernel): ship Fedora's kernel rebuilt with the btrfs fs-verity fix ([utah#1150](https://github.com/projectbluefin/utah/pull/1150))
 - fix(extensions): install extension schemas globally so common's overrides apply ([utah#1139](https://github.com/projectbluefin/utah/pull/1139))
 - fix(iso): install with the ostree backend until composefs installs pass ([utah#1130](https://github.com/projectbluefin/utah/pull/1130))
-- fix(ci): stop gen-sbom leaving a root-owned sbom\_out that blocks provenance ([utah#1127](https://github.com/projectbluefin/utah/pull/1127))
+- fix(ci): stop gen-sbom leaving a root-owned sbom_out that blocks provenance ([utah#1127](https://github.com/projectbluefin/utah/pull/1127))
 - fix(iso): deduplicate the QEMU monitor helper in plymouth-prompt.py ([utah#1120](https://github.com/projectbluefin/utah/pull/1120))
 - and 1 more ([all merged pull requests in utah](https://github.com/projectbluefin/utah/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-11-01T00%3A00%3A00Z..2026-11-07T23%3A59%3A59Z))
 
@@ -197,7 +202,7 @@ _Cloud-native QA pipeline for Project Bluefin — Argo Workflows + KubeVirt + qe
 
 - fix(smoke): make Files, printing, sudoedit and screen reader checks work on Dakota ([testsuite#1117](https://github.com/projectbluefin/testsuite/pull/1117))
 - fix(gnomeos-canary): let the GNOME OS desktop check's test machine build ([testsuite#1114](https://github.com/projectbluefin/testsuite/pull/1114))
-- fix(e2e): pass BASE\_IMAGE to the GUI runner and gate common on passing scenarios ([testsuite#1111](https://github.com/projectbluefin/testsuite/pull/1111))
+- fix(e2e): pass BASE_IMAGE to the GUI runner and gate common on passing scenarios ([testsuite#1111](https://github.com/projectbluefin/testsuite/pull/1111))
 - fix(e2e): fail gnome-e2e action when no scenario passed ([testsuite#1089](https://github.com/projectbluefin/testsuite/pull/1089))
 - test(coverage): count desktop-test files that no unit test runs ([testsuite#1099](https://github.com/projectbluefin/testsuite/pull/1099))
 - ci: add the reviewed allowlist for the shared pinned-fetches gate ([testsuite#1092](https://github.com/projectbluefin/testsuite/pull/1092))
@@ -413,7 +418,7 @@ _Bootable UEFI live ISO for Dakota — offline installation via tuna-installer_
 
 **From people**
 
-- feat(ci): accept image\_ref input in build-iso workflow ([dakota-iso#298](https://github.com/projectbluefin/dakota-iso/pull/298))
+- feat(ci): accept image_ref input in build-iso workflow ([dakota-iso#298](https://github.com/projectbluefin/dakota-iso/pull/298))
 - fix(iso): bind offline OCI payload for fisherman v0.5.3 ([dakota-iso#306](https://github.com/projectbluefin/dakota-iso/pull/306))
 - fix(ci): prevent wrong images in Dakota downloads ([dakota-iso#302](https://github.com/projectbluefin/dakota-iso/pull/302))
 
@@ -498,7 +503,7 @@ _Pastebin driven data donation - ujust report + issue lifecycle bot_
 
 ## Contributors
 
-Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.
+Everyone who wrote, merged or approved a pull request that merged this week. _Wrote_: pull requests they authored. _Merged_: pull requests they merged themselves. _Approved_: pull requests they approved in review. Bot accounts are not listed.
 
 | Person                                                | Wrote | Merged | Approved |
 | ----------------------------------------------------- | ----: | -----: | -------: |

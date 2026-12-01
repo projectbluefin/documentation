@@ -15,7 +15,10 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 <!-- truncate -->
 
-<WeeklyDonuts merged={{ hive: 320, people: 345, automation: 127 }} wrote={{ hive: 16, people: 356, automation: 420 }} />
+<WeeklyDonuts
+  merged={{ hive: 320, people: 345, automation: 127 }}
+  wrote={{ hive: 16, people: 356, automation: 420 }}
+/>
 
 "The hive" is [Hive](https://hive.hivecommons.dev) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](https://hive.hivecommons.dev).
 
@@ -23,26 +26,28 @@ import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
 
 Sunday, November 15 to Saturday, November 21, 2026, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at 7:00 PM EST on Saturday, November 14.
 
-|                                                               |     Count |
-| ------------------------------------------------------------- | --------: |
-| Pull requests merged                                          |       792 |
-| Merged with no person clicking merge                          | 447 (56%) |
-| … merged by the hive                                          |       320 |
-| … merged by other automation (Renovate automerge and similar) |       127 |
-| Merged by a person                                            |       345 |
-| Repositories with merges                                      |        26 |
-| People who wrote merged pull requests                         |        17 |
+|                                                                   |     Count |
+| ----------------------------------------------------------------- | --------: |
+| Pull requests merged                                              |       792 |
+| Merged with no person clicking merge                              | 447 (56%) |
+| … merged by the hive                                              |       320 |
+| … merged by other automation (Renovate automerge and similar)     |       127 |
+| Merged by a person                                                |       345 |
+| Maintenance chores (dependency updates, version bumps, refreshes) | 420 (53%) |
+| Repositories with merges                                          |        26 |
+| People who wrote merged pull requests                             |        17 |
 
 ## What merged
 
-| Kind                                        | Pull requests |
-| ------------------------------------------- | ------------: |
-| Dependency and pin updates                  |           381 |
-| Routine automated refreshes                 |            39 |
-| Written by the hive                         |            16 |
-| Written by contributors and their AI agents |           356 |
-| … of which tests                            |            10 |
-| … of which docs                             |            17 |
+| Kind                                                  | Pull requests |
+| ----------------------------------------------------- | ------------: |
+| Maintenance chores (dependency updates and refreshes) |     420 (53%) |
+| … dependency and pin updates                          |     381 (48%) |
+| … routine automated refreshes                         |       39 (5%) |
+| Written by the hive                                   |       16 (2%) |
+| Written by contributors and their AI agents           |     356 (45%) |
+| … of which tests                                      |            10 |
+| … of which docs                                       |            17 |
 
 ## By repository
 
@@ -57,7 +62,7 @@ _Bluefin built with Fedora Hummingbird technology_
 **From the hive**
 
 - fix(packages): keep GNU coreutils so bootupd can copy GRUB to the ESP ([utah#1433](https://github.com/projectbluefin/utah/pull/1433))
-- fix(selinux): silence systemd-nsresourced dac\_read\_search denial in E2E gate ([utah#1393](https://github.com/projectbluefin/utah/pull/1393))
+- fix(selinux): silence systemd-nsresourced dac_read_search denial in E2E gate ([utah#1393](https://github.com/projectbluefin/utah/pull/1393))
 
 **From people**
 
@@ -388,7 +393,7 @@ _Bluefin QA pipeline — Argo Workflows, KubeVirt, behave/dogtail GNOME smoke te
 
 ## Contributors
 
-Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.
+Everyone who wrote, merged or approved a pull request that merged this week. _Wrote_: pull requests they authored. _Merged_: pull requests they merged themselves. _Approved_: pull requests they approved in review. Bot accounts are not listed.
 
 | Person                                                      | Wrote | Merged | Approved |
 | ----------------------------------------------------------- | ----: | -----: | -------: |
