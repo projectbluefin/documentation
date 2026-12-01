@@ -10,6 +10,8 @@ The Bluefin team releases music playlists regularly. Each song and album has a t
 
 ## Rebirth
 
+Bluefin is reborn for the Age of Machines.  
+
 <div className={styles.extensionsGrid}>
 
 <MusicPlaylist
