@@ -203,8 +203,15 @@ export default function ContributorMetricsCharts({
           ["Contributors each month", "contributors"],
         ] as const
       ).map(([title, field]) => {
-        const values = months.map((month) => month[field]);
-        const latest = months.at(-1);
+        const currentMonth = data.generatedAt
+          ? data.generatedAt.slice(0, 7)
+          : null;
+        const chartMonths =
+          field === "contributors" && currentMonth
+            ? months.filter((m) => m.month < currentMonth)
+            : months;
+        const values = chartMonths.map((month) => month[field]);
+        const latest = chartMonths.at(-1);
         const current = latest ? latest[field] : null;
         const color = theme.categorical[0];
         return (
@@ -234,7 +241,7 @@ export default function ContributorMetricsCharts({
                 },
                 xAxis: {
                   type: "category",
-                  data: months.map((month) => month.month),
+                  data: chartMonths.map((month) => month.month),
                   boundaryGap: false,
                 },
                 yAxis: { type: "value", min: 0, minInterval: 1 },

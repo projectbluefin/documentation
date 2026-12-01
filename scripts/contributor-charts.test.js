@@ -101,7 +101,12 @@ test("schema2 total is independently collected, not monthly activity summed; act
   assert.equal((html.match(/<details/g) || []).length, 2);
   assert.match(html, /<th scope="row">2026-08<\/th><td>0<\/td>/);
   assert.deepEqual(charts[0].option.series[0].data, [2, 2, 3, 3]);
-  assert.deepEqual(charts[1].option.series[0].data, [2, 0, 1, 1]);
+  assert.deepEqual(charts[1].option.xAxis.data, [
+    "2026-07",
+    "2026-08",
+    "2026-09",
+  ]);
+  assert.deepEqual(charts[1].option.series[0].data, [2, 0, 1]);
   assertChartCounts();
 });
 
@@ -120,10 +125,10 @@ test("null counts remain gaps, zero stays measured, and each chart counts only i
     /<th scope="row">Reviews<\/th><td>— · Count unavailable<\/td>/,
   );
   assert.deepEqual(charts[0].option.series[0].data, [2, null, 3, 3]);
-  assert.deepEqual(charts[1].option.series[0].data, [2, 0, null, null]);
+  assert.deepEqual(charts[1].option.series[0].data, [2, 0, null]);
   assert.equal(charts[0].points, 3);
   assert.equal(charts[1].points, 2);
-  assert.match(charts[1].summary, /^— accounts · 2026-10/);
+  assert.match(charts[1].summary, /^— accounts · 2026-09/);
   assertChartCounts();
 });
 
@@ -140,7 +145,7 @@ test("zero and unknown datasets do not disappear or pretend to have chart points
   assert.match(html, /Total contributors<\/span><strong[^>]*>0<\/strong>/);
   assert.match(html, /accumulating data/);
   assert.equal(charts[0].points, 0);
-  assert.equal(charts[1].points, 1);
+  assert.equal(charts[1].points, 0);
   assertChartCounts();
   data.months = [];
   const empty = render(data);
