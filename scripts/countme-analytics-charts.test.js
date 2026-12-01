@@ -354,19 +354,19 @@ function chartOption(html, title) {
   return JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
 }
 
-test("the Bluefin card charts Dakota pings per stream and never Utah", () => {
+test("the Bluefin card charts Dakota stable and testing streams, excluding unknown and Utah", () => {
   const option = chartOption(
     renderDaily(DAILY_FIXTURE),
     "Bluefin daily active systems",
   );
   assert.deepEqual(
     option.series.map((s) => s.name),
-    ["stable", "testing", "unknown"],
+    ["stable", "testing"],
   );
   assert.deepEqual(option.xAxis.data, ["2026-09-22"]);
   assert.deepEqual(
     option.series.map((s) => s.data),
-    [[9], [null], [null]],
+    [[9], [null]],
   );
 });
 

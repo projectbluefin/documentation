@@ -538,7 +538,7 @@ export default function CountmeAnalyticsCharts({
         </header>
         <CountPanel
           days={bluefin.days}
-          series={dailyChartSeries(bluefin)}
+          series={dailyChartSeries(bluefin).filter((s) => s.name !== "unknown")}
           label="Bluefin"
           reason={emptyReason}
           cat={cat}
