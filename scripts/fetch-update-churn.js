@@ -48,10 +48,12 @@ const GHCR_TAG_CREATED_AT_PER_PAGE = 100;
  *
  * The packages API returns 100 versions per page. Each Utah build publishes
  * ~31 package versions (manifest, per-arch manifests, chunk blobs, `.sig`),
- * and Utah can ship many builds a day (20 on 20261003), so the 14-tag
- * window typically resolves around page 5 and a heavy day inside the window
- * (whole date groups are requested, see `selectWindowCandidates`) can push
- * it to page 9 or beyond. Older same-day tags that fall off the window make
+ * and Utah can ship many builds a day (20 on 20261003), so the 14-tag window
+ * of an empty series typically resolves around page 5 and a heavy day inside
+ * the window (whole date groups are requested, see `selectWindowCandidates`)
+ * can push it to page 9 or beyond. With a published tail, the lookup covers
+ * every build since the tail's date, so pages grow with the gap between runs
+ * (20 pages hold about 64 builds). Same-day tags past the ceiling make
  * `compareTagsByDate` revert to tag-text ordering — which reverses the
  * directional diff that drives the churn chart. When a caller hands us the
  * matched tag set, we paginate until every requested tag has a timestamp or
@@ -73,7 +75,7 @@ const GHCR_TAG_CREATED_AT_MAX_PAGES = (() => {
  */
 const UTAH_DATED_TAG = /^testing-\d{8}-[0-9a-f]{7,40}$/;
 
-/** How many dated Utah builds the churn series follows. */
+/** How many dated Utah builds to include when starting from an empty series. */
 const UTAH_TAG_LIMIT = 14;
 
 /**
@@ -83,7 +85,7 @@ const UTAH_TAG_LIMIT = 14;
  */
 const BLUEFIN_DATED_TAG = /^stable-daily-\d{8}$/;
 
-/** How many dated Bluefin releases the churn series follows. */
+/** How many dated Bluefin releases to include when starting from an empty series. */
 const BLUEFIN_TAG_LIMIT = 30;
 
 const IMAGE_CONFIGS = [
@@ -260,23 +262,33 @@ function compareTagsByDate(a, b, createdAt = {}) {
 }
 
 /**
- * Pure function: Picks the most recent `limit` tags matching `pattern`, in
- * chronological order. A tag set that grows daily must be trimmed from the
- * front, or the series is the registry's entire history rather than the churn
- * the dashboard charts.
+ * Pure function: Picks tags matching `pattern`, in chronological order.
+ *
+ * When `sinceDate` (YYYYMMDD) is provided, keeps every matched tag on or after
+ * `sinceDate` (plus any undated matches) without trimming by `limit`, so bursts
+ * larger than `limit` between runs are never skipped. When `sinceDate` is
+ * empty (starting from an empty series), trims from the front to the most
+ * recent `limit` tags so an initial collection does not pull the registry's
+ * entire history.
  *
  * @param {string[]} tags  Every tag the registry lists for the package.
  * @param {{ pattern?: RegExp, limit?: number }} series
  * @param {Record<string, string>} [createdAt] tag -> ISO build timestamp
+ * @param {string} [sinceDate] YYYYMMDD lower bound when a published tail exists
  * @returns {string[]}
  */
-function selectDatedTags(tags = [], series = {}, createdAt = {}) {
+function selectDatedTags(
+  tags = [],
+  series = {},
+  createdAt = {},
+  sinceDate = "",
+) {
   const { pattern, limit } = series || {};
+  const cutoff = datedTagKey(sinceDate);
   if (
     !Array.isArray(tags) ||
     !pattern ||
-    !Number.isFinite(limit) ||
-    limit <= 0
+    (!cutoff && (!Number.isFinite(limit) || limit <= 0))
   ) {
     return [];
   }
@@ -284,29 +296,39 @@ function selectDatedTags(tags = [], series = {}, createdAt = {}) {
     ...new Set(tags.filter((t) => typeof t === "string" && pattern.test(t))),
   ];
   if (matched.length === 0) return [];
-  return matched
-    .sort((a, b) => compareTagsByDate(a, b, createdAt))
-    .slice(-limit);
+  const sorted = matched.sort((a, b) => compareTagsByDate(a, b, createdAt));
+  if (cutoff) {
+    return sorted.filter((tag) => {
+      const key = datedTagKey(tag);
+      return !key || key >= cutoff;
+    });
+  }
+  return sorted.slice(-limit);
 }
 
 /**
- * Pure function: Narrows matched tags to the ones that can land in the charted
- * window, so the build-time lookup only has to cover those.
+ * Pure function: Narrows matched tags to the ones that can land in the
+ * selected window, so the build-time lookup only has to cover those.
  *
  * The YYYYMMDD component orders tags reliably across days; only same-day ties
- * need a registry timestamp. Taking whole date groups, newest first, until at
- * least `limit` tags are collected yields a superset of whatever
- * `selectDatedTags` keeps once build times break the ties. Undated tags sort
- * after every dated one, so they are always candidates.
+ * need a registry timestamp. When `sinceDate` (YYYYMMDD) is provided, takes
+ * every whole date group on or after `sinceDate` without stopping at `limit`
+ * so bursts larger than `limit` between runs still get `created_at` coverage.
+ * When `sinceDate` is empty, takes whole date groups newest first until at
+ * least `limit` tags are collected — a superset of whatever `selectDatedTags`
+ * keeps once build times break the ties. Undated tags sort after every dated
+ * one, so they are always candidates.
  *
  * @param {string[]} matches tags already filtered by the series pattern
- * @param {number} limit size of the charted window
+ * @param {number} limit size of the initial window when no published tail exists
+ * @param {string} [sinceDate] YYYYMMDD lower bound when a published tail exists
  * @returns {string[]}
  */
-function selectWindowCandidates(matches = [], limit) {
+function selectWindowCandidates(matches = [], limit, sinceDate = "") {
   if (!Array.isArray(matches)) return [];
   const unique = [...new Set(matches.filter((t) => typeof t === "string"))];
-  if (!Number.isFinite(limit) || limit <= 0) return [];
+  const cutoff = datedTagKey(sinceDate);
+  if (!cutoff && (!Number.isFinite(limit) || limit <= 0)) return [];
   const byDate = new Map();
   const undated = [];
   for (const tag of unique) {
@@ -321,7 +343,11 @@ function selectWindowCandidates(matches = [], limit) {
   const candidates = [...undated];
   const dates = [...byDate.keys()].sort().reverse();
   for (const date of dates) {
-    if (candidates.length >= limit) break;
+    if (cutoff) {
+      if (date < cutoff) break;
+    } else if (candidates.length >= limit) {
+      break;
+    }
     candidates.push(...byDate.get(date));
   }
   return candidates;
@@ -703,6 +729,24 @@ function publishedTail(releases = []) {
 }
 
 /**
+ * Pure function: The newest YYYYMMDD stamp present in `publishedTags`, or ""
+ * when no published tag carries a date.
+ *
+ * @param {string[]} [publishedTags]
+ * @returns {string}
+ */
+function tailDateKey(publishedTags = []) {
+  if (!Array.isArray(publishedTags)) return "";
+  let latest = "";
+  for (const tag of publishedTags) {
+    if (typeof tag !== "string") continue;
+    const key = datedTagKey(tag);
+    if (key && key > latest) latest = key;
+  }
+  return latest;
+}
+
+/**
  * Resolve an image's published tag series from GHCR.
  *
  * Never throws and never exits non-zero: an unreachable or unauthorized tag
@@ -723,25 +767,24 @@ async function discoverSeriesTags(repo, series, publishedTags = []) {
       (t) => typeof t === "string" && series?.pattern?.test(t),
     );
     if (matches.length === 0) return { tags: [], createdAt: {}, listed: false };
-    // Only tags that can land in the charted window need a `created_at`; the
-    // registry's full dated history reaches far past the pagination ceiling.
-    // The default two-page window only sees the newest ~200 versions, which
-    // is enough for daily builders and not for Utah's cadence, so pagination
-    // continues until the window candidates are covered. The function warns
-    // on partial coverage and the sort falls back to tag text for the gaps.
-    // Published tags join the lookup too: the append step sorts them with the
-    // window, and a published tag without a build time sorts as the oldest of
-    // its day, which would mis-anchor the first new point.
+    // When a published tail exists, widen discovery to every matched tag on or
+    // after the last published tag's date so bursts larger than `series.limit`
+    // between runs are never skipped; keep `series.limit` only for an empty
+    // series. Only tags in that window (plus the published tail itself) need a
+    // `created_at` lookup; the registry's full dated history reaches far past
+    // the pagination ceiling. The function warns on partial coverage and the
+    // sort falls back to tag text for the gaps.
+    const sinceDate = tailDateKey(publishedTags);
     const required = [
       ...new Set([
-        ...selectWindowCandidates(matches, series?.limit),
+        ...selectWindowCandidates(matches, series?.limit, sinceDate),
         ...(Array.isArray(publishedTags) ? publishedTags : []).filter(
           (t) => typeof t === "string" && series?.pattern?.test(t),
         ),
       ]),
     ];
     const createdAt = await fetchGhcrTagCreatedAt(org, pkg, 2, required);
-    const tags = selectDatedTags(allTags, series, createdAt);
+    const tags = selectDatedTags(allTags, series, createdAt, sinceDate);
     if (tags.length === 0) return { tags: [], createdAt: {}, listed: false };
     return { tags, createdAt, listed: true };
   } catch (err) {
@@ -750,6 +793,68 @@ async function discoverSeriesTags(repo, series, publishedTags = []) {
     );
     return { tags: [], createdAt: {}, listed: false };
   }
+}
+
+/**
+ * Pure function: Filters, sorts, and bounds candidate tags from all sources
+ * (seeds, registry discovery, SBOM cache) into the final list to inspect.
+ *
+ * When a dated published tail exists and the registry series was listed, keeps
+ * every matched tag on or after the last published tag's date rather than
+ * trimming by `limit`, so bursts larger than `limit` between runs are never
+ * skipped. When starting from an empty series (no dated published tail),
+ * `limit` trims the merged list so old fallback seeds cannot push the initial
+ * series past the window.
+ *
+ * @param {string[]} candidateTags
+ * @param {{
+ *   tagSeries?: { pattern: RegExp, limit: number } | null,
+ *   seriesListed?: boolean,
+ *   createdAt?: Record<string, string>,
+ *   publishedTags?: string[],
+ * }} [options]
+ * @returns {string[]}
+ */
+function selectTagsToInspect(
+  candidateTags = [],
+  {
+    tagSeries = null,
+    seriesListed = false,
+    createdAt = {},
+    publishedTags = [],
+  } = {},
+) {
+  const unique = [
+    ...new Set(
+      (Array.isArray(candidateTags) ? candidateTags : []).filter(
+        (t) => typeof t === "string",
+      ),
+    ),
+  ];
+  const inSeries = (tag) => !tagSeries || tagSeries.pattern.test(tag);
+  const sorted = unique
+    .filter(inSeries)
+    // One sort, over everything, after every source has contributed. Churn
+    // is a diff between consecutive entries, so an order that depends on
+    // which source introduced a tag is a measurement that changes when an
+    // unrelated cache does.
+    .sort((a, b) => compareTagsByDate(a, b, createdAt));
+
+  if (!tagSeries || !seriesListed) return sorted;
+
+  const sinceDate = tailDateKey(publishedTags);
+  if (sinceDate) {
+    return sorted.filter((tag) => {
+      const key = datedTagKey(tag);
+      return !key || key >= sinceDate;
+    });
+  }
+
+  // `limit` describes the initial series when no published tail exists:
+  // a seed older than the discovered window would otherwise push the
+  // series past the limit. Seeds only survive a failed listing, which
+  // is exactly when they are needed as a fallback.
+  return sorted.slice(-tagSeries.limit);
 }
 
 /**
@@ -801,6 +906,9 @@ async function main() {
       tagSeries,
     } = config;
 
+    const published = existingData?.images?.[id]?.releases || [];
+    const tail = publishedTail(published);
+
     // Collect tags from the registry + config + SBOM cache.
     // For streams that publish dated tags (e.g. Bluefin Classic), SBOM releases
     // are actual registry tags (stable-YYYYMMDD). For streams whose releases
@@ -810,11 +918,7 @@ async function main() {
     let seriesCreatedAt = {};
     let seriesListed = false;
     if (tagSeries) {
-      const discovered = await discoverSeriesTags(
-        repo,
-        tagSeries,
-        publishedTail(existingData?.images?.[id]?.releases),
-      );
+      const discovered = await discoverSeriesTags(repo, tagSeries, tail);
       seriesTags = discovered.tags;
       seriesCreatedAt = discovered.createdAt;
       seriesListed = discovered.listed;
@@ -842,24 +946,14 @@ async function main() {
       }
     }
 
-    const inSeries = (tag) => !tagSeries || tagSeries.pattern.test(tag);
-    const tagsToInspect = candidateTags
-      .filter(inSeries)
-      // One sort, over everything, after every source has contributed. Churn
-      // is a diff between consecutive entries, so an order that depends on
-      // which source introduced a tag is a measurement that changes when an
-      // unrelated cache does.
-      .sort((a, b) => compareTagsByDate(a, b, seriesCreatedAt))
-      // `limit` describes the charted series, so it applies to the final list:
-      // a seed older than the discovered window would otherwise push the
-      // series past the limit. Seeds only survive a successful listing, which
-      // is exactly when they are not needed as a fallback.
-      .slice(tagSeries && seriesListed ? -tagSeries.limit : undefined);
+    const tagsToInspect = selectTagsToInspect(candidateTags, {
+      tagSeries,
+      seriesListed,
+      createdAt: seriesCreatedAt,
+      publishedTags: tail,
+    });
 
-    if (
-      tagsToInspect.length === 0 &&
-      !existingData?.images?.[id]?.releases?.length
-    ) {
+    if (tagsToInspect.length === 0 && published.length === 0) {
       imagesOutput[id] = {
         id,
         name,
@@ -875,7 +969,6 @@ async function main() {
       continue;
     }
 
-    const published = existingData?.images?.[id]?.releases || [];
     // Keep the published tail in the sequence even after it leaves the discovery
     // window, so the first new point still has its actual predecessor.
     const appendTags = [
@@ -947,10 +1040,12 @@ module.exports = {
   calculateReleaseChurn,
   appendReleaseChurn,
   publishedTail,
+  tailDateKey,
   datedTagKey,
   compareTagsByDate,
   selectDatedTags,
   selectWindowCandidates,
+  selectTagsToInspect,
   discoverSeriesTags,
   fetchGhcrTagCreatedAt,
   extractDateFromTag,
