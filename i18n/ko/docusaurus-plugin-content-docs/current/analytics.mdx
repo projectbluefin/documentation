@@ -5,8 +5,25 @@ displayed_sidebar: null
 ---
 
 import CountmeAnalyticsCharts from "@site/src/components/analytics/CountmeAnalyticsCharts";
+import ContributorMetricsCharts from "@site/src/components/analytics/ContributorMetricsCharts";
+import DevelopmentMetricsCharts from "@site/src/components/analytics/DevelopmentMetricsCharts";
+import IsoDownloadsCharts from "@site/src/components/analytics/IsoDownloadsCharts";
+
+## 기기 수
 
 <CountmeAnalyticsCharts />
+
+## 기여자 지표
+
+<ContributorMetricsCharts />
+
+## 개발
+
+<DevelopmentMetricsCharts />
+
+## ISO 다운로드
+
+<IsoDownloadsCharts />
 
 ## 방법론, 개인정보 보호 및 옵트아웃
 
@@ -19,6 +36,15 @@ Classic은 `ublue-os/countme`가 집계하는 `ublue-os/bluefin`입니다.
 Classic의 마지막 주간 배지 값은 다음 게시일까지 유지됩니다.
 각 계열이 보고를 시작한 이후 일별 집계가 없는 날짜는 공백으로 표시하며, 배지 값이 반올림되어 총계는 추정치입니다.
 
+### ISO 다운로드 집계 방법
+
+Bluefin ISO 다운로드가 시작될 때마다 `projectbluefin.dev`의 다운로드 엔드포인트가
+일별 다운로드 수를 기록합니다. 체크섬, 서명, `HEAD` 검사 및 이어받기 범위 조각은
+제외합니다. 엔드포인트는 전체 일별 기록을 보관하며, 사이트 빌드는 이를 저장된
+시드 및 Actions 캐시와 합칩니다. 예약 작업은 6시간마다 백업을 갱신합니다.
+빌드 중 엔드포인트에 연결할 수 없으면 백업이 오래되었을 수 있으며, 캐시는
+만료되거나 삭제될 수 있습니다.
+
 ### 첫 번째 파티 Countme 서비스 및 개인정보 보호 보증
 
 Project Bluefin Dakota 및 Utah 이미지는 `projectbluefin-countme` systemd 타이머에서
@@ -27,7 +53,7 @@ Project Bluefin Dakota 및 Utah 이미지는 `projectbluefin-countme` systemd �
 
 - **보내는 것:** 단일 문자열, `<image-name>/<image-flavor>:<stream>`, 여기서 stream는
   부팅된 이미지의 태그(`stable`, `testing`, 또는 `unknown`)입니다. 나머지는 없습니다: 설치 일수,
-  아키텍처, 머신 ID, 사용자 이름, 또는 식별 불가능한 식별자 없습니다.
+  아키텍처, 머신 ID, 사용자 이름 또는 영구 식별자는 포함하지 않습니다.
 - **빈도:** 하루에 최대 한 번, 시스템당, 그리고 라이브 ISO, installer, 또는
   컨테이너에서는 결코 보내지 않습니다.
 - **저장되는 것:** UTC 일 및 이미지당 하나의 카운터. 시스템당 행과 IP 주소가 없습니다.
@@ -44,6 +70,14 @@ sudo systemctl mask --now projectbluefin-countme.timer
 이전 `bluefin-countme.timer` 또는 `bluefin-countme.service` 유닛의 마스킹과
 `/etc/projectbluefin/countme/disabled` 옵트아웃 파일은 여전히 보고를 중단시킵니다.
 
+프린터 컨테이너의 countme 보고를 비활성화하려면 상태 디렉터리에 `.countme_disabled`
+파일을 만드세요. ChairLift의 경우 호스트의 다음 경로는 컨테이너 안의
+`/var/lib/<family>-printer-app/.countme_disabled`에 대응합니다.
+
+```bash
+touch "${XDG_DATA_HOME:-$HOME/.local/share}/chairlift/printers/<family>/<instance>/.countme_disabled"
+```
+
 업스트림 Fedora countme를 비활성화하려면:
 
 - [Fedora countme documentation](https://coreos.github.io/rpm-ostree/countme/)
@@ -56,8 +90,45 @@ brew analytics off
 
 [Homebrew analytics documentation](https://docs.brew.sh/Analytics)에서 추가 세부 정보를 확인하세요.
 
-## 기여자 지표
+### 기여자 지표 집계 방법
 
-모든 15개 팩토리 저장소에 걸친 실시간 개발 및 조직 속도를 위한 지표는 [Factory metrics view](/factory/metrics)를 확인하세요.
+기여자 차트는 풀 리퀘스트 처리량이 아니라 참여를 측정합니다. 기여자는 현재
+`projectbluefin` 소유 저장소에 공개 기여가 기록된 식별 가능한 GitHub 계정이며,
+각 계정은 조직 전체에서 한 번만 집계됩니다.
 
-`projectbluefin/bluefin`의 업스트림 저장소 지표는 [Linux Foundation Insights](https://insights.linuxfoundation.org/project/ublue-os-bluefin)에서도 추적됩니다.
+- **기여 방식:** 코드 및 문서 변경, 풀 리퀘스트, 이슈, 댓글, 제출된 리뷰와
+  답글을 포함한 GitHub Discussions. 작성자를 인정하기 위해 변경이 병합될 필요는 없습니다.
+- **저장소 범위:** 보관된 저장소와 포크를 포함한 조직의 모든 공개 저장소.
+  커밋 작성자는 포크가 아닌 기본 브랜치의 병합 커밋을 제외한 커밋에서 읽으며,
+  가져온 포크 커밋 기록은 제외합니다. 포크의 다른 참여는 포함됩니다.
+  기록은 저장소가 조직에 가입하기 이전일 수도 있습니다.
+- **커뮤니티 성장:** 처음 기록된 기여일을 기준으로 한 누적 계정 수.
+  삭제된 기여나 비공개 저장소 활동이 아닌, 남아 있는 공개 기록입니다.
+- **최근 참여:** 최근 90일 동안 활동한 고유 계정. 월별 집계는 완료된 UTC
+  달력 월을 사용하며 진행 중인 월은 제외합니다. 한 사람이 여러 방식으로
+  기여할 수 있으므로 기여 유형별 수를 더해서는 안 됩니다.
+- **식별 한계:** 알려진 봇과 봇 계정 유형은 제외합니다. 공개 GitHub 계정과
+  연결할 수 없는 계정은 집계하지 않습니다. 공개 GitHub 데이터로는 일반 계정의
+  AI 사용 여부나 두 계정이 같은 사람의 것인지 확인할 수 없습니다.
+- **갱신 및 공백:** 예약된 수집기는 원본 공개 GitHub API의 모든 필수 페이지를
+  읽습니다. 수집에 실패하면 부분 합계 대신 마지막 성공 스냅샷과 시각을
+  유지하고 이유를 표시합니다.
+
+출처: GitHub의 [저장소 API](https://docs.github.com/en/rest/repos/repos#list-organization-repositories),
+[GraphQL 저장소 참조](https://docs.github.com/en/graphql/reference/objects#repository),
+[페이지 매김 문서](https://docs.github.com/en/graphql/guides/using-pagination-in-the-graphql-api).
+정확한 정의는 `scripts/fetch-contributor-metrics.js`에 구현되어 있습니다.
+[ublue-os/bluefin](https://github.com/ublue-os/bluefin/discussions)의 커뮤니티
+토론은 이 조직 밖에 있으므로 총계에 포함하지 않습니다.
+
+### 개발 지표 집계 방법
+
+이 차트는 개인 생산성이 아니라 병합된 풀 리퀘스트의 흐름을 측정합니다.
+
+- **병합된 PR:** 공개 `projectbluefin` 저장소에서 병합된 풀 리퀘스트를 수집 시점을
+  끝으로 하는 이동 7일(168시간) UTC 구간과 최근 30일 합계로 집계합니다.
+  차트에는 최근 52개 구간이 표시됩니다.
+- **병합 주기:** 풀 리퀘스트 생성부터 병합까지의 시간으로, 초안 기간을 포함합니다.
+  중앙값과 75백분위수는 최근 7일 구간에서 병합된 풀 리퀘스트를 대상으로 합니다.
+- **제외:** 알려진 봇과 봇 계정 유형은 제외합니다.
+- **갱신:** 수집에 실패하면 마지막 성공 스냅샷을 유지하고 이유를 표시합니다.

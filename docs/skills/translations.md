@@ -67,6 +67,8 @@ a `Translate docs: <language>` issue.
    `sidebar_label` values.
 3. Keep the page structurally identical to the English source so later
    English edits can be diffed across.
+   For analytics pages, compare chart imports and methodology sections as well
+   as privacy and opt-out instructions; shared charts can gain new data sources.
 4. A locale's first PR includes `index.md`: the locale is built only once it
    holds a translated docs page (see _How a translated build works_).
 
