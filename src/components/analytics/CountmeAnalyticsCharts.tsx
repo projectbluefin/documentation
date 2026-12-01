@@ -452,17 +452,17 @@ export default function CountmeAnalyticsCharts({
       ),
     [dailyData],
   );
-  const utah = useMemo(
+  const server = useMemo(
     () =>
       familyDaily(
         dailyData?.unavailable ? [] : (dailyData?.days ?? []),
-        "utah",
+        "server",
       ),
     [dailyData],
   );
   const totalCurve = useMemo(
-    () => sumBluefinHistories(bluefin, utah, classicCurve),
-    [bluefin, utah, classicCurve],
+    () => sumBluefinHistories(bluefin, classicCurve, server),
+    [bluefin, classicCurve, server],
   );
   const printerRows = useMemo(
     () => (dailyData?.unavailable ? [] : (dailyData?.days ?? [])),
@@ -509,7 +509,7 @@ export default function CountmeAnalyticsCharts({
             All Bluefins (Total)
           </Heading>
           <p className={styles.sectionSubtext}>
-            Bluefin + Bluefin Classic + Bluefin Utah.
+            Bluefin + Bluefin Classic + Bluefin Server.
           </p>
         </header>
         <CountPanel
@@ -572,18 +572,18 @@ export default function CountmeAnalyticsCharts({
         />
       </section>
 
-      {/* ── 3. Bluefin Utah: daily active systems ────────────────────────── */}
+      {/* ── 3. Bluefin Server: daily active systems ──────────────────────── */}
       <section className={styles.panelCard}>
         <header className={styles.sectionHeader}>
           <Heading as="h3" className={styles.sectionTitle}>
-            Bluefin Utah
+            Bluefin Server
           </Heading>
           <p className={styles.sectionSubtext}>Systems active per day.</p>
         </header>
         <CountPanel
-          days={utah.days}
-          series={dailyChartSeries(utah)}
-          label="Bluefin Utah"
+          days={server.days}
+          series={dailyChartSeries(server)}
+          label="Bluefin Server"
           reason={emptyReason}
           cat={cat}
           theme={fxTheme}

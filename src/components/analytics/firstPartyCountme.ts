@@ -215,13 +215,16 @@ function dailyTotals(daily: FamilyDaily): Map<string, number | null> {
 /** Date-aligned daily totals with the latest Classic publication as of each day. */
 export function sumBluefinHistories(
   bluefin: FamilyDaily,
-  utah: FamilyDaily,
   classic: PopulationSeries,
+  server?: FamilyDaily,
 ): PopulationSeries {
   const bluefinTotals = dailyTotals(bluefin);
-  const utahTotals = dailyTotals(utah);
+  const serverTotals = server ? dailyTotals(server) : null;
   const days = [
-    ...new Set([...bluefinTotals.keys(), ...utahTotals.keys()]),
+    ...new Set([
+      ...bluefinTotals.keys(),
+      ...(serverTotals ? serverTotals.keys() : []),
+    ]),
   ].sort();
   const publications = new Map<string, number | null>();
   for (const [i, day] of classic.days.entries()) {
@@ -242,11 +245,11 @@ export function sumBluefinHistories(
       nextPublication += 1;
     }
     const bluefinCount = bluefinTotals.get(day);
-    const utahCount = utahTotals.get(day);
-    if (bluefinCount == null || utahCount == null || classicCount === null) {
+    const serverCount = serverTotals ? serverTotals.get(day) : 0;
+    if (bluefinCount == null || classicCount === null || serverCount == null) {
       return null;
     }
-    const total = bluefinCount + utahCount + classicCount;
+    const total = bluefinCount + classicCount + serverCount;
     return Number.isFinite(total) ? total : null;
   });
   return { days, values };

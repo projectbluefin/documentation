@@ -107,7 +107,7 @@ test("empty count cards say no raptors are reporting, naming no infrastructure",
       daily: { days: [] },
     }),
   );
-  for (const what of ["Bluefin", "Bluefin Utah", "Printer Applications"]) {
+  for (const what of ["Bluefin", "Bluefin Server", "Printer Applications"]) {
     const panel = html.match(
       new RegExp(
         `data-what="${what} daily active systems"[^>]*data-reason="([^"]*)"`,
@@ -163,11 +163,11 @@ test("daily aggregation preserves same-day gaps and zero independently of Classi
   assert.deepEqual(daily.streams.unknown, [null, null, null, 0]);
 });
 
-test("the top plotted history is Bluefin plus Utah plus the displayed Classic history", () => {
+test("the top plotted history is Bluefin plus Server plus the displayed Classic history", () => {
   const html = renderDaily({
     days: ["2026-10-08", "2026-10-15", "2026-10-24"].flatMap((day) => [
       { day, image: "dakota/main:stable", n: 129 },
-      { day, image: "utah/main:testing", n: 94 },
+      { day, image: "server/main:latest", n: 50 },
     ]),
   });
   const first = html.match(/data-title="([^"]+)"/);
@@ -178,13 +178,13 @@ test("the top plotted history is Bluefin plus Utah plus the displayed Classic hi
   );
   const total = chartOption(html, "All Bluefins estimated active systems");
   const expected = Array(17).fill(null);
-  expected[0] = 4723;
-  expected[7] = 4323;
-  expected[16] = 4823;
+  expected[0] = 4679;
+  expected[7] = 4279;
+  expected[16] = 4779;
   assert.deepEqual(
     total.series[0].data,
     expected,
-    "plot all three counts, not 223 daily reports",
+    "plot all three counts, not daily-only reports",
   );
   assert.equal(total.xAxis.data[16], "2026-10-24");
   const classic = chartOption(html, "Bluefin Classic weekly active systems");
@@ -196,7 +196,7 @@ test("the top plotted history is Bluefin plus Utah plus the displayed Classic hi
   );
 });
 
-test("the panels read Total, Bluefin, Bluefin Classic, then Utah", () => {
+test("the panels read Total, Bluefin, Bluefin Classic, then Server", () => {
   const html = renderDaily(DAILY_FIXTURE);
   const headings = [...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map(
     (m) => m[1],
@@ -205,7 +205,7 @@ test("the panels read Total, Bluefin, Bluefin Classic, then Utah", () => {
     "All Bluefins (Total)",
     "Bluefin",
     "Bluefin Classic (ublue-os/bluefin)",
-    "Bluefin Utah",
+    "Bluefin Server",
     "Printer Applications",
   ]);
 });
@@ -215,7 +215,7 @@ test("zero in all three charts remains a plotted total", () => {
     {
       days: ["2026-10-23", "2026-10-24"].flatMap((day) => [
         { day, image: "dakota/main:stable", n: 0 },
-        { day, image: "utah/main:testing", n: 0 },
+        { day, image: "server/main:latest", n: 0 },
       ]),
     },
     null,
@@ -250,39 +250,26 @@ test("Utah daily counts sum its flavors per stream and never include Dakota", ()
   assert.deepEqual(streams.unknown, [null, null]);
 });
 
-test("the Utah card charts only its own measured streams", () => {
-  const html = renderToStaticMarkup(
-    React.createElement(CountmeAnalyticsCharts, {
-      daily: DAILY_FIXTURE,
-    }),
-  );
-  const option = html.match(
-    /data-title="Bluefin Utah daily active systems"[^>]*data-option="([^"]*)"/,
-  );
-  assert.ok(option, "the Utah card must render a chart");
-  const parsed = JSON.parse(option[1].replace(/&quot;/g, '"'));
-  assert.deepEqual(
-    parsed.series.map((s) => s.data),
-    [
-      [3, null],
-      [null, 1],
-      [null, null],
-    ],
-  );
-});
-
-test("the Utah card stays empty while only Dakota reports", () => {
-  const html = renderToStaticMarkup(
-    React.createElement(CountmeAnalyticsCharts, {
-      daily: {
-        days: [{ day: "2026-09-22", image: "dakota/main:stable", n: 9 }],
-      },
-    }),
-  );
+test("the Server card on /analytics charts its latest stream and stays empty without reports", () => {
+  const emptyHtml = renderDaily(DAILY_FIXTURE);
   assert.match(
-    html,
-    /data-what="Bluefin Utah daily active systems"[^>]*data-reason="No raptors reporting in, life finds a way"/,
+    emptyHtml,
+    /data-what="Bluefin Server daily active systems"[^>]*data-reason="No raptors reporting in, life finds a way"/,
   );
+  const option = chartOption(
+    renderDaily({
+      days: [
+        { day: "2026-09-22", image: "server/main:latest", n: 7 },
+        { day: "2026-09-23", image: "server/main:latest", n: 9 },
+      ],
+    }),
+    "Bluefin Server daily active systems",
+  );
+  assert.deepEqual(
+    option.series.map((s) => s.name),
+    ["latest", "unknown"],
+  );
+  assert.deepEqual(option.series[0].data, [7, 9]);
 });
 
 test("a Utah day with no reports stays on the axis as a gap", () => {
@@ -385,8 +372,13 @@ test("the Bluefin card charts Dakota pings per stream and never Utah", () => {
 
 test("the day axis shortens its ticks but keeps the full date in the data", () => {
   const option = chartOption(
-    renderDaily(DAILY_FIXTURE),
-    "Bluefin Utah daily active systems",
+    renderDaily({
+      days: [
+        { day: "2026-09-22", image: "server/main:latest", n: 7 },
+        { day: "2026-09-23", image: "server/main:latest", n: 9 },
+      ],
+    }),
+    "Bluefin Server daily active systems",
   );
   assert.deepEqual(option.xAxis.data, ["2026-09-22", "2026-09-23"]);
   for (const series of option.series) {
