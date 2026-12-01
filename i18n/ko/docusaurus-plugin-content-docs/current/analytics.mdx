@@ -61,7 +61,7 @@ Project Bluefin Dakota 및 Utah 이미지는 `projectbluefin-countme` systemd �
 
 ### 옵트아웃 지침
 
-지금과 재부팅 전반에 걸쳐 Project Bluefin countme 보고를 중단하려면 그 systemd 타이머를 마스킹하세요:
+지금과 재부팅 전반에 걸쳐 Project Bluefin 호스트의 countme 보고를 중단하려면 그 systemd 타이머를 마스킹하세요:
 
 ```bash
 sudo systemctl mask --now projectbluefin-countme.timer
@@ -96,8 +96,8 @@ brew analytics off
 `projectbluefin` 소유 저장소에 공개 기여가 기록된 식별 가능한 GitHub 계정이며,
 각 계정은 조직 전체에서 한 번만 집계됩니다.
 
-- **기여 방식:** 코드 및 문서 변경, 풀 리퀘스트, 이슈, 댓글, 제출된 리뷰와
-  답글을 포함한 GitHub Discussions. 작성자를 인정하기 위해 변경이 병합될 필요는 없습니다.
+- **기여 방식:** 코드 및 문서 변경, 풀 리퀘스트, 이슈, 댓글, 제출된 리뷰,
+  GitHub Discussions(답글 포함). 작성자를 인정하기 위해 변경이 병합될 필요는 없습니다.
 - **저장소 범위:** 보관된 저장소와 포크를 포함한 조직의 모든 공개 저장소.
   커밋 작성자는 포크가 아닌 기본 브랜치의 병합 커밋을 제외한 커밋에서 읽으며,
   가져온 포크 커밋 기록은 제외합니다. 포크의 다른 참여는 포함됩니다.
