@@ -295,45 +295,8 @@ function getDakotaOsEvent(): OsReleaseEvent | undefined {
   return _dakotaOsEvent;
 }
 
-// Pinned "Current Versions" cards: latest stable + Dakota.
-// All bluefin releases are stable-daily; synthesise a "stable"-streamed clone for
-// the pinned card so it shows the "Stable" badge while the stream shows "Daily".
-let _pinnedOsEvents: OsReleaseEvent[] | null = null;
-function computePinnedOsEvents(): OsReleaseEvent[] {
-  if (!_pinnedOsEvents) {
-    const bluefin = getBluefinOsEvents();
-    // Pinned Bluefin card: most recent weekly stable release (stream === "stable").
-    // stable-daily builds (latest-YYYYMMDD, if published) appear in the timeline only.
-    const pinnedStable: OsReleaseEvent | undefined =
-      bluefin.find((e) => e.stream === "stable") ?? bluefin[0];
-    _pinnedOsEvents = [pinnedStable, getDakotaOsEvent()].filter(
-      (e): e is OsReleaseEvent => e !== undefined,
-    );
-  }
-  return _pinnedOsEvents;
-}
-
-// Exported as a Proxy so consumers can import PINNED_OS_EVENTS as a plain array
-// while the actual computation is deferred until first property access (render time).
-export const PINNED_OS_EVENTS: OsReleaseEvent[] = new Proxy(
-  [] as OsReleaseEvent[],
-  {
-    get(_, prop, receiver) {
-      const target = computePinnedOsEvents();
-      const value = Reflect.get(target, prop, receiver);
-      return typeof value === "function" ? value.bind(target) : value;
-    },
-    has(_, prop) {
-      return prop in computePinnedOsEvents();
-    },
-    ownKeys() {
-      return Reflect.ownKeys(computePinnedOsEvents());
-    },
-    getOwnPropertyDescriptor(_, prop) {
-      return Object.getOwnPropertyDescriptor(computePinnedOsEvents(), prop);
-    },
-  },
-);
+import { PINNED_OS_EVENTS } from "../utils/dakotaRelease";
+export { PINNED_OS_EVENTS };
 
 /**
  * Flatten every app's releases array into individual events.

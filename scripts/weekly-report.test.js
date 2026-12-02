@@ -533,7 +533,7 @@ test("renderWeeklyReport puts the donuts and the Hive link above the tables", ()
   const donuts = post.indexOf(
     "<WeeklyDonuts merged={{ hive: 1, people: 0, automation: 0 }} wrote={{ hive: 1, people: 0, automation: 0 }} />",
   );
-  assert.ok(donuts > post.indexOf("<!-- truncate -->"));
+  assert.ok(donuts > post.indexOf("{/* truncate */}"));
   assert.ok(donuts < post.indexOf("## The week at a glance"));
   assert.ok(post.includes(`[Hive](${HIVE_URL}) from Hive Commons`));
   assert.equal(HIVE_URL, "https://hive.hivecommons.dev");

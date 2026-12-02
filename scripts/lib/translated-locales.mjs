@@ -64,15 +64,14 @@ export function translatedLocales(i18nDir, locales = TRANSLATION_LOCALES) {
 }
 
 /**
- * First path segments that exist only in the English build: the blogs (main
- * and weekly) plus every top-level `src/pages` entry (`_`-prefixed files are
- * not routes).
+ * First path segments that exist only in the English build: the main blog
+ * plus every top-level `src/pages` entry (`_`-prefixed files are not routes).
  */
 export function englishOnlyRoutes(siteDir) {
   const pages = readdirSync(join(siteDir, "src", "pages"))
     .filter((name) => !name.startsWith("_"))
     .map((name) => name.replace(/\.(mdx?|[jt]sx?)$/, ""));
-  return ["blog", "weekly", ...pages];
+  return ["blog", ...pages];
 }
 
 /**

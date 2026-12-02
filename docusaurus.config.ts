@@ -14,7 +14,10 @@ import {
 // config once per locale and sets DOCUSAURUS_CURRENT_LOCALE before each load.
 const siteUrl = "https://docs.projectbluefin.io";
 const liveLocales = translatedLocales(`${__dirname}/i18n`);
-const isTranslation = (process.env.DOCUSAURUS_CURRENT_LOCALE ?? "en") !== "en";
+const currentLocale = process.env.DOCUSAURUS_CURRENT_LOCALE;
+const isTranslation = Boolean(
+  currentLocale && currentLocale !== "en" && currentLocale !== "undefined",
+);
 
 // Static images come from the English site in a translated build, which ships
 // no copy of static/. English-only navbar links go there too.
@@ -130,10 +133,9 @@ const config: Config = {
       {
         hashed: true,
         docsRouteBasePath: "/",
-        // Both blogs are searchable; blogDir also feeds the index hash, so a
-        // new weekly post changes it.
-        blogRouteBasePath: ["/blog", "/weekly"],
-        blogDir: ["blog", "weekly"],
+        // Main blog is searchable; blogDir also feeds the index hash.
+        blogRouteBasePath: "/blog",
+        blogDir: "blog",
         // One list for every locale: the plugin sets up lunr once per build
         // process and reuses it for each locale that follows. English stays
         // first; untranslated pages fall back to it.
@@ -145,40 +147,6 @@ const config: Config = {
         ],
       },
     ],
-    // The automated weekly report: a second blog beside the main one, so
-    // weekly posts do not fill the human-written blog. English-only, like the
-    // main blog. Posts come from scripts/generate-weekly-report.mjs.
-    ...(isTranslation
-      ? []
-      : [
-          [
-            "@docusaurus/plugin-content-blog",
-            {
-              id: "weekly",
-              path: "weekly",
-              routeBasePath: "weekly",
-              blogTitle: "This Week in Bluefin",
-              blogDescription:
-                "What merged across Project Bluefin each week, from the hive and from people.",
-              blogSidebarCount: "ALL",
-              blogSidebarTitle: "This Week in Bluefin",
-              // Its own list: only the Project Bluefin account writes these
-              // posts, and sharing blog/authors.yaml would publish an empty
-              // /weekly/authors/ page for every main-blog author.
-              authorsMapPath: "authors.yaml",
-              truncateMarker: /(?!.*)/,
-              editUrl:
-                "https://github.com/projectbluefin/documentation/edit/main/",
-              feedOptions: {
-                type: ["rss", "atom"],
-                xslt: true,
-                title: "This Week in Bluefin",
-                description:
-                  "What merged across Project Bluefin each week, from the hive and from people.",
-              },
-            },
-          ],
-        ]),
     // Legacy URL redirects are English-only; several target the blog.
     ...(isTranslation
       ? []
@@ -212,11 +180,18 @@ const config: Config = {
                   from: ["/reports", "/reports/about-monthly-reports"],
                 },
                 {
-                  // Week 49 was published at /blog/weekly-report-49 (and briefly
-                  // at /weekly/weekly-report-49) before the year was added
-                  // to weekly report slugs.
-                  to: "/weekly/weekly-report-2026-49",
-                  from: ["/blog/weekly-report-49", "/weekly/weekly-report-49"],
+                  // Weekly reports were retired in favor of /changelogs.
+                  to: "/changelogs",
+                  from: [
+                    "/weekly",
+                    "/blog/weekly-report-49",
+                    "/weekly/weekly-report-49",
+                    "/weekly/weekly-report-2026-45",
+                    "/weekly/weekly-report-2026-46",
+                    "/weekly/weekly-report-2026-47",
+                    "/weekly/weekly-report-2026-48",
+                    "/weekly/weekly-report-2026-49",
+                  ],
                 },
                 {
                   to: "/blog/nodosaurus-november-2025",
@@ -265,6 +240,24 @@ const config: Config = {
   ],
 
   headTags: [
+    {
+      tagName: "link",
+      attributes: {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: "Bluefin Changelogs (RSS)",
+        href: "https://docs.projectbluefin.io/feeds/changelogs.xml",
+      },
+    },
+    {
+      tagName: "link",
+      attributes: {
+        rel: "alternate",
+        type: "application/atom+xml",
+        title: "Bluefin Changelogs (Atom)",
+        href: "https://docs.projectbluefin.io/feeds/changelogs-atom.xml",
+      },
+    },
     {
       tagName: "meta",
       attributes: {
@@ -331,9 +324,9 @@ const config: Config = {
         },
         {
           ...(isTranslation
-            ? { href: `${siteUrl}/weekly/` }
-            : { to: "/weekly/" }),
-          label: "Weekly",
+            ? { href: `${siteUrl}/changelogs/` }
+            : { to: "/changelogs/" }),
+          label: "Changelogs",
           position: "right",
         },
         {
@@ -425,8 +418,8 @@ const config: Config = {
               href: "https://docs.projectbluefin.io/blog/atom.xml",
             },
             {
-              label: "Releases Feed",
-              href: "https://github.com/projectbluefin/dakota/releases.atom",
+              label: "Changelog Feed",
+              href: "https://docs.projectbluefin.io/feeds/changelogs.xml",
             },
             {
               label: "Discussions Feed",
