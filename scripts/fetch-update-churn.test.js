@@ -7,11 +7,13 @@ const {
   calculateReleaseChurn,
   appendReleaseChurn,
   publishedTail,
+  tailDateKey,
   extractDateFromTag,
   datedTagKey,
   compareTagsByDate,
   selectDatedTags,
   selectWindowCandidates,
+  selectTagsToInspect,
   discoverSeriesTags,
   fetchGhcrTagCreatedAt,
   GHCR_TAG_CREATED_AT_MAX_PAGES,
@@ -960,6 +962,310 @@ test("discoverSeriesTags: requests build times only for the charted window (#149
   } finally {
     global.fetch = origFetch;
     console.warn = origWarn;
+    if (savedToken === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = savedToken;
+  }
+});
+
+test("tailDateKey: returns the newest YYYYMMDD stamp from published tags", () => {
+  assert.equal(tailDateKey(), "");
+  assert.equal(tailDateKey([]), "");
+  assert.equal(tailDateKey(["stable"]), "");
+  assert.equal(
+    tailDateKey(["testing-20261106-1111111", "testing-20261106-2c5b3cd"]),
+    "20261106",
+  );
+  assert.equal(
+    tailDateKey(["testing-20261105-aaaaaaa", "testing-20261106-2c5b3cd"]),
+    "20261106",
+  );
+});
+
+test("selectWindowCandidates and selectDatedTags: sinceDate widens past limit without pulling older days (#1840)", () => {
+  const pattern = /^testing-\d{8}-[0-9a-f]{7,40}$/;
+  const older = [
+    "testing-20261104-aaaaaaa",
+    "testing-20261105-bbbbbbb",
+    "testing-20261105-ccccccc",
+  ];
+  const tailDay = ["testing-20261106-1111111", "testing-20261106-2c5b3cd"];
+  const burst = Array.from({ length: 20 }, (_, i) => {
+    const day = i < 11 ? "20261107" : "20261108";
+    const sha = (0xa000000 + i).toString(16);
+    return `testing-${day}-${sha}`;
+  });
+  const all = [...older, ...tailDay, ...burst];
+
+  // With sinceDate, all 22 tags on or after 20261106 are kept despite limit=14,
+  // while tags before 20261106 are excluded.
+  const candidates = selectWindowCandidates(all, 14, "20261106");
+  assert.equal(candidates.length, 22);
+  assert.equal(
+    candidates.some((t) => datedTagKey(t) < "20261106"),
+    false,
+  );
+
+  const selected = selectDatedTags(all, { pattern, limit: 14 }, {}, "20261106");
+  assert.equal(selected.length, 22);
+  assert.equal(selected[0], "testing-20261106-1111111");
+  assert.equal(selected.at(-1), burst.at(-1));
+
+  // Without sinceDate (empty series), limit=14 still applies.
+  assert.equal(selectDatedTags(all, { pattern, limit: 14 }).length, 14);
+});
+
+test("selectTagsToInspect: keeps all tags on or after published tail date, trims only an empty series (#1840)", () => {
+  const tagSeries = {
+    pattern: /^testing-\d{8}-[0-9a-f]{7,40}$/,
+    limit: 14,
+  };
+  const seeds = ["testing-20260926-be64d10", "testing-20260927-08286da"];
+  const tail = ["testing-20261106-2c5b3cd"];
+  const burst = Array.from({ length: 20 }, (_, i) => {
+    const day = i < 11 ? "20261107" : "20261108";
+    const sha = (0xb000000 + i).toString(16);
+    return `testing-${day}-${sha}`;
+  });
+  const candidates = [...seeds, ...tail, ...burst, "testing"];
+
+  // Published tail exists: keep all 21 tags on/after 20261106, drop old seeds
+  // and floating tag, do not trim to limit=14.
+  const withTail = selectTagsToInspect(candidates, {
+    tagSeries,
+    seriesListed: true,
+    publishedTags: tail,
+  });
+  assert.equal(withTail.length, 21);
+  assert.equal(withTail[0], "testing-20261106-2c5b3cd");
+  assert.equal(withTail.at(-1), burst.at(-1));
+  assert.equal(withTail.includes("testing"), false);
+  assert.equal(withTail.includes(seeds[0]), false);
+
+  // Empty published series: trim merged list to limit=14.
+  const emptySeries = selectTagsToInspect(candidates, {
+    tagSeries,
+    seriesListed: true,
+    publishedTags: [],
+  });
+  assert.equal(emptySeries.length, 14);
+  assert.equal(emptySeries.at(-1), burst.at(-1));
+});
+
+test("discoverSeriesTags + selectTagsToInspect + appendReleaseChurn: records all 20 builds since the last published tag without skipping (#1840)", async () => {
+  const savedToken = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+
+  const utahSeries = {
+    pattern: /^testing-\d{8}-[0-9a-f]{7,40}$/,
+    limit: 14,
+  };
+  const published = [
+    {
+      tag: "testing-20261105-aaaaaaa",
+      date: "2026-11-05",
+      previousTag: null,
+      downloadChurnMB: 100,
+      sharedMB: 0,
+      totalMB: 100,
+      reuseEfficiencyPct: 0,
+      isBaseline: true,
+    },
+    {
+      tag: "testing-20261106-1111111",
+      date: "2026-11-06",
+      previousTag: "testing-20261105-aaaaaaa",
+      downloadChurnMB: 10,
+      sharedMB: 90,
+      totalMB: 100,
+      reuseEfficiencyPct: 90,
+      isBaseline: false,
+    },
+    {
+      tag: "testing-20261106-2c5b3cd",
+      date: "2026-11-06",
+      previousTag: "testing-20261106-1111111",
+      downloadChurnMB: 12,
+      sharedMB: 88,
+      totalMB: 100,
+      reuseEfficiencyPct: 88,
+      isBaseline: false,
+    },
+  ];
+  const frozenSnapshot = JSON.stringify(published);
+
+  // 20 new builds since testing-20261106-2c5b3cd:
+  // - 1 later build on 20261106 whose sha sorts *before* 2c5b3cd by text, so
+  //   only created_at places it after the last published tag
+  // - 11 builds on 20261107 (with reverse-hex shas to prove created_at order)
+  // - 8 builds on 20261108
+  const newBuilds = [
+    {
+      tag: "testing-20261106-0000001",
+      createdAt: "2026-11-06T23:00:00Z",
+    },
+    ...Array.from({ length: 11 }, (_, i) => ({
+      tag: `testing-20261107-${(0xfffffff - i).toString(16)}`,
+      createdAt: `2026-11-07T${String(i + 1).padStart(2, "0")}:00:00Z`,
+    })),
+    ...Array.from({ length: 8 }, (_, i) => ({
+      tag: `testing-20261108-${(0xeeeeeee - i).toString(16)}`,
+      createdAt: `2026-11-08T${String(i + 1).padStart(2, "0")}:00:00Z`,
+    })),
+  ];
+  assert.equal(newBuilds.length, 20);
+
+  const olderRegistryTags = [
+    "testing-20261104-9999999",
+    "testing-20261105-aaaaaaa",
+  ];
+  const allRegistryTags = [
+    ...olderRegistryTags,
+    "testing-20261106-1111111",
+    "testing-20261106-2c5b3cd",
+    ...newBuilds.map((b) => b.tag),
+    "testing",
+  ];
+
+  // Spread versions across two pages so pagination must continue until the
+  // widened window (including 20261106 tail) is covered, then stop early
+  // before page 3 (which would hold older pre-tail builds).
+  const page1Versions = newBuilds
+    .slice(10)
+    .reverse()
+    .map((b) => ({
+      created_at: b.createdAt,
+      metadata: { container: { tags: [b.tag] } },
+    }));
+  const page2Versions = [
+    ...newBuilds
+      .slice(0, 10)
+      .reverse()
+      .map((b) => ({
+        created_at: b.createdAt,
+        metadata: { container: { tags: [b.tag] } },
+      })),
+    {
+      created_at: "2026-11-06T12:00:00Z",
+      metadata: { container: { tags: ["testing-20261106-2c5b3cd"] } },
+    },
+    {
+      created_at: "2026-11-06T06:00:00Z",
+      metadata: { container: { tags: ["testing-20261106-1111111"] } },
+    },
+  ];
+
+  const apiCalls = [];
+  const origFetch = global.fetch;
+  global.fetch = async (url) => {
+    const u = String(url);
+    let body;
+    let link = null;
+    if (u.startsWith("https://ghcr.io/token")) {
+      body = { token: "t" };
+    } else if (u.includes("/tags/list")) {
+      body = { tags: allRegistryTags };
+    } else {
+      apiCalls.push(u);
+      if (apiCalls.length === 1) {
+        body = page1Versions;
+        link = '<https://api.github.com/page-2>; rel="next"';
+      } else {
+        body = page2Versions;
+        link = '<https://api.github.com/page-3>; rel="next"';
+      }
+    }
+    return {
+      ok: true,
+      status: 200,
+      url: u,
+      headers: {
+        get: (n) => (String(n).toLowerCase() === "link" ? link : null),
+      },
+      json: async () => body,
+    };
+  };
+
+  try {
+    const tail = publishedTail(published);
+    const discovered = await discoverSeriesTags(
+      "projectbluefin/utah",
+      utahSeries,
+      tail,
+    );
+    assert.equal(discovered.listed, true);
+    assert.equal(
+      apiCalls.length,
+      2,
+      "pagination must cover page 2 for the widened tail and stop before page 3",
+    );
+    assert.equal(discovered.tags.length, 22);
+    assert.deepEqual(discovered.tags.slice(0, 3), [
+      "testing-20261106-1111111",
+      "testing-20261106-2c5b3cd",
+      "testing-20261106-0000001",
+    ]);
+
+    const seeds = ["testing-20260926-be64d10", "testing-20260927-08286da"];
+    const tagsToInspect = selectTagsToInspect(
+      [...seeds, ...discovered.tags, "testing"],
+      {
+        tagSeries: utahSeries,
+        seriesListed: discovered.listed,
+        createdAt: discovered.createdAt,
+        publishedTags: tail,
+      },
+    );
+    assert.equal(tagsToInspect.length, 22);
+
+    const appendTags = [
+      ...new Set([
+        ...tagsToInspect,
+        ...published.map((release) => release.tag),
+      ]),
+    ].sort((a, b) => compareTagsByDate(a, b, discovered.createdAt));
+
+    const loaded = [];
+    const result = await appendReleaseChurn(
+      appendTags,
+      published,
+      async (t) => {
+        loaded.push(t);
+        return [
+          { digest: "sha256:shared", size: 8 * 1024 * 1024 },
+          { digest: `sha256:${t}`, size: 2 * 1024 * 1024 },
+        ];
+      },
+    );
+
+    // Published points stay frozen and are never re-measured.
+    assert.equal(JSON.stringify(result.slice(0, 3)), frozenSnapshot);
+    assert.equal(loaded.includes("testing-20261105-aaaaaaa"), false);
+    assert.equal(loaded.includes("testing-20261106-1111111"), false);
+
+    // Every one of the 20 builds since testing-20261106-2c5b3cd is recorded in
+    // exact build-time order, chained consecutively with no gaps.
+    assert.equal(result.length, 23);
+    const appended = result.slice(3);
+    assert.deepEqual(
+      appended.map((r) => r.tag),
+      newBuilds.map((b) => b.tag),
+    );
+    assert.equal(appended[0].previousTag, "testing-20261106-2c5b3cd");
+    for (let i = 1; i < appended.length; i++) {
+      assert.equal(appended[i].previousTag, appended[i - 1].tag);
+    }
+
+    // Empty series still honors UTAH_TAG_LIMIT = 14.
+    apiCalls.length = 0;
+    const initial = await discoverSeriesTags(
+      "projectbluefin/utah",
+      utahSeries,
+      [],
+    );
+    assert.equal(initial.listed, true);
+    assert.equal(initial.tags.length, 14);
+  } finally {
+    global.fetch = origFetch;
     if (savedToken === undefined) delete process.env.GITHUB_TOKEN;
     else process.env.GITHUB_TOKEN = savedToken;
   }

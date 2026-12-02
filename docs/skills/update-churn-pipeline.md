@@ -34,7 +34,9 @@ the fetcher, its behavior tests, tracked seeds, package scripts, or workflows.
      from the registry instead of hand-listing it: `tagSeries` in
      `IMAGE_CONFIGS` names a `pattern` and a `limit`, `fetchGhcrTags` (shared
      with `fetch-github-sbom.js`) supplies the candidates, and
-     `selectDatedTags` keeps the most recent `limit`, oldest-first. Utah ships
+     `selectDatedTags` keeps the most recent `limit` oldest-first when starting
+     from an empty series, or every matched tag on or after the last published
+     tag's date once a published tail exists. Utah ships
      `testing-YYYYMMDD-<short-sha>` per build and Bluefin ships
      `stable-daily-YYYYMMDD` per release, and both are discovered this way. The
      `defaultTags` seed survives as a fallback for when tag listing fails.
@@ -68,10 +70,13 @@ the fetcher, its behavior tests, tracked seeds, package scripts, or workflows.
      tags it could not resolve — the same approximation, in the contract
      surface. Budget for it: each Utah build publishes ~31 package versions
      (manifest, per-arch manifests, chunk blobs, `.sig`) and Utah can ship
-     20 builds in a day (20261003), so the 14-tag window typically resolves
-     around page 5, and because whole date groups are requested a heavy day
-     at the window edge can push it to page 9 or beyond. If the
-     "build timestamps incomplete" warning appears, raise the ceiling.
+     20 builds in a day (20261003), so the 14-tag window of an empty series
+     typically resolves around page 5, and because whole date groups are
+     requested a heavy day at the window edge can push it to page 9 or beyond.
+     Once a published tail exists, the lookup covers every build since the
+     tail's date, so pages grow with the gap between runs; 20 pages hold
+     about 64 builds. If the "build timestamps incomplete" warning appears,
+     raise the ceiling.
    - **An undated tag sorts last, never first.** A tag carrying no `YYYYMMDD`
      is a floating name (`stable`, `testing`) pointing at the newest manifest,
      so it belongs at the end of any series it is part of. Sorting it first
@@ -95,9 +100,14 @@ the fetcher, its behavior tests, tracked seeds, package scripts, or workflows.
      today by `extractDateFromTag`, which is how an undated tag ended up
      appearing to "belong at the end" of the series. The tag list and its window
      use the same build-time order, so a same-day pair at the edge of the window
-     is never trimmed against the order used for diffing. `limit` then trims the
-     merged list, so a seed older than the discovered window cannot push the
-     series past the limit.
+     is never trimmed against the order used for diffing. When a dated published
+     tail exists, both discovery (`selectWindowCandidates`, `fetchGhcrTagCreatedAt`,
+     `selectDatedTags`) and the merged inspection list (`selectTagsToInspect`)
+     widen to cover every matched tag on or after the last published tag's date
+     instead of trimming by `limit` — so bursts of more than `limit` builds
+     between runs are never skipped or bridged. `limit` trims only an empty
+     series, keeping old fallback seeds from pushing an initial series past the
+     window.
 2. **Freeze Published Points**:
    - Treat the existing output's release records as published history, not a
      disposable manifest cache. Preserve every record, including its original
