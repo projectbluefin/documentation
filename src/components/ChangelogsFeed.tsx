@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import Heading from "@theme/Heading";
 import rawRecentReleasesData from "@site/static/data/projectbluefin-releases-recent.json";
@@ -36,6 +36,12 @@ const ChangelogsFeed: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showPrereleases, setShowPrereleases] = useState<boolean>(true);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+  const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const itemRefs = useRef<Map<number, HTMLDivElement | null>>(new Map());
+  const lastKeyRef = useRef<{ key: string; time: number } | null>(null);
 
   useEffect(() => {
     if (
@@ -121,14 +127,119 @@ const ChangelogsFeed: React.FC = () => {
   const visibleItems = filteredItems.slice(0, visibleCount);
   const remainingCount = Math.max(0, filteredItems.length - visibleCount);
 
+  useEffect(() => {
+    if (focusedIndex < 0) return;
+    const el = itemRefs.current.get(focusedIndex);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [focusedIndex, visibleItems.length]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const target = e.target as HTMLElement | null;
+      const isEditing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        Boolean(target?.isContentEditable);
+
+      if (isEditing) {
+        if (e.key === "Escape") {
+          target?.blur();
+        }
+        return;
+      }
+
+      if (e.key === "/") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+        return;
+      }
+
+      if (e.key === "?") {
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+        return;
+      }
+
+      if (e.key === "Escape") {
+        setShowShortcuts(false);
+        setFocusedIndex(-1);
+        return;
+      }
+
+      if (filteredItems.length === 0) return;
+
+      if (e.key === "j") {
+        e.preventDefault();
+        setFocusedIndex((prev) => {
+          const next = Math.min(filteredItems.length - 1, prev + 1);
+          if (next >= visibleCount) {
+            setVisibleCount((c) => c + PAGE_SIZE);
+          }
+          return next;
+        });
+        return;
+      }
+
+      if (e.key === "k") {
+        e.preventDefault();
+        setFocusedIndex((prev) => (prev <= 0 ? 0 : prev - 1));
+        return;
+      }
+
+      if (e.key === "g") {
+        const now = Date.now();
+        if (
+          lastKeyRef.current?.key === "g" &&
+          now - lastKeyRef.current.time < 600
+        ) {
+          e.preventDefault();
+          lastKeyRef.current = null;
+          setFocusedIndex(0);
+        } else {
+          lastKeyRef.current = { key: "g", time: now };
+        }
+        return;
+      }
+
+      if (e.key === "G") {
+        e.preventDefault();
+        const lastVisible = Math.max(0, visibleItems.length - 1);
+        setFocusedIndex(lastVisible);
+        return;
+      }
+
+      if ((e.key === "o" || e.key === "Enter") && focusedIndex >= 0) {
+        const item = visibleItems[focusedIndex];
+        if (!item) return;
+        e.preventDefault();
+        if (item.kind === "release") {
+          window.open(item.release.url, "_blank", "noopener,noreferrer");
+        } else {
+          window.location.hash = item.report.slug;
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [filteredItems.length, visibleItems, visibleCount, focusedIndex]);
+
   const handleSourceChange = (source: string) => {
     setSelectedSource(source);
     setVisibleCount(PAGE_SIZE);
+    setFocusedIndex(-1);
   };
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
     setVisibleCount(PAGE_SIZE);
+    setFocusedIndex(-1);
   };
 
   return (
@@ -212,9 +323,10 @@ const ChangelogsFeed: React.FC = () => {
           <label className={styles.controlGroupSearch}>
             <span className={styles.controlLabel}>Search</span>
             <input
+              ref={searchInputRef}
               type="search"
               className={styles.searchInput}
-              placeholder="Filter by repo, tag, week, title, or @contributor..."
+              placeholder="Filter by repo, tag, week, title, or @contributor... (/)"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               aria-label="Search changelogs"
@@ -228,11 +340,49 @@ const ChangelogsFeed: React.FC = () => {
               onChange={(e) => {
                 setShowPrereleases(e.target.checked);
                 setVisibleCount(PAGE_SIZE);
+                setFocusedIndex(-1);
               }}
             />
             <span>Include pre-releases</span>
           </label>
+
+          <button
+            type="button"
+            className={styles.shortcutsToggle}
+            onClick={() => setShowShortcuts((prev) => !prev)}
+            aria-expanded={showShortcuts}
+            title="Toggle Vim keyboard shortcuts (?)"
+          >
+            <kbd>?</kbd> Shortcuts
+          </button>
         </div>
+
+        {showShortcuts && (
+          <div
+            className={styles.shortcutsBar}
+            role="region"
+            aria-label="Keyboard shortcuts"
+          >
+            <span>
+              <kbd>j</kbd>/<kbd>k</kbd> next/prev
+            </span>
+            <span>
+              <kbd>gg</kbd>/<kbd>G</kbd> top/bottom
+            </span>
+            <span>
+              <kbd>/</kbd> search
+            </span>
+            <span>
+              <kbd>o</kbd> or <kbd>Enter</kbd> open
+            </span>
+            <span>
+              <kbd>Esc</kbd> clear
+            </span>
+            <span>
+              <kbd>?</kbd> help
+            </span>
+          </div>
+        )}
 
         {filteredItems.length === 0 ? (
           <div className={styles.emptyState}>
@@ -253,16 +403,27 @@ const ChangelogsFeed: React.FC = () => {
         ) : (
           <>
             <div className={styles.releasesList}>
-              {visibleItems.map((item) =>
-                item.kind === "weekly" ? (
-                  <WeeklyReportCard key={item.report.id} report={item.report} />
-                ) : (
-                  <GitHubReleaseCard
-                    key={item.release.id}
-                    release={item.release}
-                  />
-                ),
-              )}
+              {visibleItems.map((item, index) => {
+                const key =
+                  item.kind === "weekly" ? item.report.id : item.release.id;
+                const isFocused = index === focusedIndex;
+                return (
+                  <div
+                    key={key}
+                    ref={(el) => {
+                      if (el) itemRefs.current.set(index, el);
+                      else itemRefs.current.delete(index);
+                    }}
+                    className={isFocused ? styles.focusedItem : undefined}
+                  >
+                    {item.kind === "weekly" ? (
+                      <WeeklyReportCard report={item.report} />
+                    ) : (
+                      <GitHubReleaseCard release={item.release} />
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             {remainingCount > 0 && (
