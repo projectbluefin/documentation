@@ -1,5 +1,5 @@
 import React from "react";
-import { PINNED_OS_EVENTS } from "./FirehoseFeed";
+import { PINNED_OS_EVENTS } from "../utils/dakotaRelease";
 import OsReleaseCard from "./OsReleaseCard";
 
 interface LatestOsReleaseCardProps {

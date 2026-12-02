@@ -18,7 +18,6 @@ This repository contains the Docusaurus site for Project Bluefin documentation. 
 
 - `docs/` contains the main documentation pages, including installation, troubleshooting, downloads, contributor guidance, developer experience, and FAQ content.
 - `blog/` contains release posts, announcements, status updates, and longer-form project storytelling.
-- `weekly/` contains the generated weekly reports, published as a separate blog at `/weekly`.
 - `static/` contains assets served as-is, plus generated JSON data consumed by the site.
 - `scripts/` contains the fetch and generation scripts that build the data files used across the docs site.
 
@@ -43,7 +42,6 @@ This site covers Bluefin-specific workflows, defaults, and project guidance. Gen
 
 - `docs/` contains the main documentation pages for users and contributors.
 - `blog/` contains release posts, announcements, and longer-form updates.
-- `weekly/` contains the generated weekly reports.
 - `static/` contains unprocessed assets like images and other files served as-is by Docusaurus.
 - New docs pages should include Docusaurus frontmatter with at least `title` and `slug`; `sidebar_position` is recommended for pages that belong in a sidebar, for example:
 

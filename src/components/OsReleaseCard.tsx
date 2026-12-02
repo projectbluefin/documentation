@@ -282,9 +282,9 @@ const OsReleaseCard: React.FC<OsReleaseCardProps> = ({ event }) => {
 
   const cardId = `os-release-${release.tag}`;
 
-  const cardTitle = isDakota ? "Bluefin Dakota" : "Bluefin";
+  const cardTitle = "Bluefin";
   const imagesAnchor = isDakota ? "bluefin-dakota" : "bluefin-stable";
-  const downloadUrl = !isDakota ? "/downloads" : null;
+  const downloadUrl = "/downloads";
   const cardSlug = isDakota ? "dakota" : "bluefin";
   const cardAlt = cardTitle;
   const { siteConfig } = useDocusaurusContext();

@@ -63,6 +63,8 @@ and the pinned card on `/changelogs` agree, so keep both pipelines aligned.
 (`<LatestOsReleaseCard stream="dakota" />`), refreshed on every Pages build;
 the Dakota README no longer needs to hotlink the PNG, and
 `scripts/fetch-readmes.mjs` strips it if it does.
+On `/changelogs`, Dakota is the single pinned card at the top, titled `"Bluefin"`
+while preserving the stylized Dakotaraptor card artwork and accent border.
 
 Two traps in the SBOM cache:
 
