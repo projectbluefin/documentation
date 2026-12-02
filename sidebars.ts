@@ -26,6 +26,7 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         "administration",
+        "chairlift",
         "sync-folder",
         "command-line",
         "troubleshooting",
