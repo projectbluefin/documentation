@@ -190,9 +190,27 @@ const HEADER_CHIP_NAMES = [
   "systemd",
   "pipewire",
   "flatpak",
+  "composefs",
+  "coreutils",
+  "nspawn",
+  "tailscale",
   "sudo-rs",
   "uutils-coreutils",
 ];
+
+const CHIP_ALIASES: Record<string, string[]> = {
+  gnome: ["gnome shell"],
+  composefs: ["composefs-ctl", "composefs-boot", "composefs-fuse"],
+};
+
+function chipMatches(candidate: string, target: string): boolean {
+  const lower = candidate.toLowerCase();
+  const targetLower = target.toLowerCase();
+  return (
+    lower === targetLower ||
+    (CHIP_ALIASES[targetLower]?.includes(lower) ?? false)
+  );
+}
 
 // ── Embed button ──────────────────────────────────────────────────────────────
 
@@ -237,25 +255,19 @@ const OsReleaseCard: React.FC<OsReleaseCardProps> = ({ event }) => {
   // Key package chips (header row): subset of well-known packages.
   // Falls back to fullDiff when a name isn't in the curated majorPackages table.
   const headerChips = HEADER_CHIP_NAMES.flatMap((name) => {
-    const major = release.majorPackages.find((p) => {
-      const lower = p.name.toLowerCase();
-      const target = name.toLowerCase();
-      return (
-        lower === target || (target === "gnome" && lower === "gnome shell")
-      );
-    });
+    const major = release.majorPackages.find((p) => chipMatches(p.name, name));
     if (major) {
       const label =
         major.name.toLowerCase() === name.toLowerCase() ? major.name : name;
       return [{ ...major, name: label }];
     }
-    const diff = release.fullDiff.find(
-      (d) => d.name.toLowerCase() === name.toLowerCase(),
-    );
+    const diff = release.fullDiff.find((d) => chipMatches(d.name, name));
     if (diff && diff.newVersion) {
+      const label =
+        diff.name.toLowerCase() === name.toLowerCase() ? diff.name : name;
       return [
         {
-          name: diff.name,
+          name: label,
           version: diff.newVersion,
           prevVersion: diff.prevVersion,
         },
@@ -282,9 +294,9 @@ const OsReleaseCard: React.FC<OsReleaseCardProps> = ({ event }) => {
 
   const cardId = `os-release-${release.tag}`;
 
-  const cardTitle = isDakota ? "Bluefin Dakota" : "Bluefin";
+  const cardTitle = "Bluefin";
   const imagesAnchor = isDakota ? "bluefin-dakota" : "bluefin-stable";
-  const downloadUrl = !isDakota ? "/downloads" : null;
+  const downloadUrl = "/downloads";
   const cardSlug = isDakota ? "dakota" : "bluefin";
   const cardAlt = cardTitle;
   const { siteConfig } = useDocusaurusContext();

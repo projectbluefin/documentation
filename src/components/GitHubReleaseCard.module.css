@@ -1,0 +1,323 @@
+.card {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  background: var(--ifm-background-color);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.header {
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.repoMetaLink {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-700);
+  text-decoration: none;
+}
+
+.repoMetaLink:hover {
+  color: var(--ifm-color-primary);
+  text-decoration: underline;
+}
+
+.title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.title a {
+  color: var(--ifm-heading-color);
+  text-decoration: none;
+}
+
+.title a:hover {
+  color: var(--ifm-color-primary);
+  text-decoration: underline;
+}
+
+.prereleaseBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--ifm-color-warning-dark);
+  color: var(--ifm-color-warning-darker);
+  background: var(--ifm-color-warning-contrast-background);
+}
+
+.archivedBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  color: var(--ifm-color-emphasis-700);
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.tagChip {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-100);
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.date {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.authorLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ifm-color-emphasis-800);
+  text-decoration: none;
+}
+
+.authorLink:hover {
+  color: var(--ifm-color-primary);
+  text-decoration: underline;
+}
+
+.authorAvatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ── GitHub-authentic release body styling ──────────────────────────────────── */
+
+.releaseBody {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.releaseBody h1,
+.releaseBody h2,
+.releaseBody h3,
+.releaseBody h4 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.releaseBody h1 {
+  font-size: 1.25rem;
+}
+
+.releaseBody h2 {
+  font-size: 1.12rem;
+}
+
+.releaseBody h3,
+.releaseBody h4 {
+  font-size: 1rem;
+  border-bottom: none;
+}
+
+.releaseBody p,
+.releaseBody ul,
+.releaseBody ol,
+.releaseBody blockquote {
+  margin-bottom: 0.75rem;
+}
+
+.releaseBody ul,
+.releaseBody ol {
+  padding-left: 1.5rem;
+}
+
+.releaseBody blockquote {
+  border-left: 3px solid var(--ifm-color-emphasis-300);
+  padding: 0.25rem 0.85rem;
+  color: var(--ifm-color-emphasis-800);
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 0 6px 6px 0;
+}
+
+.releaseBody pre {
+  background: var(--ifm-code-background);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-size: 0.84rem;
+}
+
+.releaseBody code,
+.releaseBody tt {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.86em;
+}
+
+.releaseBody table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-bottom: 0.9rem;
+  font-size: 0.88rem;
+}
+
+.releaseBody th,
+.releaseBody td {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  padding: 0.4rem 0.65rem;
+  text-align: left;
+}
+
+.releaseBody th {
+  background: var(--ifm-color-emphasis-100);
+  font-weight: 600;
+}
+
+.releaseBody details {
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  margin-bottom: 0.75rem;
+  background: var(--ifm-background-surface-color);
+}
+
+.releaseBody summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.releaseBody details[open] summary {
+  margin-bottom: 0.6rem;
+}
+
+.releaseBody img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.emptyBody {
+  font-style: italic;
+  color: var(--ifm-color-emphasis-600);
+  margin-bottom: 0.75rem;
+}
+
+/* ── Contributors PFP strip ─────────────────────────────────────────────────── */
+
+.contributorsSection {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.contributorsHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+}
+
+.contributorsTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.contributorsCount {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-200);
+  color: var(--ifm-color-emphasis-800);
+}
+
+.contributorsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.contributorChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-color-emphasis-900);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.contributorChip:hover {
+  border-color: var(--ifm-color-primary);
+  background: var(--ifm-color-emphasis-100);
+  text-decoration: none;
+}
+
+.contributorAvatar {
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.contributorLogin {
+  font-weight: 500;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────────── */
+
+.footer {
+  margin-top: 0.9rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.githubLink {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.githubLink:hover {
+  text-decoration: underline;
+}

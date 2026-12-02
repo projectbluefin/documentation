@@ -24,6 +24,7 @@
 !/static/data/sbom-attestations.json
 !/static/data/sbom-attestations-frontend.json
 !/static/data/firehose-apps.json
+!/static/data/projectbluefin-releases-recent.json
 !/static/data/artwork.json
 !/static/data/artwork-versions.json
 !/static/data/gnome-extensions.json

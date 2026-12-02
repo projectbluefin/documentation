@@ -115,7 +115,7 @@ They now also include supply-chain-related highlights when present in release co
 
 Reports are automatically generated from configured public sources:
 
-1. On the first Monday of each month at 10:00 UTC
+1. On the first day of each month at 10:00 UTC
 2. GitHub Actions workflow fetches report inputs and project activity
 3. The script assembles a version-two snapshot and categorizes completed items
 4. The blog post, report history, contributor cache, and Countme history are committed

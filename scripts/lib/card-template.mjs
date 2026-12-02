@@ -161,18 +161,31 @@ export function renderCard(
     "systemd",
     "pipewire",
     "flatpak",
+    "composefs",
+    "coreutils",
+    "nspawn",
+    "tailscale",
     "sudo-rs",
     "uutils-coreutils",
   ];
 
+  const CHIP_ALIASES = {
+    gnome: ["gnome shell"],
+    composefs: ["composefs-ctl", "composefs-boot", "composefs-fuse"],
+  };
+  const chipMatches = (candidate, target) => {
+    const lower = candidate.toLowerCase();
+    const targetLower = target.toLowerCase();
+    return (
+      lower === targetLower ||
+      (CHIP_ALIASES[targetLower]?.includes(lower) ?? false)
+    );
+  };
+
   const headerChips = (headerPackageNames ?? HEADER_NAMES).flatMap((name) => {
-    const pkg = (release.majorPackages ?? []).find((p) => {
-      const lower = p.name.toLowerCase();
-      const target = name.toLowerCase();
-      return (
-        lower === target || (target === "gnome" && lower === "gnome shell")
-      );
-    });
+    const pkg = (release.majorPackages ?? []).find((p) =>
+      chipMatches(p.name, name),
+    );
     if (pkg) {
       const label =
         pkg.name.toLowerCase() === name.toLowerCase() ? pkg.name : name;
@@ -180,8 +193,8 @@ export function renderCard(
         { name: label, version: pkg.version, prevVersion: pkg.prevVersion },
       ];
     }
-    const diff = (release.fullDiff ?? []).find(
-      (d) => d.name.toLowerCase() === name.toLowerCase(),
+    const diff = (release.fullDiff ?? []).find((d) =>
+      chipMatches(d.name, name),
     );
     if (diff && diff.newVersion) {
       return [

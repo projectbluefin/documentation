@@ -3,7 +3,7 @@
  * Monthly report generation script
  *
  * Fetches closed issues/PRs from monitored repositories, generates formatted markdown report, and writes to reports/ directory
- * Runs on the first Monday of each month, generating a report for the previous month
+ * Runs on the first day of each month, generating a report for the previous month
  *
  * Planned work: Issues/PRs from projectbluefin/common
  * Opportunistic work: Issues/PRs from other monitored repositories

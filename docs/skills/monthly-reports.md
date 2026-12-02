@@ -1,7 +1,7 @@
 ---
 name: monthly-reports
 version: "1.1"
-last_updated: "2026-10-05"
+last_updated: "2026-12-02"
 id: monthly-reports
 one_line_purpose: Generate, validate, and publish automated monthly and weekly report blog posts.
 entry_point: docs/skills/monthly-reports.md
@@ -42,7 +42,11 @@ added.
 ## Core Process
 
 1. **Run the generator:**
-   To run for the previous month (default):
+   The scheduled workflow (`.github/workflows/monthly-reports.yml`) runs on the
+   first day of each month at 10:00 UTC (`0 10 1 * *`), independent of day of
+   the week, and supports `workflow_dispatch` for manual runs.
+
+   To run locally for the previous month (default):
 
    ```bash
    npm run generate-report
@@ -214,100 +218,13 @@ rules:
 
 ## Weekly reports
 
-A shorter companion to the monthly report, on the same weekly cadence as the
-leaderboards. It is plain Markdown (no infogram components) and covers what
-merged across the organization in one week.
-
-- **Generator:** `scripts/generate-weekly-report.mjs`, with pure helpers in
-  `scripts/lib/weekly-report.mjs` (tested by `scripts/weekly-report.test.js`).
-  It uses only Node built-ins, so it runs without `npm ci`.
-- **Run it:** `npm run generate-weekly-report` for the last full week, or
-  `node scripts/generate-weekly-report.mjs 2026-11-22` for the week starting
-  that Sunday. `--stdout` prints the post instead of writing it. Needs
-  `GITHUB_TOKEN` or `GH_TOKEN`, and reaches `release.gnome.org` for the season.
-- **Week:** the leaderboards' week, Sunday 00:00 UTC to the next Sunday
-  00:00 UTC (the post also gives the Eastern start time). Searches run one
-  UTC day at a time so none nears GitHub's 1,000-result search cap; a day over
-  the cap fails the run instead of undercounting.
-- **Numbering:** the title is "This Week in Bluefin: Week N", where N is the
-  week of the year the report publishes in, counting Sunday-start weeks with
-  week 1 holding January 1 (`weekOfYear()`; the week ending Saturday,
-  November 28, 2026 publishes as Week 49, and the week holding January 1,
-  2027 is Week 1 of 2027).
-- **Season subtitle:** `<p className="blog-post-subtitle">✦ Season of A Coruña
-  · Week 11</p>`, computed like the leaderboards: the season is the latest
-  GNOME release at or before the publish moment (Sunday 00:00 UTC), named by
-  its release nickname, and season weeks count from the release day starting
-  at Week 1 (`seasonAt()`, `seasonLine()`). The generator reads the release
-  feed with `parseGnomeReleases()` and `parseGnomeNickname()` from
-  `scripts/lib/gnome-season.js`, the same parsing the leaderboards use. If
-  the feed is unreachable the draft gets an MDX comment saying so instead of
-  a subtitle; a missing nickname falls back to "Season of GNOME N".
-- **Source:** GitHub search for merged pull requests in public
-  `projectbluefin` repositories, with each pull request's author and merger.
-  Unlike the monthly report, it is not limited to the report portfolio.
-- **Sections:** two donut charts, a line pointing readers at Hive, at a
-  glance, what merged by kind, by repository, totals by repository,
-  contributors, and where the numbers come from.
-- **Donuts:** `src/components/reports/WeeklyDonuts.tsx`, plain SSR-safe SVG
-  (no chart library). *Who merged it* and *Who wrote it*, each split into
-  the same three short groups, **The hive**, **People** and **Automation**,
-  in the same colors, with one note under the charts defining People and
-  Automation. The center of each donut shows the hive's share; the card
-  subheading carries the total. Legend labels never wrap. The colors
-  are categorical slots 1-3 of the dataviz reference palette with separate
-  light and dark steps, validated all-pairs on the light (#ffffff) and dark
-  (#242526) card surfaces; each slice also has a text legend with its count.
-  The generator writes the props from `donutProps()`.
-- **Hive link:** a fixed line under the donuts says "the hive" is Hive from
-  Hive Commons and links to `https://hive.hivecommons.dev` (`HIVE_URL`) so
-  readers can run their own.
-- **By repository:** one section per repository that has hive-written or
-  feature/fix pull requests. Each shows the repository's GitHub description
-  (fix a poor description on GitHub and the next report picks it up; a missing
-  one shows "No description on GitHub yet"), its merged / automatic /
-  dependency counts, then **From the hive** (every pull request the hive wrote,
-  eight shown) and **From people** (feature and fix titles, six shown), each
-  followed by a link to the rest.
-- **Contributors:** one row per person who wrote, merged or approved a pull
-  request that merged that week, with *Wrote* (authored, excluding bots),
-  *Merged* (merged by hand) and *Approved* (approving reviews, once per pull
-  request). The *Merged* column adds up to the at-a-glance "Merged by a
-  person" count.
-- **Kinds:** written by the hive (`hivecommons-hive`); dependency and pin
-  updates (a bot author and a `chore(deps)` / `fix(deps)` / `build(deps)`
-  title); routine automated refreshes (any other bot author); and people
-  (everyone else, including work their AI agents did).
-- **Output:** `weekly/<publish Sunday>-weekly-report-<Saturday>.mdx`, with
-  explicit `date: <publish Sunday>` front matter (the file name carries two
-  dates, and Docusaurus otherwise takes the last one, Saturday),
-  `slug: weekly-report-<year>-<week>` (so week numbers do not collide across
-  years), author `[bluefin]`, and tags
-  `[weekly-report, project-activity]`. Written with an exclusive write; an
-  existing post is never overwritten.
-- **Where it publishes:** a second blog at `/weekly` ("This Week in Bluefin"),
-  set up as its own `@docusaurus/plugin-content-blog` instance (`id: "weekly"`)
-  in `docusaurus.config.ts`, with its own RSS/Atom feeds
-  (`/weekly/rss.xml`, `/weekly/atom.xml`) and a **Weekly** navbar link. It is
-  kept off the main blog so automation does not crowd out human-written posts;
-  the monthly reports stay on the main blog. Authors come from
-  `weekly/authors.yaml`, which lists only the `bluefin` account (a shared list
-  would publish empty author pages). Weekly posts are in site search
-  (`blogRouteBasePath` and `blogDir` in the search plugin options). Like the main blog it is English-only, so `weekly` is in
-  `englishOnlyRoutes()` (`scripts/lib/translated-locales.mjs`). Week 49 was
-  first published at `/blog/weekly-report-49` (and briefly at
-  `/weekly/weekly-report-49`); client redirects keep both links pointing to
-  `/weekly/weekly-report-2026-49`.
-- **Workflow:** `.github/workflows/weekly-reports.yml` runs Sundays at
-  10:00 UTC, after the leaderboard week closes, and opens the post as a **draft** PR through the mergeraptor app.
-  Before pushing, it checks for an open PR on `weekly-report/<Saturday>` and
-  exits without pushing if one exists, so re-runs cannot overwrite a
-  maintainer's intro commit (close the PR or delete the branch first to
-  regenerate).
-  The intro is an MDX comment for a maintainer to replace before marking the
-  PR ready. The generator writes no prose: every line is a count, a chart of
-  those counts, a pull request title as merged, a repository description as
-  set on GitHub, or the fixed Hive line.
+Automated weekly reports (`weekly/*.mdx`, generated by
+`scripts/generate-weekly-report.mjs` and `.github/workflows/weekly-reports.yml`)
+are integrated directly into `/changelogs` via `scripts/build-weekly-index.mjs`
+(`src/generated/weeklyReports.ts`) and rendered inline alongside `projectbluefin`
+GitHub release announcements by `src/components/ChangelogsFeed.tsx` and
+`src/components/WeeklyReportCard.tsx`. Legacy `/weekly` URLs redirect to
+`/changelogs`.
 
 ## Common Rationalizations
 
@@ -334,8 +251,8 @@ merged across the organization in one week.
 ## Sources
 
 - `scripts/generate-report.mjs`
-- `scripts/generate-weekly-report.mjs`
-- `scripts/lib/weekly-report.mjs`
+- `scripts/fetch-projectbluefin-releases.mjs`
+- `scripts/lib/projectbluefin-releases.mjs`
 - `scripts/lib/factory-monthly-metrics.mjs`
 - `scripts/lib/report-history.mjs`
 - `scripts/lib/report-portfolio.mjs`

@@ -17,6 +17,14 @@ test("the monthly workflow commits every report snapshot input", () => {
   assert.doesNotMatch(workflow, /git add reports\//);
 });
 
+test("the monthly workflow runs on the first day of each month regardless of weekday", () => {
+  const workflow = readFileSync(workflowPath, "utf8");
+
+  assert.match(workflow, /cron:\s*"0 10 1 \* \*"/);
+  assert.doesNotMatch(workflow, /first Monday/i);
+  assert.doesNotMatch(workflow, /^\s*gate:\s*$/m);
+});
+
 test("the August 2026 legacy report route redirects to its blog archive post", () => {
   const config = readFileSync("docusaurus.config.ts", "utf8");
 

@@ -613,7 +613,7 @@ export function renderWeeklyReport(
     "",
     '{/* Maintainer intro goes here: a few sentences in your own words. Agents do not write this part (AGENTS.md, "Never write in a maintainer\'s voice"). */}',
     "",
-    "<!-- truncate -->",
+    "{/* truncate */}",
     "",
     `<WeeklyDonuts merged={${donutProps(summary).merged}} wrote={${donutProps(summary).wrote}} />`,
     "",
