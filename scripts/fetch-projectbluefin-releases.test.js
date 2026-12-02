@@ -62,6 +62,15 @@ test("normalizeRelease skips drafts and preserves contributors with PFPs", async
     }),
     null,
   );
+  assert.equal(
+    normalizeRelease(repo, {
+      tagName: "v0.0.3-rc1",
+      isDraft: false,
+      isPrerelease: true,
+      publishedAt: "2026-12-01T00:00:00Z",
+    }),
+    null,
+  );
 
   const item = normalizeRelease(repo, {
     name: "",

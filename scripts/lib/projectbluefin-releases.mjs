@@ -131,11 +131,17 @@ export function sanitizeReleaseHtml(html) {
 
 /**
  * Normalize one GraphQL repository + release node into the site payload shape.
- * Returns `null` for draft or unpublished releases.
+ * Returns `null` for draft, prerelease, or unpublished releases.
  */
 export function normalizeRelease(repoNode, releaseNode) {
   if (!repoNode || !releaseNode) return null;
-  if (releaseNode.isDraft || !releaseNode.publishedAt) return null;
+  if (
+    releaseNode.isDraft ||
+    releaseNode.isPrerelease ||
+    !releaseNode.publishedAt
+  ) {
+    return null;
+  }
 
   const repo = repoNode.name;
   const tagName = releaseNode.tagName;

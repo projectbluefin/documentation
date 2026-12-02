@@ -34,7 +34,6 @@ const ChangelogsFeed: React.FC = () => {
   const [archiveLoading, setArchiveLoading] = useState<boolean>(false);
   const [selectedSource, setSelectedSource] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [showPrereleases, setShowPrereleases] = useState<boolean>(true);
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
   const [showShortcuts, setShowShortcuts] = useState<boolean>(false);
@@ -95,10 +94,10 @@ const ChangelogsFeed: React.FC = () => {
 
     if (!releasesData.unavailable && selectedSource !== WEEKLY_FILTER) {
       for (const release of releasesData.releases) {
-        if (selectedSource !== "all" && release.repo !== selectedSource) {
+        if (release.isPrerelease) {
           continue;
         }
-        if (!showPrereleases && release.isPrerelease) {
+        if (selectedSource !== "all" && release.repo !== selectedSource) {
           continue;
         }
         if (query) {
@@ -122,7 +121,7 @@ const ChangelogsFeed: React.FC = () => {
 
     items.sort((a, b) => b.publishedMs - a.publishedMs);
     return items;
-  }, [releasesData, selectedSource, searchQuery, showPrereleases]);
+  }, [releasesData, selectedSource, searchQuery]);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const remainingCount = Math.max(0, filteredItems.length - visibleCount);
@@ -333,19 +332,6 @@ const ChangelogsFeed: React.FC = () => {
             />
           </label>
 
-          <label className={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              checked={showPrereleases}
-              onChange={(e) => {
-                setShowPrereleases(e.target.checked);
-                setVisibleCount(PAGE_SIZE);
-                setFocusedIndex(-1);
-              }}
-            />
-            <span>Include pre-releases</span>
-          </label>
-
           <button
             type="button"
             className={styles.shortcutsToggle}
@@ -393,7 +379,6 @@ const ChangelogsFeed: React.FC = () => {
               onClick={() => {
                 setSelectedSource("all");
                 setSearchQuery("");
-                setShowPrereleases(true);
                 setVisibleCount(PAGE_SIZE);
               }}
             >
