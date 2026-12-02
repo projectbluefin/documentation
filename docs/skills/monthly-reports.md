@@ -1,7 +1,7 @@
 ---
 name: monthly-reports
 version: "1.1"
-last_updated: "2026-10-05"
+last_updated: "2026-12-02"
 id: monthly-reports
 one_line_purpose: Generate, validate, and publish automated monthly and weekly report blog posts.
 entry_point: docs/skills/monthly-reports.md
@@ -42,7 +42,11 @@ added.
 ## Core Process
 
 1. **Run the generator:**
-   To run for the previous month (default):
+   The scheduled workflow (`.github/workflows/monthly-reports.yml`) runs on the
+   first day of each month at 10:00 UTC (`0 10 1 * *`), independent of day of
+   the week, and supports `workflow_dispatch` for manual runs.
+
+   To run locally for the previous month (default):
 
    ```bash
    npm run generate-report
