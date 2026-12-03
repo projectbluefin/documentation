@@ -78,9 +78,20 @@ The Features page exposes system-level capabilities and developer environment to
 
 ---
 
+## Hardware
+
+![Control Center Hardware page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/5-hardware.png)
+
+The Hardware page appears only on supported ASUS laptops and Framework machines (hidden elsewhere, including ASUS desktop motherboards):
+
+- **ASUS laptops**: Installs `asusctl` (prompting graphically for your password) and ROG Control Center, enables `asusd.service`, and displays the ASUS top-bar logo.
+- **Framework systems**: Manages `framework_tool`, Framework Wallpapers, the Framework top-bar logo, natural scroll, 125% Laptop 13 display text scaling, and the Framework Desktop audio profile.
+
+---
+
 ## Livery
 
-![Control Center Livery page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/5-livery.png)
+![Control Center Livery page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/6-livery.png)
 
 The Livery page handles visual customization with live previews:
 
@@ -94,7 +105,7 @@ The Livery page handles visual customization with live previews:
 
 ## Maintenance
 
-![Control Center Maintenance page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/6-maintenance.png)
+![Control Center Maintenance page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/7-maintenance.png)
 
 The Maintenance page groups cleanup and recovery actions:
 
@@ -106,7 +117,7 @@ The Maintenance page groups cleanup and recovery actions:
 
 ## Help
 
-![Control Center Help page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/7-help.png)
+![Control Center Help page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/8-help.png)
 
 The Help page provides support links and diagnostic tools:
 
