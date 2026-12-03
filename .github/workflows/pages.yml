@@ -129,7 +129,7 @@ jobs:
             github-profiles-v1-
 
       - name: Restore Hive history cache
-        # Populated by update-hive-cache.yml every 2 hours.
+        # Populated by update-hive-cache.yml every 6 hours.
         # Primary key never matches; restore-keys fetches the latest entry.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:

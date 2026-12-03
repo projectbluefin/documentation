@@ -20,8 +20,10 @@ Measuring release-over-release download deltas, chunkah layer reuse efficiency, 
 - Modifying SBOM attestation ingestion — use `scripts/fetch-github-sbom.js`.
 
 The pipeline still produces `static/data/update-churn.json`, but it no longer has
-a public `/analytics` chart consumer. Removing that presentation does not retire
-the fetcher, its behavior tests, tracked seeds, package scripts, or workflows.
+a public `/analytics` chart consumer. Both `.github/workflows/update-churn-cache.yml`
+and the `fetch-data` build hook were retired; the script remains manually
+runnable via `npm run fetch-update-churn`, and its behavior tests and tracked
+seed remain intact.
 
 ## Core Process
 
@@ -174,4 +176,3 @@ the fetcher, its behavior tests, tracked seeds, package scripts, or workflows.
 
 - `scripts/fetch-update-churn.js`
 - `scripts/fetch-update-churn.test.js`
-- `.github/workflows/update-churn-cache.yml`

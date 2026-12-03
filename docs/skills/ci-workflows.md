@@ -141,7 +141,13 @@ stops firing, or a cache entry that carries corrupt build state.
     exists on the branch so its title and body stay accurate if status flips
     between runs.
 
-11. **Post-build PDF generation (`pdf.yml`).** `pdf.yml` builds the English
+11. **Align cron cadences and cache pins.** Cron cache workflows use
+    `actions/cache/*@v6` (`55cc8345863c7cc4c66a329aec7e433d2d1c52a9`). Keep
+    `update-hive-cache.yml` on a 6-hour cadence (`30 */6 * * *`) aligned with
+    `pages.yml` so caches are not overwritten unused between builds, and keep
+    `update-contributor-metrics.yml` weekly on Sundays (`0 2 * * 0`).
+
+12. **Post-build PDF generation (`pdf.yml`).** `pdf.yml` builds the English
     site (`npm run build:ci -- --part en`) and runs `scripts/generate-pdf.mjs`
     (`puppeteer-core` + `pdf-lib`, open-source) against `./build` and
     `.docusaurus` sidebar metadata, producing `pdf/bluefin.pdf` with a cover

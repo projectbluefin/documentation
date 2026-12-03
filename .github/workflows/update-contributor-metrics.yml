@@ -2,7 +2,7 @@ name: Update Contributor Metrics Cache
 
 on:
   schedule:
-    - cron: "0 2 * * *" # 02:00 UTC daily
+    - cron: "0 2 * * 0" # 02:00 UTC weekly on Sundays
   workflow_dispatch:
 
 concurrency:
