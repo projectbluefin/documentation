@@ -13,6 +13,7 @@ jobs:
   pdf:
     permissions:
       contents: write
+      packages: read
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -24,46 +25,50 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Restore node_modules
+        id: cache-node-modules
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '26'
+          node-version: "26"
 
-      - name: Prepare Prince cache dirs
-        run: |
-          sudo mkdir -p /usr/local/lib/prince
-          sudo chown -R "$USER" /usr/local/lib/prince
-          sudo touch /usr/local/bin/prince
-          sudo chown "$USER" /usr/local/bin/prince
+      - name: Install dependencies
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
+        run: npm ci
 
-      - name: Cache Prince XML
-        id: cache-prince
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore GitHub profiles cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: static/data/github-profiles.json
+          key: github-profiles-v1-${{ github.run_id }}
+          restore-keys: |
+            github-profiles-v1-
+
+      - name: Restore SBOM attestation cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
-            /usr/local/lib/prince
-            /usr/local/bin/prince
-          key: prince-15.4.1-linux-x86_64-v2
+            static/data/sbom-attestations.json
+            static/data/sbom-attestations-frontend.json
+          key: github-data-sbom-v2-${{ github.run_id }}
+          restore-keys: |
+            github-data-sbom-v2-
 
-      - name: Install Prince
-        if: steps.cache-prince.outputs.cache-hit != 'true'
-        run: |
-          curl -fsSL https://www.princexml.com/download/prince-15.4.1-linux-generic-x86_64.tar.gz -o prince.tar.gz
-          echo "4b91241934bbfc11041e81313c0e6770b76154bae34f06053302052c2e078fdd  prince.tar.gz" | sha256sum --check
-          tar zxf prince.tar.gz
-          cd prince-15.4.1-linux-generic-x86_64
-          yes "" | sudo ./install.sh
+      - name: Fetch site data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run fetch-data
+
+      - name: Build English site
+        run: npm run build:ci -- --part en
 
       - name: Build PDF
-        run: |
-          mkdir -p pdf
-          # docusaurus-prince-pdf 1.2.1 (last release 2023) uses the removed
-          # `assert { type: 'json' }` import syntax that Node >= 22 rejects.
-          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pdf-tool" docusaurus-prince-pdf@1.2.1
-          tool="$RUNNER_TEMP/pdf-tool/node_modules/docusaurus-prince-pdf/index.js"
-          sed -i "s/ assert { type: 'json' }/ with { type: 'json' }/" "$tool"
-          grep -q "with { type: 'json' }" "$tool"
-          node "$tool" --toc -u https://docs.projectbluefin.io -o pdf/bluefin.pdf
+        run: npm run generate-pdf -- --out pdf/bluefin.pdf
 
       - name: Upload results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

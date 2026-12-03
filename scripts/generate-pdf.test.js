@@ -1,0 +1,201 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+test("collectSidebarDocs walks categories, category links, and deduplicates hrefs", async () => {
+  const { collectSidebarDocs } = await import("./generate-pdf.mjs");
+
+  const sidebar = [
+    {
+      type: "category",
+      label: "Get Bluefin",
+      items: [
+        { type: "link", label: "Welcome", href: "/" },
+        { type: "link", label: "Downloads", href: "/downloads" },
+      ],
+    },
+    {
+      type: "category",
+      label: "Images",
+      href: "/images",
+      items: [
+        { type: "link", label: "Images Duplicate", href: "/images" },
+        { type: "link", label: "Dakota", href: "/dakota" },
+      ],
+    },
+  ];
+
+  assert.deepEqual(collectSidebarDocs(sidebar), [
+    { category: "Get Bluefin", label: "Welcome", href: "/" },
+    { category: "Get Bluefin", label: "Downloads", href: "/downloads" },
+    { category: "Images", label: "Images", href: "/images" },
+    { category: "Images", label: "Dakota", href: "/dakota" },
+  ]);
+  assert.deepEqual(collectSidebarDocs(null), []);
+});
+
+test("resolveBuildFile resolves root, clean URLs, static assets, and blocks traversal", async (t) => {
+  const { resolveBuildFile } = await import("./generate-pdf.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pdf-build-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  fs.writeFileSync(path.join(dir, "index.html"), "<h1>Home</h1>");
+  fs.mkdirSync(path.join(dir, "downloads"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "downloads/index.html"),
+    "<h1>Downloads</h1>",
+  );
+  fs.mkdirSync(path.join(dir, "img"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "img/logo.svg"), "<svg></svg>");
+
+  assert.equal(resolveBuildFile(dir, "/"), path.join(dir, "index.html"));
+  assert.equal(
+    resolveBuildFile(dir, "/downloads"),
+    path.join(dir, "downloads/index.html"),
+  );
+  assert.equal(
+    resolveBuildFile(dir, "/downloads/"),
+    path.join(dir, "downloads/index.html"),
+  );
+  assert.equal(
+    resolveBuildFile(dir, "/img/logo.svg"),
+    path.join(dir, "img/logo.svg"),
+  );
+  assert.equal(resolveBuildFile(dir, "/missing"), null);
+  assert.equal(resolveBuildFile(dir, "/../../etc/passwd"), null);
+});
+
+test("parseArgs parses defaults and overrides", async () => {
+  const { parseArgs } = await import("./generate-pdf.mjs");
+
+  assert.deepEqual(parseArgs([]), {
+    out: "pdf/bluefin.pdf",
+    buildDir: "build",
+    chrome: undefined,
+  });
+
+  assert.deepEqual(
+    parseArgs([
+      "--out",
+      "dist/out.pdf",
+      "--build-dir=site-build",
+      "--chrome",
+      "/usr/bin/chromium",
+    ]),
+    {
+      out: "dist/out.pdf",
+      buildDir: "site-build",
+      chrome: "/usr/bin/chromium",
+    },
+  );
+});
+
+test("findChromeExecutable prefers explicit path, falls back to env, and throws when missing", async () => {
+  const { findChromeExecutable } = await import("./generate-pdf.mjs");
+
+  assert.equal(
+    findChromeExecutable({
+      explicitPath: "/custom/chrome",
+      envPath: "/env/chrome",
+      homeDir: "/nonexistent-home",
+      exists: (p) => p === "/custom/chrome",
+    }),
+    "/custom/chrome",
+  );
+
+  assert.equal(
+    findChromeExecutable({
+      envPath: "/env/chrome",
+      homeDir: "/nonexistent-home",
+      exists: (p) => p === "/env/chrome",
+    }),
+    "/env/chrome",
+  );
+
+  assert.throws(
+    () =>
+      findChromeExecutable({
+        homeDir: "/nonexistent-home",
+        exists: () => false,
+      }),
+    /Could not find a Chrome\/Chromium executable/,
+  );
+});
+
+test("buildCoverHtml and buildTocHtml escape HTML and emit clickable TOC sentinel links", async () => {
+  const { escapeHtml, buildCoverHtml, buildTocHtml } =
+    await import("./generate-pdf.mjs");
+
+  assert.equal(escapeHtml(`<script>"&"`), "&lt;script&gt;&quot;&amp;&quot;");
+
+  const cover = buildCoverHtml("<svg id='wm'></svg>", "2026-12-03");
+  assert.match(cover, /<svg id='wm'><\/svg>/);
+  assert.match(cover, /Bluefin Documentation/);
+  assert.match(cover, /Generated 2026-12-03/);
+
+  const toc = buildTocHtml([
+    { category: "Get Bluefin", label: "Welcome <Home>", pageNum: 3 },
+    { category: "Images", label: "Dakota", pageNum: 10 },
+  ]);
+  assert.match(toc, /href="https:\/\/toc\.bluefin\.local\/doc\/0"/);
+  assert.match(toc, /href="https:\/\/toc\.bluefin\.local\/doc\/1"/);
+  assert.match(toc, /Welcome &lt;Home&gt;/);
+  assert.match(toc, />10</);
+});
+
+test("rewriteTocLinks converts sentinel URI annotations to internal PDF Dest links", async () => {
+  const { rewriteTocLinks } = await import("./generate-pdf.mjs");
+  const { PDFArray, PDFDocument, PDFName, PDFString } = await import("pdf-lib");
+
+  const doc = await PDFDocument.create();
+  doc.addPage(); // 0: cover
+  const tocPage = doc.addPage(); // 1: TOC
+  const targetPage = doc.addPage(); // 2: first doc
+
+  const annotDict = doc.context.obj({
+    Type: PDFName.of("Annot"),
+    Subtype: PDFName.of("Link"),
+    Rect: [10, 700, 300, 720],
+    A: {
+      S: PDFName.of("URI"),
+      URI: PDFString.of("https://toc.bluefin.local/doc/0"),
+    },
+  });
+  const annotRef = doc.context.register(annotDict);
+  const annotsArr = PDFArray.withContext(doc.context);
+  annotsArr.push(annotRef);
+  tocPage.node.set(PDFName.of("Annots"), annotsArr);
+
+  const count = rewriteTocLinks(doc, [1], [2]);
+  assert.equal(count, 1);
+
+  assert.equal(annotDict.get(PDFName.of("A")), undefined);
+  const dest = annotDict.get(PDFName.of("Dest"));
+  assert.ok(dest instanceof PDFArray);
+  assert.equal(dest.get(0), targetPage.ref);
+  assert.equal(dest.get(1), PDFName.of("Fit"));
+});
+
+test("addPdfOutlines attaches 2-level Outlines bookmark tree to catalog", async () => {
+  const { addPdfOutlines } = await import("./generate-pdf.mjs");
+  const { PDFDict, PDFDocument, PDFName } = await import("pdf-lib");
+
+  const doc = await PDFDocument.create();
+  doc.addPage();
+  doc.addPage();
+  doc.addPage();
+
+  addPdfOutlines(doc, [
+    { category: "Get Bluefin", label: "Welcome", pageIndex: 1 },
+    { category: "Images", label: "Dakota", pageIndex: 2 },
+  ]);
+
+  const outlines = doc.catalog.lookupMaybe(PDFName.of("Outlines"), PDFDict);
+  assert.ok(outlines, "Outlines dict should be attached to catalog");
+  assert.equal(
+    doc.catalog.get(PDFName.of("PageMode")),
+    PDFName.of("UseOutlines"),
+  );
+});

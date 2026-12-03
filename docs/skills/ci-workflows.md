@@ -147,6 +147,12 @@ stops firing, or a cache entry that carries corrupt build state.
     `pages.yml` so caches are not overwritten unused between builds, and keep
     `update-contributor-metrics.yml` weekly on Sundays (`0 2 * * 0`).
 
+12. **Post-build PDF generation (`pdf.yml`).** `pdf.yml` builds the English
+    site (`npm run build:ci -- --part en`) and runs `scripts/generate-pdf.mjs`
+    (`puppeteer-core` + `pdf-lib`, open-source) against `./build` and
+    `.docusaurus` sidebar metadata, producing `pdf/bluefin.pdf` with a cover
+    page, clickable TOC jump links, and 2-level PDF outline bookmarks.
+
 ## Common Rationalizations
 
 - _"Caching all of `node_modules` is simpler."_ It archives rspack state that
