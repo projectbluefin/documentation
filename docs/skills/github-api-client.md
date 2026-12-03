@@ -105,6 +105,10 @@ instead of restating a token read or a header object.
 11. **A new fetcher's output goes in the Actions data cache only if it is
     gitignored.** See [`ci-workflows.md`](ci-workflows.md) step 2.
 
+    Before replacing a bundled seed on failure, validate it independently of
+    the full archive. A tracked seed can exist on a fresh checkout even when
+    its gitignored full-archive cache does not.
+
 12. **`.mjs` files are not linted.** `eslint.config.mjs` matches
     `**/*.{js,jsx,ts,tsx}`, so `npm run lint` says nothing about
     `scripts/lib/*.mjs`. A green lint on an ESM-client change is not evidence —

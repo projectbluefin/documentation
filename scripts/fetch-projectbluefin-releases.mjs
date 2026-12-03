@@ -160,6 +160,15 @@ function writeDatasets(dataset) {
   );
 }
 
+function writeUnavailableIfNeeded(reason) {
+  if (hasValidExistingDataset(OUT_PATH)) return;
+  const dataset = unavailableDataset(reason);
+  writeJson(OUT_PATH, dataset);
+  if (!hasValidExistingDataset(RECENT_OUT_PATH)) {
+    writeJson(RECENT_OUT_PATH, buildRecentReleasesDataset(dataset));
+  }
+}
+
 async function main() {
   const cacheHoursEnv = process.env.PROJECTBLUEFIN_RELEASES_CACHE_HOURS;
   const cacheHours =
@@ -184,9 +193,7 @@ async function main() {
     const reason =
       "GITHUB_TOKEN or GH_TOKEN is not set; cannot fetch projectbluefin GitHub releases.";
     console.warn(`fetch-projectbluefin-releases: ${reason}`);
-    if (!hasValidExistingDataset(OUT_PATH)) {
-      writeDatasets(unavailableDataset(reason));
-    }
+    writeUnavailableIfNeeded(reason);
     return;
   }
 
@@ -205,9 +212,7 @@ async function main() {
   } catch (err) {
     const reason = `Failed to fetch projectbluefin GitHub releases: ${err.message}`;
     console.warn(`fetch-projectbluefin-releases: ${reason}`);
-    if (!hasValidExistingDataset(OUT_PATH)) {
-      writeDatasets(unavailableDataset(reason));
-    }
+    writeUnavailableIfNeeded(reason);
   }
 }
 
