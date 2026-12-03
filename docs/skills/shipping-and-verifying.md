@@ -153,6 +153,10 @@ Two supporting habits:
 A feed can be published and still be broken: wrong content type, invalid XML,
 or item links that 404. Audit the whole inventory, not one URL.
 
+The changelog feeds use a full release archive with a recent-release fallback.
+When checking outage behavior, test a parsed `unavailable: true` archive as well
+as missing or malformed files: valid JSON can still contain no usable releases.
+
 | Feed                                  | Written by                                                                          |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
 | `/blog/rss.xml`, `/blog/atom.xml`     | Docusaurus blog `feedOptions` in `docusaurus.config.ts`                             |

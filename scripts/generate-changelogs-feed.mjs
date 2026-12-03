@@ -242,10 +242,13 @@ function readWeeklyEntries() {
   }
 }
 
-function readReleasesDataset() {
-  for (const file of [RELEASES_FILE, RECENT_RELEASES_FILE]) {
+export function readReleasesDataset(
+  files = [RELEASES_FILE, RECENT_RELEASES_FILE],
+) {
+  for (const file of files) {
     try {
-      return JSON.parse(readFileSync(file, "utf8"));
+      const dataset = JSON.parse(readFileSync(file, "utf8"));
+      if (dataset && !dataset.unavailable) return dataset;
     } catch {
       // Try the fallback file.
     }
