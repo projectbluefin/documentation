@@ -41,6 +41,7 @@
     "fetch-projectbluefin-releases": "node scripts/fetch-projectbluefin-releases.mjs",
     "generate-card-images": "node scripts/generate-card-images.mjs",
     "generate-social-cards": "node scripts/generate-social-cards.mjs",
+    "generate-pdf": "node scripts/generate-pdf.mjs",
     "fetch-update-churn": "node scripts/fetch-update-churn.js",
     "build-blog-index": "node scripts/build-blog-index.js",
     "fetch-data": "npm run fetch-data:independent",
@@ -93,7 +94,9 @@
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "eslint": "10.16.0",
+    "pdf-lib": "^1.17.1",
     "prettier": "3.10.1",
+    "puppeteer-core": "^26.0.0",
     "satori": "0.64.1",
     "typescript": "6.0.3",
     "wrangler": "4.169.1"

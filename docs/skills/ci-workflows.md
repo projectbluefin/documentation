@@ -1,7 +1,7 @@
 ---
 name: ci-workflows
 version: "1.1"
-last_updated: "2026-11-03"
+last_updated: "2026-12-03"
 id: ci-workflows
 one_line_purpose: Edit GitHub Actions workflows without breaking caches, gates, or data.
 entry_point: docs/skills/ci-workflows.md
@@ -140,6 +140,12 @@ stops firing, or a cache entry that carries corrupt build state.
     copy for unavailable runs, and run `gh pr edit` when an open PR already
     exists on the branch so its title and body stay accurate if status flips
     between runs.
+
+11. **Post-build PDF generation (`pdf.yml`).** `pdf.yml` builds the English
+    site (`npm run build:ci -- --part en`) and runs `scripts/generate-pdf.mjs`
+    (`puppeteer-core` + `pdf-lib`, open-source) against `./build` and
+    `.docusaurus` sidebar metadata, producing `pdf/bluefin.pdf` with a cover
+    page, clickable TOC jump links, and 2-level PDF outline bookmarks.
 
 ## Common Rationalizations
 
