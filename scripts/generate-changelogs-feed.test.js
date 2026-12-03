@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const fs = require("node:fs");
+const os = require("node:os");
 const { pathToFileURL } = require("node:url");
 
 const RELEASES_LIB_URL = pathToFileURL(
@@ -95,4 +97,41 @@ test("collectFeedItems, buildRssFeed, and buildAtomFeed include both weekly repo
   );
   assert.match(atom, /<title>Chairlift v26\.12\.1<\/title>/);
   assert.match(atom, /<title>This Week in Bluefin: Week 49<\/title>/);
+});
+
+test("release feeds fall back to the recent dataset when the archive is unavailable", async (t) => {
+  const { readReleasesDataset, collectFeedItems, buildRssFeed, buildAtomFeed } =
+    await import(FEED_LIB_URL);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "changelog-feed-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const archive = path.join(dir, "archive.json");
+  const recent = path.join(dir, "recent.json");
+  const release = {
+    id: "chairlift:v1",
+    repo: "chairlift",
+    name: "v1",
+    tagName: "v1",
+    url: "https://github.com/projectbluefin/chairlift/releases/tag/v1",
+    publishedAt: "2026-12-02T15:06:01Z",
+  };
+  const recentDataset = { unavailable: false, releases: [release] };
+  fs.writeFileSync(recent, JSON.stringify(recentDataset));
+
+  for (const archiveContents of ['{"unavailable":true}', "invalid", "null"]) {
+    fs.writeFileSync(archive, archiveContents);
+    const items = collectFeedItems({
+      releasesDataset: readReleasesDataset([archive, recent]),
+    });
+    assert.match(buildRssFeed(items), /<title>Chairlift v1<\/title>/);
+    assert.match(buildAtomFeed(items), /<title>Chairlift v1<\/title>/);
+  }
+  fs.unlinkSync(archive);
+  assert.deepEqual(readReleasesDataset([archive, recent]), recentDataset);
+
+  const archiveDataset = { unavailable: false, releases: [] };
+  fs.writeFileSync(archive, JSON.stringify(archiveDataset));
+  assert.deepEqual(readReleasesDataset([archive, recent]), archiveDataset);
+  fs.writeFileSync(archive, '{"unavailable":true}');
+  fs.writeFileSync(recent, '{"unavailable":true}');
+  assert.equal(readReleasesDataset([archive, recent]), null);
 });
