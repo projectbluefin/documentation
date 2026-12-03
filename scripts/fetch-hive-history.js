@@ -2,7 +2,7 @@
 /**
  * fetch-hive-history.js
  *
- * Runs every 2 hours via update-hive-cache.yml.
+ * Runs every 6 hours via update-hive-cache.yml.
  * Appends a snapshot of key Hive metrics to static/data/hive-history.json.
  * Refreshes contributor counts and weekly stats every six hours when published.
  *

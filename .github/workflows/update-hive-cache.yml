@@ -2,7 +2,7 @@ name: Update Hive History Cache
 
 on:
   schedule:
-    - cron: "0 */2 * * *" # every 2 hours
+    - cron: "30 */6 * * *" # every 6 hours, aligned with pages.yml
   workflow_dispatch:
     inputs:
       force:
@@ -37,7 +37,7 @@ jobs:
           node-version: "26"
 
       - name: Restore existing Hive history cache (incremental updates)
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: static/data/hive-history.json
           key: hive-history-${{ github.run_id }}
@@ -47,7 +47,6 @@ jobs:
       - name: Fetch Hive history snapshot + contributor stats
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          HIVE_API_TOKEN: ${{ secrets.HIVE_API_TOKEN }}
           FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && (inputs.force && '1' || '0') || '0' }}
         run: node scripts/fetch-hive-history.js
       - name: Validate Hive history output
@@ -66,7 +65,7 @@ jobs:
           "
 
       - name: Save Hive history cache
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: static/data/hive-history.json
           key: hive-history-${{ github.run_id }}
