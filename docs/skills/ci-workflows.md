@@ -180,8 +180,8 @@ stops firing, or a cache entry that carries corrupt build state.
 ## Verification
 
 - `npx --yes @action-validator/cli@0.6.0 .github/workflows/<file>.yml`.
-- `node --test scripts/pdf-workflow.test.js` checks that the PDF release token
-  is never available to an npm step.
+- `node --test scripts/pdf-workflow.test.js` checks that the PDF release job
+  has no package commands, checkout, Node setup, or cache actions.
 - The first `pages.yml` run after merge: compare step timings with the
   pre-change run, and confirm "Restore node_modules" hits on the second run.
 

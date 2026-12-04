@@ -8,7 +8,7 @@ const workflow = yaml.load(
   readFileSync(join(__dirname, "../.github/workflows/pdf.yml"), "utf8"),
 );
 
-test("the PDF workflow never runs npm with repository write access", () => {
+function assertSafeWriteJob(workflow) {
   const writeJobs = Object.entries(workflow.jobs).filter(([, job]) => {
     const permissions = job.permissions ?? workflow.permissions;
     return permissions === "write-all" || permissions?.contents === "write";
@@ -20,9 +20,37 @@ test("the PDF workflow never runs npm with repository write access", () => {
     for (const step of job.steps) {
       assert.doesNotMatch(
         step.run ?? "",
-        /\bnpm\b/,
-        `${name}: ${step.name ?? step.id ?? "unnamed step"} runs npm with contents: write`,
+        /\b(npm|npx|yarn|pnpm|corepack)\b/,
+        `${name}: ${step.name ?? step.id ?? "unnamed step"} runs a package command with contents: write`,
+      );
+      assert.doesNotMatch(
+        step.uses ?? "",
+        /^actions\/(checkout@|setup-node@|cache[@/])/,
+        `${name}: ${step.name ?? step.id ?? "unnamed step"} uses checkout, setup-node, or cache with contents: write`,
       );
     }
   }
+}
+
+test("the PDF workflow keeps package commands, checkout, and caches out of the write job", () => {
+  assertSafeWriteJob(workflow);
 });
+
+for (const step of [
+  ...["npm", "npx", "yarn", "pnpm", "corepack"].map((command) => ({
+    run: `${command} foo`,
+  })),
+  ...[
+    "actions/checkout@sha",
+    "actions/setup-node@sha",
+    "actions/cache@sha",
+    "actions/cache/restore@sha",
+    "actions/cache/save@sha",
+  ].map((uses) => ({ uses })),
+]) {
+  test(`the PDF write job rejects ${step.run ?? step.uses}`, () => {
+    const modified = structuredClone(workflow);
+    modified.jobs.release.steps.push(step);
+    assert.throws(() => assertSafeWriteJob(modified), assert.AssertionError);
+  });
+}
