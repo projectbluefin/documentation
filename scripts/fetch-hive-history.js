@@ -121,6 +121,7 @@ const FALLBACK_FACTORY_REPOS = [
   "bluefin-bling",
   "chairlift",
   "iso",
+  "media-writer",
 ];
 
 // Repositories that are forks or upstreams but core to projectbluefin development
