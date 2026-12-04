@@ -10,9 +10,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  pdf:
+  build:
     permissions:
-      contents: write
+      contents: read
       packages: read
     runs-on: ubuntu-latest
     steps:
@@ -78,6 +78,23 @@ jobs:
           path: pdf/bluefin.pdf
           if-no-files-found: error
           overwrite: true
+
+  release:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Download PDF
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bluefin
+          path: pdf
 
       # Each build gets an immutable YY.MM.N release (N restarts at 1 every
       # month), so consumers can pin a checksum.

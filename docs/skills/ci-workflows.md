@@ -151,7 +151,12 @@ stops firing, or a cache entry that carries corrupt build state.
     site (`npm run build:ci -- --part en`) and runs `scripts/generate-pdf.mjs`
     (`puppeteer-core` + `pdf-lib`, open-source) against `./build` and
     `.docusaurus` sidebar metadata, producing `pdf/bluefin.pdf` with a cover
-    page, clickable TOC jump links, and 2-level PDF outline bookmarks.
+    page, clickable TOC jump links, and 2-level PDF outline bookmarks. Keep
+    dependency installation and site generation in the read-only job. Pass the
+    PDF as data to the job that can write releases, and keep that job free of
+    package commands, build caches, and source checkout. Keep concurrency at
+    the workflow level so scheduled and manual runs serialize version selection
+    and release creation.
 
 ## Common Rationalizations
 
@@ -175,6 +180,8 @@ stops firing, or a cache entry that carries corrupt build state.
 ## Verification
 
 - `npx --yes @action-validator/cli@0.6.0 .github/workflows/<file>.yml`.
+- `node --test scripts/pdf-workflow.test.js` checks that the PDF release token
+  is never available to an npm step.
 - The first `pages.yml` run after merge: compare step timings with the
   pre-change run, and confirm "Restore node_modules" hits on the second run.
 
