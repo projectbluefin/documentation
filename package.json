@@ -97,9 +97,9 @@
     "pdf-lib": "1.17.1",
     "prettier": "3.10.1",
     "puppeteer-core": "26.0.0",
-    "satori": "0.64.2",
+    "satori": "0.64.3",
     "typescript": "6.0.3",
-    "wrangler": "4.169.1"
+    "wrangler": "4.170.0"
   },
   "overrides": {
     "react": "$react",
