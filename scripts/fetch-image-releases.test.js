@@ -248,6 +248,11 @@ const isoRelease = {
       size: 10,
     },
     {
+      name: "bluefin-stable-x86_64-20261020.iso.torrent",
+      browser_download_url: "https://example.test/legacy-classic.torrent",
+      size: 13,
+    },
+    {
       name: "bluefin-lts-hwe-x86_64-20261020.iso.torrent",
       browser_download_url: "https://example.test/lts.torrent",
       size: 11,
@@ -413,7 +418,11 @@ test("fetchImageReleases: ISO releases are split per installer family and keep n
   const ltsIso = products.lts.releases.find((r) => r.tag === "iso-20261020");
   assert.deepEqual(
     classicIso.assets.map((a) => a.name),
-    ["bluefin-classic-stable-x86_64-20261020.iso.torrent", "SHA256SUMS"],
+    [
+      "bluefin-classic-stable-x86_64-20261020.iso.torrent",
+      "bluefin-stable-x86_64-20261020.iso.torrent",
+      "SHA256SUMS",
+    ],
   );
   assert.deepEqual(
     ltsIso.assets.map((a) => a.name),
@@ -444,6 +453,10 @@ test("fetchImageReleases: download probes record size, companion files and unava
   assert.equal(stableIso.unavailable, false);
   assert.equal(stableIso.payloadStream, "stable");
   const names = products.classic.downloads.map((d) => d.name);
+  assert.ok(
+    !names.some((name) => /^bluefin-(?:nvidia-open-)?stable-/.test(name)),
+    "pre-rename Classic testing assets must not become current downloads",
+  );
   for (const suffix of ["-CHECKSUM", ".torrent", ".torrent-CHECKSUM"])
     assert.ok(
       names.includes(`bluefin-classic-stable-x86_64.iso${suffix}`),

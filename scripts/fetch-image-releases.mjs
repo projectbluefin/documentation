@@ -393,6 +393,13 @@ export async function fetchImageReleases() {
       if (!asset.name.endsWith(".iso.torrent")) continue;
       const key = isoFamily(asset.name);
       if (!key || row.stream !== "testing") continue;
+      // Pre-rename Classic assets stay in release history, but only the
+      // current Classic artifact families are live installers.
+      if (
+        key === "classic" &&
+        !/^bluefin-classic-(?:nvidia-)?stable-/.test(asset.name)
+      )
+        continue;
       candidates.push({
         key,
         ...downloadCandidate(
