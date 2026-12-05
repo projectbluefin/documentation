@@ -20,17 +20,17 @@ const DownloadSection: React.FC = () => (
       entries={[
         {
           label: "AMD / Intel",
-          isoUrl: `${BASE}/bluefin-stable-x86_64.iso`,
-          isoFilename: "bluefin-stable-x86_64.iso",
-          torrentUrl: `${BASE}/bluefin-stable-x86_64.iso.torrent`,
-          checksumUrl: `${BASE}/bluefin-stable-x86_64.iso-CHECKSUM`,
+          isoUrl: `${BASE}/bluefin-classic-stable-x86_64.iso`,
+          isoFilename: "bluefin-classic-stable-x86_64.iso",
+          torrentUrl: `${BASE}/bluefin-classic-stable-x86_64.iso.torrent`,
+          checksumUrl: `${BASE}/bluefin-classic-stable-x86_64.iso-CHECKSUM`,
         },
         {
           label: "Nvidia",
-          isoUrl: `${BASE}/bluefin-nvidia-open-stable-x86_64.iso`,
-          isoFilename: "bluefin-nvidia-open-stable-x86_64.iso",
-          torrentUrl: `${BASE}/bluefin-nvidia-open-stable-x86_64.iso.torrent`,
-          checksumUrl: `${BASE}/bluefin-nvidia-open-stable-x86_64.iso-CHECKSUM`,
+          isoUrl: `${BASE}/bluefin-classic-nvidia-stable-x86_64.iso`,
+          isoFilename: "bluefin-classic-nvidia-stable-x86_64.iso",
+          torrentUrl: `${BASE}/bluefin-classic-nvidia-stable-x86_64.iso.torrent`,
+          checksumUrl: `${BASE}/bluefin-classic-nvidia-stable-x86_64.iso-CHECKSUM`,
         },
       ]}
     />

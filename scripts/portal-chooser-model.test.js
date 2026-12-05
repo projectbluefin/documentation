@@ -72,15 +72,21 @@ test("flow: Stable -> x86 -> AMD yields correct URLs", () => {
   assert.equal(state.step, "download");
   assert.equal(state.selection.gpu, "amd");
 
-  assert.equal(formatImageName(state.selection), "bluefin-stable-x86_64");
-  assert.equal(formatIsoFilename(state.selection), "bluefin-stable-x86_64.iso");
+  assert.equal(
+    formatImageName(state.selection),
+    "bluefin-classic-stable-x86_64",
+  );
+  assert.equal(
+    formatIsoFilename(state.selection),
+    "bluefin-classic-stable-x86_64.iso",
+  );
   assert.equal(
     formatIsoUrl(state.selection),
-    "https://download.projectbluefin.io/bluefin-stable-x86_64.iso",
+    "https://download.projectbluefin.io/bluefin-classic-stable-x86_64.iso",
   );
   assert.equal(
     formatChecksumUrl(state.selection),
-    "https://download.projectbluefin.io/bluefin-stable-x86_64.iso-CHECKSUM",
+    "https://download.projectbluefin.io/bluefin-classic-stable-x86_64.iso-CHECKSUM",
   );
   assert.equal(
     formatBootcCommand(state.selection),
@@ -106,15 +112,15 @@ test("flow: Stable -> x86 -> Nvidia yields nvidia-open suffix", () => {
   assert.equal(state.step, "download");
   assert.equal(
     formatIsoFilename(state.selection),
-    "bluefin-nvidia-open-stable-x86_64.iso",
+    "bluefin-classic-nvidia-stable-x86_64.iso",
   );
   assert.equal(
     formatIsoUrl(state.selection),
-    "https://download.projectbluefin.io/bluefin-nvidia-open-stable-x86_64.iso",
+    "https://download.projectbluefin.io/bluefin-classic-nvidia-stable-x86_64.iso",
   );
   assert.equal(
     formatChecksumUrl(state.selection),
-    "https://download.projectbluefin.io/bluefin-nvidia-open-stable-x86_64.iso-CHECKSUM",
+    "https://download.projectbluefin.io/bluefin-classic-nvidia-stable-x86_64.iso-CHECKSUM",
   );
   assert.equal(
     formatBootcCommand(state.selection),

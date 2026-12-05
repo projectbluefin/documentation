@@ -243,7 +243,7 @@ const isoRelease = {
   body: "ISO uploaded to the **testing** bucket.",
   assets: [
     {
-      name: "bluefin-stable-x86_64-20261020.iso.torrent",
+      name: "bluefin-classic-stable-x86_64-20261020.iso.torrent",
       browser_download_url: "https://example.test/classic.torrent",
       size: 10,
     },
@@ -413,7 +413,7 @@ test("fetchImageReleases: ISO releases are split per installer family and keep n
   const ltsIso = products.lts.releases.find((r) => r.tag === "iso-20261020");
   assert.deepEqual(
     classicIso.assets.map((a) => a.name),
-    ["bluefin-stable-x86_64-20261020.iso.torrent", "SHA256SUMS"],
+    ["bluefin-classic-stable-x86_64-20261020.iso.torrent", "SHA256SUMS"],
   );
   assert.deepEqual(
     ltsIso.assets.map((a) => a.name),
@@ -437,7 +437,7 @@ test("fetchImageReleases: download probes record size, companion files and unava
   const { products } = await fetchImageReleases();
 
   const stableIso = products.classic.downloads.find(
-    (d) => d.url === `${STABLE}/bluefin-stable-x86_64.iso`,
+    (d) => d.url === `${STABLE}/bluefin-classic-stable-x86_64.iso`,
   );
   assert.equal(stableIso.size, 123456);
   assert.equal(stableIso.lastModified, "Tue, 20 Oct 2026 00:00:00 GMT");
@@ -445,8 +445,11 @@ test("fetchImageReleases: download probes record size, companion files and unava
   assert.equal(stableIso.payloadStream, "stable");
   const names = products.classic.downloads.map((d) => d.name);
   for (const suffix of ["-CHECKSUM", ".torrent", ".torrent-CHECKSUM"])
-    assert.ok(names.includes(`bluefin-stable-x86_64.iso${suffix}`), suffix);
-  assert.ok(names.includes("bluefin-stable-x86_64.manifest.json"));
+    assert.ok(
+      names.includes(`bluefin-classic-stable-x86_64.iso${suffix}`),
+      suffix,
+    );
+  assert.ok(names.includes("bluefin-classic-stable-x86_64.manifest.json"));
 
   const testingTorrentIso = products.lts.downloads.find(
     (d) => d.url === `${TESTING}/bluefin-lts-hwe-x86_64-20261020.iso`,

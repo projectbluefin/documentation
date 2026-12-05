@@ -261,15 +261,15 @@ test("image chooser renders download step with exact ISO and checksum URLs and d
   );
 
   assert.ok(html.includes("Ready to Download!"));
-  assert.ok(html.includes("bluefin-stable-x86_64.iso"));
+  assert.ok(html.includes("bluefin-classic-stable-x86_64.iso"));
   assert.ok(
     html.includes(
-      "https://download.projectbluefin.io/bluefin-stable-x86_64.iso",
+      "https://download.projectbluefin.io/bluefin-classic-stable-x86_64.iso",
     ),
   );
   assert.ok(
     html.includes(
-      "https://download.projectbluefin.io/bluefin-stable-x86_64.iso-CHECKSUM",
+      "https://download.projectbluefin.io/bluefin-classic-stable-x86_64.iso-CHECKSUM",
     ),
   );
   assert.ok(

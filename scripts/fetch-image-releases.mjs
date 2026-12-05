@@ -266,7 +266,8 @@ async function fetchSource(source) {
 function isoFamily(name) {
   if (!name.startsWith("bluefin-")) return null;
   if (name.includes("-lts-")) return "lts";
-  if (/^bluefin-(?:nvidia-open-)?stable-/.test(name)) return "classic";
+  if (/^bluefin-(?:classic-(?:nvidia-)?|nvidia-open-)?stable-/.test(name))
+    return "classic";
   return null;
 }
 
@@ -361,8 +362,8 @@ export async function fetchImageReleases() {
   const candidates = [];
   for (const stream of ["stable", "testing"]) {
     for (const name of [
-      "bluefin-stable-x86_64.iso",
-      "bluefin-nvidia-open-stable-x86_64.iso",
+      "bluefin-classic-stable-x86_64.iso",
+      "bluefin-classic-nvidia-stable-x86_64.iso",
     ]) {
       candidates.push({
         key: "classic",
