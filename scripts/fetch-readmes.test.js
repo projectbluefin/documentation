@@ -101,6 +101,23 @@ test("dakota product README strips the hotlinked release card and scale silhouet
   assert.match(result, /## Contributing/);
 });
 
+test("dakota product README drops the obsolete ISO Download section", async () => {
+  const input =
+    "Bluefin built on GNOME OS.\n\n" +
+    "## ISO Download\n\n" +
+    "[dakota-live-latest.iso](https://projectbluefin.dev/dakota-live-latest.iso)\n\n" +
+    "## Secure Boot\n\n" +
+    "* Run: `ujust enroll-secure-boot-key`\n";
+  const result = await prepareReadme(input, {
+    product: "dakota",
+    repo: "projectbluefin/dakota",
+    ref: "testing",
+    readmePath: "README.md",
+  });
+  assert.doesNotMatch(result, /ISO Download|dakota-live-latest/);
+  assert.match(result, /## Secure Boot/);
+});
+
 test("a failed refresh preserves the offline seed rather than publishing an empty README", async () => {
   const directory = await mkdtemp(join(tmpdir(), "readme-import-"));
   const output = join(directory, "server-readme.md");

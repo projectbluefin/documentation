@@ -413,11 +413,12 @@ export async function fetchImageReleases() {
   candidates.push({
     key: "dakota",
     ...downloadCandidate(
-      "dakota-live-latest.iso",
+      "dakota-live-testing.iso",
       "testing",
-      "https://github.com/projectbluefin/dakota-iso/blob/main/.github/workflows/build-iso.yml",
-      "stable",
+      "https://github.com/projectbluefin/dakota/blob/testing/.github/workflows/daily-iso.yml",
+      "testing",
     ),
+    signed: true,
   });
   // Utah installs with upstream gnome-setup from a raw GPT disk image
   // (projectbluefin/utah#1569), joined by a hybrid ISO of the same medium for

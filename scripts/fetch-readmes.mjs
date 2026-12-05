@@ -334,6 +334,25 @@ export async function prepareReadme(
       });
     };
     stripIdentity(tree);
+    // The Dakota page renders its own download card; the README's ISO link
+    // still names the retired installer, so drop that section.
+    if (product === "dakota") {
+      const headingText = (node) =>
+        (node.children ?? [])
+          .map((child) => child.value ?? "")
+          .join("")
+          .trim();
+      const kept = [];
+      let dropping = false;
+      for (const node of tree.children) {
+        if (node.type === "heading" && node.depth <= 2) {
+          dropping = node.depth === 2 && headingText(node) === "ISO Download";
+          if (dropping) continue;
+        }
+        if (!dropping) kept.push(node);
+      }
+      tree.children = kept;
+    }
     // When preparing a product's embedded README, strip the leading h1 so Docusaurus's
     // page title owns the single top-level h1 on the page.
     if (

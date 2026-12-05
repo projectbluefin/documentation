@@ -275,7 +275,7 @@ function stubFetch(t) {
           "content-length": "123456",
           "last-modified": "Tue, 20 Oct 2026 00:00:00 GMT",
         });
-      if (url === `${TESTING}/dakota-live-latest.iso`)
+      if (url === `${TESTING}/dakota-live-testing.iso`)
         return headResponse(200, { "content-length": "chunked" });
       return headResponse(404);
     }
@@ -472,7 +472,7 @@ test("fetchImageReleases: download probes record size, companion files and unava
   assert.equal(testingTorrentIso.sourceUrl, isoRelease.html_url);
 
   const dakotaLive = products.dakota.downloads.find(
-    (d) => d.name === "dakota-live-latest.iso",
+    (d) => d.name === "dakota-live-testing.iso",
   );
   assert.equal(dakotaLive.unavailable, false);
   assert.equal(
@@ -480,7 +480,17 @@ test("fetchImageReleases: download probes record size, companion files and unava
     null,
     "non-numeric content-length is not a size",
   );
-  assert.equal(dakotaLive.payloadStream, "stable");
+  assert.equal(dakotaLive.payloadStream, "testing");
+  assert.match(
+    dakotaLive.sourceUrl,
+    /dakota\/blob\/testing\/.*daily-iso\.yml$/,
+  );
+  assert.ok(
+    products.dakota.downloads.some(
+      (d) => d.name === "dakota-live-testing.iso-CHECKSUM.sigstore.json",
+    ),
+    "the daily ISO checksum is signed",
+  );
   assert.equal(
     products.dakota.downloads.some((d) => d.name.endsWith(".torrent")),
     false,
@@ -548,6 +558,6 @@ test("fetchImageReleases: Utah offers the signed gnome-setup media and retires t
     assert.equal(byName[name].retired, true, name);
   assert.equal(
     products.dakota.downloads.some((d) => d.name.endsWith(".sigstore.json")),
-    false,
+    true,
   );
 });
