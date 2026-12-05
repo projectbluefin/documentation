@@ -106,10 +106,10 @@ export function resetChooser(): ChooserState {
 }
 
 export function formatImageName(selection: ChooserSelection): string {
-  let name = "bluefin";
+  let name = "bluefin-classic";
 
   if (selection.gpu === "nvidia") {
-    name += "-nvidia-open";
+    name += "-nvidia";
   }
 
   name += `-${selection.stream ?? "stable"}`;

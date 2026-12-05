@@ -30,18 +30,18 @@ import { DakotaSection } from "@site/src/components/DownloadSectionTesting";
 #### 如何使用 sha256sum 验证校验和
 
 1. **下载 ISO 文件及其对应的 CHECKSUM 文件**
-   - 例如：`bluefin-stable-x86_64.iso` 和 `bluefin-stable-x86_64.iso-CHECKSUM`
+   - 例如：`bluefin-classic-stable-x86_64.iso` 和 `bluefin-classic-stable-x86_64.iso-CHECKSUM`
 
 2. **生成已下载 ISO 的校验和：**
 
    ```bash
-   sha256sum bluefin-stable-x86_64.iso
+   sha256sum bluefin-classic-stable-x86_64.iso
    ```
 
 3. **对照官方校验和文件进行验证：**
 
    ```bash
-   sha256sum -c bluefin-stable-x86_64.iso-CHECKSUM --ignore-missing
+   sha256sum -c bluefin-classic-stable-x86_64.iso-CHECKSUM --ignore-missing
    ```
 
 4. **确认结果：** 查看 ISO 文件对应的输出中是否有 `OK`。
@@ -50,12 +50,12 @@ import { DakotaSection } from "@site/src/components/DownloadSectionTesting";
 
 ```bash
 # Generate checksum of downloaded file
-$ sha256sum bluefin-stable-x86_64.iso
-a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456  bluefin-stable-x86_64.iso
+$ sha256sum bluefin-classic-stable-x86_64.iso
+a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456  bluefin-classic-stable-x86_64.iso
 
 # Verify against official checksum file
-$ sha256sum -c bluefin-stable-x86_64.iso-CHECKSUM --ignore-missing
-bluefin-stable-x86_64.iso: OK
+$ sha256sum -c bluefin-classic-stable-x86_64.iso-CHECKSUM --ignore-missing
+bluefin-classic-stable-x86_64.iso: OK
 
 # 🦖 Rawr! Your download is verified
 ```
