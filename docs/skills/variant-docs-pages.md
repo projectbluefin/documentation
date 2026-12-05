@@ -1,7 +1,7 @@
 ---
 name: variant-docs-pages
 title: Variant docs pages
-version: "1.3"
+version: "1.4"
 last_updated: "2026-12-05"
 id: variant-docs-pages
 one_line_purpose: Author and maintain top-level docs pages for image variants.
@@ -56,7 +56,9 @@ Model on `docs/server.mdx` (imports its upstream README) or `docs/dakota.mdx` (e
    These are artifact filenames only: bootc and SBOM stream IDs remain
    `bluefin` / `bluefin-nvidia-open`, and `isoFamily` must keep classifying
    legacy release assets for history even after current probes switch to the
-   new names. Historical blog posts keep the names from their publication date.
+   new names; release-derived testing candidates must still be gated to the
+   current families so old assets never reappear as live installers. Historical
+   blog posts keep the names from their publication date.
 4. **Image streams table**: Provide exact `bootc switch` commands.
 5. **Known gaps**: Link to relevant upstream/downstream issue trackers.
 6. **Live versions**: Use `<DriverVersionsCatalog streamId="…" />` when the
