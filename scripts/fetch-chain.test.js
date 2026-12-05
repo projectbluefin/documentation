@@ -104,7 +104,6 @@ const FETCH_SCRIPTS = [
   "fetch-github-driver-versions.js",
   "fetch-github-images.js",
   "fetch-contributors.js",
-  "fetch-portal-contributors.js",
   "fetch-firehose.js",
 ];
 
@@ -139,7 +138,6 @@ const GITHUB_SCRIPTS = [
   "fetch-github-profiles.js",
   "fetch-github-repos.js",
   "fetch-contributors.js",
-  "fetch-portal-contributors.js",
 ];
 
 // Scripts whose plain age check lets a fresh output file skip every request.
