@@ -55,6 +55,11 @@ export const REPORT_PORTFOLIO = [
     signals: ["activity"],
   },
   {
+    repository: "projectbluefin/media-writer",
+    tier: "stable",
+    signals: ["activity"],
+  },
+  {
     repository: "projectbluefin/utah",
     tier: "experimental",
     signals: ["activity"],

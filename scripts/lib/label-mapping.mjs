@@ -186,6 +186,7 @@ const REPO_CATEGORY_MAP = {
   "projectbluefin/dakota": "Infrastructure",
   "projectbluefin/common": "Infrastructure",
   "projectbluefin/finpilot": "Development",
+  "projectbluefin/media-writer": "Desktop",
   "projectbluefin/bluefin": "Infrastructure",
   "ublue-os/homebrew-tap": "Ecosystem",
   "ublue-os/homebrew-experimental-tap": "Ecosystem",
