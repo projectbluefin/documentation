@@ -42,10 +42,11 @@ Model on `docs/server.mdx` (imports its upstream README) or `docs/dakota.mdx` (e
    the site root, not under a category path.
 2. **One-paragraph identity**: State what it is, what it's built on, and status
    callout (`:::info` for alpha/pre-alpha).
-3. **Download/install**: Embed `<DakotaSection />` from
-   `src/components/DownloadSectionTesting.tsx` when ISOs exist instead of
-   hand-writing ISO links — the component is the single source for URLs and
-   checksums.
+3. **Download/install**: Never hand-write ISO links. `docs/downloads-testing.mdx`
+   renders `<DakotaSection />` from `src/components/DownloadSectionTesting.tsx`;
+   variant pages such as `/dakota` render `<ProductDownloadsAndVersions />`,
+   fed by `static/data/image-releases.json`. Each is the single source for its
+   page's URLs and checksums.
    Stable installer filenames are owned by `projectbluefin/iso` and hardcoded
    in three consumers that must stay in sync: `DownloadSection.tsx` /
    `DownloadSectionTesting.tsx`, `portalChooserModel.ts`, and the candidate
@@ -129,8 +130,13 @@ a unified 5-part composition:
    image, so the NVIDIA card comes from the `driver-versions.json` row whose
    `releaseUrl` matches the release. Every published image × stream switch
    command belongs in this section (`/dakota` keeps its table here).
-   Installer publication channel differs from embedded payload channel (e.g.
-   Dakota stable payload served from the testing CDN).
+   Dakota's only installer is the daily `dakota-live-testing.iso` from
+   `projectbluefin/dakota` `.github/workflows/daily-iso.yml` (branch
+   `testing`), built from the `:testing` payload and served from the testing
+   CDN with a cosign-signed `-CHECKSUM.sigstore.json`. The `dakota` candidate
+   in `fetch-image-releases.mjs` is marked `signed`; the card and the embedded
+   README never carry the retired `-latest`/Alpha names (the README's
+   `## ISO Download` section is stripped by `fetch-readmes.mjs`).
    Installers are ISOs on a per-stream card unless `INSTALLER_MEDIA` in
    `ImageProductSection.tsx` gives the image its own extensions, entry labels
    and stream-neutral card: Utah's "USB Installer" card offers the

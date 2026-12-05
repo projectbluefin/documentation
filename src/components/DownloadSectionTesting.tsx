@@ -4,7 +4,7 @@ import DownloadCard from "./DownloadCard";
 /** Testing ISOs from projectbluefin.dev */
 const BASE = "https://projectbluefin.dev";
 
-/** Dakotaraptor testing ISOs */
+/** Dakotaraptor testing ISO, published daily by projectbluefin/dakota */
 export const DakotaSection: React.FC = () => (
   <DownloadCard
     variant="dakotaraptor"
@@ -14,33 +14,10 @@ export const DakotaSection: React.FC = () => (
     entries={[
       {
         label: "AMD / Intel + Nvidia (Unified)",
-        isoUrl: `${BASE}/dakota-live-latest.iso`,
-        isoFilename: "dakota-live-latest.iso",
-        checksumUrl: `${BASE}/dakota-live-latest.iso-CHECKSUM`,
-      },
-    ]}
-    sections={[
-      {
-        label: "Alpha 6",
-        entries: [
-          {
-            label: "AMD / Intel + Nvidia (Unified)",
-            isoUrl: `${BASE}/dakota-live-alpha6.iso`,
-            isoFilename: "dakota-live-alpha6.iso",
-            checksumUrl: `${BASE}/dakota-live-alpha6.iso-CHECKSUM`,
-          },
-        ],
-      },
-      {
-        label: "Alpha 5",
-        entries: [
-          {
-            label: "AMD / Intel + Nvidia (Unified)",
-            isoUrl: `${BASE}/dakota-live-alpha5.iso`,
-            isoFilename: "dakota-live-alpha5.iso",
-            checksumUrl: `${BASE}/dakota-live-alpha5.iso-CHECKSUM`,
-          },
-        ],
+        isoUrl: `${BASE}/dakota-live-testing.iso`,
+        isoFilename: "dakota-live-testing.iso",
+        checksumUrl: `${BASE}/dakota-live-testing.iso-CHECKSUM`,
+        signatureUrl: `${BASE}/dakota-live-testing.iso-CHECKSUM.sigstore.json`,
       },
     ]}
   />

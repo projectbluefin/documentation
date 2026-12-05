@@ -22,13 +22,13 @@ Dakota is the flagship Bluefin desktop. Compared with previous images such as Bl
 
 Dakota doesn't eat tickets; it treats them as evidence. Every user running Dakota is part of a structured loop that feeds directly back into the issue tracker. When something breaks on your hardware, you have three commands:
 
-| Command                 | What it does                                                                                                    |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `ujust report`          | Captures your system state and opens a pre-filled issue. One command instead of a wall of "please attach logs." |
-| `ujust confirm <issue>` | Tells the team your hardware hits the same bug. Adds a hardware fingerprint to the issue — no duplicate filing. |
-| `ujust verify <issue>`  | After a fix ships in a nightly, confirms it works on your machine. Closes the loop with evidence.               |
+| Command                 | What it does                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `ujust report`          | Captures your system state, shows you the report, and files the issue for you. One command instead of a wall of "please attach logs." |
+| `ujust confirm <issue>` | Tells the team your hardware hits the same bug. Adds a hardware fingerprint to the issue — no duplicate filing.                       |
+| `ujust verify <issue>`  | After a fix ships in a nightly, confirms it works on your machine. Closes the loop with evidence.                                     |
 
-No telemetry. No phone-home. You review every report before it leaves your machine. Reports live in gists you own and can delete at any time.
+No telemetry. No phone-home. You review every report before it leaves your machine. The app publishes it with your own GitHub login and attaches it to the issue; a secret gist is used only as a fallback.
 
 ## Image streams
 
@@ -37,10 +37,6 @@ No telemetry. No phone-home. You review every report before it leaves your machi
 |  `:stable` |  Stable |            GNOME 51 — production. Weekly promotions from `:testing`. |
 | `:testing` |     Dev | GNOME 51 — daily builds from the `testing` branch. Boot-check gated. |
 |    `:next` | Rolling |         Tracks gnome-build-meta `master` daily (currently disabled). |
-
-## ISO Download
-
-[dakota-live-latest.iso](https://projectbluefin.dev/dakota-live-latest.iso) · [Checksum](https://projectbluefin.dev/dakota-live-latest.iso-CHECKSUM)
 
 ## Secure Boot
 
