@@ -1,7 +1,7 @@
 ---
 name: component-testing
-version: "1.1"
-last_updated: "2026-09-06"
+version: "1.2"
+last_updated: "2026-12-05"
 id: component-testing
 one_line_purpose: Unit-test React components in-memory using node --test.
 entry_point: docs/skills/component-testing.md
@@ -100,7 +100,7 @@ memory and rendered to a string inside that same runner.
    `{ unavailable: true }` rather than throw. Those files are gitignored
    generated output, so a clean CI checkout does not have them, and an
    unguarded `readFileSync` fails the suite before any assertion runs.
-   `scripts/portal-static-render.test.js` is the reference pattern.
+   `scripts/catalog-components.test.js` is the reference pattern.
 
 4. Assert the rules that matter, not the pixels. Markup assertions are brittle
    if they pin exact coordinates; count elements, check for the presence of a

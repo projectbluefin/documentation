@@ -1,7 +1,7 @@
 ---
 name: variant-docs-pages
 title: Variant docs pages
-version: "1.4"
+version: "1.5"
 last_updated: "2026-12-05"
 id: variant-docs-pages
 one_line_purpose: Author and maintain top-level docs pages for image variants.
@@ -47,9 +47,9 @@ Model on `docs/server.mdx` (imports its upstream README) or `docs/dakota.mdx` (e
    hand-writing ISO links — the component is the single source for URLs and
    checksums.
    Stable installer filenames are owned by `projectbluefin/iso` and hardcoded
-   in three consumers that must stay in sync: `DownloadSection.tsx` /
-   `DownloadSectionTesting.tsx`, `portalChooserModel.ts`, and the candidate
-   probes in `scripts/fetch-image-releases.mjs`. Classic currently ships
+   in two consumers that must stay in sync: `DownloadSection.tsx` /
+   `DownloadSectionTesting.tsx` and the candidate probes in
+   `scripts/fetch-image-releases.mjs`. Classic currently ships
    `bluefin-classic-stable-x86_64.iso` and
    `bluefin-classic-nvidia-stable-x86_64.iso`. Update the `/downloads`
    checksum examples and every `i18n/<locale>/…/downloads*.mdx` copy with them.
@@ -242,8 +242,8 @@ card entry from `IMAGES` in `ImageCards.tsx`.
 - [ ] Page uses `.mdx` if it embeds components, explicit `slug` set.
 - [ ] Download section reuses existing DownloadCard component, not raw links.
 - [ ] Installer basenames match `projectbluefin/iso` in the DownloadSection
-      components, portal chooser, release probes, and localized checksum
-      examples; bootc/SBOM stream IDs are unchanged.
+      components, release probes, and localized checksum examples; bootc/SBOM
+      stream IDs are unchanged.
 - [ ] Sidebar diff is exactly one line.
 - [ ] `npm run build:ci` succeeds; `build/<slug>/index.html` verified.
 - [ ] PR (not direct push) opened when `sidebars.ts` changed.

@@ -180,7 +180,7 @@ function githubToken() {
  * `v3+json` accept). Backward compatible: `githubHeaders(token)` with no opts
  * returns the same User-Agent + Authorization shape it always returned, so the
  * existing request-queue consumers (fetch-contributors, fetch-github-profiles,
- * fetch-github-repos, fetch-portal-contributors) are unchanged.
+ * fetch-github-repos) are unchanged.
  *
  * @param {string} [token]  GitHub personal access token. Falls back to
  *                          githubToken() (GITHUB_TOKEN / GH_TOKEN) when omitted.
