@@ -110,7 +110,6 @@ jobs:
             static/data/ghcr-packages.json
             static/data/github-repos.json
             static/data/playlist-metadata.json
-            static/data/portal-contributors.json
             static/data/registry-data.json
             static/data/test-runs.json
             static/data/hive-live-data.json
