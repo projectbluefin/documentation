@@ -81,8 +81,8 @@ shared Hive data provider directly; do not add top-level pages to
 
 `scripts/fetch-hive-history.js` discovers active project repositories through
 the GitHub API. It excludes `projectbluefin/lab` and archived repos, includes
-the two explicitly tracked factory forks (`dakota-iso`, `chairlift`), and uses
-the verified fallback list during discovery failures.
+the three explicitly tracked factory forks (`dakota-iso`, `chairlift`,
+`media-writer`), and uses the verified fallback list during discovery failures.
 
 ### Contributor leaderboard and freshness rules
 
