@@ -6,6 +6,7 @@ const { tmpdir } = require("node:os");
 
 const {
   accumulateRepoStats,
+  ALLOWED_CORE_FORKS,
   backfillReposForHistory,
   computeStatsWindows,
   createStatsAccumulator,
@@ -15,6 +16,7 @@ const {
   fetchBluefinReleases,
   fetchContributors,
   fetchContributorWeeklyStats,
+  fetchTrackedProjectRepos,
   finalizeContributorStats,
   HISTORICAL_ARCHIVED_ORG_REPOS,
   loadHistory,
@@ -298,6 +300,86 @@ test("tracked Project Bluefin repositories come from the Hive registry", () => {
     }),
     ["common", "server", "fsdk-containers"],
   );
+});
+
+test("fetchTrackedProjectRepos retains allowed core forks including media-writer on the live org listing path", async () => {
+  assert.ok(ALLOWED_CORE_FORKS.has("media-writer"));
+  assert.ok(ALLOWED_CORE_FORKS.has("dakota-iso"));
+  assert.ok(ALLOWED_CORE_FORKS.has("chairlift"));
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    assert.match(String(url), /\/orgs\/projectbluefin\/repos\?/);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [
+        { name: "common", fork: false, archived: false },
+        { name: "documentation", fork: false, archived: false },
+        { name: "media-writer", fork: true, archived: false },
+        { name: "dakota-iso", fork: true, archived: false },
+        { name: "chairlift", fork: true, archived: false },
+        { name: "wolfictl", fork: true, archived: false },
+        { name: "lab", fork: false, archived: false },
+        { name: "bluefin", fork: false, archived: true },
+      ],
+    };
+  };
+  try {
+    const repos = await fetchTrackedProjectRepos();
+    assert.ok(repos.includes("common"));
+    assert.ok(repos.includes("documentation"));
+    assert.ok(repos.includes("media-writer"));
+    assert.ok(repos.includes("dakota-iso"));
+    assert.ok(repos.includes("chairlift"));
+    assert.ok(!repos.includes("wolfictl"), "unlisted forks must be dropped");
+    assert.ok(!repos.includes("lab"), "excluded repos must be dropped");
+    assert.ok(!repos.includes("bluefin"), "archived repos must be dropped");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("media-writer discovered via fetchTrackedProjectRepos flows into contributor history output", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes("/orgs/projectbluefin/repos?")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [
+          { name: "common", fork: false, archived: false },
+          { name: "media-writer", fork: true, archived: false },
+          { name: "untracked-fork", fork: true, archived: false },
+        ],
+      };
+    }
+    if (u.includes("/repos/projectbluefin/media-writer/contributors")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [{ login: "alice", contributions: 7 }],
+        headers: { get: () => null },
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => [{ login: "bob", contributions: 3 }],
+      headers: { get: () => null },
+    };
+  };
+  try {
+    const trackedRepos = await fetchTrackedProjectRepos();
+    assert.ok(trackedRepos.includes("media-writer"));
+    assert.ok(!trackedRepos.includes("untracked-fork"));
+    const { totals, byRepo } = await fetchContributors(trackedRepos);
+    assert.deepEqual(byRepo["media-writer"], { alice: 7 });
+    assert.equal(totals.alice, 7);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("Hive registry requests never include GitHub authorization", () => {

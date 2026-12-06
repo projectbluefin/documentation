@@ -125,7 +125,7 @@ const FALLBACK_FACTORY_REPOS = [
 ];
 
 // Repositories that are forks or upstreams but core to projectbluefin development
-const ALLOWED_CORE_FORKS = new Set(["dakota-iso", "chairlift"]);
+const ALLOWED_CORE_FORKS = new Set(["dakota-iso", "chairlift", "media-writer"]);
 const EXCLUDED_REPOS = new Set(["lab"]);
 
 // Read-only upstream Bluefin repositories included in backfilled historical seasons
@@ -1098,6 +1098,7 @@ if (require.main === module) {
 
 module.exports = {
   accumulateRepoStats,
+  ALLOWED_CORE_FORKS,
   backfillReposForHistory,
   BLUEFIN_PROJECT_START,
   computeStatsWindows,
@@ -1108,6 +1109,7 @@ module.exports = {
   fetchBluefinReleases,
   fetchContributors,
   fetchContributorWeeklyStats,
+  fetchTrackedProjectRepos,
   finalizeContributorStats,
   HISTORICAL_ARCHIVED_ORG_REPOS,
   loadHistory,
