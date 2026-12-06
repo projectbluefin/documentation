@@ -83,8 +83,9 @@ rather than the per-request cap, so the ~200 ms parse of the ~470 KB export runs
 there. The request path only reads KV and filters, and caches the parsed index
 in module scope, so a warm isolate does no parsing at all.
 
-There is no CI job, no `CLOUDFLARE_API_TOKEN`, no `CLOUDFLARE_ACCOUNT_ID`, and
-no GitHub secret in this design. `HIVE_TOKEN` is a Worker secret.
+Index refresh has no CI job and no GitHub secret: the only credential the
+runtime holds is the `HIVE_TOKEN` Worker secret. `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` exist solely for the deploy workflow.
 
 ## What is withheld from the public index
 
