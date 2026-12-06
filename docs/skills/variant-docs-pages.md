@@ -1,8 +1,8 @@
 ---
 name: variant-docs-pages
 title: Variant docs pages
-version: "1.5"
-last_updated: "2026-12-05"
+version: "1.6"
+last_updated: "2026-12-06"
 id: variant-docs-pages
 one_line_purpose: Author and maintain top-level docs pages for image variants.
 entry_point: docs/skills/variant-docs-pages.md
@@ -48,18 +48,21 @@ Model on `docs/server.mdx` (imports its upstream README) or `docs/dakota.mdx` (e
    fed by `static/data/image-releases.json`. Each is the single source for its
    page's URLs and checksums.
    Stable installer filenames are owned by `projectbluefin/iso` and hardcoded
-   in two consumers that must stay in sync: `DownloadSection.tsx` /
-   `DownloadSectionTesting.tsx` and the candidate probes in
+   in three consumers that must stay in sync: `DownloadSection.tsx`,
+   `DownloadSectionTesting.tsx`, and the candidate probes in
    `scripts/fetch-image-releases.mjs`. Classic currently ships
    `bluefin-classic-stable-x86_64.iso` and
    `bluefin-classic-nvidia-stable-x86_64.iso`. Update the `/downloads`
    checksum examples and every `i18n/<locale>/…/downloads*.mdx` copy with them.
-   These are artifact filenames only: bootc and SBOM stream IDs remain
-   `bluefin` / `bluefin-nvidia-open`, and `isoFamily` must keep classifying
-   legacy release assets for history even after current probes switch to the
-   new names; release-derived testing candidates must still be gated to the
-   current families so old assets never reappear as live installers. Historical
-   blog posts keep the names from their publication date.
+   These are artifact filenames only: bootc image names remain
+   `bluefin` / `bluefin-nvidia-open`, SBOM stream IDs in
+   `scripts/fetch-github-sbom.js` remain `bluefin-stable`,
+   `bluefin-stable-daily`, `bluefin-latest`, and `bluefin-nvidia-open-stable`,
+   and `isoFamily` must keep classifying legacy release assets for history even
+   after current probes switch to the new names; release-derived testing
+   candidates must still be gated to the current families so old assets never
+   reappear as live installers. Historical blog posts keep the names from their
+   publication date.
 4. **Image streams table**: Provide exact `bootc switch` commands.
 5. **Known gaps**: Link to relevant upstream/downstream issue trackers.
 6. **Live versions**: Use `<DriverVersionsCatalog streamId="…" />` when the
@@ -248,8 +251,8 @@ card entry from `IMAGES` in `ImageCards.tsx`.
 - [ ] Page uses `.mdx` if it embeds components, explicit `slug` set.
 - [ ] Download section reuses existing DownloadCard component, not raw links.
 - [ ] Installer basenames match `projectbluefin/iso` in the DownloadSection
-      components, release probes, and localized checksum examples; bootc/SBOM
-      stream IDs are unchanged.
+      components, release probes, and localized checksum examples; bootc image
+      names and SBOM stream IDs are unchanged.
 - [ ] Sidebar diff is exactly one line.
 - [ ] `npm run build:ci` succeeds; `build/<slug>/index.html` verified.
 - [ ] PR (not direct push) opened when `sidebars.ts` changed.
@@ -258,6 +261,6 @@ card entry from `IMAGES` in `ImageCards.tsx`.
 
 - `docs/dakota.mdx`, `docs/server.mdx`, `docs/utah.mdx`
 - `sidebars.ts`
-- `scripts/fetch-readmes.mjs`, `src/content/server-readme.md`, `package.json`
+- `scripts/fetch-readmes.mjs`, `scripts/fetch-github-sbom.js`, `src/content/server-readme.md`, `package.json`
 - Docusaurus docs via Context7: `/websites/docusaurus_io`
 - [`AGENTS.md`](https://github.com/projectbluefin/documentation/blob/main/AGENTS.md)
