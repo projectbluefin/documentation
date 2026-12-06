@@ -1,14 +1,15 @@
-// Module resolve hooks that let `src/index.js` load under `node --test` with
-// no `npm install`.
+// Module resolve hooks that let the tool-handler suite load `src/index.js`
+// without the network/Workers runtime.
 //
-// The Worker imports `agents/mcp/server`, the MCP SDK and `zod`. The CI job
-// for this package runs `npm test` without installing anything, because every
-// other module here needs only `node:` builtins and `src/`. Mapping those three
-// specifiers to local stubs keeps that property while still executing the real
-// Worker code.
+// The Worker imports `agents/mcp/server`, the MCP server package and `zod`.
+// `scripts/worker-index.test.mjs` exercises publish gates and tool handlers
+// directly, so it maps those specifiers to local stubs instead of booting the
+// real protocol stack. `scripts/mcp-protocol.test.mjs` deliberately does not
+// use these hooks: it runs the real handler so an SDK wiring regression cannot
+// hide behind a stub.
 const STUBS = new Map([
   ["agents/mcp/server", "./stub-agents.mjs"],
-  ["@modelcontextprotocol/sdk/server/mcp.js", "./stub-mcp-sdk.mjs"],
+  ["@modelcontextprotocol/server", "./stub-mcp-sdk.mjs"],
   ["zod", "./stub-zod.mjs"],
 ]);
 

@@ -13,4 +13,5 @@ function schema(kind) {
 export const z = {
   string: () => schema("string"),
   number: () => schema("number"),
+  object: () => schema("object"),
 };

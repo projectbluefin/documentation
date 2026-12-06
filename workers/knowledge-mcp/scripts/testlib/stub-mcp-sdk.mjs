@@ -1,4 +1,4 @@
-// Minimal stand-in for `@modelcontextprotocol/sdk/server/mcp.js`.
+// Minimal stand-in for `@modelcontextprotocol/server` (v2).
 //
 // Records what the Worker registers so a test can call a tool handler directly
 // instead of speaking the MCP wire protocol.

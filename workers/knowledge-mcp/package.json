@@ -8,13 +8,12 @@
     "build-index": "node scripts/build-index.mjs"
   },
   "dependencies": {
-    "agents": "^0.34.0",
-    "@modelcontextprotocol/sdk": "^1.31.0",
-    "zod": "^4.0.0"
+    "agents": "^0.35.0",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
   },
   "overrides": {
-    "@modelcontextprotocol/sdk": "$@modelcontextprotocol/sdk",
     "@modelcontextprotocol/client": "^2.4.0",
-    "@modelcontextprotocol/server": "^2.4.0"
+    "@modelcontextprotocol/server": "$@modelcontextprotocol/server"
   }
 }

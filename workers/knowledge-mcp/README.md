@@ -18,12 +18,12 @@ Point any MCP client at it — no account, no token:
 
 ## Tools
 
-| Tool | Returns |
-|---|---|
+| Tool                                       | Returns                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `search_knowledge(query, limit=10, repo?)` | Matching knowledge entries — patterns, coverage gaps, CI conventions across `projectbluefin/*`. Optionally narrowed to one repository |
-| `get_repo_conventions(repo, limit=10)` | Curated ground rules for one repository, from `conventions`-tagged knowledge entries |
-| `get_factory_status()` | Live hub health, active contributors, actionable items, per-tier limits |
-| `get_work_queue(limit=10, repo?)` | Live ready-to-implement queue, plus the `implementing` and `reviewing` items already in flight |
+| `get_repo_conventions(repo, limit=10)`     | Curated ground rules for one repository, from `conventions`-tagged knowledge entries                                                  |
+| `get_factory_status()`                     | Live hub health, active contributors, actionable items, per-tier limits                                                               |
+| `get_work_queue(limit=10, repo?)`          | Live ready-to-implement queue, plus the `implementing` and `reviewing` items already in flight                                        |
 
 Results are capped at 25 entries. The endpoint never returns the whole corpus:
 loading a ~470 KB export into an agent's context is the exact failure this
@@ -95,13 +95,13 @@ are withheld:
 1. **`security`-tagged entries** (54 of ~1710). Blanket-dropped rather than
    triaged one by one.
 2. **Tripwire hits** — entries matching vulnerability language
-   (`CVE-\d{4}`, `unpatched`, `exploit`, `evades`, `bypass`, …) that are *not*
+   (`CVE-\d{4}`, `unpatched`, `exploit`, `evades`, `bypass`, …) that are _not_
    tagged `security`. This caught two real unpatched-CVE entries that the tag
    had missed, which is the whole reason it exists.
 
 A tripwire hit withholds that one entry and reports it; it does not fail the
 run, because a single false positive must not be able to freeze the index. A
-*spike* past `VIOLATION_CEILING` (default 25) does fail the run — that means
+_spike_ past `VIOLATION_CEILING` (default 25) does fail the run — that means
 upstream tagging changed and a human should look.
 
 Withheld entries should be re-tagged upstream in Hive so they are classified at
@@ -123,24 +123,31 @@ do not use it directly for local runs.
 
 ## Deployment
 
+Pushes to `main` that touch `workers/knowledge-mcp/**` or `wrangler.mcp.toml`
+deploy through `.github/workflows/deploy-knowledge-mcp.yml`: it checks the
+Cloudflare repository secrets, runs this suite, and deploys with the
+repository-pinned wrangler
+(`npm exec --no -- wrangler deploy --config wrangler.mcp.toml`). Deploy through
+that workflow rather than by hand.
+
+The one Worker secret is `HIVE_TOKEN`, a GitHub token the Hive hub accepts for
+`/api/v1/knowledge`. Set it once — a deploy does not touch it:
+
 ```bash
 wrangler secret put HIVE_TOKEN --config ../../wrangler.mcp.toml
-wrangler deploy --config ../../wrangler.mcp.toml
 ```
 
-That is the whole deployment. The cron trigger is declared in
-`wrangler.mcp.toml` and refreshes the index every ten minutes; `scripts/build-index.mjs`
-remains for building an index by hand or inspecting what would be published.
-
-The only credential is the `HIVE_TOKEN` Worker secret — a GitHub token the Hive
-hub accepts for `/api/v1/knowledge`.
+The cron trigger is declared in `wrangler.mcp.toml` and refreshes the index
+every ten minutes; `scripts/build-index.mjs` remains for building an index by
+hand or inspecting what would be published.
 
 ## Constraints
 
 - **Read-only.** The endpoint reads Hive projections. It never assigns,
   reorders, retries, or otherwise manages Hive work — Hive alone owns
   assignment (`review/docs/skills/hive-runtime.md`).
-- **The Worker never holds `HIVE_TOKEN`.** Only CI does. The published index is
-  already filtered by the time it reaches KV.
+- **The Worker holds `HIVE_TOKEN` only for the cron refresh.** Request
+  handling never reads it; the published index is already filtered by the time
+  it reaches KV.
 - **Dependencies are deliberately isolated** from the Docusaurus root so a docs
   upgrade cannot break the endpoint, or the reverse.

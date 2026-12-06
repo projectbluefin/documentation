@@ -1,6 +1,6 @@
 name = "projectbluefin-knowledge-mcp"
 main = "workers/knowledge-mcp/src/index.js"
-compatibility_date = "2026-09-07"
+compatibility_date = "2026-12-05"
 compatibility_flags = ["nodejs_compat"]
 
 workers_dev = false
