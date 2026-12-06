@@ -27,6 +27,7 @@ test("the stable portfolio retains every previously monitored Project Bluefin re
     "projectbluefin/branding",
     "projectbluefin/iso",
     "projectbluefin/finpilot",
+    "projectbluefin/media-writer",
   ]) {
     const entry = findPortfolioEntry(repository);
     assert.equal(entry.tier, "stable");
@@ -52,6 +53,7 @@ test("MONITORED_REPOS excludes external ublue activity", () => {
     "projectbluefin/branding",
     "projectbluefin/iso",
     "projectbluefin/finpilot",
+    "projectbluefin/media-writer",
   ]) {
     assert.ok(MONITORED_REPOS.includes(repository), repository);
   }

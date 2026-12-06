@@ -18,6 +18,7 @@ const REPO_DISPLAY_NAMES: Record<string, string> = {
   bluefinctl: "bluefinctl",
   motd: "Bluefin MOTD",
   "bluefin-mcp": "Bluefin MCP",
+  "media-writer": "Bluefin Media Writer",
   website: "Project Bluefin Website",
 };
 
