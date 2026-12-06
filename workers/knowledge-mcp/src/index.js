@@ -4,8 +4,9 @@
 // unauthenticated by design; the index it reads has already had security-tagged
 // and tripwire-flagged entries withheld by scripts/build-index.mjs.
 //
-// This Worker never parses the raw export — GitHub Actions does that and writes
-// the finished index to KV. See workers/knowledge-mcp/README.md.
+// A Cron Trigger runs refreshIndex, which fetches the raw export with the
+// HIVE_TOKEN secret, parses it with parseKnowledge and writes the finished
+// index to KV. See workers/knowledge-mcp/README.md.
 import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
