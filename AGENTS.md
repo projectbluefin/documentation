@@ -183,6 +183,8 @@ remembering. Never let a missing ADR stall work a maintainer has asked for.
 - Any `ublue-os/*` repository — read-only, no writes of any kind.
 - `workers/countme-proxy/` during a documentation task; it is a separate public
   Cloudflare Worker service with its own tests and deployment.
+- `workers/knowledge-mcp/` during a documentation task; it is a separate public
+  Cloudflare Worker service with its own tests and deployment.
 - Generated data under `static/data/`, except the tracked seeds listed in
   `.gitignore`. Never hand-edit generated output.
 - `build/` — generated, gitignored, and never a reference for what exists.
