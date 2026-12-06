@@ -1,7 +1,7 @@
 ---
 name: cloudflare-workers
-version: "1.2"
-last_updated: "2026-12-05"
+version: "1.3"
+last_updated: "2026-12-06"
 id: cloudflare-workers
 one_line_purpose: Build and ship a Cloudflare Worker on a projectbluefin.io subdomain.
 entry_point: docs/skills/cloudflare-workers.md
@@ -32,6 +32,11 @@ This repository is the org's home for Cloudflare Workers. Three ship today:
 One directory per Worker under `workers/`, one `wrangler.<name>.toml` at the
 repository root, one `deploy-<name>.yml` workflow. Follow the existing pair
 rather than inventing a layout.
+
+Deploy workflows can watch both the Worker directory and its root Wrangler
+config. Changing the config alone can trigger a production deploy, so when a
+task must leave a Worker untouched, protect both paths and check the matching
+workflow's `paths` filter.
 
 Deploy workflows pin every action by SHA, run `npm ci` first, and deploy with
 `npm exec --no -- wrangler deploy --config wrangler.<name>.toml`, using
