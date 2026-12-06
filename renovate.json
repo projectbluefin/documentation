@@ -29,12 +29,13 @@
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "Give action bumps in the four publishing workflows their own pull request. The hive merges a pure pin bump to these files without a person (its pin-only exception), but only when every file in the pull request is one of them; grouped with other workflows, the bump always waits for a person.",
+      "description": "Give action bumps in the five publishing workflows their own pull request. The hive merges a pure pin bump to these files without a person (its pin-only exception), but only when every file in the pull request is one of them; grouped with other workflows, the bump always waits for a person.",
       "matchManagers": ["github-actions"],
       "matchFileNames": [
         ".github/workflows/pages.yml",
         ".github/workflows/pdf.yml",
         ".github/workflows/deploy-countme-worker.yml",
+        ".github/workflows/deploy-knowledge-mcp.yml",
         ".github/workflows/open-discussion.yml"
       ],
       "matchUpdateTypes": ["digest", "pin", "pinDigest", "patch", "minor"],
@@ -66,11 +67,12 @@
       ]
     },
     {
-      "description": "pages.yml, pdf.yml, deploy-countme-worker.yml, open-discussion.yml, workers/countme-proxy/**, wrangler.countme.toml are human-merge paths in the hive. Give their updates their own branches, so a pin-only update to them is a PR of its own that the hive's pin-only exception can merge, instead of being held with other workflows. Renovate doesn't merge these updates itself, because its own merge would skip the hive's hold on these files. The hive merges a pin-only update, and anything else, a major included, waits for a person. The countme worker files aren't covered by the pin-only exception, so their updates always wait for a person.",
+      "description": "pages.yml, pdf.yml, deploy-countme-worker.yml, deploy-knowledge-mcp.yml, open-discussion.yml, workers/countme-proxy/**, wrangler.countme.toml are human-merge paths in the hive. Give their updates their own branches, so a pin-only update to them is a PR of its own that the hive's pin-only exception can merge, instead of being held with other workflows. Renovate doesn't merge these updates itself, because its own merge would skip the hive's hold on these files. The hive merges a pin-only update, and anything else, a major included, waits for a person. The countme worker files aren't covered by the pin-only exception, so their updates always wait for a person.",
       "matchFileNames": [
         ".github/workflows/pages.yml",
         ".github/workflows/pdf.yml",
         ".github/workflows/deploy-countme-worker.yml",
+        ".github/workflows/deploy-knowledge-mcp.yml",
         ".github/workflows/open-discussion.yml",
         "workers/countme-proxy/**",
         "wrangler.countme.toml"
