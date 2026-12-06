@@ -21,8 +21,8 @@ permissions:
 jobs:
   # workers/knowledge-mcp ships its own suite that the root `npm test` glob
   # (`scripts/**/*.test.js`, rooted at the repository root, .js only) can never
-  # reach, and no workflow ran it (#1289). It imports only node: builtins and
-  # its own src/, so it needs no install.
+  # reach (#1289). It runs the real Agents MCP handler, so it needs the
+  # package's dependencies installed.
   knowledge-mcp:
     name: Run workers/knowledge-mcp tests
     runs-on: ubuntu-latest
@@ -41,6 +41,9 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Run knowledge-mcp unit tests
         run: npm test

@@ -1,7 +1,7 @@
 ---
 name: cloudflare-workers
-version: "1.0"
-last_updated: "2026-10-22"
+version: "1.2"
+last_updated: "2026-12-05"
 id: cloudflare-workers
 one_line_purpose: Build and ship a Cloudflare Worker on a projectbluefin.io subdomain.
 entry_point: docs/skills/cloudflare-workers.md
@@ -16,6 +16,8 @@ metadata:
   type: procedure
   context7-sources:
     - /websites/developers_cloudflare_agents
+    - /cloudflare/agents
+    - /cloudflare/wrangler-action
 ---
 
 # Cloudflare Workers
@@ -99,16 +101,37 @@ unless the Worker directory ships its own `.gitignore`.
 `zod@^4`; pinning `zod@^3` fails `ERESOLVE`. Resolve the real versions rather
 than reaching for `--legacy-peer-deps`.
 
-**Patch the MCP peers through `overrides`, not by bumping `agents`.** Every
-`agents` release pins `@modelcontextprotocol/client` and
-`@modelcontextprotocol/server` to one exact version, and `createMcpHandler`
-from `agents/mcp/server` routes every `/mcp` request through that `server`
-package. When `npm audit` flags either peer, add or raise the matching
-`overrides` entry in `workers/knowledge-mcp/package.json` (`^<patched>`), run
+**The stateless MCP handler expects an SDK v2 server.** `createMcpHandler`
+from `agents/mcp/server` takes an SDK v2 `McpServer` from
+`@modelcontextprotocol/server`; a v1 `McpServer` from
+`@modelcontextprotocol/sdk/server/mcp.js` passes envelope validation but
+crashes `server/discover` with `-32603 Internal server error`. Modern clients
+(OMP 19.4+) open with `server/discover` and treat that error as fatal — they
+never retry the legacy `initialize` handshake — so the server shows up
+connected to nothing. Keep `@modelcontextprotocol/server` as a **direct**
+dependency and pin the `overrides` entry to the direct version
+(`"@modelcontextprotocol/server": "$@modelcontextprotocol/server"`); it is what
+`agents` resolves. Every `agents` release pins `@modelcontextprotocol/client`
+and `@modelcontextprotocol/server` to one exact version, so when `npm audit`
+flags either peer, raise the matching `overrides` entry (`^<patched>`), run
 `npm install`, and confirm the lock ends with a single
 `node_modules/@modelcontextprotocol/core` — a nested second copy means the
-override did not take. Re-run `npm test` and a local `initialize` +
-`tools/list` round trip before pushing.
+override did not take.
+
+**Deploy knowledge-mcp through its workflow.** `.github/workflows/deploy-knowledge-mcp.yml`
+runs on `main` pushes that touch `workers/knowledge-mcp/**` or
+`wrangler.mcp.toml`: missing-credential check, worker `npm ci`, `npm test`
+against the real handler, then
+`npm exec --no -- wrangler deploy --config wrangler.mcp.toml` with the
+root-pinned wrangler. The `HIVE_TOKEN` Worker secret is a one-time credential
+step (`wrangler secret put`), not part of a deploy.
+
+**Verify both protocol lanes, not just `initialize`.** A legacy round trip
+(`initialize` + `tools/list`) passes against the broken wiring, which is why
+`workers/knowledge-mcp/scripts/mcp-protocol.test.mjs` runs the real handler and
+asserts modern `server/discover`, modern `tools/list` with the per-request
+`_meta` envelope, and legacy `initialize` compatibility. That suite needs
+installed dependencies; the CI job runs `npm ci` before `npm test`.
 
 ## CountMe Worker (countme.projectbluefin.io)
 

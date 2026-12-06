@@ -6,10 +6,9 @@
 // `refreshIndex`, the KV-miss refusal in `loadIndex`, and the repository-slug
 // rejection on every tool. None of it was executed by a test before this file.
 //
-// `src/index.js` imports three packages the knowledge-mcp CI job never installs
-// (it runs `npm test` with no install on purpose). `testlib/hooks.mjs` maps
-// those specifiers to local stubs, so the real Worker code runs here while the
-// package stays dependency-free.
+// `scripts/mcp-protocol.test.mjs` runs the real MCP protocol stack; this file
+// maps `agents/mcp/server`, the MCP server package and `zod` to local stubs so
+// tool handlers can be called directly without those runtime concerns.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { register, registerHooks } from "node:module";

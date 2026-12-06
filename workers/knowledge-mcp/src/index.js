@@ -7,7 +7,7 @@
 // This Worker never parses the raw export — GitHub Actions does that and writes
 // the finished index to KV. See workers/knowledge-mcp/README.md.
 import { createMcpHandler } from "agents/mcp/server";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
   parseKnowledge,
@@ -41,26 +41,34 @@ async function loadIndex(env) {
   const now = Date.now();
   if (cache.index && now - cache.at < CACHE_TTL_MS) return cache.index;
   const index = await env.KB.get(INDEX_KEY, "json");
-  if (!index) throw new Error("knowledge index unavailable — indexer has not run yet");
+  if (!index)
+    throw new Error("knowledge index unavailable — indexer has not run yet");
   cache = { at: now, index };
   return index;
 }
 
 /** Hive's `/api/contribute/*` projections are public and read-only. */
 async function hub(path) {
-  const res = await fetch(`${HUB}${path}`, { headers: { accept: "application/json" } });
+  const res = await fetch(`${HUB}${path}`, {
+    headers: { accept: "application/json" },
+  });
   if (!res.ok) throw new Error(`hub ${path} returned ${res.status}`);
   return res.json();
 }
 
-const json = (value) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }] });
+const json = (value) => ({
+  content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
+});
 const fail = (err) => ({
   content: [{ type: "text", text: `error: ${err.message}` }],
   isError: true,
 });
 
 function createServer(env) {
-  const server = new McpServer({ name: "projectbluefin-knowledge", version: "1.0.0" });
+  const server = new McpServer({
+    name: "projectbluefin-knowledge",
+    version: "1.0.0",
+  });
 
   server.registerTool(
     "search_knowledge",
@@ -71,23 +79,40 @@ function createServer(env) {
         "projectbluefin/*. Returns only matching entries, never the whole corpus. " +
         "Hits carry a repo/number/url citation when the source entry names one, so a " +
         "duplicate check needs no follow-up GitHub call.",
-      inputSchema: {
-        query: z.string().min(2).describe("Keywords, e.g. 'bats coverage bluefin-lts'"),
-        limit: z.number().int().min(1).max(MAX_LIMIT).optional().describe("Max entries (default 10)"),
+      inputSchema: z.object({
+        query: z
+          .string()
+          .min(2)
+          .describe("Keywords, e.g. 'bats coverage bluefin-lts'"),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_LIMIT)
+          .optional()
+          .describe("Max entries (default 10)"),
         repo: z
           .string()
           .optional()
-          .describe("Narrow to one repository, e.g. 'projectbluefin/actions' or 'actions'"),
-      },
+          .describe(
+            "Narrow to one repository, e.g. 'projectbluefin/actions' or 'actions'",
+          ),
+      }),
     },
     async ({ query, limit, repo }) => {
       try {
         const slug = normalizeRepo(repo);
-        if (repo && !slug) throw new Error(`'${repo}' is not a projectbluefin repository name`);
+        if (repo && !slug)
+          throw new Error(`'${repo}' is not a projectbluefin repository name`);
         const index = await loadIndex(env);
-        const hits = searchEntries(index.entries, query, Math.min(limit ?? 10, MAX_LIMIT), {
-          repo: slug,
-        });
+        const hits = searchEntries(
+          index.entries,
+          query,
+          Math.min(limit ?? 10, MAX_LIMIT),
+          {
+            repo: slug,
+          },
+        );
         return json({
           query,
           repo: slug ? `${ORG}/${slug}` : null,
@@ -110,17 +135,32 @@ function createServer(env) {
         "merge-queue requirements, repo-specific CI gates, and whether the repo is " +
         "hands-off for agents. Read from the knowledge base, so a missing or wrong record " +
         "is fixed upstream in Hive rather than here.",
-      inputSchema: {
-        repo: z.string().describe("Repository, e.g. 'projectbluefin/testsuite' or 'testsuite'"),
-        limit: z.number().int().min(1).max(MAX_LIMIT).optional().describe("Max records (default 10)"),
-      },
+      inputSchema: z.object({
+        repo: z
+          .string()
+          .describe(
+            "Repository, e.g. 'projectbluefin/testsuite' or 'testsuite'",
+          ),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_LIMIT)
+          .optional()
+          .describe("Max records (default 10)"),
+      }),
     },
     async ({ repo, limit }) => {
       try {
         const slug = normalizeRepo(repo);
-        if (!slug) throw new Error(`'${repo}' is not a projectbluefin repository name`);
+        if (!slug)
+          throw new Error(`'${repo}' is not a projectbluefin repository name`);
         const index = await loadIndex(env);
-        const records = conventionsFor(index.entries, slug, Math.min(limit ?? 10, MAX_LIMIT));
+        const records = conventionsFor(
+          index.entries,
+          slug,
+          Math.min(limit ?? 10, MAX_LIMIT),
+        );
         return json({
           repo: `${ORG}/${slug}`,
           found: records.length,
@@ -145,7 +185,7 @@ function createServer(env) {
       description:
         "Live Project Bluefin factory status from Hive: hub health, active contributors, " +
         "actionable item count, and per-tier contribution limits.",
-      inputSchema: {},
+      inputSchema: z.object({}),
     },
     async () => {
       try {
@@ -167,22 +207,33 @@ function createServer(env) {
         "Live Project Bluefin work queue and triage state from Hive: issues ready to " +
         "implement, plus what is already in flight (implementing, reviewing) so a " +
         "maintainer does not race a Hive lane. Read-only — Hive alone assigns work.",
-      inputSchema: {
-        limit: z.number().int().min(1).max(MAX_LIMIT).optional().describe("Max queue items (default 10)"),
+      inputSchema: z.object({
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_LIMIT)
+          .optional()
+          .describe("Max queue items (default 10)"),
         repo: z
           .string()
           .optional()
-          .describe("Narrow to one repository, e.g. 'projectbluefin/server' or 'server'"),
-      },
+          .describe(
+            "Narrow to one repository, e.g. 'projectbluefin/server' or 'server'",
+          ),
+      }),
     },
     async ({ limit, repo }) => {
       try {
         const cap = Math.min(limit ?? 10, MAX_LIMIT);
         const slug = normalizeRepo(repo);
-        if (repo && !slug) throw new Error(`'${repo}' is not a projectbluefin repository name`);
+        if (repo && !slug)
+          throw new Error(`'${repo}' is not a projectbluefin repository name`);
         const wanted = slug ? `${ORG}/${slug}` : null;
         const forRepo = (items) =>
-          wanted ? (items ?? []).filter((i) => i.repo === wanted) : (items ?? []);
+          wanted
+            ? (items ?? []).filter((i) => i.repo === wanted)
+            : (items ?? []);
 
         const [queue, triage] = await Promise.all([
           hub("/api/contribute/queue"),
@@ -202,7 +253,9 @@ function createServer(env) {
               // what survived the repo filter and the cap, so the two differ
               // on purpose.
               count: g.count,
-              ...(IN_FLIGHT.has(g.level) ? { items: items.slice(0, cap), matched: items.length } : {}),
+              ...(IN_FLIGHT.has(g.level)
+                ? { items: items.slice(0, cap), matched: items.length }
+                : {}),
             };
           }),
           note:
@@ -233,7 +286,8 @@ async function refreshIndex(env) {
     headers: { Authorization: `Bearer ${env.HIVE_TOKEN}` },
   });
   // Never echo the body on failure: it may carry an auth redirect.
-  if (!res.ok) throw new Error(`hub returned ${res.status} fetching knowledge export`);
+  if (!res.ok)
+    throw new Error(`hub returned ${res.status} fetching knowledge export`);
 
   const markdown = await res.text();
   if (markdown.includes("Knowledge base not yet available")) {
@@ -241,7 +295,8 @@ async function refreshIndex(env) {
   }
 
   const { entries, dropped, violations, total } = parseKnowledge(markdown);
-  if (entries.length === 0) throw new Error("refusing to publish an empty index");
+  if (entries.length === 0)
+    throw new Error("refusing to publish an empty index");
   if (violations.length > VIOLATION_CEILING) {
     throw new Error(
       `${violations.length} tripwire hits exceeds ceiling ${VIOLATION_CEILING} — ` +
