@@ -93,7 +93,7 @@
     "@typescript-eslint/parser": "8.74.0",
     "eslint": "10.16.0",
     "pdf-lib": "1.17.1",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "puppeteer-core": "26.0.0",
     "satori": "0.64.3",
     "typescript": "6.0.3",
