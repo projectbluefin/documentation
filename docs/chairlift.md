@@ -8,18 +8,6 @@ Control Center is the desktop system management application for Bluefin. The pro
 
 Built with GTK4 and Libadwaita, Control Center gives system administrators and users a single interface for system updates, Homebrew packages, local AI models, developer tooling, desktop customization, and system maintenance. Controls automatically adapt to what is installed on the host and what the administrator configuration enables.
 
----
-
-## Setup Assistant
-
-![Control Center Setup Assistant](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/0-setup.png)
-
-On Bluefin, Setup Assistant opens at first login until completed or dismissed. You can reopen it at any time from Setup Assistant in the application menu, or by running `chairlift --setup` (alias `--first-run`).
-
-The assistant walks through Welcome, Livery, Features, Apps, and Agents, skipping any page unavailable on the host. Bluefin CLI for Bash is selected by default unless previously disabled; selecting Next on the Features step applies that choice and waits for completion. Selecting Back preserves your choices without applying changes, and Dismiss Setup (or `Escape`) skips the tour without undoing prior completion.
-
----
-
 ## Updates
 
 ![Control Center Updates page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/1-updates.png)
@@ -53,7 +41,7 @@ The Apps page focuses on curated collections and Homebrew package management:
 
 ![Control Center Agents page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/3-agents.png)
 
-The Agents page manages local AI inference and troubleshooting tools in user space without administrator privileges:
+Bluefin uses [llmman](https://github.com/llmmanorg/llmman) and [Goose](https://github.com/aaif-goose/goose) to provide local model management with a graphical interface. The Agents page manages local AI inference and troubleshooting tools in user space without administrator privileges:
 
 - **Agent Mode**: Installs [llmman](https://github.com/llmmanorg/llmman) via Homebrew and runs it as a systemd user service bound to `127.0.0.1:17434` with its web shell and prompt history disabled. Newly opened apps and terminals receive `OLLAMA_HOST`. Turning Agent Mode off stops the service while keeping the software and downloaded models intact.
 - **Active Model and Manage Models**: Selects the active downloaded model once the server is ready, or opens `llmman`'s model manager to pull, remove, and test models.
