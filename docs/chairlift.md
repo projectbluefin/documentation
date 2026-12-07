@@ -10,16 +10,6 @@ Built with GTK4 and Libadwaita, Control Center gives system administrators and u
 
 ---
 
-## Setup Assistant
-
-![Control Center Setup Assistant](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/0-setup.png)
-
-On Bluefin, Setup Assistant opens at first login until completed or dismissed. You can reopen it at any time from Setup Assistant in the application menu, or by running `chairlift --setup` (alias `--first-run`).
-
-The assistant walks through Welcome, Livery, Features, Apps, and Agents, skipping any page unavailable on the host. Bluefin CLI for Bash is selected by default unless previously disabled; selecting Next on the Features step applies that choice and waits for completion. Selecting Back preserves your choices without applying changes, and Dismiss Setup (or `Escape`) skips the tour without undoing prior completion.
-
----
-
 ## Updates
 
 ![Control Center Updates page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/1-updates.png)
@@ -53,9 +43,9 @@ The Apps page focuses on curated collections and Homebrew package management:
 
 ![Control Center Agents page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/3-agents.png)
 
-The Agents page manages local AI inference and troubleshooting tools in user space without administrator privileges:
+Bluefin uses [llmman](https://github.com/llmmanorg/llmman) to run and manage local models and [Goose](https://github.com/aaif-goose/goose) as a graphical troubleshooting assistant. The Agents page manages local AI inference and troubleshooting tools in user space without administrator privileges:
 
-- **Agent Mode**: Installs [llmman](https://github.com/llmmanorg/llmman) via Homebrew and runs it as a systemd user service bound to `127.0.0.1:17434` with its web shell and prompt history disabled. Newly opened apps and terminals receive `OLLAMA_HOST`. Turning Agent Mode off stops the service while keeping the software and downloaded models intact.
+- **Agent Mode**: Installs `llmman` via Homebrew and runs it as a systemd user service bound to `127.0.0.1:17434` with its web shell and prompt history disabled. Newly opened apps and terminals receive `OLLAMA_HOST`. Turning Agent Mode off stops the service while keeping the software and downloaded models intact.
 - **Active Model and Manage Models**: Selects the active downloaded model once the server is ready, or opens `llmman`'s model manager to pull, remove, and test models.
 - **Troubleshooting**: Configures Goose Desktop and `linux-mcp-server` via Homebrew (`x86_64` only for Goose Desktop), providing read-only access to host logs, services, and network state alongside Project Bluefin knowledge base search. Control Center writes an isolated profile on launch so your personal Goose config is untouched. You can also launch it directly with `chairlift --ask-bluefin` or toggle Show Ask Bluefin in Menu.
 - **Contribute to Bluefin**: Launches the Hive contributor appliance in a terminal after preflight checks verify `xdg-terminal-exec`, `ujust`, the `contribute` recipe, `podman`, and a Hive registration file.
@@ -158,7 +148,7 @@ maintenance_page:
 | Flag                           | Description                                                                        |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `--dry-run`, `-d`              | Preview UI and operations without modifying the system                             |
-| `--setup`, `--first-run`, `-s` | Open the Setup Assistant walkthrough                                               |
+| `--setup`, `--first-run`, `-s` | Open the first-login Setup Assistant (Welcome, Livery, Features, Apps, Agents)    |
 | `--ask-bluefin`                | Launch Goose Desktop with the active model, or open Agents showing what is needed  |
 | `--prompt-file PATH`           | Prefill Goose's first message from a UTF-8 file (up to 4 KiB) with `--ask-bluefin` |
 | `--dx-mode`                    | Open directly to the Developer Mode detail view under Features                     |
