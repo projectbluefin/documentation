@@ -933,7 +933,7 @@ git push origin your-branch --force-with-lease
 
 **토론 포럼:**
 
-- [community.projectbluefin.io](https://community.projectbluefin.io/)
+- [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions)
 - 긴 형식의 토론
 - 지원 질문
 - 커뮤니티 피드백

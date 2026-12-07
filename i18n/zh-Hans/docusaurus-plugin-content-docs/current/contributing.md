@@ -153,10 +153,10 @@ Bluefin 镜像使用以下工具构建：
 
 ### 发布渠道
 
-| 渠道         | 用途       | 更新频率         | Fedora 版本 |
-| ------------ | ---------- | ---------------- | ----------- |
-| **latest**   | 每日构建   | 每天多次         | 43（当前）  |
-| **stable**   | 每周构建   | 每周             | 43          |
+| 渠道       | 用途     | 更新频率 | Fedora 版本 |
+| ---------- | -------- | -------- | ----------- |
+| **latest** | 每日构建 | 每天多次 | 43（当前）  |
+| **stable** | 每周构建 | 每周     | 43          |
 
 ### 前置条件
 
@@ -358,6 +358,7 @@ com.example.NewApp
 ```
 
 ### 提交消息格式
+
 :::caution 重要
 Bluefin 使用 [Conventional Commits](https://www.conventionalcommits.org/)，由 CI 强制执行。如果你的提交消息不遵循此格式，你的 PR 将会失败！
 :::
@@ -932,7 +933,7 @@ git push origin your-branch --force-with-lease
 
 **讨论论坛：**
 
-- [community.projectbluefin.io](https://community.projectbluefin.io/)
+- [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions)
 - 长文讨论
 - 支持问题
 - 社区反馈

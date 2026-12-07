@@ -157,14 +157,14 @@ The changelog feeds use a full release archive with a recent-release fallback.
 When checking outage behavior, test a parsed `unavailable: true` archive as well
 as missing or malformed files: valid JSON can still contain no usable releases.
 
-| Feed                                  | Written by                                                                          |
-| ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `/blog/rss.xml`, `/blog/atom.xml`     | Docusaurus blog `feedOptions` in `docusaurus.config.ts`                             |
-| `/feeds/moments-of-triumph.xml`       | `scripts/generate-leaderboard-feed.js` at build time; advertised on `/leaderboards` |
-| `projectbluefin/dakota/releases.atom` | footer "RSS Feeds" column, "Releases Feed"                                          |
-| `ublue-os/bluefin/discussions.atom`   | footer "RSS Feeds" column, "Discussions Feed"                                       |
-| `ublue-os/bluefin/releases.atom`      | consumed by `scripts/fetch-feeds.js`                                                |
-| `release.gnome.org/atom.xml`          | consumed for GNOME release seasons on `/leaderboards`                               |
+| Feed                                          | Written by                                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/blog/rss.xml`, `/blog/atom.xml`             | Docusaurus blog `feedOptions` in `docusaurus.config.ts`                             |
+| `/feeds/moments-of-triumph.xml`               | `scripts/generate-leaderboard-feed.js` at build time; advertised on `/leaderboards` |
+| `projectbluefin/dakota/releases.atom`         | footer "RSS Feeds" column, "Releases Feed"                                          |
+| `projectbluefin/discussions/discussions.atom` | footer "RSS Feeds" column, "Discussions Feed"                                       |
+| `ublue-os/bluefin/releases.atom`              | consumed by `scripts/fetch-feeds.js`                                                |
+| `release.gnome.org/atom.xml`                  | consumed for GNOME release seasons on `/leaderboards`                               |
 
 For each feed assert HTTP 200, an XML content type, `xmllint --noout` clean, and
 every **unique** item URL resolving with 2xx. Collapse duplicates first — blog
@@ -176,7 +176,7 @@ for u in https://docs.projectbluefin.io/blog/rss.xml \
          https://docs.projectbluefin.io/blog/atom.xml \
          https://docs.projectbluefin.io/feeds/moments-of-triumph.xml \
          https://github.com/projectbluefin/dakota/releases.atom \
-         https://github.com/ublue-os/bluefin/discussions.atom; do
+         https://github.com/projectbluefin/discussions/discussions.atom; do
   printf '%-62s ' "$u"
   curl -sS -o /tmp/feed.xml -w '%{http_code} %{content_type}\n' -L --max-time 25 "$u"
   xmllint --noout /tmp/feed.xml || echo "INVALID $u"
