@@ -48,8 +48,8 @@ export const BluefinDownloadSection: React.FC = () => (
     description={
       <>
         The recommended desktop experience.{" "}
-        <a href="/dakota">📖 Read the documentation</a> to learn about features
-        and differences.
+        <a href="/dakota">Read the documentation</a> to learn about features and
+        differences.
       </>
     }
     gpuLogos={false}
