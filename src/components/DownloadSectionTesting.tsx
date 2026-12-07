@@ -28,7 +28,6 @@ const DownloadSectionTesting: React.FC = () => (
     <DownloadCard
       variant="bluefin"
       title="Bluefin Classic"
-      recommended
       description={
         <>
           The most current testing build, based on the latest Fedora.{" "}
