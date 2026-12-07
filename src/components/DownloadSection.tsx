@@ -9,7 +9,6 @@ const DownloadSection: React.FC = () => (
     <DownloadCard
       variant="bluefin"
       title="Bluefin Classic"
-      recommended
       description={
         <>
           The default experience for users.{" "}
