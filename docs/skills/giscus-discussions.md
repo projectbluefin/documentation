@@ -1,6 +1,6 @@
 ---
 name: giscus-discussions
-version: "1.4"
+version: "1.5"
 last_updated: "2026-12-07"
 id: giscus-discussions
 one_line_purpose: Verify, recover, and archive blog Giscus discussion threads.
@@ -43,14 +43,17 @@ Discussion are both verified.
    `https://docs.projectbluefin.io/blog/<slug>/` and that its HTML includes
    `giscus`.
 2. Inspect the matching `Open Discussion on New Blog Post` workflow run, and
-   read its log rather than its conclusion. A missing
-   `BLUEFIN_DISCUSSIONS_TOKEN` does not turn the run red: the job logs
-   `BLUEFIN_DISCUSSIONS_TOKEN is not configured` and exits green, so that an
-   unprovisioned secret never blocks `main`. A green run carrying that line
-   created no Discussion. The normal fix is to restore the existing
-   `BLUEFIN_DISCUSSIONS_TOKEN` repository secret with Discussion write access
-   in `projectbluefin/discussions`, then rerun the workflow, which activates the feature
-   with no code change. Do not create a replacement token, GitHub App, or
+   read its log rather than its conclusion. The workflow mints a short-lived
+   token using the org-level **MergeRaptor** GitHub App
+   (`secrets.MERGERAPTOR_APP_ID` and `secrets.MERGERAPTOR_PRIVATE_KEY` via
+   `actions/create-github-app-token`, scoped to `projectbluefin/discussions`
+   with `discussions: write`). If the token is unavailable, the job logs
+   `MergeRaptor app token is not available` and exits green so an unprovisioned
+   environment never blocks `main`. A green run carrying that line created no
+   Discussion. The normal fix is to ensure MergeRaptor has `discussions: write`
+   on `projectbluefin` (org installation `115719940`, repository selection
+   `all`) and `MERGERAPTOR_APP_ID` / `MERGERAPTOR_PRIVATE_KEY` are accessible,
+   then rerun the workflow. Do not create a replacement token, GitHub App, or
    credential scheme.
 3. Search `projectbluefin/discussions` for the exact title
    `<post title>` (without ` | Bluefin`, since `src/theme/ThemeProvider/TitleFormatter/index.tsx` strips that suffix from `og:title`). If it already exists, verify its body contains the
@@ -120,20 +123,20 @@ Discussion are both verified.
 
 ## Common Rationalizations
 
-| Rationalization                                                    | Reality                                                                                                                                   |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| “The workflow failed, but the post is live, so comments can wait.” | A strict Giscus mapping has no discussion to attach to. Create or recover the exact matching Discussion before closing the source thread. |
-| “A similar title is close enough.”                                 | Giscus strict mode matches the exact `og:title` hash. Use the exact `<post title>` without adding a `                                     | Bluefin` suffix. |
-| “I can make a new token to unblock this.”                          | The supported automation uses `BLUEFIN_DISCUSSIONS_TOKEN`. Restore that secret; do not add another credential scheme.                     |
-| “The workflow run is green, so the secret must be configured.”     | The job exits green by design when the secret is absent. Read the log for the skip notice before concluding the automation ran.           |
-| “The original discussion can be closed first.”                     | Readers lose the migration path until the post and its comments are both live. Archive it last.                                           |
+| Rationalization                                                    | Reality                                                                                                                                                                                               |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| “The workflow failed, but the post is live, so comments can wait.” | A strict Giscus mapping has no discussion to attach to. Create or recover the exact matching Discussion before closing the source thread.                                                             |
+| “A similar title is close enough.”                                 | Giscus strict mode matches the exact `og:title` hash. Use the exact `<post title>` without adding a `\| Bluefin` suffix.                                                                              |
+| “I can make a new token to unblock this.”                          | The supported automation uses the org-level MergeRaptor GitHub App (`MERGERAPTOR_APP_ID` / `MERGERAPTOR_PRIVATE_KEY`). Fix its `discussions: write` permission; do not add another credential scheme. |
+| “The workflow run is green, so the secret must be configured.”     | The job exits green by design when the token is absent. Read the log for the skip notice before concluding the automation ran.                                                                        |
+| “The original discussion can be closed first.”                     | Readers lose the migration path until the post and its comments are both live. Archive it last.                                                                                                       |
 
 ## Red Flags
 
 - The workflow reports a created Discussion that does not exist in
   `projectbluefin/discussions`. A green run whose log carries the
-  `BLUEFIN_DISCUSSIONS_TOKEN is not configured` skip notice is the documented
-  unprovisioned-secret path, not a silent success.
+  `MergeRaptor app token is not available` skip notice is the documented
+  unprovisioned-token path, not a silent success.
 - The Giscus title differs from the exact `<post title>` (for example, by adding ` | Bluefin`).
 - The Discussion body lacks its SHA-1 marker.
 - More than one Discussion exists with the exact blog-comment title.
