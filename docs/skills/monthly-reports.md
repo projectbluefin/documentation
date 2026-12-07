@@ -227,9 +227,10 @@ GitHub release announcements by `src/components/ChangelogsFeed.tsx` and
 `/changelogs`.
 
 The workflow opens each weekly post as a ready (non-draft) PR from mergeraptor,
-and the hive reviews and merges it like the other workflow PRs. The intro stays
-an MDX comment unless a maintainer pushes one to the branch before the merge.
-To get more time, convert the PR to a draft: the hive skips drafts.
+and the hive reviews and merges it like the other workflow PRs, usually within
+15 minutes. The intro stays an MDX comment. A maintainer adds one any time with
+an ordinary PR that edits the post, or converts the weekly PR to a draft before
+it merges (the hive skips drafts).
 
 ## Common Rationalizations
 

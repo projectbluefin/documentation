@@ -116,8 +116,8 @@ jobs:
           # from a failed run), and the branch is rebuilt from this run's checkout.
           git push -u origin "$BRANCH" --force
           # Not a draft: the hive skips drafts, and it reviews and merges this PR
-          # like the other mergeraptor workflow PRs. To add an intro, push it to
-          # this branch before the hive merges, or convert the PR to a draft first.
+          # like the other mergeraptor workflow PRs, usually within 15 minutes.
+          # A maintainer adds an intro later with an ordinary PR to the post.
           gh pr create \
             --base main \
             --head "$BRANCH" \
@@ -127,10 +127,10 @@ jobs:
 
           The automated weekly report post: \`$FILE\`.
 
-          The hive reviews and merges this PR like the other workflow PRs.
-          To add an intro, write it where the post has the \`Maintainer intro goes here\`
-          comment and push it to this branch before the hive merges. Convert the PR to a
-          draft first if you need more time. With no intro, the post publishes without one.
+          The hive reviews and merges this PR like the other workflow PRs, usually within
+          15 minutes. With no intro, the post publishes without one. To add an intro any
+          time, open a PR that replaces the \`Maintainer intro goes here\` comment in the post.
+          To write it before the post goes live, convert this PR to a draft first.
 
           Every count and pull request title comes from GitHub; the generator writes no prose.
           It was opened by the weekly-reports workflow.
