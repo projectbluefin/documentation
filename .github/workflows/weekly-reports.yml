@@ -87,7 +87,7 @@ jobs:
           app-id: ${{ secrets.MERGERAPTOR_APP_ID }}
           private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
 
-      - name: Push branch and open a draft PR
+      - name: Push branch and open a PR
         env:
           # An app token, not GITHUB_TOKEN: GitHub starts no CI for PRs or pushes
           # made with the built-in token (#1625).
@@ -96,10 +96,10 @@ jobs:
           FILE: ${{ steps.commit.outputs.file }}
           TITLE: ${{ steps.commit.outputs.title }}
         run: |
-          # Check for an open PR before pushing: a maintainer writes the intro on
-          # this branch while the draft PR is open, so force-pushing over an open
-          # PR would erase their commit. Close the PR or delete the branch first
-          # to regenerate a draft.
+          # Check for an open PR before pushing: a maintainer may write the intro
+          # on this branch while the PR is open, so force-pushing over an open PR
+          # would erase their commit. Close the PR or delete the branch first to
+          # regenerate the post.
           EXISTING_PR="$(gh pr list \
             --repo projectbluefin/documentation \
             --head "$BRANCH" \
@@ -107,17 +107,18 @@ jobs:
             --json number,isCrossRepository \
             --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')"
           if [ -n "$EXISTING_PR" ]; then
-            echo "Open PR #$EXISTING_PR already exists for $BRANCH; skipping push to avoid overwriting draft edits."
-            echo "Close the PR or delete the branch first to regenerate the draft."
+            echo "Open PR #$EXISTING_PR already exists for $BRANCH; skipping push to avoid overwriting maintainer edits."
+            echo "Close the PR or delete the branch first to regenerate the post."
             exit 0
           fi
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/projectbluefin/documentation"
           # Safe: no open PR exists on this branch (for example, a leftover branch
           # from a failed run), and the branch is rebuilt from this run's checkout.
           git push -u origin "$BRANCH" --force
-          # Draft, so nothing merges before a maintainer writes the intro and
-          # marks it ready.
-          gh pr create --draft \
+          # Not a draft: the hive skips drafts, and it reviews and merges this PR
+          # like the other mergeraptor workflow PRs. To add an intro, push it to
+          # this branch before the hive merges, or convert the PR to a draft first.
+          gh pr create \
             --base main \
             --head "$BRANCH" \
             --title "docs(reports): $TITLE" \
@@ -126,9 +127,10 @@ jobs:
 
           The automated weekly report post: \`$FILE\`.
 
-          To publish it:
-          - [ ] Write the intro where the post has the \`Maintainer intro goes here\` comment.
-          - [ ] Adjust anything else you want, then mark this PR ready for review.
+          The hive reviews and merges this PR like the other workflow PRs.
+          To add an intro, write it where the post has the \`Maintainer intro goes here\`
+          comment and push it to this branch before the hive merges. Convert the PR to a
+          draft first if you need more time. With no intro, the post publishes without one.
 
           Every count and pull request title comes from GitHub; the generator writes no prose.
           It was opened by the weekly-reports workflow.

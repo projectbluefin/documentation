@@ -226,6 +226,11 @@ GitHub release announcements by `src/components/ChangelogsFeed.tsx` and
 `src/components/WeeklyReportCard.tsx`. Legacy `/weekly` URLs redirect to
 `/changelogs`.
 
+The workflow opens each weekly post as a ready (non-draft) PR from mergeraptor,
+and the hive reviews and merges it like the other workflow PRs. The intro stays
+an MDX comment unless a maintainer pushes one to the branch before the merge.
+To get more time, convert the PR to a draft: the hive skips drafts.
+
 ## Common Rationalizations
 
 - _"We should just put a live dashboard iframe in the post instead of static props."_
