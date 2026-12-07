@@ -514,7 +514,7 @@ function RssLinks() {
         </li>
         <li>
           <a
-            href="https://github.com/ublue-os/bluefin/discussions.atom"
+            href="https://github.com/projectbluefin/discussions/discussions.atom"
             target="_blank"
             rel="noopener noreferrer"
           >

@@ -237,27 +237,27 @@ Project Bluefin uses [Prow](https://github.com/cncf/prow-github-actions) automat
 
 Any contributor or issue reporter can use these commands:
 
-| Command | Scope | Action |
-|---|---|---|
-| `/kind <name>` | Issues | Set issue kind (`bug`, `feature`, `regression`, `security`, `documentation`, `cleanup`) |
-| `/remove-kind <name>` | Issues | Remove an assigned kind |
-| `/area <name>` | Issues | Assign component area (`desktop`, `flatpak`, `gaming`, `hardware`, `installer`, `dx`) |
-| `/remove-area <name>` | Issues | Remove an assigned area |
-| `/hold` / `/hold cancel` | Issues & PRs | Pause or resume issue activity, or block/unblock automatic PR merging |
-| `/retest` | PRs | Re-run failed CI checks on a PR |
+| Command                  | Scope        | Action                                                                                  |
+| ------------------------ | ------------ | --------------------------------------------------------------------------------------- |
+| `/kind <name>`           | Issues       | Set issue kind (`bug`, `feature`, `regression`, `security`, `documentation`, `cleanup`) |
+| `/remove-kind <name>`    | Issues       | Remove an assigned kind                                                                 |
+| `/area <name>`           | Issues       | Assign component area (`desktop`, `flatpak`, `gaming`, `hardware`, `installer`, `dx`)   |
+| `/remove-area <name>`    | Issues       | Remove an assigned area                                                                 |
+| `/hold` / `/hold cancel` | Issues & PRs | Pause or resume issue activity, or block/unblock automatic PR merging                   |
+| `/retest`                | PRs          | Re-run failed CI checks on a PR                                                         |
 
 #### Triager & Maintainer Commands (Issues)
 
 Commands that alter triage readiness or urgency require authorization (membership in `triage` or `project-maintainers` in `.project/maintainers.yaml`):
 
-| Command | Action |
-|---|---|
-| `/triage accepted` | Accept issue scope and mark it ready for work |
-| `/remove-triage accepted` | Remove accepted status if requirements need re-evaluation |
-| `/priority <name>` | Set urgency (`critical-urgent`, `important-soon`) |
-| `/remove-priority <name>` | Remove an assigned priority |
-| `/label blocked` | Mark an issue as waiting on an external dependency (Hive skips it) |
-| `/remove-label blocked` | Clear blocked status |
+| Command                   | Action                                                             |
+| ------------------------- | ------------------------------------------------------------------ |
+| `/triage accepted`        | Accept issue scope and mark it ready for work                      |
+| `/remove-triage accepted` | Remove accepted status if requirements need re-evaluation          |
+| `/priority <name>`        | Set urgency (`critical-urgent`, `important-soon`)                  |
+| `/remove-priority <name>` | Remove an assigned priority                                        |
+| `/label blocked`          | Mark an issue as waiting on an external dependency (Hive skips it) |
+| `/remove-label blocked`   | Clear blocked status                                               |
 
 Issues marked with `/triage accepted` without blocking holds feed directly into contributor and agent implementation queues.
 
@@ -265,10 +265,10 @@ Issues marked with `/triage accepted` without blocking holds feed directly into 
 
 Reviewers and approvers guide code reviews with:
 
-| Command | Role | Action |
-|---|---|---|
-| `/lgtm` / `/lgtm cancel` | Reviewers | "Looks Good To Me" code review endorsement (removed automatically on new commits) |
-| `/approve` / `/approve cancel` | Approvers (`OWNERS`) | Final maintainer approval |
+| Command                        | Role                 | Action                                                                            |
+| ------------------------------ | -------------------- | --------------------------------------------------------------------------------- |
+| `/lgtm` / `/lgtm cancel`       | Reviewers            | "Looks Good To Me" code review endorsement (removed automatically on new commits) |
+| `/approve` / `/approve cancel` | Approvers (`OWNERS`) | Final maintainer approval                                                         |
 
 ### Branching Strategy
 
@@ -972,7 +972,7 @@ git push origin your-branch --force-with-lease
 
 **Discussion Forum:**
 
-- [community.projectbluefin.io](https://community.projectbluefin.io/)
+- [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions)
 - Long-form discussions
 - Support questions
 - Community feedback

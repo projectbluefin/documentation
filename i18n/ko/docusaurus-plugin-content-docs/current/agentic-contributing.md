@@ -765,12 +765,12 @@ git push origin your-branch --force-with-lease
 
 ### 참여할 곳
 
-| 채널                                                                     | 사용 목적                                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| [GitHub Issues](https://github.com/projectbluefin/bluefin/issues)        | 버그 보고, 기능 요청, 결정의 영구 기록                                                |
-| [community.projectbluefin.io](https://community.projectbluefin.io/)      | 긴 형식의 토론, 지원 질문                                                             |
-| [Discord](https://discord.gg/XUC8cANVHy)                                 | 빠른 질문, 실시간 디버깅 — 우리 [Discord](https://discord.gg/XUC8cANVHy)에 참여하세요 |
-| [pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io) | 검토가 필요한 PR — 읽기 전용 검토조차 가치 있습니다                                   |
+| 채널                                                                            | 사용 목적                                                                             |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [GitHub Issues](https://github.com/projectbluefin/bluefin/issues)               | 버그 보고, 기능 요청, 결정의 영구 기록                                                |
+| [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions) | 긴 형식의 토론, 지원 질문                                                             |
+| [Discord](https://discord.gg/XUC8cANVHy)                                        | 빠른 질문, 실시간 디버깅 — 우리 [Discord](https://discord.gg/XUC8cANVHy)에 참여하세요 |
+| [pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io)        | 검토가 필요한 PR — 읽기 전용 검토조차 가치 있습니다                                   |
 
 ### 이슈 캡치 디시플린
 
