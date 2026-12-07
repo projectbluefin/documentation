@@ -1,7 +1,7 @@
 ---
 name: giscus-discussions
-version: "1.3"
-last_updated: "2026-09-20"
+version: "1.4"
+last_updated: "2026-12-07"
 id: giscus-discussions
 one_line_purpose: Verify, recover, and archive blog Giscus discussion threads.
 entry_point: docs/skills/giscus-discussions.md
@@ -49,11 +49,11 @@ Discussion are both verified.
    unprovisioned secret never blocks `main`. A green run carrying that line
    created no Discussion. The normal fix is to restore the existing
    `BLUEFIN_DISCUSSIONS_TOKEN` repository secret with Discussion write access
-   in `ublue-os/bluefin`, then rerun the workflow, which activates the feature
+   in `projectbluefin/discussions`, then rerun the workflow, which activates the feature
    with no code change. Do not create a replacement token, GitHub App, or
    credential scheme.
-3. Search `ublue-os/bluefin` for the exact title
-   `<post title> | Bluefin`. If it already exists, verify its body contains the
+3. Search `projectbluefin/discussions` for the exact title
+   `<post title>` (without ` | Bluefin`, since `src/theme/ThemeProvider/TitleFormatter/index.tsx` strips that suffix from `og:title`). If it already exists, verify its body contains the
    expected SHA-1 marker and do not create a duplicate.
 4. If the post is live, the workflow cannot run with its existing secret, and
    an authorized maintainer must recover the thread immediately, use GitHub
@@ -61,7 +61,7 @@ Discussion are both verified.
    the repository and category IDs from
    `src/components/GiscusComments/index.tsx`; they are the source of truth for
    the configured Giscus target.
-5. Create the Discussion with the exact title `<post title> | Bluefin` and a
+5. Create the Discussion with the exact title `<post title>` (matching `og:title`, which has no ` | Bluefin` suffix) and a
    body containing:
 
    ```md
@@ -69,14 +69,13 @@ Discussion are both verified.
 
    Read it and join the conversation below! 🦕
 
-   <!-- sha1: <sha1 of "<post title> | Bluefin"> -->
+   <!-- sha1: <sha1 of "<post title>"> -->
    ```
 
-   Calculate the marker from the complete title, including the spaces around
-   the vertical bar:
+   Calculate the marker from the complete title:
 
    ```sh
-   printf %s '<post title> | Bluefin' | sha1sum
+   printf %s '<post title>' | sha1sum
    ```
 
    GitHub’s documented `createDiscussion` mutation requires `repositoryId`,
@@ -124,7 +123,7 @@ Discussion are both verified.
 | Rationalization                                                    | Reality                                                                                                                                   |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | “The workflow failed, but the post is live, so comments can wait.” | A strict Giscus mapping has no discussion to attach to. Create or recover the exact matching Discussion before closing the source thread. |
-| “A similar title is close enough.”                                 | Giscus strict mode matches the exact `og:title` hash. Use the blog title and its `Bluefin` suffix exactly.                                |
+| “A similar title is close enough.”                                 | Giscus strict mode matches the exact `og:title` hash. Use the exact `<post title>` without adding a `                                     | Bluefin` suffix. |
 | “I can make a new token to unblock this.”                          | The supported automation uses `BLUEFIN_DISCUSSIONS_TOKEN`. Restore that secret; do not add another credential scheme.                     |
 | “The workflow run is green, so the secret must be configured.”     | The job exits green by design when the secret is absent. Read the log for the skip notice before concluding the automation ran.           |
 | “The original discussion can be closed first.”                     | Readers lose the migration path until the post and its comments are both live. Archive it last.                                           |
@@ -132,10 +131,10 @@ Discussion are both verified.
 ## Red Flags
 
 - The workflow reports a created Discussion that does not exist in
-  `ublue-os/bluefin`. A green run whose log carries the
+  `projectbluefin/discussions`. A green run whose log carries the
   `BLUEFIN_DISCUSSIONS_TOKEN is not configured` skip notice is the documented
   unprovisioned-secret path, not a silent success.
-- The Giscus title differs from the blog title plus ` | Bluefin`.
+- The Giscus title differs from the exact `<post title>` (for example, by adding ` | Bluefin`).
 - The Discussion body lacks its SHA-1 marker.
 - More than one Discussion exists with the exact blog-comment title.
 - The source draft Discussion is closed before the live post and comment
@@ -144,7 +143,7 @@ Discussion are both verified.
 ## Verification
 
 - [ ] The live post returns successfully and includes the Giscus integration.
-- [ ] Exactly one matching Discussion exists in `ublue-os/bluefin`.
+- [ ] Exactly one matching Discussion exists in `projectbluefin/discussions`.
 - [ ] Its title, canonical post URL, and SHA-1 marker match the published post.
 - [ ] The comment count has been checked; zero is recorded as a valid initial state.
 - [ ] The source Discussion links to both the post and Giscus Discussion, then
