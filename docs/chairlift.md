@@ -8,6 +8,8 @@ Control Center is the desktop system management application for Bluefin. The pro
 
 Built with GTK4 and Libadwaita, Control Center gives system administrators and users a single interface for system updates, Homebrew packages, local AI models, developer tooling, desktop customization, and system maintenance. Controls automatically adapt to what is installed on the host and what the administrator configuration enables.
 
+---
+
 ## Updates
 
 ![Control Center Updates page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/1-updates.png)
@@ -41,9 +43,9 @@ The Apps page focuses on curated collections and Homebrew package management:
 
 ![Control Center Agents page](https://raw.githubusercontent.com/projectbluefin/chairlift/main/docs/screenshots/3-agents.png)
 
-Bluefin uses [llmman](https://github.com/llmmanorg/llmman) and [Goose](https://github.com/aaif-goose/goose) to provide local model management with a graphical interface. The Agents page manages local AI inference and troubleshooting tools in user space without administrator privileges:
+Bluefin uses [llmman](https://github.com/llmmanorg/llmman) to run and manage local models and [Goose](https://github.com/aaif-goose/goose) as a graphical troubleshooting assistant. The Agents page manages local AI inference and troubleshooting tools in user space without administrator privileges:
 
-- **Agent Mode**: Installs [llmman](https://github.com/llmmanorg/llmman) via Homebrew and runs it as a systemd user service bound to `127.0.0.1:17434` with its web shell and prompt history disabled. Newly opened apps and terminals receive `OLLAMA_HOST`. Turning Agent Mode off stops the service while keeping the software and downloaded models intact.
+- **Agent Mode**: Installs `llmman` via Homebrew and runs it as a systemd user service bound to `127.0.0.1:17434` with its web shell and prompt history disabled. Newly opened apps and terminals receive `OLLAMA_HOST`. Turning Agent Mode off stops the service while keeping the software and downloaded models intact.
 - **Active Model and Manage Models**: Selects the active downloaded model once the server is ready, or opens `llmman`'s model manager to pull, remove, and test models.
 - **Troubleshooting**: Configures Goose Desktop and `linux-mcp-server` via Homebrew (`x86_64` only for Goose Desktop), providing read-only access to host logs, services, and network state alongside Project Bluefin knowledge base search. Control Center writes an isolated profile on launch so your personal Goose config is untouched. You can also launch it directly with `chairlift --ask-bluefin` or toggle Show Ask Bluefin in Menu.
 - **Contribute to Bluefin**: Launches the Hive contributor appliance in a terminal after preflight checks verify `xdg-terminal-exec`, `ujust`, the `contribute` recipe, `podman`, and a Hive registration file.
@@ -146,7 +148,7 @@ maintenance_page:
 | Flag                           | Description                                                                        |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `--dry-run`, `-d`              | Preview UI and operations without modifying the system                             |
-| `--setup`, `--first-run`, `-s` | Open the Setup Assistant walkthrough                                               |
+| `--setup`, `--first-run`, `-s` | Open the first-login Setup Assistant (Welcome, Livery, Features, Apps, Agents)    |
 | `--ask-bluefin`                | Launch Goose Desktop with the active model, or open Agents showing what is needed  |
 | `--prompt-file PATH`           | Prefill Goose's first message from a UTF-8 file (up to 4 KiB) with `--ask-bluefin` |
 | `--dx-mode`                    | Open directly to the Developer Mode detail view under Features                     |
