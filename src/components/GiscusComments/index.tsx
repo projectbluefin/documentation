@@ -11,10 +11,10 @@ export default function GiscusComments(): React.ReactElement {
     >
       <Giscus
         id="comments"
-        repo="ublue-os/bluefin"
-        repoId="R_kgDOJHEu4g"
-        category="Discussions"
-        categoryId="DIC_kwDOJHEu4s4CtFFL"
+        repo="projectbluefin/discussions"
+        repoId="R_kgDOWJh-Og"
+        category="General"
+        categoryId="DIC_kwDOWJh-Os4DM3OA"
         mapping="og:title"
         strict="1"
         reactionsEnabled="1"
