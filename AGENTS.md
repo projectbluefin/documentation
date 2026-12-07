@@ -184,9 +184,6 @@ remembering. Never let a missing ADR stall work a maintainer has asked for.
 - `workers/countme-proxy/` and `wrangler.countme.toml` during a documentation
   task; either path triggers deployment of this separate public Cloudflare
   Worker service, which has its own tests.
-- `workers/knowledge-mcp/` and `wrangler.mcp.toml` during a documentation task;
-  either path triggers deployment of this separate public Cloudflare Worker
-  service, which has its own tests.
 - Generated data under `static/data/`, except the tracked seeds listed in
   `.gitignore`. Never hand-edit generated output.
 - `build/` — generated, gitignored, and never a reference for what exists.
