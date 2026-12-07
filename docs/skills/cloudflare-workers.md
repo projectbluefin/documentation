@@ -1,7 +1,7 @@
 ---
 name: cloudflare-workers
-version: "1.3"
-last_updated: "2026-12-06"
+version: "1.4"
+last_updated: "2026-12-07"
 id: cloudflare-workers
 one_line_purpose: Build and ship a Cloudflare Worker on a projectbluefin.io subdomain.
 entry_point: docs/skills/cloudflare-workers.md
@@ -22,10 +22,10 @@ metadata:
 
 # Cloudflare Workers
 
-This repository is the org's home for Cloudflare Workers. Three ship today:
-`workers/countme-proxy` (`countme.projectbluefin.io`),
-`workers/knowledge-mcp` (`mcp.projectbluefin.io`), and
-`workers/iso-downloads` (`projectbluefin.dev/*`).
+This repository is the org's home for Cloudflare Workers. Two ship from here
+today: `workers/countme-proxy` (`countme.projectbluefin.io`) and
+`workers/iso-downloads` (`projectbluefin.dev/*`). (`mcp.projectbluefin.io` now
+lives in `projectbluefin/knowledge-mcp`.)
 
 ## Layout convention
 
@@ -122,21 +122,6 @@ flags either peer, raise the matching `overrides` entry (`^<patched>`), run
 `npm install`, and confirm the lock ends with a single
 `node_modules/@modelcontextprotocol/core` — a nested second copy means the
 override did not take.
-
-**Deploy knowledge-mcp through its workflow.** `.github/workflows/deploy-knowledge-mcp.yml`
-runs on `main` pushes that touch `workers/knowledge-mcp/**` or
-`wrangler.mcp.toml`: missing-credential check, worker `npm ci`, `npm test`
-against the real handler, then
-`npm exec --no -- wrangler deploy --config wrangler.mcp.toml` with the
-root-pinned wrangler. The `HIVE_TOKEN` Worker secret is a one-time credential
-step (`wrangler secret put`), not part of a deploy.
-
-**Verify both protocol lanes, not just `initialize`.** A legacy round trip
-(`initialize` + `tools/list`) passes against the broken wiring, which is why
-`workers/knowledge-mcp/scripts/mcp-protocol.test.mjs` runs the real handler and
-asserts modern `server/discover`, modern `tools/list` with the per-request
-`_meta` envelope, and legacy `initialize` compatibility. That suite needs
-installed dependencies; the CI job runs `npm ci` before `npm test`.
 
 ## CountMe Worker (countme.projectbluefin.io)
 

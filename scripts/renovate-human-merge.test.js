@@ -45,7 +45,7 @@ test("every worker deploy trigger path is listed in Renovate's human-merge-paths
   const deployWorkflows = readdirSync(workflowsDir)
     .filter((name) => name.startsWith("deploy-") && name.endsWith(".yml"))
     .sort();
-  assert.ok(deployWorkflows.length >= 2, "expected worker deploy workflows");
+  assert.ok(deployWorkflows.length >= 1, "expected worker deploy workflows");
 
   for (const filename of deployWorkflows) {
     const yamlText = readFileSync(path.join(workflowsDir, filename), "utf8");
@@ -77,8 +77,6 @@ test("worker source and wrangler configs are labeled needs-owner-merge while wor
   for (const workerPath of [
     "workers/countme-proxy/**",
     "wrangler.countme.toml",
-    "workers/knowledge-mcp/**",
-    "wrangler.mcp.toml",
   ]) {
     assert.ok(
       workerOwnerMergeRule.matchFileNames.includes(workerPath),
