@@ -639,11 +639,8 @@ test("renderWeeklyReport shows maintenance chores percentage in at-a-glance and 
 
 test("weekly-reports workflow checks for an open PR before force-pushing", () => {
   const workflow = readFileSync(".github/workflows/weekly-reports.yml", "utf8");
-  const stepStart = workflow.indexOf("- name: Push branch and open a draft PR");
-  assert.ok(
-    stepStart !== -1,
-    "Push branch and open a draft PR step must exist",
-  );
+  const stepStart = workflow.indexOf("- name: Push branch and open a PR");
+  assert.ok(stepStart !== -1, "Push branch and open a PR step must exist");
   const step = workflow.slice(stepStart);
 
   const checkMatch = step.match(/gh pr list(?:[^\n]*\\\n)*[^\n]*/);
@@ -656,7 +653,7 @@ test("weekly-reports workflow checks for an open PR before force-pushing", () =>
 
   assert.ok(
     checkMatch.index < pushMatch.index,
-    "open-PR check must run before git push so re-runs do not overwrite draft edits",
+    "open-PR check must run before git push so re-runs do not overwrite maintainer edits",
   );
 
   const betweenCheckAndPush = step.slice(checkMatch.index, pushMatch.index);
@@ -664,5 +661,16 @@ test("weekly-reports workflow checks for an open PR before force-pushing", () =>
     betweenCheckAndPush,
     /\bexit 0\b/,
     "step must exit before git push when an open PR already exists",
+  );
+});
+
+test("weekly-reports workflow opens a ready PR so the hive can merge it", () => {
+  const workflow = readFileSync(".github/workflows/weekly-reports.yml", "utf8");
+  const createMatch = workflow.match(/gh pr create(?:[^\n]*\\\n)*[^\n]*/);
+  assert.ok(createMatch, "workflow must open the PR with gh pr create");
+  assert.doesNotMatch(
+    createMatch[0],
+    /--draft\b/,
+    "the hive skips draft PRs, so the weekly PR must open ready",
   );
 });
