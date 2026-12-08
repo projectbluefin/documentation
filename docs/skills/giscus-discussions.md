@@ -1,6 +1,6 @@
 ---
 name: giscus-discussions
-version: "1.5"
+version: "1.6"
 last_updated: "2026-12-07"
 id: giscus-discussions
 one_line_purpose: Verify, recover, and archive blog Giscus discussion threads.
@@ -43,7 +43,12 @@ Discussion are both verified.
    `https://docs.projectbluefin.io/blog/<slug>/` and that its HTML includes
    `giscus`.
 2. Inspect the matching `Open Discussion on New Blog Post` workflow run, and
-   read its log rather than its conclusion. The workflow mints a short-lived
+   read its log rather than its conclusion. The workflow triggers via
+   `workflow_run` after `Deploy to GitHub Pages` succeeds on `main` (scanning the
+   last 5 commits on the deployed `HEAD` so back-to-back merges whose earlier
+   builds were superseded by `latest-wins` concurrency are still covered) and
+   polls `https://docs.projectbluefin.io/blog/<slug>/` for HTTP `200` before
+   creating the Discussion. It mints a short-lived
    token using the org-level **MergeRaptor** GitHub App
    (`secrets.MERGERAPTOR_APP_ID` and `secrets.MERGERAPTOR_PRIVATE_KEY` via
    `actions/create-github-app-token`, scoped to `projectbluefin/discussions`
