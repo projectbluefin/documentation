@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useColorMode } from "@docusaurus/theme-common";
 import Heading from "@theme/Heading";
 import styles from "./ImageCarousel.module.css";
 
 export interface CarouselImage {
   src: string;
+  srcDark?: string;
   alt: string;
   title?: string;
   subtitle?: string;
@@ -23,8 +25,12 @@ export default function ImageCarousel({
   images,
   aspectRatio = "16 / 10",
 }: ImageCarouselProps): React.JSX.Element {
+  const { colorMode } = useColorMode();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
+
+  const resolveSrc = (img: CarouselImage): string =>
+    colorMode === "dark" && img.srcDark ? img.srcDark : img.src;
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -147,7 +153,7 @@ export default function ImageCarousel({
           aria-label={`Enlarge image: ${current.title || current.alt}`}
         >
           <img
-            src={current.src}
+            src={resolveSrc(current)}
             alt={current.alt}
             className={styles.mainImage}
             loading="lazy"
@@ -236,7 +242,7 @@ export default function ImageCarousel({
               onClick={() => goTo(idx)}
             >
               <img
-                src={img.src}
+                src={resolveSrc(img)}
                 alt=""
                 className={styles.thumbnailImg}
                 loading="lazy"
@@ -298,7 +304,7 @@ export default function ImageCarousel({
               </button>
             )}
             <img
-              src={current.src}
+              src={resolveSrc(current)}
               alt={current.alt}
               className={styles.lightboxImg}
             />
@@ -319,7 +325,7 @@ export default function ImageCarousel({
               {currentIndex + 1} of {total}
             </span>
             <a
-              href={current.src}
+              href={resolveSrc(current)}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.fullResLink}

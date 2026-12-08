@@ -7,7 +7,6 @@ castrojo:
   email: jorge.castro@gmail.com
   socials:
     bluesky: "castrojo.bsky.social"
-    mastodon: "@jorge@hachyderm.io"
     github: "castrojo"
     linkedin: "jorge-castro2112"
     youtube: "JorgeCastro"
@@ -110,3 +109,14 @@ jeefy:
   socials:
     github: "jeefy"
     linkedin: "jeefy"
+
+ahmedadan:
+  name: Ahmed Adan
+  page: true
+  title: Bluefin Maintainer
+  url: https://github.com/ahmedadan
+  image_url: https://github.com/ahmedadan.png
+  socials:
+    github: "ahmedadan"
+    mastodon: "@ahmedadan@hachyderm.io"
+    x: "ahmed_adan"

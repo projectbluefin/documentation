@@ -1,0 +1,424 @@
+---
+title: "Welcome to the all new Bluefin"
+slug: welcome-to-the-all-new-bluefin
+authors: [ahmedadan, castrojo]
+tags: [announcements, development, dakota]
+date: 2026-12-07T19:38:00-05:00
+image: /img/blog/2026-12-07-welcome-to-the-all-new-bluefin/youtube-thumbnail.webp
+---
+
+import BlogFigure from "@site/src/components/blog/BlogFigure";
+import ImageCarousel from "@site/src/components/blog/ImageCarousel";
+import StoreCards from "@site/src/components/blog/StoreCards";
+import MusicPlaylist from "@site/src/components/MusicPlaylist";
+import ReleaseContributors from "@site/src/components/ReleaseContributors";
+import musicStyles from "@site/src/components/ExtensionsGrid.module.css";
+
+TLDR: [Bluefin](https://projectbluefin.io) built on [GNOME OS](https://os.gnome.org/), assembled entirely from source, is now in Beta. We're expecting a full release in Spring 2027.
+
+## Beyond the Final Shape
+
+Nine months ago we embarked on a journey to ensure that Bluefin's future would be independent and [distroless](https://docs.projectbluefin.io/blog/authors/castrojo/page/3/#bluefins-distroless-future). Today we reach a major milestone, with Dakotaraptor going into Beta. We are focusing our efforts on a [BuildStream](https://buildstream.apache.org/) approach coupled with a [bootc](https://github.com/bootc-dev/bootc) delivery mechanism.
+
+We believe we can deliver a high-quality desktop using standard [Apache](https://www.apache.org/) and [CNCF](https://cncf.io) projects without the need for intermediary legacy distribution tooling. Bluefin should be able to stand on its own feet and push the edge of modern desktop Linux. In order to do this we **_must_** use the best tools. [Bluefin Classic](https://github.com/ublue-os/bluefin) will continue to be offered and still considered "finished", but this new Bluefin will take up the bulk of our focus. We'll use the "dakota" strings in some places, but for all intents and purposes, this is now Bluefin.
+
+<iframe
+  width="560"
+  height="315"
+  src="https://www.youtube.com/embed/-hRI3Kb2Qic"
+  title="The all new Bluefin, coming soon!"
+  frameBorder="0"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  referrerPolicy="strict-origin-when-cross-origin"
+  allowFullScreen
+  style={{ maxWidth: "100%", aspectRatio: "16 / 9", height: "auto" }}
+></iframe>
+
+The team feels it is mature enough to become the flagship edition and will be our default choice. Even though it is in Beta we have made enough significant progress to forge our own path and is already firmly ahead of anything else we can make. Bluefin and [Bluefin Server](https://projectbluefin.io/server) will be the foundation which we'll build our digital homes on. Built from source, focused on digital independence, and a self-hoster's dream. It's not enough to "have a Linux". In 2026, you need a foundation to build your own ecosystem on - one system for your server, desktops, devices, all managed by your own factory that you control, made to your _exact_ specifications. _Using the same standard components as everyone else._ Welcome to the Age of Kubernetes!
+
+Compared with previous images such as Bluefin Classic, Bluefin offers:
+
+- The latest GNOME 51 desktop, tracking the latest upstream release
+- System libraries and development tools from the [Freedesktop SDK](https://freedesktop-sdk.io/)
+- Optimized [x86-64-v3](https://en.wikipedia.org/wiki/X86-64) builds for modern CPUs
+- [systemd-boot](https://www.freedesktop.org/software/systemd/man/latest/systemd-boot.html) as the bootloader, with full Secure Boot support with a self-signed key
+- uutils as the default coreutils implementation. Thanks to Canonical for [sponsoring this work](https://discourse.ubuntu.com/t/carefully-but-purposefully-oxidising-ubuntu/56995)
+- A graphical [Control Center](https://github.com/projectbluefin/chairlift) for system administration
+- A completely revamped installation and developer (DX) experience
+- A dedicated gaming session with a gaming kernel from the Open Gaming Collective and Steam Gamescope
+  - The [freshest Nvidia driver](https://www.gamingonlinux.com/2026/12/update-your-nvidia-gpu-driver-another-security-issue-revealed-for-december-2026/) from today
+
+The image has been daily driveable for a long time, we're expecting an uneventful Beta, with most of the things that need work being outside of the image itself.
+
+## ISOs and Download
+
+The GNOME OS installer makes its debut in Bluefin, offering the solution we've been looking for to install the OS and then get out of the way.
+
+- [Bluefin Beta ISO (x86_64)](https://projectbluefin.dev/bluefin-stable-x86_64.iso)
+- [Bluefin Beta ISO Checksum](https://projectbluefin.dev/bluefin-stable-x86_64.iso-CHECKSUM)
+
+NOTE: Firefox and the initial applications will install after the installation is complete, depending on your network speed this may take a while. You can observe the flatpak installation with: `journalctl -fu flatpak-preinstall.service -u dakota-flatpak-preinstall.service`. This will be fixed in a future update. 
+
+### Errata
+
+- Some enterprise HP laptops (and at least one Lenovo) are affected by [bootc issue 2585](https://github.com/bootc-dev/bootc/issues/2585) - in which the kernel path on the ESP is too long. We're working with the bootc team on this and will ship a fix as soon as we have one.
+- composefs may spit [FILE CORRUPTED!](https://github.com/projectbluefin/dakota/issues/1832) messages in `dmesg`. This is a scary warning but benign and will be resolved when the 7.4 version of Linux is released.
+
+:::info[What's the upgrade story?]
+
+We cannot guarantee that upgrades for thousands of people will work correctly when making such a huge change, therefore existing Bluefin users will just stay on the renamed "Bluefin Classic". No action is needed from you. This will be maintained as long as there are users and contributors. Use the new ISO for new installations or if you want to get the transition over with sooner rather than later.
+
+:::
+
+## What's in this thing?
+
+If you're coming from Bluefin Classic, the most user-visible change is [ghostty](https://ghostty.org/) as the terminal and the removal of the dedicated DX images. Development work is now completely done in containers or in userspace. If you're new to Bluefin in general, this is basically an Ubuntu Unity-style desktop that is designed to get out of your way.
+
+There has been a ton of cleanup, most `ujust` workarounds and commands have been removed in lieu of graphical configuration. Let's go over the highlights:
+
+<BlogFigure
+  src="/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/whats-in-this-thing.webp"
+  alt="Bluefin desktop showing the top-left menu, GNOME Settings About window, and Whisp note"
+/>
+
+## Introducing Flatpark and Valhalla
+
+We have enabled the [Flatpark](https://flatpark.org/) remote in the Bazaar App Store. This is an "extra-data only" Flatpak remote with agent-friendly policies. This brings in WordCraft and all of those new AI apps everyone's raving about. The automation in this project is impressive, we had some feedback on reviews and our folks are now participating with app reviews there. If you find cool apps and want something in quickly, [check it out](https://github.com/flatpark/flatpark)!
+
+The applications will show up in search results in Bazaar. Unfortunately, it doesn't integrate with the other sections, but it's a start! It's incredible to me to see applications like [PhotoCraft](https://getartcraft.com/apps/photocraft) spring up. The world has indeed changed!
+
+Longtime Bluefin contributor Alper Kanat brings us [Valhalla](https://github.com/tunix/valhalla), a simple wallpaper app that hits our sweet spot. It comes preconfigured with more dinosaurs, find it in the Control Center. We've also got more art incoming but nothing new until Spring.
+
+## Introducing the Control Center
+
+Many of the features and fixes have nothing to do with the OS itself but are useful to administer the system. We have forked and modified Brian Ketelsen's Chairlift application to do some heavy lifting for Bluefin. It suffers from clutter and "designed by ops people" vibes. Which is to say, design feedback and fixes would be welcome!
+
+- [Check out the full documentation](https://docs.projectbluefin.io/control-center/)
+
+### Developer Experience
+
+"DX mode" is now done in userspace with Homebrew - there are no IDEs on the image, users can select their IDE of choice from Homebrew and configure Podman or Docker however they like. It is intended to offer an out-of-the-box cloud-native developer experience. The default development recommendation is Podman (included) with [Podman Desktop](https://flathub.org/en/apps/io.podman_desktop.PodmanDesktop).
+
+<ImageCarousel
+  images={[
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-light-1-updates.webp",
+      srcDark:
+        "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-dark-1-updates.webp",
+      alt: "Control Center Updates page",
+      title: "Updates",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-light-2-apps.webp",
+      srcDark:
+        "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-dark-2-apps.webp",
+      alt: "Control Center Apps page",
+      title: "Apps",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-light-3-agents.webp",
+      srcDark:
+        "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-dark-3-agents.webp",
+      alt: "Control Center Agents page",
+      title: "Agents",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-light-4-features.webp",
+      srcDark:
+        "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-dark-4-features.webp",
+      alt: "Control Center Features page",
+      title: "Features",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/developer-experience.webp",
+      alt: "Control Center Developer Mode view showing Developer Mode, WSL Mode, Virtual Machine Engine, and Docker options",
+      title: "Developer Mode",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-light-5-hardware.webp",
+      srcDark:
+        "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-dark-5-hardware.webp",
+      alt: "Control Center Hardware page",
+      title: "Hardware",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-light-6-livery.webp",
+      srcDark:
+        "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-dark-6-livery.webp",
+      alt: "Control Center Livery page",
+      title: "Livery",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-light-7-maintenance.webp",
+      srcDark:
+        "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-dark-7-maintenance.webp",
+      alt: "Control Center Maintenance page",
+      title: "Maintenance",
+    },
+  ]}
+/>
+
+#### WSL Mode and Virtualization Support
+
+We wanted something more familiar for WSL users trying out Linux, so we offer two options, the first is Brian Ketelsen's `nsl`, which mimics WSL using systemd-nspawn containers. Limactl offers a traditional Ubuntu VM workflow.
+
+- [nsl](https://github.com/frostyard/nsl) - A direct clone of WSL2, built using [systemd-nspawn](https://www.freedesktop.org/software/systemd/man/latest/systemd-nspawn.html)
+- [Lima](https://github.com/lima-vm/lima) - A CNCF Incubating project that launches Linux virtual machines with automatic file sharing and port forwarding (similar to WSL2).
+
+Of course we'll continue to offer Docker and Incus, rounding out your container needs:
+
+- [Docker Engine](https://docs.docker.com/engine/) - containerization technology for building and containerizing your applications.
+- [Incus](https://github.com/lxc/incus) - Powerful system container and virtual machine manager
+
+Better virtual machine integrations have been added. Guest agents are now included for VMware, QEMU/KVM, and Hyper-V. `virtiofsd` is included by default to enable sharing host directories with virtual machines.
+
+## Broader Hardware Support
+
+A substantial part of the beta work has been closing the gap between a system that boots and a desktop that supports the hardware people actually own. We audited our kernel configuration against Fedora and Ubuntu and expanded driver coverage across both the standard and gaming kernels, adding more than 1,800 module selections for hardware, filesystems, and networking.
+
+That includes additional laptop audio components, Wi-Fi adapters, camera sensors, touchscreens, storage controllers, and platform drivers. We also enabled Intel’s native idle driver and added support for firmware-managed PCI hotplug, addressing missing pieces that can affect laptop suspend and Thunderbolt docks. The additional kernel modules load only when needed and are compressed with zstd to keep their disk footprint down.
+
+This is broader coverage, not a claim that every device has been tested. If something does not work on your machine, please use the new error reporting tool (see below).
+
+### Updated desktop and gaming kernels
+
+We maintain kernel updates independently of the Freedesktop SDK release cycle. This lets us update the kernel independently from the rest of the system. Both the standard images and Game Mode have moved to Linux 7.3, with Game Mode using the [Open Gaming Collective's](https://github.com/OpenGamingCollective) 7.3-based kernel. Both are built from source alongside the rest of the image, including matching NVIDIA modules where applicable.
+
+The two kernels share our hardware-enablement work, so choosing Game Mode does not mean giving up the driver coverage available on the standard image. We also enabled additional desktop capabilities, including improved memory reclaim, writeback throttling, and the missing network queue management that helps keep connections responsive under load.
+
+### Game Mode
+
+Game Mode adds a dedicated, controller-friendly Steam session alongside the GNOME desktop. Rather than running Steam in a desktop window, it runs under Gamescope, the compositor used for SteamOS-style gaming sessions. This provides a console-like interface for browsing your library and launching games, with controls for resolution scaling and frame-rate limiting.
+
+We use the [Open Gaming Collective](https://github.com/OpenGamingCollective) kernel and session components, drawing on the same upstream work used by Bazzite. The gaming images include native Steam, 32-bit compatibility libraries, controller support, and tools such as MangoHud for performance monitoring. This is still Bluefin underneath, not a Bazzite image or a promise of complete Bazzite feature parity.
+
+You do not need Game Mode to play games. Steam and other launchers can still run from the normal GNOME desktop. The dedicated session is an option for people who prefer a controller-first experience, especially when playing on a television.
+
+### NVIDIA and Game Mode
+
+NVIDIA support in the dedicated Gamescope session still has rough edges. This has historically been a poor experience, we're just letting you know. [Bazzite documents NVIDIA-specific limitations](https://docs.bazzite.gg/Handheld_and_HTPC_edition/quirks/#nvidia-gpu-exclusive-issues-with-steam-gaming-mode), and open upstream Gamescope reports [describe flickering and graphical corruption](https://github.com/ValveSoftware/gamescope/issues/1964) when Steam overlays or notifications appear, along with [black backgrounds behind notifications](https://github.com/ValveSoftware/gamescope/issues/2171). These problems are not unique to us, though whether you encounter them depends on your hardware and software versions.
+
+There is also a tradeoff with Steam’s GPU-accelerated web rendering: it improves interface performance, but Bazzite reports that it can introduce rendering problems on NVIDIA. If the dedicated session is unreliable on your machine, try Steam from the GNOME desktop, including Big Picture mode, instead.
+
+### Secure Boot and Preparing for EAC Linux v2
+
+Bluefin now supports Secure Boot across the standard, NVIDIA, and gaming images. We sign the kernel, kernel modules, and EFI components, including the NVIDIA modules, and use Microsoft-signed shim to start the boot chain. Setup requires a one-time enrollment through `ujust enroll-secure-boot-key` or as part of the installation.
+
+This also provides part of the foundation for [Epic’s Easy Anti-Cheat for Linux v2](https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2). We have added kernel integrity lockdown, disabled kexec, and enabled the IOMMU defaults needed to protect against unrestricted device memory access. `ujust check-anticheat` checks your machine against Epic’s published requirements, including TPM 2.0, Secure Boot, measured boot, and the active security configuration.
+
+There is still an external dependency: this Bluefin uses its own signing key, which is not yet on Epic’s published list of accepted keys. The checker reports that separately from configuration problems you can fix locally. This is preparation for EAC Linux v2, not an announcement that Fortnite or other currently unsupported games work on Bluefin. Check out [Bluefin Classic](https://github.com/ublue-os/bluefin) or [Bazzite](https://bazzite.gg) if you need this functionality today.
+
+## Troubleshooting and Reporting Problems
+
+### Introducing LLMMAN
+
+Local models are now a first-class citizen in Bluefin. Enable them with this toggle:
+
+<ImageCarousel
+  images={[
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/llmman-1.webp",
+      alt: "llmman web UI Models page showing installed and featured local models",
+      title: "Models",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/llmman-2.webp",
+      alt: "llmman web UI Providers page listing hosted inference providers",
+      title: "Providers",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/llmman-3.webp",
+      alt: "llmman web UI Settings page showing appearance, API key, and conversation options",
+      title: "Settings",
+    },
+  ]}
+/>
+
+This is powered by [llmman](https://llmmanorg.github.io/), which is used to manage all the local models on the system, refer to [their documentation](https://github.com/llmmanorg/llmman/tree/main/docs) for more advanced usage. After initial setup, the [Goose client](https://aaif.io/projects/goose) is installed and configured.
+
+Does it work? This totally depends on your hardware - Goose also supports a multitude of inference providers, so you can bring your own. Goose is configured with the OS context and access to `mcp.projectbluefin.io` automatically.
+
+[llmman](https://github.com/llmmanorg/llmman) is the one-stop shop for all AI model management on Linux. Automagic GPU detection and acceleration. Also has a built-in sandboxing mode, which we recommend using! Eric Curtin approached the team about including it and it solves lots of problems for us. It also gives us a common inference endpoint for the desktop. Goose is just one example - with one system LLM you can now connect all of your apps to your local setup, it's using an OpenAI-compatible endpoint.
+
+We've had good success with GPT Luna and Gemini for troubleshooting laptops. Local models will depend on the hardware on your machine. We're looking forward to seeing what results you're getting while diagnosing your systems! We've also added more diagnostics tools for investigating power consumption, temperature, network usage, and system bottlenecks. To name a few: `powertop`, `lm-sensors`, `nethogs`, `sysstat`, and `trace-cmd`.
+
+`mcp.projectbluefin.io` is also now in production, allowing agents access to the Bluefin knowledge base, we strongly recommend its use when debugging your system for problems.
+
+### Reporting Issues
+
+Reporting good issues is hard, so let the computer do the work. Find "Report a Problem" in your Utilities folder or search for it. Then fill out the form to submit a GitHub issue. **Issues are encouraged**, the age of being afraid to file issues is over!
+
+After you have reported an issue, it will be in the system tracker. We're working on a label workflow and agent to analyze the information - this will help us moving forward!
+
+<ImageCarousel
+  images={[
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/report-problem-1.webp",
+      alt: "GNOME application search showing the Report a Problem app icon",
+      title: "Launch Report a Problem",
+      subtitle: "Find it in Utilities or GNOME search",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/report-problem-2.webp",
+      alt: "Report a Problem main window showing the Report a Problem button and System Health checks",
+      title: "System Health Overview",
+      subtitle: "Check failed units or start a new report",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/report-problem-3.webp",
+      alt: "New Issue form in Report a Problem with title, description, and steps to reproduce fields",
+      title: "Describe the Issue",
+      subtitle: "Fill in what happened and steps to reproduce",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/report-problem-4.webp",
+      alt: "New Issue options and diagnostics toggles in Report a Problem including Attach System Report",
+      title: "Attach Diagnostics",
+      subtitle:
+        "Review privacy-checked system reports and screenshots before sending",
+    },
+  ]}
+/>
+
+### Testing Branch
+
+Bluefin features a full-time `:testing` branch, that you can enable via the Control Center. This branch is for contributors to test upcoming updates and features. It gets you a build every time a change lands, and new features about a week ahead of stable.
+
+{/* TODO: image of testing checkbox in Control Center */}
+
+We also publish images from individual pull requests, tagged `pr-<number>`. Some of these are long-lived experiments, and from time to time, we may ask the community to test some of these before they land. The same goes for bug reports: if you file an issue, we may ask you to switch to the pull request image with the fix and confirm it works on your hardware before we merge it.
+
+A pull request image is never promoted to release, so make sure to switch back to testing or stable when you are done.
+
+There is also a `:next` branch, which we use to follow GNOME development releases ahead of time. It is paused until the GNOME 52 beta, and we will announce when it is worth trying again.
+
+## Merch
+
+Celebrate the carnage with an item from the [Bluefin Store](https://store.projectbluefin.io):
+
+<StoreCards
+  items={[
+    {
+      title: "Wayland Evolution",
+      price: "$30.50",
+      imageUrl: "/img/store/wayland-evolution.webp",
+      productUrl:
+        "https://projectbluefin.printful.me/product/wayland-evolution",
+    },
+    {
+      title: "Dakotaraptor Forever",
+      price: "$20.50",
+      imageUrl: "/img/store/dakotaraptor-forever-0.jpg",
+      productUrl:
+        "https://projectbluefin.printful.me/product/dakotaraptor-forever",
+    },
+    {
+      title: "Bluefin Official Shirt",
+      price: "$25.50",
+      imageUrl: "/img/store/bluefin-shirt-1.jpg",
+      productUrl:
+        "https://projectbluefin.printful.me/product/bluefin-official-shirt-68b3b18f23f1a",
+    },
+    {
+      title: "Project Bluefin Deinonychus Black Glossy Mug",
+      price: "$8.50",
+      imageUrl: "/img/store/deinonychus-black-glossy-mug.webp",
+      productUrl:
+        "https://projectbluefin.printful.me/product/project-bluefin-deinonychus-black-glossy-mug",
+    },
+  ]}
+/>
+
+[Check out the rest on store.projectbluefin.io →](https://store.projectbluefin.io)
+
+## Music
+
+Two new soundtracks accompany Bluefin today, check them out:
+
+<div className={musicStyles.extensionsGrid}>
+  <MusicPlaylist
+    title="Bluefin and the Dueling Worlds"
+    playlistId="PLUbqEYtoZhoI"
+    variant="card"
+  />
+  <MusicPlaylist
+    title="Final Form Perfected"
+    playlistId="PLVX54_KfdSpU"
+    variant="card"
+  />
+</div>
+
+## Contributors
+
+Bluefin wouldn't exist without people like you tossing in your expertise when needed. Thanks to all of you who have ensured our independence in a mere three hundred and eighty-six days!
+
+:::tip[Sample the Pantheon]
+
+Many of these folks are available for hire and have a diverse set of skills. Reach out if you're looking for talent.
+
+:::
+
+<ReleaseContributors
+  title="Dakota Contributors"
+  contributors={[
+    {
+      login: "ahmedadan",
+      roles: ["maintainer", "ublue-contributor", "brew-contributor"],
+    },
+    {
+      login: "alatiera",
+      roles: ["maintainer", "ublue-contributor", "gnome-os"],
+    },
+    { login: "AlexNPavel", roles: ["ublue-contributor"] },
+    { login: "axel-kaliff" },
+    {
+      login: "bketelsen",
+      roles: [
+        "ublue-maintainer",
+        "aurora-maintainer",
+        "bluefin-emeritus",
+        "ucore-contributor",
+        "brew-contributor",
+      ],
+      nickname: "Architect of the Final Shape",
+    },
+    {
+      login: "castrojo",
+      roles: [
+        "maintainer",
+        "ublue-emeritus",
+        "bazzite-contributor",
+        "ucore-contributor",
+        "brew-contributor",
+      ],
+      nickname: "[ Redacted ]",
+    },
+    { login: "coxde", roles: ["ublue-contributor", "ucore-contributor"] },
+    { login: "daegalus", roles: ["maintainer", "brew-contributor"] },
+    { login: "Danathar" },
+    { login: "dtg01100", roles: ["ublue-contributor", "brew-contributor"] },
+    {
+      login: "dylanmtaylor",
+      roles: ["ublue-contributor", "bazzite-contributor", "ucore-contributor"],
+    },
+    { login: "goozkan" },
+    {
+      login: "hanthor",
+      roles: ["maintainer", "ublue-contributor", "brew-contributor"],
+      nickname: "Herald of Finality",
+    },
+    { login: "hecknt", roles: ["zirconium-maintainer"] },
+    { login: "HuntedRaven7" },
+    { login: "joshyorko", roles: ["ublue-contributor"] },
+    { login: "juanresendiz813" },
+    { login: "jumpyvi", roles: ["ublue-contributor", "brew-contributor"] },
+    { login: "KOTONEX" },
+    { login: "kylerankin" },
+    { login: "mrbobbytables" },
+    { login: "rapenne-s" },
+    { login: "StorageB" },
+    { login: "theMimolet", roles: ["ublue-contributor"] },
+    { login: "valentindavid", roles: ["gnome-os"] },
+    { login: "Xarianne" },
+  ]}
+/>
