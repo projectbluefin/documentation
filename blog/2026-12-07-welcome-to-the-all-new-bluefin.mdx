@@ -14,7 +14,7 @@ import MusicPlaylist from "@site/src/components/MusicPlaylist";
 import ReleaseContributors from "@site/src/components/ReleaseContributors";
 import musicStyles from "@site/src/components/ExtensionsGrid.module.css";
 
-TL;DR: [Bluefin](https://projectbluefin.io) built on [GNOME OS](https://os.gnome.org/), assembled entirely from source, is now in Beta. We're expecting a full release in Spring 2027.
+TLDR: [Bluefin](https://projectbluefin.io) built on [GNOME OS](https://os.gnome.org/), assembled entirely from source, is now in Beta. We're expecting a full release in Spring 2027.
 
 ## Beyond the Final Shape
 
@@ -34,7 +34,7 @@ We believe we can deliver a high-quality desktop using standard [Apache](https:/
   style={{ maxWidth: "100%", aspectRatio: "16 / 9", height: "auto" }}
 ></iframe>
 
-The team feels it is mature enough to become the flagship edition and will be our default choice. Even though it is in Beta, we have made enough significant progress to forge our own path, and it is already firmly ahead of anything else we can make. Bluefin and [Bluefin Server](https://projectbluefin.io/server) will be the foundation which we'll build our digital homes on. Built from source, focused on digital independence, and a self-hoster's dream. It's not enough to "have a Linux". In 2026, you need a foundation to build your own ecosystem on — one system for your server, desktops, devices, all managed by your own factory that you control, made to your _exact_ specifications. _Using the same standard components as everyone else._ Welcome to the Age of Kubernetes!
+The team feels it is mature enough to become the flagship edition and will be our default choice. Even though it is in Beta we have made enough significant progress to forge our own path and is already firmly ahead of anything else we can make. Bluefin and [Bluefin Server](https://projectbluefin.io/server) will be the foundation which we'll build our digital homes on. Built from source, focused on digital independence, and a self-hoster's dream. It's not enough to "have a Linux". In 2026, you need a foundation to build your own ecosystem on - one system for your server, desktops, devices, all managed by your own factory that you control, made to your _exact_ specifications. _Using the same standard components as everyone else._ Welcome to the Age of Kubernetes!
 
 Compared with previous images such as Bluefin Classic, Bluefin offers:
 
@@ -48,7 +48,7 @@ Compared with previous images such as Bluefin Classic, Bluefin offers:
 - A dedicated gaming session with a gaming kernel from the Open Gaming Collective and Steam Gamescope
   - The [freshest Nvidia driver](https://www.gamingonlinux.com/2026/12/update-your-nvidia-gpu-driver-another-security-issue-revealed-for-december-2026/) from today
 
-The image has been daily-drivable for a long time; we're expecting an uneventful Beta, with most of the things that need work being outside of the image itself.
+The image has been daily driveable for a long time, we're expecting an uneventful Beta, with most of the things that need work being outside of the image itself.
 
 ## ISOs and Download
 
@@ -58,12 +58,12 @@ The GNOME OS installer makes its debut in Bluefin, offering the solution we've b
 
 ### Errata
 
-- Some enterprise HP laptops (and at least one Lenovo) are affected by [bootc issue 2585](https://github.com/bootc-dev/bootc/issues/2585) — in which the kernel path on the ESP is too long. We're working with the bootc team on this and will ship a fix as soon as we have one.
+- Some enterprise HP laptops (and at least one Lenovo) are affected by [bootc issue 2585](https://github.com/bootc-dev/bootc/issues/2585) - in which the kernel path on the ESP is too long. We're working with the bootc team on this and will ship a fix as soon as we have one.
 - composefs may spit [FILE CORRUPTED!](https://github.com/projectbluefin/dakota/issues/1832) messages in `dmesg`. This is a scary warning but benign and will be resolved when the 7.4 version of Linux is released.
 
 :::info[What's the upgrade story?]
 
-We cannot guarantee that upgrades for thousands of people will work correctly when making such a huge change; therefore, existing Bluefin users will just stay on the renamed "Bluefin Classic". No action is needed from you. This will be maintained as long as there are users and contributors. Use the new ISO for new installations or if you want to get the transition over with sooner rather than later.
+We cannot guarantee that upgrades for thousands of people will work correctly when making such a huge change, therefore existing Bluefin users will just stay on the renamed "Bluefin Classic". No action is needed from you. This will be maintained as long as there are users and contributors. Use the new ISO for new installations or if you want to get the transition over with sooner rather than later.
 
 :::
 
@@ -71,7 +71,7 @@ We cannot guarantee that upgrades for thousands of people will work correctly wh
 
 If you're coming from Bluefin Classic, the most user-visible change is [ghostty](https://ghostty.org/) as the terminal and the removal of the dedicated DX images. Development work is now completely done in containers or in userspace. If you're new to Bluefin in general, this is basically an Ubuntu Unity-style desktop that is designed to get out of your way.
 
-There has been a ton of cleanup; most `ujust` workarounds and commands have been removed in lieu of graphical configuration. Let's go over the highlights:
+There has been a ton of cleanup, most `ujust` workarounds and commands have been removed in lieu of graphical configuration. Let's go over the highlights:
 
 <BlogFigure
   src="/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/whats-in-this-thing.webp"
@@ -80,21 +80,21 @@ There has been a ton of cleanup; most `ujust` workarounds and commands have been
 
 ## Introducing Flatpark and Valhalla
 
-We have enabled the [Flatpark](https://flatpark.org/) remote in the Bazaar App Store. This is an "extra-data only" Flatpak remote with agent-friendly policies. This brings in WordCraft and all of those new AI apps everyone's raving about. The automation in this project is impressive; we had some feedback on reviews and our folks are now participating with app reviews there. If you find cool apps and want something in quickly, [check it out](https://github.com/flatpark/flatpark)!
+We have enabled the [Flatpark](https://flatpark.org/) remote in the Bazaar App Store. This is an "extra-data only" Flatpak remote with agent-friendly policies. This brings in WordCraft and all of those new AI apps everyone's raving about. The automation in this project is impressive, we had some feedback on reviews and our folks are now participating with app reviews there. If you find cool apps and want something in quickly, [check it out](https://github.com/flatpark/flatpark)!
 
 The applications will show up in search results in Bazaar. Unfortunately, it doesn't integrate with the other sections, but it's a start! It's incredible to me to see applications like [PhotoCraft](https://getartcraft.com/apps/photocraft) spring up. The world has indeed changed!
 
-Longtime Bluefin contributor Alper Kanat brings us [Valhalla](https://github.com/tunix/valhalla), a simple wallpaper app that hits our sweet spot. It comes preconfigured with more dinosaurs; find it in the Control Center. We've also got more art incoming but nothing new until Spring.
+Longtime Bluefin contributor Alper Kanat brings us [Valhalla](https://github.com/tunix/valhalla), a simple wallpaper app that hits our sweet spot. It comes preconfigured with more dinosaurs, find it in the Control Center. We've also got more art incoming but nothing new until Spring.
 
 ## Introducing the Control Center
 
-Many of the features and fixes have nothing to do with the OS itself but are useful to administer the system. We have forked and modified Brian Ketelsen's Chairlift application to do some heavy lifting for Bluefin. It suffers from clutter and "designed by ops people" vibes, which is to say, design feedback and fixes would be welcome!
+Many of the features and fixes have nothing to do with the OS itself but are useful to administer the system. We have forked and modified Brian Ketelsen's Chairlift application to do some heavy lifting for Bluefin. It suffers from clutter and "designed by ops people" vibes. Which is to say, design feedback and fixes would be welcome!
 
 - [Check out the full documentation](https://docs.projectbluefin.io/control-center/)
 
 ### Developer Experience
 
-"DX mode" is now done in userspace with Homebrew — there are no IDEs on the image; users can select their IDE of choice from Homebrew and configure Podman or Docker however they like. It is intended to offer an out-of-the-box cloud-native developer experience. The default development recommendation is Podman (included) with [Podman Desktop](https://flathub.org/en/apps/io.podman_desktop.PodmanDesktop).
+"DX mode" is now done in userspace with Homebrew - there are no IDEs on the image, users can select their IDE of choice from Homebrew and configure Podman or Docker however they like. It is intended to offer an out-of-the-box cloud-native developer experience. The default development recommendation is Podman (included) with [Podman Desktop](https://flathub.org/en/apps/io.podman_desktop.PodmanDesktop).
 
 <ImageCarousel
   images={[
@@ -157,7 +157,7 @@ Many of the features and fixes have nothing to do with the OS itself but are use
 
 #### WSL Mode and Virtualization Support
 
-We wanted something more familiar for WSL users trying out Linux, so we offer two options: the first is Brian Ketelsen's `nsl`, which mimics WSL using systemd-nspawn containers. Limactl offers a traditional Ubuntu VM workflow.
+We wanted something more familiar for WSL users trying out Linux, so we offer two options, the first is Brian Ketelsen's `nsl`, which mimics WSL using systemd-nspawn containers. Limactl offers a traditional Ubuntu VM workflow.
 
 - [nsl](https://github.com/frostyard/nsl) - A direct clone of WSL2, built using [systemd-nspawn](https://www.freedesktop.org/software/systemd/man/latest/systemd-nspawn.html)
 - [Lima](https://github.com/lima-vm/lima) - A CNCF Incubating project that launches Linux virtual machines with automatic file sharing and port forwarding (similar to WSL2).
@@ -193,7 +193,7 @@ You do not need Game Mode to play games. Steam and other launchers can still run
 
 ### NVIDIA and Game Mode
 
-NVIDIA support in the dedicated Gamescope session still has rough edges. This has historically been a poor experience; we're just letting you know. [Bazzite documents NVIDIA-specific limitations](https://docs.bazzite.gg/Handheld_and_HTPC_edition/quirks/#nvidia-gpu-exclusive-issues-with-steam-gaming-mode), and open upstream Gamescope reports [describe flickering and graphical corruption](https://github.com/ValveSoftware/gamescope/issues/1964) when Steam overlays or notifications appear, along with [black backgrounds behind notifications](https://github.com/ValveSoftware/gamescope/issues/2171). These problems are not unique to us, though whether you encounter them depends on your hardware and software versions.
+NVIDIA support in the dedicated Gamescope session still has rough edges. This has historically been a poor experience, we're just letting you know. [Bazzite documents NVIDIA-specific limitations](https://docs.bazzite.gg/Handheld_and_HTPC_edition/quirks/#nvidia-gpu-exclusive-issues-with-steam-gaming-mode), and open upstream Gamescope reports [describe flickering and graphical corruption](https://github.com/ValveSoftware/gamescope/issues/1964) when Steam overlays or notifications appear, along with [black backgrounds behind notifications](https://github.com/ValveSoftware/gamescope/issues/2171). These problems are not unique to us, though whether you encounter them depends on your hardware and software versions.
 
 There is also a tradeoff with Steam’s GPU-accelerated web rendering: it improves interface performance, but Bazzite reports that it can introduce rendering problems on NVIDIA. If the dedicated session is unreliable on your machine, try Steam from the GNOME desktop, including Big Picture mode, instead.
 
@@ -231,21 +231,21 @@ Local models are now a first-class citizen in Bluefin. Enable them with this tog
   ]}
 />
 
-This is powered by [llmman](https://llmmanorg.github.io/), which is used to manage all the local models on the system; refer to [their documentation](https://github.com/llmmanorg/llmman/tree/main/docs) for more advanced usage. After initial setup, the [Goose client](https://aaif.io/projects/goose) is installed and configured.
+This is powered by [llmman](https://llmmanorg.github.io/), which is used to manage all the local models on the system, refer to [their documentation](https://github.com/llmmanorg/llmman/tree/main/docs) for more advanced usage. After initial setup, the [Goose client](https://aaif.io/projects/goose) is installed and configured.
 
-Does it work? This totally depends on your hardware — Goose also supports a multitude of inference providers, so you can bring your own. Goose is configured with the OS context and access to `mcp.projectbluefin.io` automatically.
+Does it work? This totally depends on your hardware - Goose also supports a multitude of inference providers, so you can bring your own. Goose is configured with the OS context and access to `mcp.projectbluefin.io` automatically.
 
-[llmman](https://github.com/llmmanorg/llmman) is the one-stop shop for all AI model management on Linux. Automagic GPU detection and acceleration. Also has a built-in sandboxing mode, which we recommend using! Eric Curtin approached the team about including it and it solves lots of problems for us. It also gives us a common inference endpoint for the desktop. Goose is just one example — with one system LLM you can now connect all of your apps to your local setup; it's using an OpenAI-compatible endpoint.
+[llmman](https://github.com/llmmanorg/llmman) is the one-stop shop for all AI model management on Linux. Automagic GPU detection and acceleration. Also has a built-in sandboxing mode, which we recommend using! Eric Curtin approached the team about including it and it solves lots of problems for us. It also gives us a common inference endpoint for the desktop. Goose is just one example - with one system LLM you can now connect all of your apps to your local setup, it's using an OpenAI-compatible endpoint.
 
 We've had good success with GPT Luna and Gemini for troubleshooting laptops. Local models will depend on the hardware on your machine. We're looking forward to seeing what results you're getting while diagnosing your systems! We've also added more diagnostics tools for investigating power consumption, temperature, network usage, and system bottlenecks. To name a few: `powertop`, `lm-sensors`, `nethogs`, `sysstat`, and `trace-cmd`.
 
-`mcp.projectbluefin.io` is also now in production, allowing agents access to the Bluefin knowledge base; we strongly recommend its use when debugging your system for problems.
+`mcp.projectbluefin.io` is also now in production, allowing agents access to the Bluefin knowledge base, we strongly recommend its use when debugging your system for problems.
 
 ### Reporting Issues
 
-Reporting good issues is hard, so let the computer do the work. Find "Report a Problem" in your Utilities folder or search for it. Then fill out the form to submit a GitHub issue. **Issues are encouraged** — the age of being afraid to file issues is over!
+Reporting good issues is hard, so let the computer do the work. Find "Report a Problem" in your Utilities folder or search for it. Then fill out the form to submit a GitHub issue. **Issues are encouraged**, the age of being afraid to file issues is over!
 
-After you have reported an issue, it will be in the system tracker. We're working on a label workflow and agent to analyze the information — this will help us moving forward!
+After you have reported an issue, it will be in the system tracker. We're working on a label workflow and agent to analyze the information - this will help us moving forward!
 
 <ImageCarousel
   images={[
@@ -279,7 +279,7 @@ After you have reported an issue, it will be in the system tracker. We're workin
 
 ### Testing Branch
 
-Bluefin features a full-time `:testing` branch that you can enable via the Control Center. This branch is for contributors to test upcoming updates and features. It gets you a build every time a change lands, and new features about a week ahead of stable.
+Bluefin features a full-time `:testing` branch, that you can enable via the Control Center. This branch is for contributors to test upcoming updates and features. It gets you a build every time a change lands, and new features about a week ahead of stable.
 
 {/* TODO: image of testing checkbox in Control Center */}
 
@@ -330,7 +330,7 @@ Celebrate the carnage with an item from the [Bluefin Store](https://store.projec
 
 ## Music
 
-Two new soundtracks accompany Bluefin today — check them out:
+Two new soundtracks accompany Bluefin today, check them out:
 
 <div className={musicStyles.extensionsGrid}>
   <MusicPlaylist
