@@ -7,7 +7,6 @@ date: 2026-12-07T19:38:00-05:00
 image: /img/blog/2026-12-07-welcome-to-the-all-new-bluefin/youtube-thumbnail.webp
 ---
 
-import BlogFigure from "@site/src/components/blog/BlogFigure";
 import ImageCarousel from "@site/src/components/blog/ImageCarousel";
 import StoreCards from "@site/src/components/blog/StoreCards";
 import MusicPlaylist from "@site/src/components/MusicPlaylist";
@@ -91,9 +90,54 @@ Many of the features and fixes have nothing to do with the OS itself but are use
 
 "DX mode" is now done in userspace with Homebrew — there are no IDEs on the image; users can select their IDE of choice from Homebrew and configure Podman or Docker however they like. It is intended to offer an out-of-the-box cloud-native developer experience. The default development recommendation is Podman (included) with [Podman Desktop](https://flathub.org/en/apps/io.podman_desktop.PodmanDesktop).
 
-<BlogFigure
-  src="/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/developer-experience.webp"
-  alt="Control Center Developer Mode view showing Developer Mode, WSL Mode, Virtual Machine Engine, and Docker options"
+<ImageCarousel
+  images={[
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-1-updates.webp",
+      alt: "Control Center Updates page",
+      title: "Updates",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-2-apps.webp",
+      alt: "Control Center Apps page",
+      title: "Apps",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-3-agents.webp",
+      alt: "Control Center Agents page",
+      title: "Agents",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-4-features.webp",
+      alt: "Control Center Features page",
+      title: "Features",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/developer-experience.webp",
+      alt: "Control Center Developer Mode view showing Developer Mode, WSL Mode, Virtual Machine Engine, and Docker options",
+      title: "Developer Mode",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-5-hardware.webp",
+      alt: "Control Center Hardware page",
+      title: "Hardware",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-6-livery.webp",
+      alt: "Control Center Livery page",
+      title: "Livery",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-7-maintenance.webp",
+      alt: "Control Center Maintenance page",
+      title: "Maintenance",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/control-center-8-help.webp",
+      alt: "Control Center Help page",
+      title: "Help",
+    },
+  ]}
 />
 
 #### WSL Mode and Virtualization Support
