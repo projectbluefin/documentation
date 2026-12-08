@@ -4,7 +4,8 @@
  * Serves `.iso` objects from the `BUCKET` R2 binding and counts completed
  * initial `GET` requests (excluding `HEAD` and non-zero `Range` resume chunks)
  * in the `iso_downloads` D1 table. Exposes `/iso-downloads.json` with daily
- * totals.
+ * totals. Only the unified `bluefin-*` ISOs are counted; Classic, LTS, and
+ * legacy `dakota-*`/`utah-*` live artifacts are not.
  */
 
 const TABLE_SQL = `CREATE TABLE IF NOT EXISTS iso_downloads (
@@ -19,12 +20,21 @@ const UPSERT_SQL = `INSERT INTO iso_downloads (day, track, n) VALUES (?, ?, 1)
 
 const SELECT_SQL = `SELECT day, track, n FROM iso_downloads ORDER BY day, track`;
 
+/**
+ * Return the counted track for a unified Bluefin ISO key, or `null` for
+ * everything else.
+ *
+ * The bucket also holds Classic, LTS, and legacy `dakota-*`/`utah-*` live
+ * builds. Only the unified `bluefin-*` ISOs count, and the track stays
+ * `dakota` because projectbluefin/dakota publishes them and the stored daily
+ * history and analytics dashboard read that key.
+ */
 export function classifyIsoTrack(key) {
   if (typeof key !== "string" || !/\.iso$/i.test(key)) return null;
   const base = key.split("/").pop().toLowerCase();
-  if (base.startsWith("dakota")) return "dakota";
-  if (base.startsWith("utah")) return "utah";
-  return "other";
+  if (!base.startsWith("bluefin-")) return null;
+  if (base.includes("-classic") || base.includes("-lts")) return null;
+  return "dakota";
 }
 
 export function shouldCountRequest(request) {

@@ -9,23 +9,25 @@ import {
 } from "./fetch-iso-downloads.js";
 
 describe("classifyIsoKey", () => {
-  it("classifies dakota-iso and dakota PR ISOs under dakota", () => {
-    assert.equal(classifyIsoKey("dakota-live-latest.iso"), "dakota");
-    assert.equal(classifyIsoKey("dakota-live-backup-1.iso"), "dakota");
-    assert.equal(classifyIsoKey("dakota-live-alpha6.iso"), "dakota");
-    assert.equal(classifyIsoKey("dakota-pr-1934.iso"), "dakota");
-    assert.equal(classifyIsoKey("dakota-nvidia-pr-1934.iso"), "dakota");
-  });
-
-  it("classifies utah ISOs under utah", () => {
-    assert.equal(classifyIsoKey("utah-live-latest.iso"), "utah");
-    assert.equal(classifyIsoKey("utah-live-backup-2.iso"), "utah");
+  it("counts only unified Bluefin ISOs", () => {
+    assert.equal(classifyIsoKey("bluefin-stable-x86_64.iso"), "dakota");
+    assert.equal(
+      classifyIsoKey("bluefin-nvidia-open-stable-x86_64.iso"),
+      "dakota",
+    );
+    assert.equal(classifyIsoKey("bluefin-testing-x86_64.iso"), "dakota");
+    assert.equal(classifyIsoKey("bluefin-classic-stable-x86_64.iso"), null);
+    assert.equal(classifyIsoKey("bluefin-lts-x86_64.iso"), null);
+    assert.equal(classifyIsoKey("bluefin-gdx-lts-x86_64.iso"), null);
+    assert.equal(classifyIsoKey("dakota-live-latest.iso"), null);
+    assert.equal(classifyIsoKey("utah-live-latest.iso"), null);
+    assert.equal(classifyIsoKey("custom.iso"), null);
   });
 
   it("ignores checksums, signatures, and non-ISO keys", () => {
-    assert.equal(classifyIsoKey("dakota-live-latest.iso-CHECKSUM"), null);
+    assert.equal(classifyIsoKey("bluefin-stable-x86_64.iso-CHECKSUM"), null);
     assert.equal(
-      classifyIsoKey("dakota-live-latest.iso-CHECKSUM.sigstore.json"),
+      classifyIsoKey("bluefin-stable-x86_64.iso-CHECKSUM.sigstore.json"),
       null,
     );
     assert.equal(classifyIsoKey(null), null);
