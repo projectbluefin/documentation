@@ -214,6 +214,7 @@ import ImageCarousel from "@site/src/components/blog/ImageCarousel";
   images={[
     {
       src: "/img/blog/<post-folder>/image-1.webp",
+      srcDark: "/img/blog/<post-folder>/image-1-dark.webp", // optional
       alt: "Descriptive alt text",
       title: "Slide Title",
       subtitle: "Optional Subtitle",
