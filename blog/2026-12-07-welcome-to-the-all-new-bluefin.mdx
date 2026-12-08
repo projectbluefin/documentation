@@ -7,6 +7,7 @@ date: 2026-12-07T19:38:00-05:00
 image: /img/blog/2026-12-07-welcome-to-the-all-new-bluefin/youtube-thumbnail.webp
 ---
 
+import BlogFigure from "@site/src/components/blog/BlogFigure";
 import ImageCarousel from "@site/src/components/blog/ImageCarousel";
 import StoreCards from "@site/src/components/blog/StoreCards";
 import MusicPlaylist from "@site/src/components/MusicPlaylist";
@@ -89,6 +90,11 @@ Many of the features and fixes have nothing to do with the OS itself but are use
 ### Developer Experience
 
 "DX mode" is now done in userspace with Homebrew — there are no IDEs on the image; users can select their IDE of choice from Homebrew and configure Podman or Docker however they like. It is intended to offer an out-of-the-box cloud-native developer experience. The default development recommendation is Podman (included) with [Podman Desktop](https://flathub.org/en/apps/io.podman_desktop.PodmanDesktop).
+
+<BlogFigure
+  src="/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/developer-experience.webp"
+  alt="Control Center Developer Mode view showing Developer Mode, WSL Mode, Virtual Machine Engine, and Docker options"
+/>
 
 #### WSL Mode and Virtualization Support
 
