@@ -62,15 +62,21 @@ export function parseWorkerResponse(payload) {
 
 /**
  * Read a day's download count, summing the retired per-track fields when the
- * record predates the single-metric schema.
+ * record predates the single-metric schema. A day with no numeric count stays
+ * a gap (`null`); only real counts produce a number.
  */
 function dayTotal(day) {
   if (typeof day.total === "number") return day.total;
   const tracks = ["bluefin", "dakota", "utah", "other"];
-  return tracks.reduce(
-    (sum, track) => sum + (typeof day[track] === "number" ? day[track] : 0),
-    0,
-  );
+  let sum = 0;
+  let counted = false;
+  for (const track of tracks) {
+    if (typeof day[track] === "number") {
+      sum += day[track];
+      counted = true;
+    }
+  }
+  return counted ? sum : null;
 }
 
 /**
@@ -117,18 +123,14 @@ export function mergeHistory(seed, history) {
 }
 
 export function buildSummary(days) {
-  const totalDownloads = days.reduce(
-    (sum, d) => sum + (typeof d.total === "number" ? d.total : 0),
-    0,
-  );
-  const recent7d = days.slice(-7);
-  const last7dTotal = recent7d.reduce(
-    (sum, d) => sum + (typeof d.total === "number" ? d.total : 0),
-    0,
-  );
+  const sum = (rows) => {
+    const counted = rows.filter((d) => typeof d.total === "number");
+    if (counted.length === 0) return null;
+    return counted.reduce((total, d) => total + d.total, 0);
+  };
   return {
-    totalDownloads: days.length > 0 ? totalDownloads : null,
-    last7dTotal: days.length > 0 ? last7dTotal : null,
+    totalDownloads: sum(days),
+    last7dTotal: sum(days.slice(-7)),
   };
 }
 

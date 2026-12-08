@@ -60,6 +60,23 @@ describe("parseWorkerResponse", () => {
     assert.deepEqual(days, [{ date: "2026-11-28", total: 22 }]);
   });
 
+  it("keeps a day without counts as a gap, not zero", () => {
+    const days = parseWorkerResponse({
+      unavailable: false,
+      days: [
+        { date: "2026-11-27", total: null },
+        { date: "2026-11-28" },
+        { date: "2026-11-29", total: 4 },
+      ],
+    });
+
+    assert.deepEqual(days, [
+      { date: "2026-11-27", total: null },
+      { date: "2026-11-28", total: null },
+      { date: "2026-11-29", total: 4 },
+    ]);
+  });
+
   it("returns empty array when Worker payload is unavailable", () => {
     assert.deepEqual(
       parseWorkerResponse({
@@ -89,6 +106,20 @@ describe("mergeDays and buildSummary", () => {
       totalDownloads: 34,
       last7dTotal: 34,
     });
+    assert.deepEqual(
+      buildSummary([
+        { date: "2026-11-20", total: 12 },
+        { date: "2026-11-21", total: null },
+      ]),
+      { totalDownloads: 12, last7dTotal: 12 },
+    );
+    assert.deepEqual(
+      buildSummary([
+        { date: "2026-11-20", total: null },
+        { date: "2026-11-21", total: null },
+      ]),
+      { totalDownloads: null, last7dTotal: null },
+    );
   });
 });
 
