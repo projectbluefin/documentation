@@ -10,12 +10,12 @@ import {
 
 describe("classifyIsoKey", () => {
   it("counts only unified Bluefin ISOs", () => {
-    assert.equal(classifyIsoKey("bluefin-stable-x86_64.iso"), "dakota");
+    assert.equal(classifyIsoKey("bluefin-stable-x86_64.iso"), "bluefin");
     assert.equal(
       classifyIsoKey("bluefin-nvidia-open-stable-x86_64.iso"),
-      "dakota",
+      "bluefin",
     );
-    assert.equal(classifyIsoKey("bluefin-testing-x86_64.iso"), "dakota");
+    assert.equal(classifyIsoKey("bluefin-testing-x86_64.iso"), "bluefin");
     assert.equal(classifyIsoKey("bluefin-classic-stable-x86_64.iso"), null);
     assert.equal(classifyIsoKey("bluefin-lts-x86_64.iso"), null);
     assert.equal(classifyIsoKey("bluefin-gdx-lts-x86_64.iso"), null);
@@ -37,18 +37,27 @@ describe("classifyIsoKey", () => {
 describe("parseWorkerResponse", () => {
   it("parses and sorts daily ISO downloads from Worker JSON", () => {
     const days = parseWorkerResponse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       unavailable: false,
       days: [
-        { date: "2026-11-29", dakota: 3, utah: 1, other: 0, total: 4 },
-        { date: "2026-11-28", dakota: 17, utah: 5, other: 0, total: 22 },
+        { date: "2026-11-29", total: 4 },
+        { date: "2026-11-28", total: 22 },
       ],
     });
 
     assert.deepEqual(days, [
-      { date: "2026-11-28", dakota: 17, utah: 5, other: 0, total: 22 },
-      { date: "2026-11-29", dakota: 3, utah: 1, other: 0, total: 4 },
+      { date: "2026-11-28", total: 22 },
+      { date: "2026-11-29", total: 4 },
     ]);
+  });
+
+  it("folds retired per-track days into one total", () => {
+    const days = parseWorkerResponse({
+      unavailable: false,
+      days: [{ date: "2026-11-28", dakota: 17, utah: 5, other: 0, total: 22 }],
+    });
+
+    assert.deepEqual(days, [{ date: "2026-11-28", total: 22 }]);
   });
 
   it("returns empty array when Worker payload is unavailable", () => {
@@ -73,13 +82,11 @@ describe("mergeDays and buildSummary", () => {
     );
 
     assert.deepEqual(merged, [
-      { date: "2026-11-20", dakota: 10, utah: 2, other: 0, total: 12 },
-      { date: "2026-11-28", dakota: 17, utah: 5, other: 0, total: 22 },
+      { date: "2026-11-20", total: 12 },
+      { date: "2026-11-28", total: 22 },
     ]);
     assert.deepEqual(buildSummary(merged), {
       totalDownloads: 34,
-      dakotaDownloads: 27,
-      utahDownloads: 7,
       last7dTotal: 34,
     });
   });
@@ -87,7 +94,7 @@ describe("mergeDays and buildSummary", () => {
 
 describe("mergeHistory", () => {
   it("combines the committed seed with cached history, preferring recent readings", () => {
-    const day = (date, total) => ({ date, dakota: total, total });
+    const day = (date, total) => ({ date, total });
     const seed = { days: [day("2026-01-01", 1), day("2026-01-02", 2)] };
     const history = { days: [day("2026-01-02", 3), day("2026-01-03", 4)] };
     assert.deepEqual(
