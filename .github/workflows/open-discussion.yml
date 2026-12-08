@@ -1,12 +1,11 @@
 name: Open Discussion on New Blog Post
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
     branches:
       - main
-    paths:
-      - "blog/**.md"
-      - "blog/**.mdx"
   workflow_dispatch:
 
 permissions:
@@ -16,6 +15,10 @@ permissions:
 jobs:
   open-discussion:
     name: Create GitHub Discussion for new blog posts
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -25,6 +28,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
       - name: Generate mergeraptor app token
@@ -39,16 +43,11 @@ jobs:
       - name: Open discussions for new blog posts
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          BEFORE_SHA: ${{ github.event.before }}
-          AFTER_SHA: ${{ github.sha }}
         run: |
           python3 << 'PYEOF'
-          import hashlib, os, re, subprocess, json, sys
+          import hashlib, os, re, subprocess, json, sys, time, urllib.error, urllib.request
 
-          before = os.environ["BEFORE_SHA"]
-          after  = os.environ["AFTER_SHA"]
-          event  = os.environ.get("GITHUB_EVENT_NAME")
-          zero   = "0" * 40
+          event = os.environ.get("GITHUB_EVENT_NAME")
 
           if not os.environ.get("GH_TOKEN"):
               # ponytail: if the org-level MergeRaptor app token is unavailable
@@ -60,31 +59,46 @@ jobs:
               )
               sys.exit(0)
 
+          def wait_for_live(url, attempts=12, delay=15):
+              """Poll url with cache-busting until HTTP 200 or attempts exhausted."""
+              for attempt in range(1, attempts + 1):
+                  cb_url = f"{url}?cb={int(time.time())}-{attempt}"
+                  req = urllib.request.Request(cb_url, headers={"User-Agent": "bluefin-open-discussion/1.0"})
+                  try:
+                      with urllib.request.urlopen(req, timeout=15) as resp:
+                          if resp.status == 200:
+                              return True
+                  except urllib.error.HTTPError as err:
+                      print(f"  Attempt {attempt}/{attempts}: {cb_url} -> HTTP {err.code}")
+                  except urllib.error.URLError as err:
+                      print(f"  Attempt {attempt}/{attempts}: {cb_url} -> {err.reason}")
+                  if attempt < attempts:
+                      time.sleep(delay)
+              return False
+
           if event == "workflow_dispatch":
               # Backfill discussions for already-published posts, including posts
               # that were committed as drafts and published later.
               result = subprocess.run(
                   ["git", "ls-files", "blog/*.md", "blog/*.mdx"],
-                  capture_output=True, text=True
+                  capture_output=True, text=True, check=True
               )
+              new_files = sorted({f.strip() for f in result.stdout.strip().splitlines() if f.strip()})
           else:
-              if before == zero:
-                  print("Initial push — skipping discussion creation")
-                  sys.exit(0)
-
-              # Include modified files so removing `draft: true` creates a
-              # discussion even when the post was added in an earlier commit.
+              # Scan recent commits on the deployed HEAD so back-to-back merges whose
+              # earlier pages.yml builds were superseded by latest-wins are still covered.
               result = subprocess.run(
-                  ["git", "diff", "--name-only", "--diff-filter=AM", before, after, "--", "blog/"],
-                  capture_output=True, text=True
+                  ["git", "log", "-n", "5", "--name-only", "--diff-filter=AM", "--pretty=format:", "HEAD", "--", "blog/*.md", "blog/*.mdx"],
+                  capture_output=True, text=True, check=True
               )
-          new_files = [f.strip() for f in result.stdout.strip().splitlines() if f.strip()]
+              new_files = sorted({f.strip() for f in result.stdout.splitlines() if f.strip()})
 
           if not new_files:
               print("No new blog posts in this push")
               sys.exit(0)
 
           print(f"New blog post files: {new_files}")
+          failed = False
 
           for filepath in new_files:
               if not os.path.exists(filepath):
@@ -156,6 +170,12 @@ jobs:
                       print(f"  Discussion already exists: {exact_matches[0]['url']}")
                       continue
 
+              # Confirm the deployed page is live before posting to Discussions
+              if not wait_for_live(f"{post_url}/"):
+                  print(f"  ERROR: {post_url}/ did not return HTTP 200 after retries; skipping discussion creation")
+                  failed = True
+                  continue
+
               # Create the discussion
               # Giscus strict matching looks for this hash in the discussion body.
               # Keep it aligned with the `og:title` mapping in GiscusComments.
@@ -199,4 +219,7 @@ jobs:
                   else:
                       url = data["data"]["createDiscussion"]["discussion"]["url"]
                       print(f"  Discussion created: {url}")
+
+          if failed:
+              sys.exit(1)
           PYEOF
