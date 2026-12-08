@@ -410,16 +410,20 @@ export async function fetchImageReleases() {
       });
     }
   }
-  candidates.push({
-    key: "dakota",
-    ...downloadCandidate(
-      "dakota-live-testing.iso",
-      "testing",
-      "https://github.com/projectbluefin/dakota/blob/testing/.github/workflows/daily-iso.yml",
-      "testing",
-    ),
-    signed: true,
-  });
+  for (const stream of ["stable", "testing"]) {
+    const name = `bluefin-${stream}-x86_64.iso`;
+    candidates.push({
+      key: "dakota",
+      ...downloadCandidate(
+        name,
+        stream,
+        "https://github.com/projectbluefin/dakota/blob/testing/.github/workflows/daily-iso.yml",
+        stream,
+      ),
+      url: `${TESTING_HOST}/${name}`,
+      signed: true,
+    });
+  }
   // Utah installs with upstream gnome-setup from a raw GPT disk image
   // (projectbluefin/utah#1569), joined by a hybrid ISO of the same medium for
   // USB writers, Ventoy and VMs; the ISO is shown once it is published. Both

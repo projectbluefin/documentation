@@ -698,11 +698,13 @@ test("ProductDownloadsAndVersions offers Utah's disk image, the hybrid ISO once 
           dakota: {
             releases: [],
             downloads: [
-              download("dakota-live-testing.iso", { payloadStream: "testing" }),
-              download("dakota-live-testing.iso-CHECKSUM", {
+              download("bluefin-testing-x86_64.iso", {
                 payloadStream: "testing",
               }),
-              download("dakota-live-testing.iso-CHECKSUM.sigstore.json", {
+              download("bluefin-testing-x86_64.iso-CHECKSUM", {
+                payloadStream: "testing",
+              }),
+              download("bluefin-testing-x86_64.iso-CHECKSUM.sigstore.json", {
                 payloadStream: "testing",
               }),
             ],
@@ -759,7 +761,7 @@ test("ProductDownloadsAndVersions offers Utah's disk image, the hybrid ISO once 
   assert.ok(dakota.includes("Current automated testing build"));
   assert.ok(dakota.includes("AMD"));
   assert.ok(dakota.includes("Download ISO"));
-  assert.ok(dakota.includes("dakota-live-testing.iso"));
+  assert.ok(dakota.includes("bluefin-testing-x86_64.iso"));
   assert.ok(dakota.includes("Signature"));
   assert.ok(!dakota.includes("retired"));
 });

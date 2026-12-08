@@ -4,20 +4,20 @@ import DownloadCard from "./DownloadCard";
 /** Testing ISOs from projectbluefin.dev */
 const BASE = "https://projectbluefin.dev";
 
-/** Dakotaraptor testing ISO, published daily by projectbluefin/dakota */
+/** Bluefin testing ISO, published daily by projectbluefin/dakota */
 export const DakotaSection: React.FC = () => (
   <DownloadCard
     variant="dakotaraptor"
-    title="Bluefin Dakotaraptor"
-    description="Dakota is in Alpha — take appropriate precautions."
+    title="Bluefin Testing"
+    description="Daily testing build of Bluefin."
     gpuLogos={false}
     entries={[
       {
         label: "AMD / Intel + Nvidia (Unified)",
-        isoUrl: `${BASE}/dakota-live-testing.iso`,
-        isoFilename: "dakota-live-testing.iso",
-        checksumUrl: `${BASE}/dakota-live-testing.iso-CHECKSUM`,
-        signatureUrl: `${BASE}/dakota-live-testing.iso-CHECKSUM.sigstore.json`,
+        isoUrl: `${BASE}/bluefin-testing-x86_64.iso`,
+        isoFilename: "bluefin-testing-x86_64.iso",
+        checksumUrl: `${BASE}/bluefin-testing-x86_64.iso-CHECKSUM`,
+        signatureUrl: `${BASE}/bluefin-testing-x86_64.iso-CHECKSUM.sigstore.json`,
       },
     ]}
   />

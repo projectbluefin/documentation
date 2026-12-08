@@ -275,8 +275,10 @@ function stubFetch(t) {
           "content-length": "123456",
           "last-modified": "Tue, 20 Oct 2026 00:00:00 GMT",
         });
-      if (url === `${TESTING}/dakota-live-testing.iso`)
+      if (url === `${TESTING}/bluefin-testing-x86_64.iso`)
         return headResponse(200, { "content-length": "chunked" });
+      if (url === `${TESTING}/bluefin-stable-x86_64.iso`)
+        return headResponse(200, { "content-length": "5903499776" });
       return headResponse(404);
     }
     if (url === SERVER_SBOM)
@@ -472,7 +474,7 @@ test("fetchImageReleases: download probes record size, companion files and unava
   assert.equal(testingTorrentIso.sourceUrl, isoRelease.html_url);
 
   const dakotaLive = products.dakota.downloads.find(
-    (d) => d.name === "dakota-live-testing.iso",
+    (d) => d.name === "bluefin-testing-x86_64.iso",
   );
   assert.equal(dakotaLive.unavailable, false);
   assert.equal(
@@ -487,9 +489,21 @@ test("fetchImageReleases: download probes record size, companion files and unava
   );
   assert.ok(
     products.dakota.downloads.some(
-      (d) => d.name === "dakota-live-testing.iso-CHECKSUM.sigstore.json",
+      (d) => d.name === "bluefin-testing-x86_64.iso-CHECKSUM.sigstore.json",
     ),
     "the daily ISO checksum is signed",
+  );
+  const dakotaStable = products.dakota.downloads.find(
+    (d) => d.name === "bluefin-stable-x86_64.iso",
+  );
+  assert.equal(dakotaStable.unavailable, false);
+  assert.equal(dakotaStable.size, 5903499776);
+  assert.equal(dakotaStable.payloadStream, "stable");
+  assert.ok(
+    products.dakota.downloads.some(
+      (d) => d.name === "bluefin-stable-x86_64.iso-CHECKSUM.sigstore.json",
+    ),
+    "the stable ISO checksum is signed",
   );
   assert.equal(
     products.dakota.downloads.some((d) => d.name.endsWith(".torrent")),
@@ -498,7 +512,7 @@ test("fetchImageReleases: download probes record size, companion files and unava
   );
   assert.equal(products.dakota.unavailable, false);
   assert.equal(products.dakota.streams.testing.unavailable, false);
-  assert.equal(products.dakota.streams.stable.unavailable, true);
+  assert.equal(products.dakota.streams.stable.unavailable, false);
 
   assert.equal(products.utah.unavailable, true);
   assert.equal(products.utah.streams.testing.unavailable, true);
