@@ -1,7 +1,7 @@
 ---
 name: giscus-discussions
-version: "1.6"
-last_updated: "2026-12-07"
+version: "1.7"
+last_updated: "2026-12-08"
 id: giscus-discussions
 one_line_purpose: Verify, recover, and archive blog Giscus discussion threads.
 entry_point: docs/skills/giscus-discussions.md
@@ -44,10 +44,13 @@ Discussion are both verified.
    `giscus`.
 2. Inspect the matching `Open Discussion on New Blog Post` workflow run, and
    read its log rather than its conclusion. The workflow triggers via
-   `workflow_run` after `Deploy to GitHub Pages` succeeds on `main` (scanning the
-   last 5 commits on the deployed `HEAD` so back-to-back merges whose earlier
-   builds were superseded by `latest-wins` concurrency are still covered) and
-   polls `https://docs.projectbluefin.io/blog/<slug>/` for HTTP `200` before
+   `workflow_run` after `Deploy to GitHub Pages` succeeds on `main`, diffs
+   `blog/*.md` and `blog/*.mdx` from the previous successful `Deploy to GitHub Pages`
+   `push` run to `HEAD` (so non-blog deploys never re-scan old blog posts while
+   superseded back-to-back merges are still covered), checks
+   `projectbluefin/discussions` via both `repository.discussions` and `search`
+   (without `type:discussion`, which breaks GraphQL `search(type: DISCUSSION)`),
+   and polls `https://docs.projectbluefin.io/blog/<slug>/` for HTTP `200` before
    creating the Discussion. It mints a short-lived
    token using the org-level **MergeRaptor** GitHub App
    (`secrets.MERGERAPTOR_APP_ID` and `secrets.MERGERAPTOR_PRIVATE_KEY` via
@@ -143,6 +146,7 @@ Discussion are both verified.
   `MergeRaptor app token is not available` skip notice is the documented
   unprovisioned-token path, not a silent success.
 - The Giscus title differs from the exact `<post title>` (for example, by adding ` | Bluefin`).
+- A GraphQL `search(type: DISCUSSION)` query includes `type:discussion` in the query string — that qualifier causes GitHub Search to return zero results and silently bypasses duplicate detection.
 - The Discussion body lacks its SHA-1 marker.
 - More than one Discussion exists with the exact blog-comment title.
 - The source draft Discussion is closed before the live post and comment

@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   discussions: write
 
@@ -43,6 +44,8 @@ jobs:
       - name: Open discussions for new blog posts
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO_TOKEN: ${{ github.token }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           python3 << 'PYEOF'
           import hashlib, os, re, subprocess, json, sys, time, urllib.error, urllib.request
@@ -76,6 +79,45 @@ jobs:
                       time.sleep(delay)
               return False
 
+          def find_previous_deployed_sha():
+              """Return head_sha of the prior successful pages.yml push run on main."""
+              repo = os.environ.get("GITHUB_REPOSITORY", "")
+              current_run_id = os.environ.get("WORKFLOW_RUN_ID", "")
+              repo_token = os.environ.get("REPO_TOKEN", "")
+              if not repo:
+                  return None
+              api_url = (
+                  f"https://api.github.com/repos/{repo}/actions/workflows/pages.yml/runs"
+                  "?branch=main&event=push&status=success&per_page=10"
+              )
+              headers = {
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "bluefin-open-discussion/1.0",
+              }
+              if repo_token:
+                  headers["Authorization"] = f"Bearer {repo_token}"
+              req = urllib.request.Request(api_url, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      payload = json.loads(resp.read().decode("utf-8"))
+              except Exception as err:
+                  print(f"Could not query previous pages.yml runs: {err}")
+                  return None
+
+              for run in payload.get("workflow_runs", []):
+                  if current_run_id and str(run.get("id", "")) == str(current_run_id):
+                      continue
+                  sha = run.get("head_sha")
+                  if not sha:
+                      continue
+                  exists = subprocess.run(
+                      ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                      capture_output=True, text=True
+                  )
+                  if exists.returncode == 0:
+                      return sha
+              return None
+
           if event == "workflow_dispatch":
               # Backfill discussions for already-published posts, including posts
               # that were committed as drafts and published later.
@@ -85,10 +127,14 @@ jobs:
               )
               new_files = sorted({f.strip() for f in result.stdout.strip().splitlines() if f.strip()})
           else:
-              # Scan recent commits on the deployed HEAD so back-to-back merges whose
-              # earlier pages.yml builds were superseded by latest-wins are still covered.
+              # Diff only from the previous successful pages.yml deploy to HEAD so
+              # non-blog doc builds never re-scan old blog commits, while superseded
+              # back-to-back merges are still covered.
+              prev_sha = find_previous_deployed_sha()
+              base_ref = prev_sha if prev_sha else "HEAD~1"
+              print(f"Checking blog changes in {base_ref}..HEAD")
               result = subprocess.run(
-                  ["git", "log", "-n", "5", "--name-only", "--diff-filter=AM", "--pretty=format:", "HEAD", "--", "blog/*.md", "blog/*.mdx"],
+                  ["git", "diff", "--name-only", "--diff-filter=AM", base_ref, "HEAD", "--", "blog/*.md", "blog/*.mdx"],
                   capture_output=True, text=True, check=True
               )
               new_files = sorted({f.strip() for f in result.stdout.splitlines() if f.strip()})
@@ -144,12 +190,20 @@ jobs:
               print(f"  Title:    {discussion_title}")
               print(f"  Post URL: {post_url}")
 
-              # Check if a discussion with this exact title already exists
-              search_query = f'repo:projectbluefin/discussions type:discussion "{discussion_title}"'
+              # Check if a discussion with this exact title already exists.
+              # Query both recent repository discussions (zero search-index lag)
+              # and search (covers older threads); never include `type:discussion`
+              # in the search string because it breaks GraphQL search(type: DISCUSSION).
+              search_query = f'repo:projectbluefin/discussions "{discussion_title}"'
               search_gql = json.dumps({
                   "query": """
                     query($q: String!) {
-                      search(query: $q, type: DISCUSSION, first: 5) {
+                      repository(owner: "projectbluefin", name: "discussions") {
+                        discussions(first: 25, orderBy: {field: CREATED_AT, direction: DESC}) {
+                          nodes { title url }
+                        }
+                      }
+                      search(query: $q, type: DISCUSSION, first: 20) {
                         nodes { ... on Discussion { title url } }
                       }
                     }
@@ -161,14 +215,23 @@ jobs:
                   input=search_gql, capture_output=True, text=True
               )
               if search_result.returncode != 0:
-                  print(f"  Search failed: {search_result.stderr}")
-              else:
-                  data = json.loads(search_result.stdout)
-                  existing = data.get("data", {}).get("search", {}).get("nodes", [])
-                  exact_matches = [n for n in existing if n.get("title") == discussion_title]
-                  if exact_matches:
-                      print(f"  Discussion already exists: {exact_matches[0]['url']}")
-                      continue
+                  print(f"  ERROR: Existing discussion check failed: {search_result.stderr}")
+                  failed = True
+                  continue
+              data = json.loads(search_result.stdout)
+              if data.get("errors"):
+                  print(f"  ERROR: Existing discussion check returned GraphQL errors: {data['errors']}")
+                  failed = True
+                  continue
+              recent_nodes = data.get("data", {}).get("repository", {}).get("discussions", {}).get("nodes", [])
+              search_nodes = data.get("data", {}).get("search", {}).get("nodes", [])
+              exact_matches = [
+                  n for n in (recent_nodes + search_nodes)
+                  if n.get("title") == discussion_title
+              ]
+              if exact_matches:
+                  print(f"  Discussion already exists: {exact_matches[0]['url']}")
+                  continue
 
               # Confirm the deployed page is live before posting to Discussions
               if not wait_for_live(f"{post_url}/"):
