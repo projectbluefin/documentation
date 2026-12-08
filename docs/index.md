@@ -101,11 +101,3 @@ Check out our [list of videos and reviews](https://universal-blue.discourse.grou
 -- Stephen Jay Gould
 
 :::
-
-<img
-  src="/img/bluefin-raptors.webp"
-  alt="Raptor dinosaurs"
-  width="1120"
-  height="630"
-  loading="lazy"
-/>
