@@ -27,6 +27,11 @@ today: `workers/countme-proxy` (`countme.projectbluefin.io`) and
 `workers/iso-downloads` (`projectbluefin.dev/*`). (`mcp.projectbluefin.io` now
 lives in `projectbluefin/knowledge-mcp`.)
 
+The ISO counter classifies by object name: only unified `bluefin-*` ISOs are
+counted, under the `dakota` track the dashboard reads. Classic, LTS, and legacy
+`dakota-*`/`utah-*` live artifacts are excluded. Changing that rule means
+updating `classifyIsoTrack`, `classifyIsoKey`, and both test files together.
+
 ## Layout convention
 
 One directory per Worker under `workers/`, one `wrangler.<name>.toml` at the

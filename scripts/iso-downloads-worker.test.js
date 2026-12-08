@@ -92,12 +92,20 @@ function makeMemoryBucket(objects) {
 }
 
 describe("classifyIsoTrack", () => {
-  it("classifies dakota, utah, and other ISO keys", () => {
-    assert.equal(classifyIsoTrack("dakota-live-latest.iso"), "dakota");
-    assert.equal(classifyIsoTrack("dakota-pr-1934.iso"), "dakota");
-    assert.equal(classifyIsoTrack("utah-live-latest.iso"), "utah");
-    assert.equal(classifyIsoTrack("custom.iso"), "other");
-    assert.equal(classifyIsoTrack("dakota-live-latest.iso-CHECKSUM"), null);
+  it("counts only unified Bluefin ISOs", () => {
+    assert.equal(classifyIsoTrack("bluefin-stable-x86_64.iso"), "dakota");
+    assert.equal(
+      classifyIsoTrack("bluefin-nvidia-open-stable-x86_64.iso"),
+      "dakota",
+    );
+    assert.equal(classifyIsoTrack("bluefin-testing-x86_64.iso"), "dakota");
+    assert.equal(classifyIsoTrack("bluefin-classic-stable-x86_64.iso"), null);
+    assert.equal(classifyIsoTrack("bluefin-lts-x86_64.iso"), null);
+    assert.equal(classifyIsoTrack("bluefin-gdx-lts-x86_64.iso"), null);
+    assert.equal(classifyIsoTrack("dakota-live-latest.iso"), null);
+    assert.equal(classifyIsoTrack("utah-live-latest.iso"), null);
+    assert.equal(classifyIsoTrack("custom.iso"), null);
+    assert.equal(classifyIsoTrack("bluefin-stable-x86_64.iso-CHECKSUM"), null);
   });
 });
 
@@ -137,8 +145,8 @@ describe("handleIsoRequest", () => {
     const db = makeMemoryDb();
     const bucket = makeMemoryBucket(
       new Map([
-        ["dakota-live-latest.iso", { body: "iso-bytes-here" }],
-        ["utah-live-latest.iso", { body: "utah-bytes" }],
+        ["bluefin-stable-x86_64.iso", { body: "iso-bytes-here" }],
+        ["bluefin-classic-stable-x86_64.iso", { body: "classic-bytes" }],
       ]),
     );
     const env = { DB: db, BUCKET: bucket };
@@ -152,7 +160,7 @@ describe("handleIsoRequest", () => {
     };
 
     const res1 = await handleIsoRequest(
-      new Request("https://projectbluefin.dev/dakota-live-latest.iso"),
+      new Request("https://projectbluefin.dev/bluefin-stable-x86_64.iso"),
       env,
       ctx,
       now,
@@ -161,7 +169,7 @@ describe("handleIsoRequest", () => {
     assert.equal(await res1.text(), "iso-bytes-here");
 
     const res2 = await handleIsoRequest(
-      new Request("https://projectbluefin.dev/dakota-live-latest.iso", {
+      new Request("https://projectbluefin.dev/bluefin-stable-x86_64.iso", {
         headers: { Range: "bytes=0-3" },
       }),
       env,
@@ -172,7 +180,7 @@ describe("handleIsoRequest", () => {
 
     // Continuation range should not increment.
     await handleIsoRequest(
-      new Request("https://projectbluefin.dev/dakota-live-latest.iso", {
+      new Request("https://projectbluefin.dev/bluefin-stable-x86_64.iso", {
         headers: { Range: "bytes=4-7" },
       }),
       env,
@@ -182,7 +190,7 @@ describe("handleIsoRequest", () => {
 
     // HEAD should not increment.
     const headRes = await handleIsoRequest(
-      new Request("https://projectbluefin.dev/dakota-live-latest.iso", {
+      new Request("https://projectbluefin.dev/bluefin-stable-x86_64.iso", {
         method: "HEAD",
       }),
       env,
@@ -200,9 +208,11 @@ describe("handleIsoRequest", () => {
     );
     assert.equal(missingRes.status, 404);
 
-    // One Utah download.
+    // Classic downloads are not counted.
     await handleIsoRequest(
-      new Request("https://projectbluefin.dev/utah-live-latest.iso"),
+      new Request(
+        "https://projectbluefin.dev/bluefin-classic-stable-x86_64.iso",
+      ),
       env,
       ctx,
       now,
@@ -220,13 +230,13 @@ describe("handleIsoRequest", () => {
     const payload = await countsRes.json();
     assert.equal(payload.unavailable, false);
     assert.deepEqual(payload.summary, {
-      totalDownloads: 3,
+      totalDownloads: 2,
       dakotaDownloads: 2,
-      utahDownloads: 1,
-      last7dTotal: 3,
+      utahDownloads: 0,
+      last7dTotal: 2,
     });
     assert.deepEqual(payload.days, [
-      { date: "2026-11-29", dakota: 2, utah: 1, other: 0, total: 3 },
+      { date: "2026-11-29", dakota: 2, utah: 0, other: 0, total: 2 },
     ]);
   });
 

@@ -24,15 +24,18 @@ export const DEFAULT_BUCKET = "testing";
 export const SCHEMA_VERSION = 1;
 
 /**
- * Classify an R2 object key into a track (`dakota`, `utah`, `other`), or
- * return `null` for non-ISO artifacts (checksums, signatures, metadata).
+ * Classify an R2 object key as the counted `dakota` track, or return `null`.
+ *
+ * Only unified `bluefin-*` ISOs count; Classic and LTS builds, legacy
+ * `dakota-*`/`utah-*` live artifacts, and non-ISO files (checksums,
+ * signatures, metadata) return `null`.
  */
 export function classifyIsoKey(key) {
   if (typeof key !== "string" || !/\.iso$/i.test(key)) return null;
   const base = key.split("/").pop().toLowerCase();
-  if (base.startsWith("dakota")) return "dakota";
-  if (base.startsWith("utah")) return "utah";
-  return "other";
+  if (!base.startsWith("bluefin-")) return null;
+  if (base.includes("-classic") || base.includes("-lts")) return null;
+  return "dakota";
 }
 
 /**
