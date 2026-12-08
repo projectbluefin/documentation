@@ -397,10 +397,6 @@ const config: Config = {
               href: "https://discord.gg/XUC8cANVHy",
             },
             {
-              label: "Ask Bluefin",
-              href: "https://ask.projectbluefin.io",
-            },
-            {
               label: "Feedback",
               href: "https://feedback.projectbluefin.io/",
             },
