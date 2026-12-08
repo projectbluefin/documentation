@@ -277,9 +277,9 @@ const config: Config = {
 
   themeConfig: {
     announcementBar: {
-      id: "docs_major_update_oct_2026",
+      id: "welcome_all_new_bluefin_dec_2026",
       content:
-        "The documentation is going through a major update, expected completion November 2026",
+        'Check out the <a href="/blog/welcome-to-the-all-new-bluefin">latest news</a> on the future of Bluefin!',
       backgroundColor: "#2c4075",
       textColor: "#ffffff",
       isCloseable: true,
