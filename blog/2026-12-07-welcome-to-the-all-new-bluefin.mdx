@@ -211,7 +211,25 @@ There is still an external dependency: this Bluefin uses its own signing key, wh
 
 Local models are now a first-class citizen in Bluefin. Enable them with this toggle:
 
-{/* TODO: screenshot of local models toggle */}
+<ImageCarousel
+  images={[
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/llmman-1.webp",
+      alt: "llmman web UI Models page showing installed and featured local models",
+      title: "Models",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/llmman-2.webp",
+      alt: "llmman web UI Providers page listing hosted inference providers",
+      title: "Providers",
+    },
+    {
+      src: "/img/blog/2026-12-07-welcome-to-the-all-new-bluefin/llmman-3.webp",
+      alt: "llmman web UI Settings page showing appearance, API key, and conversation options",
+      title: "Settings",
+    },
+  ]}
+/>
 
 This is powered by [llmman](https://llmmanorg.github.io/), which is used to manage all the local models on the system; refer to [their documentation](https://github.com/llmmanorg/llmman/tree/main/docs) for more advanced usage. After initial setup, the [Goose client](https://aaif.io/projects/goose) is installed and configured.
 
