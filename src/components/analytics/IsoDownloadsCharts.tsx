@@ -11,9 +11,6 @@ type Count = number | null;
 
 export interface IsoDownloadDay {
   date: string;
-  dakota: Count;
-  utah: Count;
-  other: Count;
   total: Count;
 }
 
@@ -25,8 +22,6 @@ export interface IsoDownloadsDataset {
   stateReason: string | null;
   summary: {
     totalDownloads: Count;
-    dakotaDownloads: Count;
-    utahDownloads: Count;
     last7dTotal: Count;
   };
   days: IsoDownloadDay[];
@@ -38,7 +33,7 @@ function validDataset(value: unknown): value is IsoDownloadsDataset {
   }
   const v = value as Record<string, unknown>;
   return (
-    v.schemaVersion === 1 &&
+    v.schemaVersion === 2 &&
     typeof v.bucket === "string" &&
     typeof v.unavailable === "boolean" &&
     typeof v.summary === "object" &&
@@ -79,17 +74,17 @@ export default function IsoDownloadsCharts({
   }
 
   const dates = days.map((d) => d.date);
-  const dakotaSeries = days.map((d) => d.dakota);
+  const series = days.map((d) => d.total);
   const latest = days.at(-1);
-  const nonNullPoints = dakotaSeries.filter(
+  const nonNullPoints = series.filter(
     (v) => typeof v === "number" && Number.isFinite(v),
   ).length;
-  const dakotaLast7d =
+  const last7d =
     days.length > 0
       ? days
           .slice(-7)
           .reduce(
-            (sum, d) => sum + (typeof d.dakota === "number" ? d.dakota : 0),
+            (sum, d) => sum + (typeof d.total === "number" ? d.total : 0),
             0,
           )
       : null;
@@ -97,14 +92,14 @@ export default function IsoDownloadsCharts({
   const cards = [
     [
       "Bluefin Downloads",
-      summary.dakotaDownloads,
+      summary.totalDownloads,
       "All recorded Bluefin ISO downloads",
     ],
-    ["Last 7 days", dakotaLast7d, "Bluefin ISO downloads in the last 7 days"],
-    ["Latest day", latest?.dakota ?? null, latest?.date ?? "No recorded days"],
+    ["Last 7 days", last7d, "Bluefin ISO downloads in the last 7 days"],
+    ["Latest day", latest?.total ?? null, latest?.date ?? "No recorded days"],
   ] as const;
 
-  const dakotaColor = theme.categorical[0];
+  const barColor = theme.categorical[0];
 
   return (
     <div ref={themeRef} className={`fxRoot ${styles.container}`}>
@@ -140,7 +135,7 @@ export default function IsoDownloadsCharts({
       <section className={styles.chartSection}>
         <EChart
           title="Daily Bluefin Downloads"
-          summary={`Bluefin: ${display(latest?.dakota ?? null)} (${latest?.date ?? "no recorded days"}).`}
+          summary={`Bluefin: ${display(latest?.total ?? null)} (${latest?.date ?? "no recorded days"}).`}
           points={nonNullPoints}
           minPoints={2}
           height={280}
@@ -167,8 +162,8 @@ export default function IsoDownloadsCharts({
                 name: "Bluefin",
                 type: "bar",
                 barMaxWidth: 40,
-                itemStyle: { color: dakotaColor, borderRadius: [4, 4, 0, 0] },
-                data: gapSafe(dakotaSeries),
+                itemStyle: { color: barColor, borderRadius: [4, 4, 0, 0] },
+                data: gapSafe(series),
               },
             ],
           }}

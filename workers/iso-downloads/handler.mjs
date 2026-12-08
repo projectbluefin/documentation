@@ -4,8 +4,8 @@
  * Serves `.iso` objects from the `BUCKET` R2 binding and counts completed
  * initial `GET` requests (excluding `HEAD` and non-zero `Range` resume chunks)
  * in the `iso_downloads` D1 table. Exposes `/iso-downloads.json` with daily
- * totals. Only the unified `bluefin-*` ISOs are counted; Classic, LTS, and
- * legacy `dakota-*`/`utah-*` live artifacts are not.
+ * totals. Only the unified `bluefin-*` ISOs are counted; Classic and LTS ISOs
+ * are not.
  */
 
 const TABLE_SQL = `CREATE TABLE IF NOT EXISTS iso_downloads (
@@ -24,17 +24,16 @@ const SELECT_SQL = `SELECT day, track, n FROM iso_downloads ORDER BY day, track`
  * Return the counted track for a unified Bluefin ISO key, or `null` for
  * everything else.
  *
- * The bucket also holds Classic, LTS, and legacy `dakota-*`/`utah-*` live
- * builds. Only the unified `bluefin-*` ISOs count, and the track stays
- * `dakota` because projectbluefin/dakota publishes them and the stored daily
- * history and analytics dashboard read that key.
+ * The bucket also holds Classic, LTS, and legacy live builds. Only the
+ * unified `bluefin-*` ISOs count, and every counted download is recorded
+ * under the single `bluefin` track.
  */
 export function classifyIsoTrack(key) {
   if (typeof key !== "string" || !/\.iso$/i.test(key)) return null;
   const base = key.split("/").pop().toLowerCase();
   if (!base.startsWith("bluefin-")) return null;
   if (base.includes("-classic") || base.includes("-lts")) return null;
-  return "dakota";
+  return "bluefin";
 }
 
 export function shouldCountRequest(request) {
@@ -95,15 +94,13 @@ async function recordDownload(env, track, day) {
 export async function handleCountsRequest(env, now = new Date()) {
   if (!env?.DB) {
     return jsonResponse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       bucket: "testing",
       generatedAt: now.toISOString(),
       unavailable: true,
       stateReason: "D1 database binding is not configured",
       summary: {
         totalDownloads: null,
-        dakotaDownloads: null,
-        utahDownloads: null,
         last7dTotal: null,
       },
       days: [],
@@ -115,19 +112,17 @@ export async function handleCountsRequest(env, now = new Date()) {
     const { results } = await env.DB.prepare(SELECT_SQL).all();
     const byDate = new Map();
     for (const row of Array.isArray(results) ? results : []) {
-      if (!row?.day || !row?.track) continue;
-      let entry = byDate.get(row.day);
-      if (!entry) {
-        entry = { date: row.day, dakota: 0, utah: 0, other: 0, total: 0 };
-        byDate.set(row.day, entry);
-      }
+      if (!row?.day) continue;
       const n = Number(row.n ?? 0);
       if (!Number.isFinite(n) || n < 0) continue;
-      if (row.track === "dakota" || row.track === "utah") {
-        entry[row.track] += n;
-      } else {
-        entry.other += n;
+      let entry = byDate.get(row.day);
+      if (!entry) {
+        entry = { date: row.day, total: 0 };
+        byDate.set(row.day, entry);
       }
+      // Every stored row is a Bluefin ISO download. Legacy rows carry the
+      // retired `dakota`/`utah`/`other` track labels; the chart reports one
+      // Bluefin series, so they all count.
       entry.total += n;
     }
 
@@ -135,20 +130,16 @@ export async function handleCountsRequest(env, now = new Date()) {
       a.date.localeCompare(b.date),
     );
     const totalDownloads = days.reduce((s, d) => s + d.total, 0);
-    const dakotaDownloads = days.reduce((s, d) => s + d.dakota, 0);
-    const utahDownloads = days.reduce((s, d) => s + d.utah, 0);
     const last7dTotal = days.slice(-7).reduce((s, d) => s + d.total, 0);
 
     return jsonResponse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       bucket: "testing",
       generatedAt: now.toISOString(),
       unavailable: false,
       stateReason: null,
       summary: {
         totalDownloads: days.length > 0 ? totalDownloads : null,
-        dakotaDownloads: days.length > 0 ? dakotaDownloads : null,
-        utahDownloads: days.length > 0 ? utahDownloads : null,
         last7dTotal: days.length > 0 ? last7dTotal : null,
       },
       days,
@@ -156,15 +147,13 @@ export async function handleCountsRequest(env, now = new Date()) {
   } catch (err) {
     console.error("Failed to read ISO download counts:", err);
     return jsonResponse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       bucket: "testing",
       generatedAt: now.toISOString(),
       unavailable: true,
       stateReason: "Failed to query ISO download counts",
       summary: {
         totalDownloads: null,
-        dakotaDownloads: null,
-        utahDownloads: null,
         last7dTotal: null,
       },
       days: [],

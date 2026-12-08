@@ -21,26 +21,26 @@ const OUT = resolve(__dirname, "../static/data/iso-downloads.json");
 
 export const DEFAULT_ENDPOINT = "https://projectbluefin.dev/iso-downloads.json";
 export const DEFAULT_BUCKET = "testing";
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /**
- * Classify an R2 object key as the counted `dakota` track, or return `null`.
+ * Classify an R2 object key as a counted Bluefin download, or return `null`.
  *
- * Only unified `bluefin-*` ISOs count; Classic and LTS builds, legacy
- * `dakota-*`/`utah-*` live artifacts, and non-ISO files (checksums,
- * signatures, metadata) return `null`.
+ * Only unified `bluefin-*` ISOs count; Classic and LTS ISOs, legacy live
+ * artifacts, and non-ISO files (checksums, signatures, metadata) return
+ * `null`.
  */
 export function classifyIsoKey(key) {
   if (typeof key !== "string" || !/\.iso$/i.test(key)) return null;
   const base = key.split("/").pop().toLowerCase();
   if (!base.startsWith("bluefin-")) return null;
   if (base.includes("-classic") || base.includes("-lts")) return null;
-  return "dakota";
+  return "bluefin";
 }
 
 /**
  * Parse the Worker `/iso-downloads.json` payload into sorted daily records:
- * `[{ date: "YYYY-MM-DD", dakota: number, utah: number, other: number, total: number }]`.
+ * `[{ date: "YYYY-MM-DD", total: number }]`.
  */
 export function parseWorkerResponse(payload) {
   if (!payload || payload.unavailable || !Array.isArray(payload.days)) {
@@ -55,14 +55,22 @@ export function parseWorkerResponse(payload) {
     ) {
       continue;
     }
-    const dakota = typeof day.dakota === "number" ? day.dakota : 0;
-    const utah = typeof day.utah === "number" ? day.utah : 0;
-    const other = typeof day.other === "number" ? day.other : 0;
-    const total =
-      typeof day.total === "number" ? day.total : dakota + utah + other;
-    rows.push({ date: day.date, dakota, utah, other, total });
+    rows.push({ date: day.date, total: dayTotal(day) });
   }
   return rows.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * Read a day's download count, summing the retired per-track fields when the
+ * record predates the single-metric schema.
+ */
+function dayTotal(day) {
+  if (typeof day.total === "number") return day.total;
+  const tracks = ["bluefin", "dakota", "utah", "other"];
+  return tracks.reduce(
+    (sum, track) => sum + (typeof day[track] === "number" ? day[track] : 0),
+    0,
+  );
 }
 
 /**
@@ -71,36 +79,19 @@ export function parseWorkerResponse(payload) {
  */
 export function mergeDays(existingDays, freshDays) {
   const byDate = new Map();
-  for (const day of Array.isArray(existingDays) ? existingDays : []) {
-    if (
-      day &&
-      typeof day.date === "string" &&
-      /^\d{4}-\d{2}-\d{2}$/.test(day.date)
-    ) {
-      byDate.set(day.date, {
-        date: day.date,
-        dakota: day.dakota ?? null,
-        utah: day.utah ?? null,
-        other: day.other ?? null,
-        total: day.total ?? null,
-      });
+  const add = (days) => {
+    for (const day of Array.isArray(days) ? days : []) {
+      if (
+        day &&
+        typeof day.date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(day.date)
+      ) {
+        byDate.set(day.date, { date: day.date, total: dayTotal(day) });
+      }
     }
-  }
-  for (const day of Array.isArray(freshDays) ? freshDays : []) {
-    if (
-      day &&
-      typeof day.date === "string" &&
-      /^\d{4}-\d{2}-\d{2}$/.test(day.date)
-    ) {
-      byDate.set(day.date, {
-        date: day.date,
-        dakota: day.dakota ?? null,
-        utah: day.utah ?? null,
-        other: day.other ?? null,
-        total: day.total ?? null,
-      });
-    }
-  }
+  };
+  add(existingDays);
+  add(freshDays);
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -130,14 +121,6 @@ export function buildSummary(days) {
     (sum, d) => sum + (typeof d.total === "number" ? d.total : 0),
     0,
   );
-  const dakotaDownloads = days.reduce(
-    (sum, d) => sum + (typeof d.dakota === "number" ? d.dakota : 0),
-    0,
-  );
-  const utahDownloads = days.reduce(
-    (sum, d) => sum + (typeof d.utah === "number" ? d.utah : 0),
-    0,
-  );
   const recent7d = days.slice(-7);
   const last7dTotal = recent7d.reduce(
     (sum, d) => sum + (typeof d.total === "number" ? d.total : 0),
@@ -145,8 +128,6 @@ export function buildSummary(days) {
   );
   return {
     totalDownloads: days.length > 0 ? totalDownloads : null,
-    dakotaDownloads: days.length > 0 ? dakotaDownloads : null,
-    utahDownloads: days.length > 0 ? utahDownloads : null,
     last7dTotal: days.length > 0 ? last7dTotal : null,
   };
 }

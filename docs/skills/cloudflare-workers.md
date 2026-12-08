@@ -28,9 +28,11 @@ today: `workers/countme-proxy` (`countme.projectbluefin.io`) and
 lives in `projectbluefin/knowledge-mcp`.)
 
 The ISO counter classifies by object name: only unified `bluefin-*` ISOs are
-counted, under the `dakota` track the dashboard reads. Classic, LTS, and legacy
-`dakota-*`/`utah-*` live artifacts are excluded. Changing that rule means
-updating `classifyIsoTrack`, `classifyIsoKey`, and both test files together.
+counted, under the single `bluefin` track. Classic and LTS ISOs are excluded.
+`/iso-downloads.json` is schema v2 and reports only daily `total` values — the
+retired per-track fields are gone, and legacy rows are summed into the Bluefin
+total. Changing that rule means updating `classifyIsoTrack`, `classifyIsoKey`,
+and both test files together.
 
 ## Layout convention
 

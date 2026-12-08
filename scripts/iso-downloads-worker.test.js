@@ -93,12 +93,12 @@ function makeMemoryBucket(objects) {
 
 describe("classifyIsoTrack", () => {
   it("counts only unified Bluefin ISOs", () => {
-    assert.equal(classifyIsoTrack("bluefin-stable-x86_64.iso"), "dakota");
+    assert.equal(classifyIsoTrack("bluefin-stable-x86_64.iso"), "bluefin");
     assert.equal(
       classifyIsoTrack("bluefin-nvidia-open-stable-x86_64.iso"),
-      "dakota",
+      "bluefin",
     );
-    assert.equal(classifyIsoTrack("bluefin-testing-x86_64.iso"), "dakota");
+    assert.equal(classifyIsoTrack("bluefin-testing-x86_64.iso"), "bluefin");
     assert.equal(classifyIsoTrack("bluefin-classic-stable-x86_64.iso"), null);
     assert.equal(classifyIsoTrack("bluefin-lts-x86_64.iso"), null);
     assert.equal(classifyIsoTrack("bluefin-gdx-lts-x86_64.iso"), null);
@@ -231,13 +231,9 @@ describe("handleIsoRequest", () => {
     assert.equal(payload.unavailable, false);
     assert.deepEqual(payload.summary, {
       totalDownloads: 2,
-      dakotaDownloads: 2,
-      utahDownloads: 0,
       last7dTotal: 2,
     });
-    assert.deepEqual(payload.days, [
-      { date: "2026-11-29", dakota: 2, utah: 0, other: 0, total: 2 },
-    ]);
+    assert.deepEqual(payload.days, [{ date: "2026-11-29", total: 2 }]);
   });
 
   it("returns unavailable: true on /iso-downloads.json when D1 binding is missing", async () => {
