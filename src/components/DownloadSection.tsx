@@ -36,7 +36,7 @@ const DownloadSection: React.FC = () => (
   </>
 );
 
-/** Latest Dakota ISO, published daily by projectbluefin/dakota */
+/** Unified Bluefin ISO, published by projectbluefin/dakota */
 const DAKOTA_BASE = "https://projectbluefin.dev";
 
 export const BluefinDownloadSection: React.FC = () => (
@@ -49,10 +49,10 @@ export const BluefinDownloadSection: React.FC = () => (
     entries={[
       {
         label: "AMD / Intel + Nvidia (Unified)",
-        isoUrl: `${DAKOTA_BASE}/dakota-live-testing.iso`,
-        isoFilename: "dakota-live-testing.iso",
-        checksumUrl: `${DAKOTA_BASE}/dakota-live-testing.iso-CHECKSUM`,
-        signatureUrl: `${DAKOTA_BASE}/dakota-live-testing.iso-CHECKSUM.sigstore.json`,
+        isoUrl: `${DAKOTA_BASE}/bluefin-stable-x86_64.iso`,
+        isoFilename: "bluefin-stable-x86_64.iso",
+        checksumUrl: `${DAKOTA_BASE}/bluefin-stable-x86_64.iso-CHECKSUM`,
+        signatureUrl: `${DAKOTA_BASE}/bluefin-stable-x86_64.iso-CHECKSUM.sigstore.json`,
       },
     ]}
   />

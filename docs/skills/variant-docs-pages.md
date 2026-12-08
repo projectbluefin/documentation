@@ -133,10 +133,11 @@ a unified 5-part composition:
    image, so the NVIDIA card comes from the `driver-versions.json` row whose
    `releaseUrl` matches the release. Every published image × stream switch
    command belongs in this section (`/dakota` keeps its table here).
-   Dakota's only installer is the daily `dakota-live-testing.iso` from
+   Dakota's installers are `bluefin-stable-x86_64.iso` (built from `:stable`)
+   and `bluefin-testing-x86_64.iso` (built daily from `:testing`) via
    `projectbluefin/dakota` `.github/workflows/daily-iso.yml` (branch
-   `testing`), built from the `:testing` payload and served from the testing
-   CDN with a cosign-signed `-CHECKSUM.sigstore.json`. The `dakota` candidate
+   `testing`), served from `projectbluefin.dev` with a cosign-signed
+   `-CHECKSUM.sigstore.json`. The `dakota` candidates
    in `fetch-image-releases.mjs` is marked `signed`; the card and the embedded
    README never carry the retired `-latest`/Alpha names (the README's
    `## ISO Download` section is stripped by `fetch-readmes.mjs`).
