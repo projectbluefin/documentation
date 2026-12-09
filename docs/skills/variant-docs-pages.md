@@ -2,7 +2,7 @@
 name: variant-docs-pages
 title: Variant docs pages
 version: "1.6"
-last_updated: "2026-12-06"
+last_updated: "2026-12-09"
 id: variant-docs-pages
 one_line_purpose: Author and maintain top-level docs pages for image variants.
 entry_point: docs/skills/variant-docs-pages.md
@@ -106,7 +106,7 @@ shards lack `GITHUB_TOKEN`, so each would hit the anonymous API rate limit.
 
 ### Composite Image Pages (5-Section Template)
 
-Product image pages (`/server`, `/classic`, `/dakota`, `/utah`, `/lts`) follow
+Product image pages (`/server`, `/classic`, `/dakota`, `/utah`) follow
 a unified 5-part composition:
 
 1. `<ImageIdentity product="..." />`: Template owns species identity, Wikipedia
@@ -150,7 +150,7 @@ a unified 5-part composition:
    marks it `optional`), and lists downloads marked `retired` (the old live
    ISO) under "Previous installer (retired)".
    The card art follows the **image**, not the stream: `MASCOT` in
-   `ImageProductSection.tsx` gives each family its own dinosaur (Classic and LTS
+   `ImageProductSection.tsx` gives each family its own dinosaur (Classic
    the Deinonychus, Dakota the Dakotaraptor, Utah the Utahraptor), while
    `variant` still supplies the Stable (blue) or Testing (purple) accent border.
    The Server card and the `/downloads` cards pass no `mascot` and keep their
@@ -173,10 +173,7 @@ Images pages and catalog pipelines track only **`stable`** and **`testing`**
 streams. Never track `:latest`. Use `sudo bootc switch --enforce-container-sigpolicy ghcr.io/projectbluefin/<family>:stable`
 for stable switch instructions.
 
-Exception: Bluefin LTS is built in `ublue-os/bluefin-lts` and publishes the
-floating `ghcr.io/ublue-os/bluefin:lts` tag, not `:stable`/`:testing`.
-`scripts/fetch-image-releases.mjs` maps its `lts.YYYYMMDD` releases to the
-`lts` stream so `/lts` renders `bootc switch … ghcr.io/ublue-os/bluefin:lts`.
+Bluefin LTS is retired; `/lts` is a redirect to `/downloads/` (`src/pages/lts.tsx`).
 
 ## Sidebar
 

@@ -10,7 +10,7 @@ import identities from "./image-identities.json";
 import styles from "./ImageProductSection.module.css";
 import catalogStyles from "./DriverVersionsCatalog.module.css";
 
-export type ImageProductKey = "server" | "classic" | "dakota" | "utah" | "lts";
+export type ImageProductKey = "server" | "classic" | "dakota" | "utah";
 
 interface ImageReleaseAsset {
   name: string;
@@ -22,7 +22,7 @@ interface ImageReleaseRecord {
   tag: string;
   url: string;
   publishedAt: string;
-  stream: "stable" | "testing" | "lts" | null;
+  stream: "stable" | "testing" | null;
   source: {
     repository: string;
     kind: "image" | "iso";
@@ -115,7 +115,6 @@ const MASCOT: Partial<
   Record<ImageProductKey, "bluefin" | "dakotaraptor" | "utahraptor">
 > = {
   classic: "bluefin",
-  lts: "bluefin",
   dakota: "dakotaraptor",
   utah: "utahraptor",
 };
@@ -580,9 +579,7 @@ export function ProductReleaseAssets({
       ? "dakota-stable"
       : product === "classic"
         ? "bluefin-stable"
-        : product === "lts"
-          ? "bluefin-lts"
-          : null;
+        : null;
 
   const sbomStream = sbomStreamKey ? sbomFile.streams?.[sbomStreamKey] : null;
 

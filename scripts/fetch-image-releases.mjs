@@ -29,7 +29,6 @@ export const PRODUCT_SOURCES = {
   classic: { repository: "ublue-os/bluefin", kind: "image" },
   dakota: { repository: "projectbluefin/dakota", kind: "image" },
   utah: { repository: "projectbluefin/utah", kind: "image" },
-  lts: { repository: "ublue-os/bluefin-lts", kind: "image" },
 };
 
 export function releaseStream(release, source) {
@@ -49,13 +48,6 @@ export function releaseStream(release, source) {
       return "stable";
     return null;
   }
-  // ublue-os/bluefin-lts tags releases lts.YYYYMMDD and publishes the
-  // floating :lts tag rather than :stable/:testing.
-  if (
-    source.repository === PRODUCT_SOURCES.lts.repository &&
-    /^lts[.-]\d/.test(release.tag_name ?? "")
-  )
-    return "lts";
   return /^(stable|testing)[.-]\d/.exec(release.tag_name ?? "")?.[1] ?? null;
 }
 
@@ -265,7 +257,6 @@ async function fetchSource(source) {
 
 function isoFamily(name) {
   if (!name.startsWith("bluefin-")) return null;
-  if (name.includes("-lts-")) return "lts";
   if (/^bluefin-(?:classic-(?:nvidia-)?|nvidia-open-)?stable-/.test(name))
     return "classic";
   return null;
@@ -344,11 +335,11 @@ export async function fetchImageReleases() {
     keys.map((key, index) => [key, { ...fetched[index], downloads: [] }]),
   );
   const iso = fetched[fetched.length - 1];
-  for (const key of ["classic", "lts"]) {
+  for (const key of ["classic"]) {
     for (const row of iso.releases) {
       const assets = row.assets.filter(
         (asset) =>
-          isoFamily(asset.name) === key || isoFamily(asset.name) === null,
+          isoFamily(asset.name) === key || !asset.name.startsWith("bluefin-"),
       );
       if (assets.some((asset) => isoFamily(asset.name) === key))
         products[key].releases.push({ ...row, assets });
@@ -375,18 +366,6 @@ export async function fetchImageReleases() {
         ),
       });
     }
-  }
-  // These legacy production installers are explicitly retained upstream while
-  // the non-HWE Anaconda build is disabled (projectbluefin/iso README).
-  for (const name of ["bluefin-lts-x86_64.iso", "bluefin-gdx-lts-x86_64.iso"]) {
-    candidates.push({
-      key: "lts",
-      ...downloadCandidate(
-        name,
-        "stable",
-        `https://github.com/${ISO_REPOSITORY}/blob/main/README.md`,
-      ),
-    });
   }
   for (const row of iso.releases) {
     for (const asset of row.assets) {
@@ -478,7 +457,7 @@ export async function fetchImageReleases() {
           },
         ]
       : []),
-    ...(key === "classic" || key === "lts"
+    ...(key === "classic"
       ? [
           {
             key,
@@ -488,7 +467,7 @@ export async function fetchImageReleases() {
           },
         ]
       : []),
-    ...(key === "classic" || key === "lts"
+    ...(key === "classic"
       ? [
           {
             key,
@@ -498,7 +477,7 @@ export async function fetchImageReleases() {
           },
         ]
       : []),
-    ...(key === "classic" || key === "lts"
+    ...(key === "classic"
       ? [
           {
             key,
@@ -523,9 +502,6 @@ export async function fetchImageReleases() {
       !product.releases.length &&
       !product.downloads.some((download) => !download.unavailable);
     product.streams = streamAvailability(product, key);
-    if (key === "lts")
-      product.downloadsStateReason =
-        "Non-HWE Anaconda ISO builds are disabled upstream; retained production installers are older and are not matched to current image releases.";
   }
   return { generatedAt: new Date().toISOString(), products };
 }

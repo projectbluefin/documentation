@@ -304,13 +304,13 @@ export function PerImageUsage({
   daily,
   hideHeading = false,
 }: {
-  family: "server" | "classic" | "dakota" | "utah" | "lts";
+  family: "server" | "classic" | "dakota" | "utah";
   /** Production reads the first-party service; callers can inject its dataset. */
   daily?: DailyDataset;
   hideHeading?: boolean;
 }): React.JSX.Element {
   const [themeRef, fxTheme] = useFactoryTheme();
-  const firstParty = family !== "classic" && family !== "lts";
+  const firstParty = family !== "classic";
   const { dailyData, emptyReason } = useDailyDataset(daily, firstParty);
   const { value: legacyActive } = useLegacyActive(family === "classic");
   const [legacyChartFailed, setLegacyChartFailed] = useState(false);
@@ -323,7 +323,6 @@ export function PerImageUsage({
     classic: "Bluefin Classic",
     dakota: "Bluefin Dakota",
     utah: "Bluefin Utah",
-    lts: "Bluefin LTS",
   }[family];
 
   return (
@@ -349,12 +348,7 @@ export function PerImageUsage({
             )}
           </p>
         </header>
-        {family === "lts" ? (
-          <Unavailable
-            what={`${label} usage`}
-            reason="No supported usage dataset is available for Bluefin LTS."
-          />
-        ) : family === "classic" ? (
+        {family === "classic" ? (
           <>
             <p className={styles.legendRow}>
               <span className={styles.legendChip}>

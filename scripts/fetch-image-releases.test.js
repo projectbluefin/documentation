@@ -26,11 +26,6 @@ test("releaseStream: image tags name their stream", () => {
     releaseStream({ tag_name: "latest-20261010" }, PRODUCT_SOURCES.utah),
     null,
   );
-  assert.equal(releaseStream({}, PRODUCT_SOURCES.lts), null);
-  assert.equal(
-    releaseStream({ tag_name: "lts.20261120" }, PRODUCT_SOURCES.lts),
-    "lts",
-  );
   assert.equal(
     releaseStream({ tag_name: "lts.20261120" }, PRODUCT_SOURCES.classic),
     null,
@@ -313,8 +308,6 @@ function stubFetch(t) {
       return jsonResponse({ message: "boom" }, 500);
     if (path.startsWith("/repos/projectbluefin/utah/releases?"))
       return jsonResponse([]);
-    if (path.startsWith("/repos/ublue-os/bluefin-lts/releases?"))
-      return jsonResponse({ message: "not a list" });
     if (path.startsWith("/repos/projectbluefin/iso/releases?"))
       return jsonResponse([isoRelease]);
     throw new Error(`unexpected fetch ${url}`);
@@ -405,10 +398,6 @@ test("fetchImageReleases: failed, empty and malformed release lists mark the pro
     products.utah.stateReason,
     "No published releases in projectbluefin/utah.",
   );
-  assert.equal(
-    products.lts.stateReason,
-    "Releases unavailable for ublue-os/bluefin-lts: Unexpected releases response",
-  );
 });
 
 test("fetchImageReleases: ISO releases are split per installer family and keep no OS versions", async (t) => {
@@ -417,7 +406,6 @@ test("fetchImageReleases: ISO releases are split per installer family and keep n
   const classicIso = products.classic.releases.find(
     (r) => r.tag === "iso-20261020",
   );
-  const ltsIso = products.lts.releases.find((r) => r.tag === "iso-20261020");
   assert.deepEqual(
     classicIso.assets.map((a) => a.name),
     [
@@ -426,21 +414,13 @@ test("fetchImageReleases: ISO releases are split per installer family and keep n
       "SHA256SUMS",
     ],
   );
-  assert.deepEqual(
-    ltsIso.assets.map((a) => a.name),
-    ["bluefin-lts-hwe-x86_64-20261020.iso.torrent", "SHA256SUMS"],
-  );
   assert.equal(classicIso.stream, "testing");
   assert.equal(classicIso.versions, null);
   assert.equal(
     products.server.releases.some((r) => r.tag === "iso-20261020"),
     false,
   );
-  assert.equal(products.lts.unavailable, false);
-  assert.match(
-    products.lts.downloadsStateReason,
-    /^Non-HWE Anaconda ISO builds/,
-  );
+  assert.equal("lts" in products, false);
 });
 
 test("fetchImageReleases: download probes record size, companion files and unavailable installers", async (t) => {
@@ -466,8 +446,8 @@ test("fetchImageReleases: download probes record size, companion files and unava
     );
   assert.ok(names.includes("bluefin-classic-stable-x86_64.manifest.json"));
 
-  const testingTorrentIso = products.lts.downloads.find(
-    (d) => d.url === `${TESTING}/bluefin-lts-hwe-x86_64-20261020.iso`,
+  const testingTorrentIso = products.classic.downloads.find(
+    (d) => d.url === `${TESTING}/bluefin-classic-stable-x86_64-20261020.iso`,
   );
   assert.equal(testingTorrentIso.unavailable, true);
   assert.equal(testingTorrentIso.stateReason, "Download unavailable: HTTP 404");
@@ -508,7 +488,7 @@ test("fetchImageReleases: download probes record size, companion files and unava
   assert.equal(
     products.dakota.downloads.some((d) => d.name.endsWith(".torrent")),
     false,
-    "only classic/lts installers have torrents",
+    "only classic installers have torrents",
   );
   assert.equal(products.dakota.unavailable, false);
   assert.equal(products.dakota.streams.testing.unavailable, false);
