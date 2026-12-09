@@ -168,6 +168,12 @@ const config: Config = {
                   from: "/knuckle",
                 },
                 {
+                  // The MCP itself lives at mcp.projectbluefin.io/mcp; send
+                  // people who guess projectbluefin.io/mcp to the setup docs.
+                  to: "/agentic-contributing",
+                  from: "/mcp",
+                },
+                {
                   to: "/command-line",
                   from: "/tips",
                 },
