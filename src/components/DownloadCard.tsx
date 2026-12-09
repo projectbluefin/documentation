@@ -102,14 +102,18 @@ function EntryRow({
             🧲 Torrent
           </a>
         ) : (
-          <span className={styles.secondaryLinkDisabled}>🧲 Torrent</span>
+          <span className={styles.secondaryLinkDisabled} aria-disabled="true">
+            🧲 Torrent
+          </span>
         )}
         {entry.checksumUrl ? (
           <a href={entry.checksumUrl} className={styles.secondaryLink}>
             🔐 Verify
           </a>
         ) : (
-          <span className={styles.secondaryLinkDisabled}>🔐 Verify</span>
+          <span className={styles.secondaryLinkDisabled} aria-disabled="true">
+            🔐 Verify
+          </span>
         )}
         {entry.signatureUrl && (
           <a href={entry.signatureUrl} className={styles.secondaryLink}>
