@@ -765,3 +765,176 @@ test("ProductDownloadsAndVersions offers Utah's disk image, the hybrid ISO once 
   assert.ok(dakota.includes("Signature"));
   assert.ok(!dakota.includes("retired"));
 });
+
+test("ProductDownloadsAndVersions hides installers and companions that return 404/410 but keeps timed-out or 5xx probes", () => {
+  const download = (host, name, stream, extra = {}) => ({
+    name,
+    url: `${host}/${name}`,
+    stream,
+    payloadStream: null,
+    sourceUrl: "https://example.test/source",
+    versions: null,
+    unavailable: false,
+    ...extra,
+  });
+  const notFound = {
+    unavailable: true,
+    stateReason: "Download unavailable: HTTP 404",
+  };
+  const gone = {
+    unavailable: true,
+    stateReason: "Download unavailable: HTTP 410",
+  };
+  const timedOut = {
+    unavailable: true,
+    stateReason:
+      "Download unavailable: The operation was aborted due to timeout",
+  };
+  const serverError = {
+    unavailable: true,
+    stateReason: "Download unavailable: HTTP 503",
+  };
+  const STABLE = "https://download.projectbluefin.io";
+  const TESTING = "https://projectbluefin.dev";
+  const { ProductDownloadsAndVersions } = loadComponent(
+    path.join(COMPONENTS_DIR, "ImageProductSection.tsx"),
+    {
+      "@site/static/data/image-releases.json": {
+        products: {
+          lts: {
+            releases: [],
+            downloads: [
+              download(STABLE, "bluefin-lts-x86_64.iso", "stable", notFound),
+              download(
+                STABLE,
+                "bluefin-lts-x86_64.iso-CHECKSUM",
+                "stable",
+                notFound,
+              ),
+              download(
+                STABLE,
+                "bluefin-lts-x86_64.iso.torrent",
+                "stable",
+                notFound,
+              ),
+              download(STABLE, "bluefin-gdx-lts-x86_64.iso", "stable", gone),
+              download(TESTING, "bluefin-lts-x86_64.iso", "testing", notFound),
+            ],
+          },
+          classic: {
+            releases: [],
+            downloads: [
+              download(
+                STABLE,
+                "bluefin-classic-stable-x86_64.iso",
+                "stable",
+                timedOut,
+              ),
+              download(
+                STABLE,
+                "bluefin-classic-stable-x86_64.iso-CHECKSUM",
+                "stable",
+              ),
+              download(
+                STABLE,
+                "bluefin-classic-stable-x86_64.iso.torrent",
+                "stable",
+                notFound,
+              ),
+              download(
+                STABLE,
+                "bluefin-classic-nvidia-stable-x86_64.iso",
+                "stable",
+                notFound,
+              ),
+              download(
+                TESTING,
+                "bluefin-classic-stable-x86_64.iso",
+                "testing",
+                serverError,
+              ),
+              download(
+                TESTING,
+                "bluefin-classic-stable-x86_64.iso-CHECKSUM",
+                "testing",
+                notFound,
+              ),
+            ],
+          },
+          dakota: {
+            releases: [],
+            downloads: [
+              download(TESTING, "bluefin-testing-x86_64.iso", "testing"),
+              download(
+                TESTING,
+                "bluefin-testing-x86_64.iso-CHECKSUM",
+                "testing",
+              ),
+              download(
+                TESTING,
+                "bluefin-testing-x86_64.iso-CHECKSUM.sigstore.json",
+                "testing",
+                notFound,
+              ),
+            ],
+          },
+        },
+      },
+    },
+  );
+
+  const lts = render(ProductDownloadsAndVersions, { product: "lts" });
+  assert.equal(
+    lts,
+    render(ProductDownloadsAndVersions, { product: "lts" }),
+    "LTS fallback output is deterministic",
+  );
+  assert.ok(!lts.includes("bluefin-lts-x86_64.iso"), "404 LTS ISO is hidden");
+  assert.ok(
+    !lts.includes("bluefin-gdx-lts-x86_64.iso"),
+    "410 GDX ISO is hidden",
+  );
+  assert.ok(!lts.includes("Download ISO"), "no dead download button");
+  assert.ok(!lts.includes("Torrent"), "no dead torrent button");
+  assert.ok(!lts.includes("Verify"), "no dead verify button");
+  assert.ok(
+    lts.includes("No standalone ISO installers are published"),
+    "the not-available note replaces the card",
+  );
+
+  const classic = render(ProductDownloadsAndVersions, { product: "classic" });
+  assert.ok(
+    classic.includes(`href="${STABLE}/bluefin-classic-stable-x86_64.iso"`),
+    "a timed-out probe keeps the download",
+  );
+  assert.ok(
+    classic.includes(`href="${TESTING}/bluefin-classic-stable-x86_64.iso"`),
+    "a 5xx probe keeps the download",
+  );
+  assert.ok(
+    !classic.includes("bluefin-classic-nvidia-stable-x86_64.iso"),
+    "a 404 sibling is hidden",
+  );
+  assert.ok(
+    !classic.includes(
+      `href="${STABLE}/bluefin-classic-stable-x86_64.iso.torrent"`,
+    ),
+    "a 404 torrent does not render a dead link",
+  );
+  assert.ok(
+    !classic.includes(
+      `href="${TESTING}/bluefin-classic-stable-x86_64.iso-CHECKSUM"`,
+    ),
+    "a 404 checksum does not render a dead verify link",
+  );
+
+  const dakota = render(ProductDownloadsAndVersions, { product: "dakota" });
+  assert.ok(
+    dakota.includes(`href="${TESTING}/bluefin-testing-x86_64.iso"`),
+    "available Dakota ISO renders",
+  );
+  assert.ok(
+    !dakota.includes("sigstore.json"),
+    "a 404 signature does not render a dead link",
+  );
+});

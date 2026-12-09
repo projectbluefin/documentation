@@ -42,6 +42,8 @@ interface ImageDownloadRecord {
   lastModified?: string | null;
   versions: null;
   unavailable?: boolean;
+  /** Why the fetcher marked the download unavailable, e.g. "Download unavailable: HTTP 404". */
+  stateReason?: string | null;
   /** Superseded installer kept downloadable but no longer built or tested. */
   retired?: boolean;
   /** Announced installer that is shown only once its probe succeeds. */
@@ -329,10 +331,17 @@ export function ProductDownloadsAndVersions({
 
   const media = INSTALLER_MEDIA[product];
   const extensions = media?.extensions ?? [".iso"];
-  // Optional media appear only once the fetcher finds them published.
+  // Optional media appear only once the fetcher finds them published. Any
+  // download the fetcher saw return 404/410 is hidden too, so the page never
+  // offers a dead button. A timeout or 5xx keeps the button: a brief outage at
+  // build time should not hide a working download.
+  const isGone = (item: ImageDownloadRecord) =>
+    item.unavailable === true &&
+    /\bHTTP (?:404|410)\b/.test(item.stateReason ?? "");
+  const isHidden = (item: ImageDownloadRecord) =>
+    Boolean(item.optional && item.unavailable) || isGone(item);
   const isInstaller = (item: ImageDownloadRecord) =>
-    extensions.some((ext) => item.name.endsWith(ext)) &&
-    !(item.optional && item.unavailable);
+    extensions.some((ext) => item.name.endsWith(ext)) && !isHidden(item);
 
   const toEntries = (list: ImageDownloadRecord[]): DownloadEntry[] => {
     const installers = list.filter(isInstaller);
@@ -342,10 +351,17 @@ export function ProductDownloadsAndVersions({
           item.name === `${iso.name}-CHECKSUM` ||
           item.name === `${iso.name}.sha256`,
       );
-      const torrent = list.find((item) => item.name === `${iso.name}.torrent`);
-      const signature = list.find(
-        (item) => item.name === `${iso.name}-CHECKSUM.sigstore.json`,
+      const torrent = list.find(
+        (item) => item.name === `${iso.name}.torrent` && !isHidden(item),
       );
+      const signature = list.find(
+        (item) =>
+          item.name === `${iso.name}-CHECKSUM.sigstore.json` && !isHidden(item),
+      );
+      const checksumUrl =
+        checksum && isHidden(checksum)
+          ? undefined
+          : (checksum?.url ?? `${iso.url}-CHECKSUM`);
       return {
         label:
           media?.labels[iso.name] ??
@@ -357,7 +373,7 @@ export function ProductDownloadsAndVersions({
         isoUrl: iso.url,
         isoFilename: iso.name,
         torrentUrl: torrent?.url,
-        checksumUrl: checksum?.url ?? `${iso.url}-CHECKSUM`,
+        checksumUrl,
         signatureUrl: signature?.url,
         buttonLabel: iso.name.endsWith(".iso")
           ? undefined

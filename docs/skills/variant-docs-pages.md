@@ -148,7 +148,11 @@ a unified 5-part composition:
    cosign `-CHECKSUM.sigstore.json`), then the hybrid
    `utah-installer-latest.iso` once its probe succeeds (`fetch-image-releases.mjs`
    marks it `optional`), and lists downloads marked `retired` (the old live
-   ISO) under "Previous installer (retired)".
+   ISO) under "Previous installer (retired)". Any installer or companion
+   download whose probe returned HTTP 404 or 410 is hidden so pages never
+   render dead buttons, while timeouts and 5xx probes keep the button so a
+   transient build-time outage does not drop working downloads; when no
+   installer remains, the section falls back to the not-available note.
    The card art follows the **image**, not the stream: `MASCOT` in
    `ImageProductSection.tsx` gives each family its own dinosaur (Classic and LTS
    the Deinonychus, Dakota the Dakotaraptor, Utah the Utahraptor), while

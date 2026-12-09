@@ -6,7 +6,7 @@ export interface DownloadEntry {
   isoUrl: string;
   isoFilename: string;
   torrentUrl?: string;
-  checksumUrl: string;
+  checksumUrl?: string;
   /** Sigstore bundle signing the checksum file, when one is published. */
   signatureUrl?: string;
   buttonLabel?: string;
@@ -104,9 +104,13 @@ function EntryRow({
         ) : (
           <span className={styles.secondaryLinkDisabled}>🧲 Torrent</span>
         )}
-        <a href={entry.checksumUrl} className={styles.secondaryLink}>
-          🔐 Verify
-        </a>
+        {entry.checksumUrl ? (
+          <a href={entry.checksumUrl} className={styles.secondaryLink}>
+            🔐 Verify
+          </a>
+        ) : (
+          <span className={styles.secondaryLinkDisabled}>🔐 Verify</span>
+        )}
         {entry.signatureUrl && (
           <a href={entry.signatureUrl} className={styles.secondaryLink}>
             🔏 Signature
