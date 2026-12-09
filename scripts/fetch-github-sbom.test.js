@@ -307,40 +307,6 @@ test("STREAM_SPECS contains utah-testing and utah-nvidia-testing", () => {
   assert.equal(utahNvidiaSpec.streamPrefix, "testing");
 });
 
-test("STREAM_SPECS contains bluefin-lts with key-based index signature trust", () => {
-  const ltsSpec = STREAM_SPECS.find((s) => s.id === "bluefin-lts");
-
-  assert.ok(ltsSpec, "bluefin-lts spec must exist");
-  assert.equal(ltsSpec.org, "ublue-os");
-  assert.equal(ltsSpec.package, "bluefin");
-  assert.equal(ltsSpec.releasesRepo, "ublue-os/bluefin-lts");
-  assert.equal(ltsSpec.streamPrefix, "lts");
-  assert.equal(ltsSpec.keyRepo, "ublue-os/bluefin-lts");
-  assert.equal(ltsSpec.keyless, false);
-  assert.equal(ltsSpec.attestationLive, false);
-  assert.equal(
-    ltsSpec.cosignKeyUrl,
-    "https://raw.githubusercontent.com/ublue-os/bluefin-lts/main/cosign.pub",
-  );
-});
-
-test("findRecentTagsForStream: picks canonical lts-YYYYMMDD tags and excludes lts-testing/hwe", () => {
-  const ltsSpec = STREAM_SPECS.find((s) => s.id === "bluefin-lts");
-  const ghcrTags = [
-    `lts.${FIXED_RECENT_DATE}`,
-    `lts-${FIXED_RECENT_DATE}`,
-    `lts-testing-${FIXED_RECENT_DATE}`,
-    `lts-testing-50.${FIXED_RECENT_DATE}`,
-    `lts-hwe-testing-${FIXED_RECENT_DATE}`,
-    `stable-${FIXED_RECENT_DATE}`,
-  ];
-
-  const result = findRecentTagsForStream(ghcrTags, ltsSpec);
-  assert.equal(result.length, 1);
-  assert.equal(result[0].tag, `lts-${FIXED_RECENT_DATE}`);
-  assert.equal(result[0].cacheKey, `lts-${FIXED_RECENT_DATE}`);
-});
-
 test("floating Utah testing never borrows an unsupported registry tag", async () => {
   const spec = STREAM_SPECS.find((stream) => stream.id === "utah-testing");
   const cached = completeSbomCache();

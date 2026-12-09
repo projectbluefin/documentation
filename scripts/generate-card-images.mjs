@@ -22,7 +22,6 @@ import {
   enrichFromSbom,
   parseFeedItem,
   buildDakotaRelease,
-  buildLtsRelease,
 } from "./lib/card-feed-parser.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -49,7 +48,6 @@ function loadMascotDataUri(name) {
 const MASCOTS = {
   stable: loadMascotDataUri("bluefin-small"),
   dakota: loadMascotDataUri("dakotaraptor"),
-  lts: loadMascotDataUri("achillobator"),
 };
 
 // ── SBOM enrichment (mirrors FirehoseFeed.tsx enrichFromSbom) ───────────────
@@ -168,28 +166,9 @@ async function main() {
     );
   }
 
-  // Bluefin LTS notes list only changed packages, so the card needs the
-  // release's own SBOM entry. See buildLtsRelease() in lib/card-feed-parser.mjs.
-  let ltsRelease = null;
-  const ltsFeedPath = join(ROOT, "static/feeds/bluefin-lts-releases.json");
-  if (existsSync(ltsFeedPath)) {
-    try {
-      const feed = JSON.parse(readFileSync(ltsFeedPath, "utf8"));
-      ltsRelease = buildLtsRelease(feed.items, SBOM_CACHE);
-    } catch {
-      ltsRelease = null;
-    }
-  }
-  if (!ltsRelease) {
-    console.warn(
-      "WARN: no Bluefin LTS release with SBOM versions — bluefin-lts card not regenerated",
-    );
-  }
-
   const cards = [
     { release: stableRelease, stream: "stable", slug: "bluefin" },
     { release: dakotaRelease, stream: "dakota", slug: "dakota" },
-    { release: ltsRelease, stream: "lts", slug: "bluefin-lts" },
   ];
 
   const outDir = join(ROOT, "static/img/cards");

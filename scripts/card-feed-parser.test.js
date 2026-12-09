@@ -159,10 +159,6 @@ test("sbomKeyForRelease maps a tag to its stream cache key", () => {
     streamId: "bluefin-stable",
     cacheKey: "stable-20250808",
   });
-  assert.deepEqual(sbomKeyForRelease("lts.20261203", "lts"), {
-    streamId: "bluefin-lts",
-    cacheKey: "lts-20261203",
-  });
   assert.equal(sbomKeyForRelease("not-a-tag", "stable"), null);
 });
 

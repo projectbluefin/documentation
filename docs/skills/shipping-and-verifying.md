@@ -191,10 +191,9 @@ Two 404s are correct, not regressions:
   those hosts are 301s to `/blog` and `/changelogs`; the feed lives at
   `docs.projectbluefin.io/blog/rss.xml`.
 
-`scripts/fetch-feeds.js` also writes `/feeds/bluefin-releases.json`,
-`/feeds/bluefin-lts-releases.json`, and `/feeds/dakota-releases.json`. Those
-are product-page and release-card data, not subscribable feeds; do not list
-them as RSS.
+`scripts/fetch-feeds.js` also writes `/feeds/bluefin-releases.json` and
+`/feeds/dakota-releases.json`. Those are product-page data, not subscribable
+feeds; do not list them as RSS.
 
 ### Do not mistake a passing build for a deploy
 
