@@ -294,7 +294,9 @@ const OsReleaseCard: React.FC<OsReleaseCardProps> = ({ event }) => {
 
   const cardId = `os-release-${release.tag}`;
 
-  const cardTitle = "Bluefin";
+  // Dakota is the flagship and is titled plain "Bluefin"; the stable and
+  // daily streams are Bluefin Classic (ublue-os/bluefin), as on /images.
+  const cardTitle = isDakota ? "Bluefin" : "Bluefin Classic";
   const imagesAnchor = isDakota ? "bluefin-dakota" : "bluefin-stable";
   const downloadUrl = "/downloads";
   const cardSlug = isDakota ? "dakota" : "bluefin";

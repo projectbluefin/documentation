@@ -93,11 +93,73 @@ test("stream selects the accent colour on the title and left border", async () =
   }
 });
 
-test("default title is derived from the stream", async () => {
-  assert.ok(texts(await render({ stream: "stable" })).includes("Bluefin"));
-  assert.ok(
-    texts(await render({ stream: "dakota" })).includes("Bluefin Dakota"),
-  );
+test("default title is the image family name for the stream", async () => {
+  const stable = texts(await render({ stream: "stable" }));
+  assert.ok(stable.includes("Bluefin Classic"));
+  const dakota = texts(await render({ stream: "dakota" }));
+  assert.ok(dakota.includes("Bluefin"));
+  assert.ok(!dakota.includes("Bluefin Dakota"));
+  assert.ok(texts(await render({ stream: "lts" })).includes("Bluefin LTS"));
+});
+
+test("OsReleaseCard renders the same image family titles as card-template", () => {
+  const path = require("node:path");
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { loadTsxModule } = require("./lib/load-tsx");
+
+  const OsReleaseCard = loadTsxModule(
+    path.resolve(__dirname, "..", "src", "components", "OsReleaseCard.tsx"),
+    (id) => {
+      if (id.endsWith(".css")) return {};
+      if (id === "@docusaurus/useDocusaurusContext") {
+        return {
+          __esModule: true,
+          default: () => ({
+            siteConfig: { url: "https://docs.projectbluefin.io" },
+          }),
+        };
+      }
+      if (id === "@theme/Heading") {
+        return {
+          __esModule: true,
+          default: ({ as: Tag = "h2", children, ...rest }) =>
+            React.createElement(Tag, rest, children),
+        };
+      }
+      return undefined;
+    },
+  ).default;
+
+  const renderReactCard = (stream) =>
+    renderToStaticMarkup(
+      React.createElement(OsReleaseCard, {
+        event: {
+          kind: "os",
+          stream,
+          dateMs: Date.UTC(2026, 3, 1),
+          release: {
+            stream,
+            tag: `${stream}-20260401`,
+            githubUrl: "https://github.com/projectbluefin/dakota",
+            fedoraVersion: null,
+            majorPackages: [],
+            dxPackages: [],
+            commits: [],
+            fullDiff: [],
+          },
+        },
+      }),
+    );
+
+  const dakotaHtml = renderReactCard("dakota");
+  assert.match(dakotaHtml, /<h2[^>]*>Bluefin<\/h2>/);
+  assert.doesNotMatch(dakotaHtml, /Bluefin Dakota|Bluefin Classic/);
+
+  for (const stream of ["stable", "stable-daily"]) {
+    const classicHtml = renderReactCard(stream);
+    assert.match(classicHtml, /<h2[^>]*>Bluefin Classic<\/h2>/);
+  }
 });
 
 test("titleOverride wins over the stream-derived title", async () => {

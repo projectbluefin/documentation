@@ -49,6 +49,14 @@ const THEMES = {
   },
 };
 
+// Card titles follow the image family names on docs/images.md. Dakota is the
+// flagship and is titled plain "Bluefin", like the pinned card on /changelogs.
+const TITLES = {
+  dakota: "Bluefin",
+  stable: "Bluefin Classic",
+  lts: "Bluefin LTS",
+};
+
 function primary(stream, colors) {
   if (stream === "dakota") return colors.primaryDakota;
   return colors.primaryStable;
@@ -117,7 +125,7 @@ function versionChip(name, version, colors, prevVersion) {
 
 /**
  * @param {object} release  – ParsedOsRelease-shaped object
- * @param {string} stream   – "stable" | "dakota"
+ * @param {string} stream   – "stable" | "dakota" | "lts"
  * @param {number} dateMs   – epoch ms (0 = no date)
  * @param {"light"|"dark"} theme
  * @param {string} mascotDataUri – PNG as data URI
@@ -137,8 +145,7 @@ export function renderCard(
   const colors = THEMES[theme];
   const accentColor = primary(stream, colors);
 
-  const title =
-    titleOverride || (stream === "dakota" ? "Bluefin Dakota" : "Bluefin");
+  const title = titleOverride || TITLES[stream] || "Bluefin";
 
   const dateStr =
     dateMs > 0

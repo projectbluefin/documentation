@@ -1,7 +1,7 @@
 ---
 name: release-card-images
-version: "1.1"
-last_updated: "2026-09-06"
+version: "1.2"
+last_updated: "2026-12-09"
 id: release-card-images
 one_line_purpose: Generate and debug embeddable release card PNG images.
 entry_point: docs/skills/release-card-images.md
@@ -23,7 +23,7 @@ metadata:
 repositories hotlink from their READMEs:
 
 ```
-https://docs.projectbluefin.io/img/cards/{bluefin,dakota}-{light,dark}.png
+https://docs.projectbluefin.io/img/cards/{bluefin,dakota,bluefin-lts}-{light,dark}.png
 ```
 
 The PNGs are gitignored and regenerated during the CI build, so **a card is only
@@ -48,10 +48,17 @@ correct forever and be wrong within a month.
 
 ### Every card reads a live source
 
-| Card      | Source                                                                                |
-| --------- | ------------------------------------------------------------------------------------- |
-| `bluefin` | `static/feeds/bluefin-releases.json` + SBOM enrichment                                |
-| `dakota`  | `static/feeds/dakota-releases.json` + SBOM enrichment (fallback: SBOM-only synthesis) |
+| Card          | Title           | Mascot          | Source                                                                                       |
+| ------------- | --------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| `bluefin`     | Bluefin Classic | `bluefin-small` | `static/feeds/bluefin-releases.json` (ublue-os/bluefin) + SBOM enrichment (`bluefin-stable`) |
+| `dakota`      | Bluefin         | `dakotaraptor`  | `static/feeds/dakota-releases.json` + SBOM enrichment (fallback: SBOM-only synthesis)        |
+| `bluefin-lts` | Bluefin LTS     | `achillobator`  | `static/feeds/bluefin-lts-releases.json` (ublue-os/bluefin-lts) + its SBOM (`bluefin-lts`)   |
+
+Titles follow the image families on [`/images`](/images) and live in `TITLES`
+in `scripts/lib/card-template.mjs`. `OsReleaseCard.tsx` uses the same names:
+`"Bluefin"` for Dakota, `"Bluefin Classic"` for the stable and daily streams.
+Mascots are `static/img/characters/<name>.png`, loaded by
+`loadMascotDataUri()` in the generator.
 
 `buildDakotaRelease()` in `scripts/lib/card-feed-parser.mjs` reads the newest
 release item from `static/feeds/dakota-releases.json` when present, enriches with
@@ -65,6 +72,43 @@ the Dakota README no longer needs to hotlink the PNG, and
 `scripts/fetch-readmes.mjs` strips it if it does.
 On `/changelogs`, Dakota is the single pinned card at the top, titled `"Bluefin"`
 while preserving the stylized Dakotaraptor card artwork and accent border.
+
+### Bluefin LTS reads its versions from the SBOM only
+
+`ublue-os/bluefin-lts` release notes have no "Major packages" table. Each image
+gets a `## 📦 <image> Packages` section with optional `### ✨ Added`,
+`### ❌ Removed` and `### 🔄 Changed` tables, and **only packages that changed
+are listed**. An unchanged kernel or GNOME is absent, and the kernel (swapped in
+from akmods) can stay absent across months of release notes while the shipped
+image moves ahead. Release notes are therefore never a version source for this
+card.
+
+`buildLtsRelease()` in `scripts/lib/card-feed-parser.mjs`:
+
+- walks the feed newest first (handling both Markdown bodies from the GitHub
+  Releases API and HTML bodies from the Atom feed fallback) and takes the first
+  `lts.YYYYMMDD` release whose own `bluefin-lts` SBOM entry (`lts-YYYYMMDD`)
+  carries chip versions;
+- takes every header chip from that SBOM entry, and marks a chip changed only
+  when the base image's `🔄 Changed` table lists its RPM (`LTS_CHIP_RPMS`);
+- counts `updated · added · removed` from the base image (`bluefin`) section
+  only, not `bluefin-dx` or other variants. LTS notes carry no commit table, so
+  the card shows no commit count.
+
+The `bluefin-lts` stream in `scripts/fetch-github-sbom.js` reads the dated
+`lts-YYYYMMDD` tags of `ghcr.io/ublue-os/bluefin`. Its trust entry in
+`scripts/lib/signing-trust.js` verifies the image index signature with the
+`ublue-os/bluefin-lts` public key: SLSA provenance is attached to each
+per-platform digest rather than the dated tag's index, so
+`cosign verify-attestation <tag>` finds nothing on the index tag. The LTS SBOM
+also lists a stale RPM database from an ostree repository embedded under
+`/sysroot`; `isSysrootRpmRecord()` in `scripts/lib/sbom/parser.js` drops records
+read solely from `/sysroot/` so `bootc`, `systemd` and `flatpak` report the
+versions in `/usr/share/rpm`, not the previous build's embedded copies.
+
+The SBOM stream reaches `static/data/sbom-attestations-frontend.json` through
+`update-sbom-cache.yml`. When the cache has no matching `bluefin-lts` entry for
+any release in the feed, the generator warns and skips the slug.
 
 Two traps in the SBOM cache:
 
@@ -80,6 +124,7 @@ The tracked SBOM seed is deliberately small, so local output may lag the live
 site. To render exactly what production renders:
 
 ```bash
+GH_TOKEN=... node scripts/fetch-feeds.js   # bluefin, bluefin-lts, dakota feeds
 curl -s "https://docs.projectbluefin.io/data/sbom-attestations-frontend.json?cb=$RANDOM" \
   -o /tmp/sbom.json
 cp static/data/sbom-attestations-frontend.json /tmp/sbom-seed.json
@@ -88,7 +133,12 @@ node scripts/generate-card-images.mjs
 cp /tmp/sbom-seed.json static/data/sbom-attestations-frontend.json   # always restore
 ```
 
-Then view `static/img/cards/dakota-light.png`. Never commit the swapped seed.
+Then view every `static/img/cards/*-{light,dark}.png`. Never commit the swapped
+seed. When the live JSON lacks a newly added stream before its first scheduled
+`update-sbom-cache.yml` run, execute `processStream()` from
+`scripts/fetch-github-sbom.js` for that stream alone (requires `oras` and
+`cosign` on `PATH`), merge its slim output into the swapped copy, render, and
+restore the seed the same way.
 
 `static/data/card-hashes.json` caches a content hash per slug; a card is only
 re-rendered when its release data or `scripts/lib/card-template.mjs` changes.
@@ -112,12 +162,15 @@ node --test scripts/generate-card-images.test.js
 | "No data — I'll fall back to the last known version."   | No data means no card. A stale card is a false claim; a missing one is honest.      |
 | "The card renders locally, so it's right."              | The tracked seed lags production. Render against the live JSON before believing it. |
 | "I updated the PNG, the `/changelogs` card can follow." | They publish the same claim. Disagreeing sources are a bug in both.                 |
+| "The LTS kernel is in older notes; walk back to it."    | LTS notes list only changes. The kernel can be months stale there; use the SBOM.    |
 
 ## Red Flags
 
 - A version string literal anywhere in `scripts/lib/card-template.mjs` or the
   generator.
 - A fallback that substitutes an older release when the SBOM lookup is empty.
+- An LTS chip version taken from release notes rather than the SBOM entry of
+  the same release.
 - A committed `static/data/sbom-attestations-frontend.json` that came from the
   live-site swap instead of the tracked seed.
 - `buildDakotaRelease()` changed without the matching change to
@@ -131,6 +184,8 @@ node --test scripts/generate-card-images.test.js
 - [ ] Every card's version came from a live source, not a literal.
 - [ ] An empty SBOM lookup skips the slug rather than emitting a stale card.
 - [ ] The Dakota PNG and the `/changelogs` pinned card report the same version.
+- [ ] The `bluefin-lts` chips match the image: compare with the release's
+      SBOM entry and the image's `ostree.linux` label, not with the notes.
 - [ ] `static/data/sbom-attestations-frontend.json` is restored to the tracked
       seed — `git status` shows it unmodified.
 - [ ] The rendered PNG was actually opened and looked at, in both light and dark.
@@ -140,8 +195,15 @@ node --test scripts/generate-card-images.test.js
 - `scripts/generate-card-images.mjs` — the generator; warns and skips a slug on
   empty data rather than falling back.
 - `scripts/lib/card-feed-parser.mjs` — pure exported parsing functions,
-  including `buildDakotaRelease()`.
-- `scripts/lib/card-template.mjs` — card layout; a change busts the
-  `card-hashes.json` cache.
-- `src/components/FirehoseFeed.tsx` → `getDakotaOsEvent()` — the React-side
-  Dakota source the PNG must agree with.
+  including `buildDakotaRelease()`, `parseLtsFeedItem()` and
+  `buildLtsRelease()`.
+- `scripts/fixtures/bluefin-lts-releases.fixture.json` — trimmed real
+  `ublue-os/bluefin-lts` feed items for the offline LTS tests.
+- `scripts/fetch-github-sbom.js` (`bluefin-lts` stream),
+  `scripts/lib/signing-trust.js` and `scripts/lib/sbom/parser.js`
+  (`isSysrootRpmRecord()`) — the LTS SBOM source.
+- `scripts/lib/card-template.mjs` — card layout and family `TITLES`; a change
+  busts the `card-hashes.json` cache.
+- `src/components/OsReleaseCard.tsx` and `src/components/FirehoseFeed.tsx` →
+  `getDakotaOsEvent()` — the React-side cards whose family titles and Dakota
+  source must agree with the PNGs.
