@@ -143,8 +143,22 @@ test("an unreplaced main cancellation reaches alert creation offline", (t) => {
   const env = { ...f.env, WORKFLOW: "Deploy to GitHub Pages" };
   run(render(stepScript("Get failed jobs from the run")), env);
   assert.match(fs.readFileSync(f.output, "utf8"), /^count=1$/m);
-  run(render(stepScript("Check for existing alert issue")), env);
-  assert.match(fs.readFileSync(f.output, "utf8"), /^issue_number=$/m);
+
+  const findStep = workflow
+    .split("      - name: Check for existing alert issue\n")[1]
+    ?.split("\n      - name:")[0];
+  assert.ok(findStep, "Missing workflow step: Check for existing alert issue");
+  assert.match(findStep, /^\s+id: find$/m);
+  assert.match(
+    findStep,
+    /^\s+uses: projectbluefin\/actions\/actions\/find-alert-issue@v1$/m,
+  );
+  assert.match(
+    findStep,
+    /^\s+title: "\[CI\] \$\{\{ github\.event\.workflow_run\.name \}\} failed on main"$/m,
+  );
+  assert.doesNotMatch(findStep, /^\s+run:/m);
+
   // Nonzero job count and no superseding run satisfy the creation step's
   // existing cancellation guard. Execute that step without touching GitHub.
   run(render(stepScript("Create or reopen alert issue")), {
@@ -161,6 +175,6 @@ test("an unreplaced main cancellation reaches alert creation offline", (t) => {
     .trim()
     .split("\n")
     .map(JSON.parse);
-  assert.equal(calls.length, 4);
-  assert.deepEqual(calls[3].slice(0, 2), ["issue", "create"]);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(calls[2].slice(0, 2), ["issue", "create"]);
 });
