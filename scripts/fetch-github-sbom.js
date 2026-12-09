@@ -145,15 +145,6 @@ const RAW_STREAM_SPECS = [
     keyRepo: "ublue-os/bluefin",
   },
   {
-    id: "bluefin-lts",
-    label: "Bluefin LTS",
-    org: "ublue-os",
-    package: "bluefin",
-    releasesRepo: "ublue-os/bluefin-lts",
-    streamPrefix: "lts",
-    keyRepo: "ublue-os/bluefin-lts",
-  },
-  {
     id: "bluefin-nvidia-open-stable",
     label: "Bluefin Nvidia Open Stable",
     org: "ublue-os",
