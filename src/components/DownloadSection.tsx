@@ -41,7 +41,7 @@ const DAKOTA_BASE = "https://projectbluefin.dev";
 
 export const BluefinDownloadSection: React.FC = () => (
   <DownloadCard
-    variant="bluefin"
+    variant="dakotaraptor"
     title="Bluefin"
     recommended
     description="The recommended desktop experience."
