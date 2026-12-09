@@ -6,6 +6,7 @@ slug: /downloads
 import DownloadSection, {
   BluefinDownloadSection,
 } from "@site/src/components/DownloadSection";
+import { ProductDownloadsAndVersions } from "@site/src/components/ImageProductSection";
 
 ## Bluefin
 
@@ -24,6 +25,20 @@ Default applications are installed in the background after the installation comp
 The older Fedora-based Bluefin. This image is supported but does not receive new feature updates.
 
 <DownloadSection />
+
+## Server
+
+> An image-based Linux server OS built like a container, composed from freedesktop-sdk.
+
+:::warning[Alpha]
+
+Alpha builds are intended for evaluation, testing, and factory validation. Not yet recommended for production workloads.
+
+:::
+
+<ProductDownloadsAndVersions product="server" hideHeading hideVersions />
+
+Installation profiles, Secure Boot key enrollment and netboot are covered on the [Bluefin Server](/server) page. Server releases are verified with the GPG-signed `SHA256SUMS` file rather than the `-CHECKSUM` files below: see [systemd-sysupdate Signature Verification](/server/systemd-sysupdate-verification).
 
 ## Verifying Downloads with Checksums
 

@@ -299,9 +299,12 @@ export function ComponentVersionBoxes({
 export function ProductDownloadsAndVersions({
   product,
   hideHeading = false,
+  hideVersions = false,
 }: {
   product: ImageProductKey;
   hideHeading?: boolean;
+  /** Omit the component version boxes, e.g. on /downloads. */
+  hideVersions?: boolean;
 }): React.JSX.Element {
   const data = releasesFile?.products?.[product] as
     ProductReleaseData | undefined;
@@ -541,7 +544,7 @@ export function ProductDownloadsAndVersions({
       )}
 
       {/* Major component version boxes */}
-      {latestRelease && latestVersions && (
+      {!hideVersions && latestRelease && latestVersions && (
         <ComponentVersionBoxes
           versions={latestVersions}
           previousVersions={prevVersions}

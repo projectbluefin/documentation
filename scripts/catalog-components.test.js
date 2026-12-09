@@ -642,6 +642,15 @@ test("ProductDownloadsAndVersions and ProductReleaseAssets render server downloa
     product: "server",
   });
 
+  const versionsTitle = "Major components in latest server release";
+  assert.ok(downloadsHtml.includes(versionsTitle), "version boxes by default");
+  const compactHtml = render(ProductDownloadsAndVersions, {
+    product: "server",
+    hideVersions: true,
+  });
+  assert.ok(compactHtml.includes("Download Installer"), "card kept");
+  assert.ok(!compactHtml.includes(versionsTitle), "hideVersions drops boxes");
+
   // Verify left-rail timeline markers
   assert.ok(
     assetsHtml.includes("Now"),
