@@ -110,6 +110,16 @@ interface InstallerMedia {
   labels: Record<string, string>;
 }
 
+// Installer cards show the image's own dinosaur; the stream sets the accent.
+const MASCOT: Partial<
+  Record<ImageProductKey, "bluefin" | "dakotaraptor" | "utahraptor">
+> = {
+  classic: "bluefin",
+  lts: "bluefin",
+  dakota: "dakotaraptor",
+  utah: "utahraptor",
+};
+
 const INSTALLER_MEDIA: Partial<Record<ImageProductKey, InstallerMedia>> = {
   utah: {
     extensions: [".raw.xz", ".iso"],
@@ -386,6 +396,7 @@ export function ProductDownloadsAndVersions({
           {hasStableInstaller && (
             <DownloadCard
               variant="bluefin"
+              mascot={MASCOT[product]}
               title={media?.title ?? `${product.toUpperCase()} Stable ISO`}
               recommended
               description={
@@ -400,6 +411,7 @@ export function ProductDownloadsAndVersions({
           {hasTestingInstaller && (
             <DownloadCard
               variant="dakotaraptor"
+              mascot={MASCOT[product]}
               title={media?.title ?? `${product.toUpperCase()} Testing ISO`}
               recommended={!hasStableInstaller}
               description={
