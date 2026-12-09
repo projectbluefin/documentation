@@ -19,6 +19,8 @@ export interface EntryGroup {
 
 export interface DownloadCardProps {
   variant: "bluefin" | "dakotaraptor" | "server";
+  /** Image mascot; the variant's own art when omitted. */
+  mascot?: "bluefin" | "dakotaraptor" | "utahraptor";
   title: string;
   description: React.ReactNode;
   entries: DownloadEntry[];
@@ -32,6 +34,12 @@ const VARIANT_CLASS: Record<DownloadCardProps["variant"], string> = {
   bluefin: styles.cardBluefin,
   dakotaraptor: styles.cardDakota,
   server: styles.cardServer,
+};
+
+const MASCOT_CLASS: Record<NonNullable<DownloadCardProps["mascot"]>, string> = {
+  bluefin: styles.mascotBluefin,
+  dakotaraptor: styles.mascotDakota,
+  utahraptor: styles.mascotUtah,
 };
 
 const LOGO_MAP: Record<string, { src: string; alt: string }> = {
@@ -111,6 +119,7 @@ function EntryRow({
 
 const DownloadCard: React.FC<DownloadCardProps> = ({
   variant,
+  mascot,
   title,
   description,
   entries,
@@ -118,7 +127,15 @@ const DownloadCard: React.FC<DownloadCardProps> = ({
   recommended,
   gpuLogos = true,
 }) => (
-  <article className={`${styles.card} ${VARIANT_CLASS[variant]}`}>
+  <article
+    className={[
+      styles.card,
+      VARIANT_CLASS[variant],
+      mascot && MASCOT_CLASS[mascot],
+    ]
+      .filter(Boolean)
+      .join(" ")}
+  >
     <div className={styles.cardHeader}>
       <div className={styles.titleRow}>
         <h2 className={styles.cardTitle}>{title}</h2>

@@ -149,6 +149,12 @@ a unified 5-part composition:
    `utah-installer-latest.iso` once its probe succeeds (`fetch-image-releases.mjs`
    marks it `optional`), and lists downloads marked `retired` (the old live
    ISO) under "Previous installer (retired)".
+   The card art follows the **image**, not the stream: `MASCOT` in
+   `ImageProductSection.tsx` gives each family its own dinosaur (Classic and LTS
+   the Deinonychus, Dakota the Dakotaraptor, Utah the Utahraptor), while
+   `variant` still supplies the Stable (blue) or Testing (purple) accent border.
+   The Server card and the `/downloads` cards pass no `mascot` and keep their
+   own art.
 4. `## Usage`: `<PerImageUsage />` embeds first-party daily active systems with
    per-family filtering and explicit unavailable fallbacks.
 5. `## Release Assets & Attestations`: `<ProductReleaseAssets />` renders
