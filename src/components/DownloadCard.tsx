@@ -102,7 +102,11 @@ function EntryRow({
             🧲 Torrent
           </a>
         ) : (
-          <span className={styles.secondaryLinkDisabled} aria-disabled="true">
+          <span
+            className={styles.secondaryLinkDisabled}
+            role="link"
+            aria-disabled="true"
+          >
             🧲 Torrent
           </span>
         )}
@@ -111,7 +115,11 @@ function EntryRow({
             🔐 Verify
           </a>
         ) : (
-          <span className={styles.secondaryLinkDisabled} aria-disabled="true">
+          <span
+            className={styles.secondaryLinkDisabled}
+            role="link"
+            aria-disabled="true"
+          >
             🔐 Verify
           </span>
         )}

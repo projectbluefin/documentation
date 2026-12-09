@@ -928,12 +928,12 @@ test("ProductDownloadsAndVersions hides installers and companions that return 40
     "a 404 checksum does not render a dead verify link",
   );
   assert.ok(
-    classic.includes('aria-disabled="true">🧲 Torrent</span>'),
-    "disabled torrent span carries aria-disabled",
+    classic.includes('role="link" aria-disabled="true">🧲 Torrent</span>'),
+    "disabled torrent span carries role=link and aria-disabled",
   );
   assert.ok(
-    classic.includes('aria-disabled="true">🔐 Verify</span>'),
-    "disabled verify span carries aria-disabled",
+    classic.includes('role="link" aria-disabled="true">🔐 Verify</span>'),
+    "disabled verify span carries role=link and aria-disabled",
   );
 
   const dakota = render(ProductDownloadsAndVersions, { product: "dakota" });
