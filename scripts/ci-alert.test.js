@@ -44,8 +44,6 @@ if (args[0] === "api" && args.includes("repos/projectbluefin/documentation/actio
   process.stdout.write(fs.readFileSync(process.env.RUNS));
 } else if (args[0] === "api" && args.includes("repos/projectbluefin/documentation/actions/runs/123/jobs?per_page=100")) {
   process.stdout.write(JSON.stringify([{ jobs: [{ name: "build", conclusion: "cancelled", html_url: "https://example.com/job/1" }] }]));
-} else if (args[0] === "api" && args.includes("repos/projectbluefin/documentation/issues?state=all&per_page=100")) {
-  process.stdout.write("[[]]");
 } else if (args[0] === "issue" && args[1] === "create") {
   assert.ok(args.includes("[CI] Deploy to GitHub Pages failed on main"));
 } else {
@@ -143,8 +141,12 @@ test("an unreplaced main cancellation reaches alert creation offline", (t) => {
   const env = { ...f.env, WORKFLOW: "Deploy to GitHub Pages" };
   run(render(stepScript("Get failed jobs from the run")), env);
   assert.match(fs.readFileSync(f.output, "utf8"), /^count=1$/m);
-  run(render(stepScript("Check for existing alert issue")), env);
-  assert.match(fs.readFileSync(f.output, "utf8"), /^issue_number=$/m);
+  // The lookup is the shared find-alert-issue action, which filters on the
+  // creator as well as the title; assert the step uses it with this title.
+  assert.match(
+    workflow,
+    /- name: Check for existing alert issue\n {8}id: find\n {8}uses: projectbluefin\/actions\/actions\/find-alert-issue@[0-9a-f]{40} # v1\n {8}with:\n {10}title: "\[CI\] \$\{\{ github\.event\.workflow_run\.name \}\} failed on main"\n/,
+  );
   // Nonzero job count and no superseding run satisfy the creation step's
   // existing cancellation guard. Execute that step without touching GitHub.
   run(render(stepScript("Create or reopen alert issue")), {
@@ -161,6 +163,6 @@ test("an unreplaced main cancellation reaches alert creation offline", (t) => {
     .trim()
     .split("\n")
     .map(JSON.parse);
-  assert.equal(calls.length, 4);
-  assert.deepEqual(calls[3].slice(0, 2), ["issue", "create"]);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(calls[2].slice(0, 2), ["issue", "create"]);
 });
