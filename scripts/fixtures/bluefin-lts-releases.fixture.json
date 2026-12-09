@@ -1,0 +1,19 @@
+{
+  "title": "ublue-os/bluefin-lts Releases",
+  "items": [
+    {
+      "title": "lts.20261203",
+      "link": "https://github.com/ublue-os/bluefin-lts/releases/tag/lts.20261203",
+      "pubDate": "2026-12-03T03:29:55Z",
+      "contentSnippet": "# 🦕 lts.20261203: LTS.20261203 Release\n\nThis is an automatically generated changelog for release `lts.20261203`.\n\nFrom previous version `lts.20261125` there have been the following changes. **Only pa...",
+      "content": "# 🦕 lts.20261203: LTS.20261203 Release\n\nThis is an automatically generated changelog for release `lts.20261203`.\n\nFrom previous version `lts.20261125` there have been the following changes. **Only packages that actually changed are shown.**\n\n## 📦 bluefin-dx Packages\n\n### ✨ Added\n| Package | Version |\n| --- | --- |\n| pcp-selinux-import | 7.2.2-2.el10 |\n\n### 🔄 Changed\n| Package | Version |\n| --- | --- |\n| bootc | 1.17.1-1.el10 ➡️ 1.17.5-1.el10 |\n| buildah | 1.45.0-3.el10 ➡️ 1.46.1-1.el10 |\n| flatpak | 1.18.0-2.el10 ➡️ 1.18.4-1.el10 |\n| systemd | 257-35.el10 ➡️ 257-41.el10 |\n\n## 📦 bluefin Packages\n\n### ✨ Added\n| Package | Version |\n| --- | --- |\n| pcp-selinux-import | 7.2.2-2.el10 |\n\n### 🔄 Changed\n| Package | Version |\n| --- | --- |\n| bootc | 1.17.1-1.el10 ➡️ 1.17.5-1.el10 |\n| buildah | 1.45.0-3.el10 ➡️ 1.46.1-1.el10 |\n| flatpak | 1.18.0-2.el10 ➡️ 1.18.4-1.el10 |\n| systemd | 257-35.el10 ➡️ 257-41.el10 |\n"
+    },
+    {
+      "title": "lts.20260630",
+      "link": "https://github.com/ublue-os/bluefin-lts/releases/tag/lts.20260630",
+      "pubDate": "2026-06-30T07:44:19Z",
+      "contentSnippet": "# 🦕 lts.20260630: LTS.20260630 Release\n\nThis is an automatically generated changelog for release `lts.20260630`.\n\nFrom previous version `lts.20260623` there have been the following changes. **Only pa...",
+      "content": "# 🦕 lts.20260630: LTS.20260630 Release\n\nThis is an automatically generated changelog for release `lts.20260630`.\n\nFrom previous version `lts.20260623` there have been the following changes. **Only packages that actually changed are shown.**\n\n## 📦 bluefin Packages\n\n### ✨ Added\n| Package | Version |\n| --- | --- |\n| rpm-plugin-syslog | 4.19.1.1-25.el10 |\n| samba-core-libs | 4.24.3-100.el10 |\n\n### ❌ Removed\n| Package | Version |\n| --- | --- |\n| samba-common-libs | 4.23.5-107.el10 |\n\n### 🔄 Changed\n| Package | Version |\n| --- | --- |\n| aardvark-dns | 1.17.0-1.el10 ➡️ 2.0.0-1.el10 |\n| amd-gpu-firmware | 20260508-23.el10 ➡️ 20260624-24.el10 |\n| bootc | 1.15.2-1.el10 ➡️ 1.16.2-1.el10 |\n| podman | 5.8.2-1.el10 ➡️ 5.8.3-1.el10 |\n\n## 📦 bluefin-dx Packages\n\n### ✨ Added\n| Package | Version |\n| --- | --- |\n| rpm-plugin-syslog | 4.19.1.1-25.el10 |\n| samba-core-libs | 4.24.3-100.el10 |\n\n### ❌ Removed\n| Package | Version |\n| --- | --- |\n| samba-common-libs | 4.23.5-107.el10 |\n\n### 🔄 Changed\n| Package | Version |\n| --- | --- |\n| aardvark-dns | 1.17.0-1.el10 ➡️ 2.0.0-1.el10 |\n| amd-gpu-firmware | 20260508-23.el10 ➡️ 20260624-24.el10 |\n| bootc | 1.15.2-1.el10 ➡️ 1.16.2-1.el10 |\n| podman | 5.8.2-1.el10 ➡️ 5.8.3-1.el10 |\n"
+    }
+  ]
+}

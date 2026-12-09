@@ -272,6 +272,11 @@ async function fetchAndSaveFeed(owner, repo, filename) {
 
 async function main() {
   await fetchAndSaveFeed("ublue-os", "bluefin", "bluefin-releases.json");
+  await fetchAndSaveFeed(
+    "ublue-os",
+    "bluefin-lts",
+    "bluefin-lts-releases.json",
+  );
   await fetchAndSaveFeed("projectbluefin", "dakota", "dakota-releases.json");
 }
 
