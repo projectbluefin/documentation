@@ -13,6 +13,7 @@ const {
   matchesStreamTag,
   buildCacheKey,
   findRecentTagsForStream,
+  isSysrootRpmRecord,
   extractPackageVersions,
 } = require("./parser.js");
 
@@ -539,6 +540,47 @@ test("extractPackageVersions ignores non-PACKAGE-MANAGER external refs in SPDX",
 
   assert.equal(result.podman, null);
   assert.deepEqual(result.allPackages, {});
+});
+
+test("extractPackageVersions ignores SPDX RPM records read only from an embedded /sysroot", () => {
+  // Shape of ghcr.io/ublue-os/bluefin:lts-20261208's SBOM: an ostree repo under
+  // /sysroot carries a stale RPM database, so bootc, flatpak and systemd appear
+  // twice with old and current versions.
+  const withSource = (pkg, sourceInfo) => ({ ...pkg, sourceInfo });
+  const stale =
+    "acquired package info from RPM DB: /sysroot/ostree/repo/objects/80/7fd7.file, /sysroot/ostree/repo/objects/e2/76ce.file";
+  const image =
+    "acquired package info from RPM DB: /usr/share/rpm/rpmdb.sqlite";
+  const shared =
+    "acquired package info from RPM DB: /sysroot/ostree/repo/objects/80/7fd7.file, /usr/share/rpm/rpmdb.sqlite";
+  const sbom = {
+    spdxVersion: "SPDX-2.3",
+    packages: [
+      withSource(spdxRpm("bootc", "1.17.1-1.el10"), stale),
+      withSource(spdxRpm("flatpak", "1.18.0-2.el10"), stale),
+      withSource(spdxRpm("systemd", "257-35.el10"), stale),
+      withSource(spdxRpm("bootc", "1.17.5-1.el10"), image),
+      withSource(spdxRpm("flatpak", "1.18.4-1.el10"), image),
+      withSource(spdxRpm("systemd", "257-41.el10"), image),
+      withSource(spdxRpm("podman", "6.1.0-1.el10"), shared),
+      spdxRpm("kernel", "6.12.0-273.el10"),
+    ],
+  };
+
+  assert.equal(isSysrootRpmRecord({ sourceInfo: stale }), true);
+  assert.equal(isSysrootRpmRecord({ sourceInfo: image }), false);
+  assert.equal(isSysrootRpmRecord({ sourceInfo: shared }), false);
+  assert.equal(isSysrootRpmRecord({}), false);
+
+  const result = quiet(() => withTempSbom(sbom, extractPackageVersions));
+
+  assert.equal(result.bootc, "1.17.5");
+  assert.equal(result.flatpak, "1.18.4");
+  assert.equal(result.systemd, "257");
+  assert.equal(result.podman, "6.1.0");
+  assert.equal(result.kernel, "6.12.0-273.el10");
+  assert.equal(result.allPackages.bootc, "1.17.5");
+  assert.equal(result.allPackages.flatpak, "1.18.4");
 });
 
 test("extractPackageVersions routes BST SPDX documents to the BST extractor", () => {

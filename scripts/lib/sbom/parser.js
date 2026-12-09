@@ -193,6 +193,25 @@ function findRecentTagsForStream(ghcrTags, spec) {
 // ---------------------------------------------------------------------------
 
 /**
+ * True when an SPDX package record was read only from an RPM database inside
+ * an embedded /sysroot (an ostree repo carried in the image). Bluefin LTS
+ * images ship one: Syft reports its stale copies of bootc, systemd, flatpak
+ * and others next to the image's own /usr/share/rpm records, so the same
+ * package appears twice with different versions. Only the image's own RPM
+ * database describes what ships.
+ */
+function isSysrootRpmRecord(pkg) {
+  const source = typeof pkg?.sourceInfo === "string" ? pkg.sourceInfo : "";
+  const match = source.match(/RPM DB:\s*(.+)$/);
+  if (!match) return false;
+  const paths = match[1]
+    .split(/,\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return paths.length > 0 && paths.every((p) => p.startsWith("/sysroot/"));
+}
+
+/**
  * Extract package versions from a Syft SBOM JSON file.
  * Returns a PackageVersions object or null on parse failure.
  *
@@ -266,6 +285,7 @@ function extractPackageVersions(sbomPath) {
             r?.referenceLocator?.startsWith("pkg:rpm/"),
         );
       })
+      .filter((pkg) => !isSysrootRpmRecord(pkg))
       .map((pkg) => ({
         name: pkg.name,
         version: pkg.versionInfo,
@@ -397,5 +417,6 @@ module.exports = {
   matchesStreamTag,
   buildCacheKey,
   findRecentTagsForStream,
+  isSysrootRpmRecord,
   extractPackageVersions,
 };

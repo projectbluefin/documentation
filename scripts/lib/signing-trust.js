@@ -31,6 +31,16 @@ const SIGNING_TRUST = {
       "https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub",
     attestationLive: true,
   },
+  // Bluefin LTS: key-based signature on the multi-arch image index. Its SLSA
+  // provenance is attached to each per-platform digest, not to the dated tag's
+  // index, so `cosign verify-attestation <tag>` finds nothing; verify the
+  // index signature with the key instead.
+  "ublue-os/bluefin-lts": {
+    keyless: false,
+    cosignKeyUrl:
+      "https://raw.githubusercontent.com/ublue-os/bluefin-lts/main/cosign.pub",
+    attestationLive: false,
+  },
   // Utah: keyless, awaiting initial testing image release and OCI attestation.
   "projectbluefin/utah": {
     keyless: true,
