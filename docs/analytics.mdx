@@ -49,6 +49,8 @@ The download endpoint keeps the full daily history. Site builds merge it with
 the committed seed and an Actions cache. A scheduled job refreshes the backup
 every six hours; if the endpoint is unreachable during a build, the backup
 may be stale. The cache can expire or be evicted.
+Only completed UTC days are shown; the current in-progress UTC day is excluded
+until after 00:00 UTC.
 
 ### First-party Countme Service & Privacy Guarantees
 

@@ -45,6 +45,32 @@ function validDataset(value: unknown): value is IsoDownloadsDataset {
 const display = (value: Count) =>
   value === null ? "—" : value.toLocaleString("en-US");
 
+/**
+ * Exclude the in-progress UTC day (determined by `generatedAt`) so partial
+ * days never appear as sudden drops on the chart or in summary cards.
+ */
+export function completeIsoDays(
+  days: IsoDownloadDay[],
+  generatedAt: string | null,
+): IsoDownloadDay[] {
+  if (
+    typeof generatedAt === "string" &&
+    /^\d{4}-\d{2}-\d{2}/.test(generatedAt)
+  ) {
+    const snapshotDate = generatedAt.slice(0, 10);
+    return days.filter((d) => d.date < snapshotDate);
+  }
+  return days;
+}
+
+function sumNumericDays(days: IsoDownloadDay[]): Count {
+  const counted = days.filter(
+    (d) => typeof d.total === "number" && Number.isFinite(d.total),
+  );
+  if (counted.length === 0) return null;
+  return counted.reduce((sum, d) => sum + (d.total as number), 0);
+}
+
 export default function IsoDownloadsCharts({
   data = staticIsoDownloads,
 }: { data?: unknown } = {}): React.JSX.Element {
@@ -73,30 +99,27 @@ export default function IsoDownloadsCharts({
     );
   }
 
-  const dates = days.map((d) => d.date);
-  const series = days.map((d) => d.total);
-  const latest = days.at(-1);
+  const completedDays = completeIsoDays(days, data.generatedAt);
+  const dates = completedDays.map((d) => d.date);
+  const series = completedDays.map((d) => d.total);
+  const latest = completedDays.at(-1);
   const nonNullPoints = series.filter(
     (v) => typeof v === "number" && Number.isFinite(v),
   ).length;
-  const last7d =
-    days.length > 0
-      ? days
-          .slice(-7)
-          .reduce(
-            (sum, d) => sum + (typeof d.total === "number" ? d.total : 0),
-            0,
-          )
-      : null;
+  const totalDownloads =
+    completedDays.length === days.length
+      ? summary.totalDownloads
+      : sumNumericDays(completedDays);
+  const last7d = sumNumericDays(completedDays.slice(-7));
 
   const cards = [
+    ["Bluefin Downloads", totalDownloads, "All recorded Bluefin ISO downloads"],
+    ["Last 7 days", last7d, "Last 7 completed UTC days"],
     [
-      "Bluefin Downloads",
-      summary.totalDownloads,
-      "All recorded Bluefin ISO downloads",
+      "Latest complete day",
+      latest?.total ?? null,
+      latest?.date ?? "No completed days yet",
     ],
-    ["Last 7 days", last7d, "Bluefin ISO downloads in the last 7 days"],
-    ["Latest day", latest?.total ?? null, latest?.date ?? "No recorded days"],
   ] as const;
 
   const barColor = theme.categorical[0];
@@ -130,7 +153,7 @@ export default function IsoDownloadsCharts({
         ) : (
           "refresh date unavailable"
         )}
-        .
+        . Completed UTC days only.
       </p>
       <section className={styles.chartSection}>
         <EChart

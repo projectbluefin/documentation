@@ -286,3 +286,32 @@ test("an unavailable or stale seed is refetched without --force", () => {
   });
   assert.equal(ttlOff.requests.length, 1);
 });
+
+test("excludes the current in-progress UTC day from both Worker and cached history", () => {
+  const t = makeTree();
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  t.seed(
+    t.history,
+    seedPayload([
+      { date: yesterday, total: 100 },
+      { date: today, total: 5 },
+    ]),
+  );
+  const res = t.run({
+    stub: {
+      body: {
+        days: [
+          { date: yesterday, total: 120 },
+          { date: today, total: 9 },
+        ],
+      },
+    },
+  });
+  assert.equal(res.status, 0, res.stderr);
+  const out = t.read(t.out);
+  assert.deepEqual(out.days, [{ date: yesterday, total: 120 }]);
+  assert.deepEqual(out.summary, { totalDownloads: 120, last7dTotal: 120 });
+});

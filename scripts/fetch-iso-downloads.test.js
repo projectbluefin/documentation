@@ -6,6 +6,7 @@ import {
   mergeDays,
   buildSummary,
   mergeHistory,
+  filterCompleteDays,
 } from "./fetch-iso-downloads.js";
 
 describe("classifyIsoKey", () => {
@@ -140,5 +141,27 @@ describe("mergeHistory", () => {
       ],
     );
     assert.equal(mergeHistory(seed, { unavailable: true, days: [] }), seed);
+  });
+});
+
+describe("filterCompleteDays", () => {
+  it("keeps only days strictly before today and drops today/future days", () => {
+    const days = [
+      { date: "2026-12-08", total: 457 },
+      { date: "2026-12-09", total: 400 },
+      { date: "2026-12-10", total: 9 },
+      { date: "2026-12-11", total: 1 },
+    ];
+    assert.deepEqual(filterCompleteDays(days, "2026-12-10"), [
+      { date: "2026-12-08", total: 457 },
+      { date: "2026-12-09", total: 400 },
+    ]);
+  });
+
+  it("handles non-array inputs and invalid today strings safely", () => {
+    const days = [{ date: "2026-12-09", total: 400 }];
+    assert.deepEqual(filterCompleteDays(null, "2026-12-10"), []);
+    assert.deepEqual(filterCompleteDays(days, "not-a-date"), days);
+    assert.deepEqual(filterCompleteDays(days, null), days);
   });
 });
