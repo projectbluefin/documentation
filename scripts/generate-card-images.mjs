@@ -23,6 +23,7 @@ import {
   parseFeedItem,
   buildDakotaRelease,
 } from "./lib/card-feed-parser.mjs";
+import { pruneStaleCards } from "./lib/card-cleanup.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -222,11 +223,20 @@ async function main() {
     }
   }
 
+  // The CI build restores static/img/cards from the Actions cache, so PNGs
+  // for cards that no longer exist (e.g. bluefin-lts) can come back and get
+  // republished. Delete anything the generator no longer makes.
+  const removed = pruneStaleCards(
+    outDir,
+    cards.map((c) => c.slug),
+  );
+
   // Persist the manifest for the next run
   saveHashManifest(nextManifest);
 
   const parts = [`Generated ${generated} card image(s)`];
   if (skipped > 0) parts.push(`skipped ${skipped} (cached)`);
+  if (removed > 0) parts.push(`removed ${removed} stale`);
   console.log(`\n${parts.join(", ")} → static/img/cards/`);
 }
 

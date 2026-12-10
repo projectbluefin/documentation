@@ -217,3 +217,57 @@ test("parseFeedItem returns null when HTML tables are missing major packages", a
     null,
   );
 });
+
+test("pruneStaleCards deletes card PNGs for slugs no longer generated", async () => {
+  const { pruneStaleCards } = await import("./lib/card-cleanup.mjs");
+  const { mkdtempSync, writeFileSync, existsSync, rmSync } = require("node:fs");
+  const { tmpdir } = require("node:os");
+  const { join } = require("node:path");
+
+  const outDir = mkdtempSync(join(tmpdir(), "cards-"));
+  try {
+    for (const name of [
+      "bluefin-lts-light.png",
+      "bluefin-lts-dark.png",
+      "bluefin-light.png",
+    ]) {
+      writeFileSync(join(outDir, name), "x");
+    }
+
+    const removed = pruneStaleCards(outDir, ["bluefin", "dakota"]);
+
+    assert.equal(removed, 2);
+    assert.ok(!existsSync(join(outDir, "bluefin-lts-light.png")));
+    assert.ok(!existsSync(join(outDir, "bluefin-lts-dark.png")));
+    assert.ok(existsSync(join(outDir, "bluefin-light.png")));
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("pruneStaleCards ignores non-card files and a missing outDir", async () => {
+  const { pruneStaleCards } = await import("./lib/card-cleanup.mjs");
+  const { mkdtempSync, writeFileSync, existsSync, rmSync } = require("node:fs");
+  const { tmpdir } = require("node:os");
+  const { join } = require("node:path");
+
+  // Missing directory: no crash, nothing removed.
+  assert.equal(
+    pruneStaleCards(join(tmpdir(), "does-not-exist-cards-xyz"), ["bluefin"]),
+    0,
+  );
+
+  const outDir = mkdtempSync(join(tmpdir(), "cards-"));
+  try {
+    writeFileSync(join(outDir, "notes.txt"), "keep me");
+    writeFileSync(join(outDir, "dakota-light.png"), "x");
+
+    const removed = pruneStaleCards(outDir, ["bluefin", "dakota"]);
+
+    assert.equal(removed, 0);
+    assert.ok(existsSync(join(outDir, "notes.txt")));
+    assert.ok(existsSync(join(outDir, "dakota-light.png")));
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
+});
