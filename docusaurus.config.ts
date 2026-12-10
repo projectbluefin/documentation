@@ -168,6 +168,12 @@ const config: Config = {
                   from: "/knuckle",
                 },
                 {
+                  // People who guess docs.projectbluefin.io/mcp want the MCP
+                  // endpoint itself; it shows a setup page to browsers.
+                  to: "https://mcp.projectbluefin.io/mcp",
+                  from: "/mcp",
+                },
+                {
                   to: "/command-line",
                   from: "/tips",
                 },
