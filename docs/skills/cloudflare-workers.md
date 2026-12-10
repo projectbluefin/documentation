@@ -31,8 +31,12 @@ The ISO counter classifies by object name: only unified `bluefin-*` ISOs are
 counted, under the single `bluefin` track. Classic and LTS ISOs are excluded.
 `/iso-downloads.json` is schema v2 and reports only daily `total` values — the
 retired per-track fields are gone, and legacy rows are summed into the Bluefin
-total. Changing that rule means updating `classifyIsoTrack`, `classifyIsoKey`,
-and both test files together.
+total. `/iso-downloads.json` returns all D1 days including the live UTC day,
+while `scripts/fetch-iso-downloads.js` and
+`src/components/analytics/IsoDownloadsCharts.tsx` filter to completed UTC days
+(`date < today`) so builds at any hour never plot a partial-day drop. Changing
+that rule means updating `classifyIsoTrack`, `classifyIsoKey`, and both test
+files together.
 
 ## Layout convention
 

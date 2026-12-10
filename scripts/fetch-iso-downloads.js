@@ -80,6 +80,18 @@ function dayTotal(day) {
 }
 
 /**
+ * Exclude the current in-progress UTC day (and any future dates) so charts
+ * and summaries only report completed UTC days.
+ */
+export function filterCompleteDays(days, today) {
+  if (!Array.isArray(days)) return [];
+  if (typeof today !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+    return days;
+  }
+  return days.filter((d) => d && typeof d.date === "string" && d.date < today);
+}
+
+/**
  * Merge newly fetched daily records with previously stored `days`, letting
  * fresh readings overwrite overlapping dates while preserving older history.
  */
@@ -140,7 +152,11 @@ function writePayload(file, payload) {
 }
 
 function degrade(file, existing, reason, nowIso) {
-  const days = Array.isArray(existing?.days) ? existing.days : [];
+  const today = nowIso.slice(0, 10);
+  const days = filterCompleteDays(
+    Array.isArray(existing?.days) ? existing.days : [],
+    today,
+  );
   writePayload(file, {
     schemaVersion: SCHEMA_VERSION,
     bucket: DEFAULT_BUCKET,
@@ -193,8 +209,12 @@ async function main() {
       return;
     }
 
-    const freshDays = parseWorkerResponse(data);
-    const merged = mergeDays(existing?.days, freshDays);
+    const today = nowIso.slice(0, 10);
+    const freshDays = filterCompleteDays(parseWorkerResponse(data), today);
+    const merged = filterCompleteDays(
+      mergeDays(existing?.days, freshDays),
+      today,
+    );
     writePayload(OUT, {
       schemaVersion: SCHEMA_VERSION,
       bucket: DEFAULT_BUCKET,
