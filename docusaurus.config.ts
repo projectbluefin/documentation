@@ -168,9 +168,9 @@ const config: Config = {
                   from: "/knuckle",
                 },
                 {
-                  // The MCP itself lives at mcp.projectbluefin.io/mcp; send
-                  // people who guess projectbluefin.io/mcp to the setup docs.
-                  to: "/agentic-contributing",
+                  // People who guess docs.projectbluefin.io/mcp want the MCP
+                  // endpoint itself; it shows a setup page to browsers.
+                  to: "https://mcp.projectbluefin.io/mcp",
                   from: "/mcp",
                 },
                 {
