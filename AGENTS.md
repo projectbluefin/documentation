@@ -267,11 +267,12 @@ These apply to any chart, sparkline, or status panel:
 - Conventional Commits title (`feat:`, `fix:`, `docs:`, `ci:`, `refactor:`).
 - One logical change per PR.
 - Skill doc updated in the same PR when implementation context changed.
-- AI-authored commits carry both attribution trailers:
+- Disclose AI help and name the tool that was actually used. Hive PRs do
+  this with the `-- hive:` footer in the PR description, which names the
+  backend and model. Other AI-authored commits carry a trailer:
 
   ```
-  Assisted-by: <Model> via GitHub Copilot
-  Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+  Assisted-by: <Model> via <Tool>
   ```
 
 - Inspect the exact staged paths before committing; never sweep in unrelated
