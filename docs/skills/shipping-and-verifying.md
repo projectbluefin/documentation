@@ -210,6 +210,13 @@ gh run view <id> --repo projectbluefin/documentation \
 `gh run watch --compact` streams build warnings and can exit without printing a
 conclusion. Confirm with `gh run view` rather than trusting the tail of a watch.
 
+The deploy job retries `actions/deploy-pages` once, a minute after a failure.
+The Pages backend sometimes stalls in `syncing_files` until the action's fixed
+10-minute cap aborts it, or rejects a deployment while the previous one is
+still settling; both clear on a second attempt. A first-attempt failure with a
+green job is that retry working. A job that fails after the retry is a real
+outage: read `--log-failed` before re-running it.
+
 ### Cleanup
 
 The merge deletes the remote branch automatically, so `git push origin --delete`
