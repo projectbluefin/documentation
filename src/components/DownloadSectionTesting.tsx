@@ -16,7 +16,6 @@ export const DakotaSection: React.FC = () => (
         label: "AMD / Intel + Nvidia (Unified)",
         isoUrl: `${BASE}/bluefin-testing-x86_64.iso`,
         isoFilename: "bluefin-testing-x86_64.iso",
-        torrentUrl: `${BASE}/bluefin-testing-x86_64.iso.torrent`,
         checksumUrl: `${BASE}/bluefin-testing-x86_64.iso-CHECKSUM`,
         signatureUrl: `${BASE}/bluefin-testing-x86_64.iso-CHECKSUM.sigstore.json`,
       },
