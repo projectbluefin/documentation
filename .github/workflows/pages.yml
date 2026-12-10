@@ -448,7 +448,7 @@ jobs:
     # Deploy to the github-pages environment
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
 
     runs-on: ubuntu-latest
     steps:
@@ -457,6 +457,21 @@ jobs:
         with:
           egress-policy: audit
 
+      # The Pages backend intermittently stalls a deployment in
+      # `syncing_files` until the action's fixed 10-minute cap aborts it, or
+      # refuses a new one while a previous deployment is still settling
+      # (projectbluefin/documentation#1760). Both clear on a re-run, so retry
+      # once after a pause instead of failing main and paging ci-alert.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      - name: Wait before retrying the deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
