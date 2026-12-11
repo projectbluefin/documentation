@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "tap": "projectbluefin/tap",
+  "generatedAt": "2026-12-11T21:10:27.742Z",
+  "unavailable": false,
+  "stateReason": null,
+  "homebrew": {
+    "source": "https://formulae.brew.sh/api/analytics/{cask-install,install}/{window}.json",
+    "unavailable": false,
+    "stateReason": null,
+    "windows": {
+      "30d": {
+        "startDate": "2026-11-11",
+        "endDate": "2026-12-11",
+        "totalInstalls": 15925,
+        "items": [
+          {
+            "id": "chairlift",
+            "fullName": "projectbluefin/tap/chairlift",
+            "name": "chairlift",
+            "kind": "cask",
+            "rank": 65,
+            "count": 12119,
+            "percent": 0.27
+          },
+          {
+            "id": "bluefin-report",
+            "fullName": "projectbluefin/tap/bluefin-report",
+            "name": "bluefin-report",
+            "kind": "cask",
+            "rank": 171,
+            "count": 3701,
+            "percent": 0.08
+          },
+          {
+            "id": "bluefin-wallpapers-extra",
+            "fullName": "projectbluefin/tap/bluefin-wallpapers-extra",
+            "name": "bluefin-wallpapers-extra",
+            "kind": "cask",
+            "rank": 1726,
+            "count": 105,
+            "percent": 0
+          }
+        ],
+        "unavailable": false,
+        "stateReason": null
+      },
+      "365d": {
+        "startDate": "2025-12-11",
+        "endDate": "2026-12-11",
+        "totalInstalls": 16993,
+        "items": [
+          {
+            "id": "chairlift",
+            "fullName": "projectbluefin/tap/chairlift",
+            "name": "chairlift",
+            "kind": "cask",
+            "rank": 293,
+            "count": 13114,
+            "percent": 0.05
+          },
+          {
+            "id": "bluefin-report",
+            "fullName": "projectbluefin/tap/bluefin-report",
+            "name": "bluefin-report",
+            "kind": "cask",
+            "rank": 695,
+            "count": 3719,
+            "percent": 0.01
+          },
+          {
+            "id": "bluefin-wallpapers-extra",
+            "fullName": "projectbluefin/tap/bluefin-wallpapers-extra",
+            "name": "bluefin-wallpapers-extra",
+            "kind": "cask",
+            "rank": 4090,
+            "count": 160,
+            "percent": 0
+          }
+        ],
+        "unavailable": false,
+        "stateReason": null
+      },
+      "90d": {
+        "startDate": "2026-09-12",
+        "endDate": "2026-12-11",
+        "totalInstalls": 16993,
+        "items": [
+          {
+            "id": "chairlift",
+            "fullName": "projectbluefin/tap/chairlift",
+            "name": "chairlift",
+            "kind": "cask",
+            "rank": 104,
+            "count": 13114,
+            "percent": 0.15
+          },
+          {
+            "id": "bluefin-report",
+            "fullName": "projectbluefin/tap/bluefin-report",
+            "name": "bluefin-report",
+            "kind": "cask",
+            "rank": 300,
+            "count": 3719,
+            "percent": 0.04
+          },
+          {
+            "id": "bluefin-wallpapers-extra",
+            "fullName": "projectbluefin/tap/bluefin-wallpapers-extra",
+            "name": "bluefin-wallpapers-extra",
+            "kind": "cask",
+            "rank": 2105,
+            "count": 160,
+            "percent": 0
+          }
+        ],
+        "unavailable": false,
+        "stateReason": null
+      }
+    }
+  },
+  "releases": {
+    "source": "https://api.github.com/repos/projectbluefin/homebrew-tap/contents/Casks",
+    "unavailable": false,
+    "stateReason": null,
+    "totalDownloads": 36593,
+    "byArch": {
+      "amd64": 32888,
+      "arm64": 3253,
+      "noarch": 452
+    },
+    "packages": [
+      {
+        "cask": "chairlift",
+        "repo": "projectbluefin/chairlift",
+        "latestVersion": "26.12.6",
+        "releaseCount": 31,
+        "totalDownloads": 31379,
+        "byArch": {
+          "amd64": 28294,
+          "arm64": 3085,
+          "noarch": 0
+        },
+        "latestRelease": {
+          "tag": "v26.12.6",
+          "publishedAt": "2026-12-09T18:53:52Z",
+          "downloads": 2485
+        },
+        "recentReleases": [
+          {
+            "tag": "v26.11.3",
+            "date": "2026-11-04",
+            "downloads": 46,
+            "byArch": {
+              "amd64": 42,
+              "arm64": 4,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.11.4",
+            "date": "2026-11-04",
+            "downloads": 1508,
+            "byArch": {
+              "amd64": 1238,
+              "arm64": 270,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.11.5",
+            "date": "2026-11-13",
+            "downloads": 301,
+            "byArch": {
+              "amd64": 290,
+              "arm64": 11,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.11.7",
+            "date": "2026-11-15",
+            "downloads": 648,
+            "byArch": {
+              "amd64": 602,
+              "arm64": 46,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.11.8",
+            "date": "2026-11-18",
+            "downloads": 6512,
+            "byArch": {
+              "amd64": 4940,
+              "arm64": 1572,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.11.9",
+            "date": "2026-11-20",
+            "downloads": 5014,
+            "byArch": {
+              "amd64": 4800,
+              "arm64": 214,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.12.1",
+            "date": "2026-12-02",
+            "downloads": 1371,
+            "byArch": {
+              "amd64": 1363,
+              "arm64": 8,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.12.2",
+            "date": "2026-12-03",
+            "downloads": 368,
+            "byArch": {
+              "amd64": 362,
+              "arm64": 6,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.12.3",
+            "date": "2026-12-03",
+            "downloads": 2537,
+            "byArch": {
+              "amd64": 2435,
+              "arm64": 102,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.12.4",
+            "date": "2026-12-06",
+            "downloads": 2501,
+            "byArch": {
+              "amd64": 2435,
+              "arm64": 66,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.12.5",
+            "date": "2026-12-09",
+            "downloads": 1186,
+            "byArch": {
+              "amd64": 1175,
+              "arm64": 11,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "v26.12.6",
+            "date": "2026-12-09",
+            "downloads": 2485,
+            "byArch": {
+              "amd64": 2415,
+              "arm64": 70,
+              "noarch": 0
+            }
+          }
+        ]
+      },
+      {
+        "cask": "bluefin-report",
+        "repo": "projectbluefin/bluefin-report",
+        "latestVersion": "26.12.3",
+        "releaseCount": 18,
+        "totalDownloads": 4762,
+        "byArch": {
+          "amd64": 4594,
+          "arm64": 168,
+          "noarch": 0
+        },
+        "latestRelease": {
+          "tag": "26.12.3",
+          "publishedAt": "2026-12-08T08:37:40Z",
+          "downloads": 1018
+        },
+        "recentReleases": [
+          {
+            "tag": "26.11.1",
+            "date": "2026-11-01",
+            "downloads": 3,
+            "byArch": {
+              "amd64": 2,
+              "arm64": 1,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.2",
+            "date": "2026-11-01",
+            "downloads": 4,
+            "byArch": {
+              "amd64": 3,
+              "arm64": 1,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.3",
+            "date": "2026-11-01",
+            "downloads": 12,
+            "byArch": {
+              "amd64": 9,
+              "arm64": 3,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.4",
+            "date": "2026-11-03",
+            "downloads": 59,
+            "byArch": {
+              "amd64": 40,
+              "arm64": 19,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.5",
+            "date": "2026-11-10",
+            "downloads": 52,
+            "byArch": {
+              "amd64": 42,
+              "arm64": 10,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.6",
+            "date": "2026-11-15",
+            "downloads": 50,
+            "byArch": {
+              "amd64": 31,
+              "arm64": 19,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.7",
+            "date": "2026-11-17",
+            "downloads": 46,
+            "byArch": {
+              "amd64": 33,
+              "arm64": 13,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.8",
+            "date": "2026-11-19",
+            "downloads": 295,
+            "byArch": {
+              "amd64": 274,
+              "arm64": 21,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.11.9",
+            "date": "2026-11-24",
+            "downloads": 1421,
+            "byArch": {
+              "amd64": 1401,
+              "arm64": 20,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.12.1",
+            "date": "2026-12-01",
+            "downloads": 4,
+            "byArch": {
+              "amd64": 2,
+              "arm64": 2,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.12.2",
+            "date": "2026-12-01",
+            "downloads": 1773,
+            "byArch": {
+              "amd64": 1755,
+              "arm64": 18,
+              "noarch": 0
+            }
+          },
+          {
+            "tag": "26.12.3",
+            "date": "2026-12-08",
+            "downloads": 1018,
+            "byArch": {
+              "amd64": 988,
+              "arm64": 30,
+              "noarch": 0
+            }
+          }
+        ]
+      },
+      {
+        "cask": "bluefin-wallpapers-extra",
+        "repo": "projectbluefin/artwork",
+        "latestVersion": "2026-11-04",
+        "releaseCount": 4,
+        "totalDownloads": 452,
+        "byArch": {
+          "amd64": 0,
+          "arm64": 0,
+          "noarch": 452
+        },
+        "latestRelease": {
+          "tag": "bluefin-extra-v2026-11-04",
+          "publishedAt": "2026-11-04T02:44:14Z",
+          "downloads": 349
+        },
+        "recentReleases": [
+          {
+            "tag": "bluefin-extra-v2026-10-12",
+            "date": "2026-10-12",
+            "downloads": 44,
+            "byArch": {
+              "amd64": 0,
+              "arm64": 0,
+              "noarch": 44
+            }
+          },
+          {
+            "tag": "bluefin-extra-v2026-10-20",
+            "date": "2026-10-20",
+            "downloads": 5,
+            "byArch": {
+              "amd64": 0,
+              "arm64": 0,
+              "noarch": 5
+            }
+          },
+          {
+            "tag": "bluefin-extra-v2026-10-23",
+            "date": "2026-10-23",
+            "downloads": 54,
+            "byArch": {
+              "amd64": 0,
+              "arm64": 0,
+              "noarch": 54
+            }
+          },
+          {
+            "tag": "bluefin-extra-v2026-11-04",
+            "date": "2026-11-04",
+            "downloads": 349,
+            "byArch": {
+              "amd64": 0,
+              "arm64": 0,
+              "noarch": 349
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -8,6 +8,7 @@ import CountmeAnalyticsCharts from "@site/src/components/analytics/CountmeAnalyt
 import ContributorMetricsCharts from "@site/src/components/analytics/ContributorMetricsCharts";
 import DevelopmentMetricsCharts from "@site/src/components/analytics/DevelopmentMetricsCharts";
 import IsoDownloadsCharts from "@site/src/components/analytics/IsoDownloadsCharts";
+import HomebrewTapDownloadsCharts from "@site/src/components/analytics/HomebrewTapDownloadsCharts";
 
 ## Device Count
 
@@ -24,6 +25,10 @@ import IsoDownloadsCharts from "@site/src/components/analytics/IsoDownloadsChart
 ## ISO Downloads
 
 <IsoDownloadsCharts />
+
+## Homebrew Tap Downloads
+
+<HomebrewTapDownloadsCharts />
 
 ## Methodology, Privacy & Opt-Out
 
@@ -51,6 +56,19 @@ every six hours; if the endpoint is unreachable during a build, the backup
 may be stale. The cache can expire or be evicted.
 Only completed UTC days are shown; the current in-progress UTC day is excluded
 until after 00:00 UTC.
+
+### Homebrew Tap Downloads Methodology
+
+Rolling 30-day, 90-day, and 365-day install counts come from Homebrew's public
+`formulae.brew.sh` analytics API (`cask-install` and `install`) filtered to
+`projectbluefin/tap/`. These counts reflect systems with Homebrew analytics
+enabled and exclude users who have run `brew analytics off`.
+
+All-time release archive download counts are collected from the public GitHub
+Releases API for each cask's upstream repository listed in
+`projectbluefin/homebrew-tap/Casks/`. Only matching release archive tarballs
+are summed (checksums, SBOMs, signatures, and screenshots are excluded). These
+totals include both Homebrew installs/upgrades and direct or CI downloads.
 
 ### First-party Countme Service & Privacy Guarantees
 
