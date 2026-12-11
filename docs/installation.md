@@ -206,7 +206,7 @@ Since the user space is all in your home directory, any tool you use to automate
   - Select/Change default applications as you see fit
   - (Optional) Import your [wireguard configuration via `wg-quick`](https://blogs.gnome.org/thaller/2019/03/15/wireguard-in-networkmanager/) or use the VPN configuration in the network manager GUI
 - (Optional) Developer Configuration
-  - `ujust devmode` and follow the directions
+  - Open [Control Center](/control-center#features) and enable Developer Mode from the Features page
   - Start VSCode and configure your settings and extensions
 
 ## Day 2: Operations and Maintenance
