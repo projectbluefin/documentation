@@ -441,6 +441,58 @@
               "jxlUrl": "https://raw.githubusercontent.com/ublue-os/artwork/main/wallpapers/lazy-days/lazy.jxl",
               "primaryFormat": "jxl",
               "hasLightbox": true
+            },
+            {
+              "id": "canyon-run",
+              "title": "Canyon Run",
+              "author": "Jay Balamurugan",
+              "authorLicense": "https://kakapojay.com/",
+              "previewUrl": "/img/artwork/thumbnails/bluefin-canyon-run.webp",
+              "previewNightUrl": null,
+              "dayUrl": "https://raw.githubusercontent.com/projectbluefin/artwork/main/wallpapers/jay/CANYON%20RUN%20169.png",
+              "nightUrl": null,
+              "jxlUrl": null,
+              "primaryFormat": "png",
+              "hasLightbox": true
+            },
+            {
+              "id": "dragon-in-the-mist",
+              "title": "Dragon in the Mist",
+              "author": "Jay Balamurugan",
+              "authorLicense": "https://kakapojay.com/",
+              "previewUrl": "/img/artwork/thumbnails/bluefin-dragon-in-the-mist.webp",
+              "previewNightUrl": null,
+              "dayUrl": "https://raw.githubusercontent.com/projectbluefin/artwork/main/wallpapers/jay/DRAGON%20IN%20THE%20MIST%20169.png",
+              "nightUrl": null,
+              "jxlUrl": null,
+              "primaryFormat": "png",
+              "hasLightbox": true
+            },
+            {
+              "id": "leap-of-faith",
+              "title": "Leap of Faith",
+              "author": "Jay Balamurugan",
+              "authorLicense": "https://kakapojay.com/",
+              "previewUrl": "/img/artwork/thumbnails/bluefin-leap-of-faith.webp",
+              "previewNightUrl": null,
+              "dayUrl": "https://raw.githubusercontent.com/projectbluefin/artwork/main/wallpapers/jay/LEAP%20OF%20FAITH%20169.png",
+              "nightUrl": null,
+              "jxlUrl": null,
+              "primaryFormat": "png",
+              "hasLightbox": true
+            },
+            {
+              "id": "twilight-hunt",
+              "title": "Twilight Hunt",
+              "author": "Jay Balamurugan",
+              "authorLicense": "https://kakapojay.com/",
+              "previewUrl": "/img/artwork/thumbnails/bluefin-twilight-hunt.webp",
+              "previewNightUrl": null,
+              "dayUrl": "https://raw.githubusercontent.com/projectbluefin/artwork/main/wallpapers/jay/TWILIGHT%20HUNT%20169.png",
+              "nightUrl": null,
+              "jxlUrl": null,
+              "primaryFormat": "png",
+              "hasLightbox": true
             }
           ]
         }
