@@ -448,6 +448,10 @@ change.
 - [`ublue-os/countme`](https://github.com/ublue-os/countme) — upstream source
   only for separately labeled Bluefin Classic.
 - `scripts/fetch-ghcr-packages.js` — image publication, not countme adoption.
+- `scripts/fetch-homebrew-tap-downloads.js` and
+  `src/components/analytics/HomebrewTapDownloadsCharts.tsx` — `projectbluefin/homebrew-tap`
+  rolling 30d/90d/365d Homebrew analytics and upstream GitHub release archive
+  download counts for `/analytics`.
 - `src/components/factory/chartTheme.ts`,
   `src/components/factory/useFactoryTheme.ts` — theme-token plumbing.
 - [GNOME release Atom feed](https://release.gnome.org/atom.xml) and
