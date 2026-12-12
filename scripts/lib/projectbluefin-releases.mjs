@@ -258,6 +258,17 @@ export function unavailableDataset(
 
 export const RECENT_RELEASES_LIMIT = 20;
 
+/**
+ * Repositories omitted from the default "All updates" changelog stream and
+ * RSS/Atom feeds because they cut high-frequency daily releases; they remain
+ * selectable explicitly in the Source dropdown on `/changelogs`.
+ */
+export const DEFAULT_HIDDEN_CHANGELOG_REPOS = new Set(["finpilot"]);
+
+export function isHiddenFromDefaultChangelogs(repo) {
+  return DEFAULT_HIDDEN_CHANGELOG_REPOS.has(repo);
+}
+
 export const REPO_DISPLAY_NAMES = {
   dakota: "Bluefin (Dakota)",
   server: "Bluefin Server",

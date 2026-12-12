@@ -135,3 +135,48 @@ test("release feeds fall back to the recent dataset when the archive is unavaila
   fs.writeFileSync(recent, '{"unavailable":true}');
   assert.equal(readReleasesDataset([archive, recent]), null);
 });
+
+test("collectFeedItems excludes default-hidden repos such as finpilot from RSS and Atom feeds", async () => {
+  const { collectFeedItems, buildRssFeed, buildAtomFeed } = await import(
+    FEED_LIB_URL
+  );
+
+  const items = collectFeedItems({
+    releasesDataset: {
+      unavailable: false,
+      releases: [
+        {
+          id: "finpilot:stable-20261212",
+          repo: "finpilot",
+          name: "stable-20261212: Stable",
+          tagName: "stable-20261212",
+          url: "https://github.com/projectbluefin/finpilot/releases/tag/stable-20261212",
+          publishedAt: "2026-12-12T04:00:00Z",
+          bodyHtml: "<p>Daily finpilot promotion.</p>",
+          contributors: [],
+        },
+        {
+          id: "chairlift:v26.12.1",
+          repo: "chairlift",
+          name: "v26.12.1",
+          tagName: "v26.12.1",
+          url: "https://github.com/projectbluefin/chairlift/releases/tag/v26.12.1",
+          publishedAt: "2026-12-02T15:06:01Z",
+          bodyHtml: "<p>Setup assistant updates.</p>",
+          contributors: [],
+        },
+      ],
+    },
+  });
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, "Chairlift v26.12.1");
+
+  const rss = buildRssFeed(items, new Date("2026-12-12T10:00:00Z"));
+  assert.doesNotMatch(rss, /Finpilot/);
+  assert.match(rss, /Chairlift v26\.12\.1/);
+
+  const atom = buildAtomFeed(items, new Date("2026-12-12T10:00:00Z"));
+  assert.doesNotMatch(atom, /Finpilot/);
+  assert.match(atom, /Chairlift v26\.12\.1/);
+});

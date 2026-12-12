@@ -12,6 +12,7 @@ import {
 } from "../generated/weeklyReports";
 import { PINNED_OS_EVENTS } from "../utils/dakotaRelease";
 import { formatRepoDisplayName } from "../utils/releaseTitles";
+import { isHiddenFromDefaultChangelogs } from "@site/scripts/lib/projectbluefin-releases.mjs";
 import OsReleaseCard from "./OsReleaseCard";
 import GitHubReleaseCard from "./GitHubReleaseCard";
 import WeeklyReportCard from "./WeeklyReportCard";
@@ -68,9 +69,21 @@ const ChangelogsFeed: React.FC = () => {
   }, [fullArchiveUrl]);
 
   const pinnedEvents = PINNED_OS_EVENTS;
+  const hiddenDefaultReleaseCount = releasesData.unavailable
+    ? 0
+    : releasesData.repos.reduce(
+        (sum, repo) =>
+          sum + (isHiddenFromDefaultChangelogs(repo.name) ? repo.count : 0),
+        0,
+      );
   const totalItems =
-    (releasesData.unavailable ? 0 : releasesData.totalReleases) +
+    (releasesData.unavailable
+      ? 0
+      : Math.max(0, releasesData.totalReleases - hiddenDefaultReleaseCount)) +
     WEEKLY_REPORTS.length;
+  const scopedTotalItems = isHiddenFromDefaultChangelogs(selectedSource)
+    ? (releasesData.repos.find((r) => r.name === selectedSource)?.count ?? 0)
+    : totalItems;
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -95,6 +108,12 @@ const ChangelogsFeed: React.FC = () => {
     if (!releasesData.unavailable && selectedSource !== WEEKLY_FILTER) {
       for (const release of releasesData.releases) {
         if (release.isPrerelease) {
+          continue;
+        }
+        if (
+          selectedSource === "all" &&
+          isHiddenFromDefaultChangelogs(release.repo)
+        ) {
           continue;
         }
         if (selectedSource !== "all" && release.repo !== selectedSource) {
@@ -282,7 +301,7 @@ const ChangelogsFeed: React.FC = () => {
             </p>
           </div>
           <span className={styles.countSummary}>
-            {filteredItems.length} of {totalItems} updates
+            {filteredItems.length} of {scopedTotalItems} updates
           </span>
         </div>
 
