@@ -32,131 +32,33 @@ import HomebrewTapDownloadsCharts from "@site/src/components/analytics/HomebrewT
 
 ## Methodology, Privacy & Opt-Out
 
-### Counting Methodology
+### How Data Is Collected
 
-Bluefin and Bluefin Server use `countme.projectbluefin.io`. Classic is
-`ublue-os/bluefin`, counted by `ublue-os/countme`.
+- **Device counts:** Bluefin and Bluefin Server report daily to `countme.projectbluefin.io`. Classic (`ublue-os/bluefin`) uses weekly numbers from `ublue-os/countme`. **All Bluefins** adds them together as an estimate — numbers are rounded and do not track unique devices.
+- **ISO downloads:** Counts `bluefin-*.iso` downloads started on `projectbluefin.dev` for each completed UTC day. Classic and LTS ISOs, checksums, signatures, and resumed downloads are excluded.
+- **Homebrew tap:** Rolling 30-, 90-, and 365-day install counts come from Homebrew's public analytics (`formulae.brew.sh`) for `projectbluefin/tap/`, excluding users who turned off Homebrew analytics. All-time totals count GitHub release archive downloads, which includes direct and CI downloads.
+- **Contributors:** Counts unique public GitHub accounts (excluding bots) with activity across public `projectbluefin` repositories — code, docs, pull requests, issues, comments, reviews, and discussions. Each account is counted once across the org, though contribution types overlap and should not be added together. Recent participation covers the last 90 days; monthly charts show completed UTC months. Forum discussions on [ublue-os/bluefin](https://github.com/ublue-os/bluefin/discussions) are not included.
+- **Development:** Tracks pull requests merged by non-bot accounts across public `projectbluefin` repositories in rolling 7-day and 30-day windows. Merge cycle is the time from PR creation to merge (including draft time).
 
-All Bluefins adds Bluefin, Classic, and (from its first reporting day onward) Bluefin Server on each date. Classic uses the
-recorded Bluefin badge history from `ublue-os/countme`; its last published weekly
-reading is used until the next publication. Bluefin and Bluefin Server use their own daily
-counts. Missing daily counts after a family starts reporting leave gaps. The badge values are rounded, so the
-combined chart is an estimate, not a deduplicated device inventory.
+### Privacy & Countme
 
-### ISO Downloads Methodology
+Bluefin sends one daily ping to `countme.projectbluefin.io` (never from live ISOs, installers, or containers):
 
-Daily Bluefin ISO download counts are recorded directly by the download
-endpoint on `projectbluefin.dev` whenever a unified `bluefin-*.iso` download
-starts. Classic and LTS ISOs are not counted, nor are checksums, signatures,
-`HEAD` checks, and continuation range chunks. The chart reports one Bluefin
-series: daily download totals.
-The download endpoint keeps the full daily history. Site builds merge it with
-the committed seed and an Actions cache. A scheduled job refreshes the backup
-every six hours; if the endpoint is unreachable during a build, the backup
-may be stale. The cache can expire or be evicted.
-Only completed UTC days are shown; the current in-progress UTC day is excluded
-until after 00:00 UTC.
+- **Sent:** only `<image-name>/<image-flavor>:<stream>` — no machine ID, username, architecture, or install age.
+- **Stored:** one daily counter per image. No IP addresses or per-device records.
 
-### Homebrew Tap Downloads Methodology
+### Opt-Out
 
-Rolling 30-day, 90-day, and 365-day install counts come from Homebrew's public
-`formulae.brew.sh` analytics API (`cask-install` and `install`) filtered to
-`projectbluefin/tap/`. These counts reflect systems with Homebrew analytics
-enabled and exclude users who have run `brew analytics off`.
-
-All-time release archive download counts are collected from the public GitHub
-Releases API for each cask's upstream repository listed in
-`projectbluefin/homebrew-tap/Casks/`. Only matching release archive tarballs
-are summed (checksums, SBOMs, signatures, and screenshots are excluded). These
-totals include both Homebrew installs/upgrades and direct or CI downloads.
-
-### First-party Countme Service & Privacy Guarantees
-
-Project Bluefin Dakota and Utah images send a daily active-system ping from the
-`projectbluefin-countme` systemd timer to `https://countme.projectbluefin.io/v1/ping`.
-Other images do not send it.
-
-- **What is sent:** a single string, `<image-name>/<image-flavor>:<stream>`, where the stream
-  is the booted image's tag (`stable`, `testing`, or `unknown`). Nothing else: no install age,
-  architecture, machine ID, username, or persistent identifier.
-- **How often:** at most once per day per system, and never from a live ISO, installer, or
-  container.
-- **What is stored:** one counter per UTC day and image. No per-system rows and no IP addresses.
-  A day's count is the number of systems active that day, not distinct devices over time.
-
-### Opt-Out Instructions
-
-To stop Project Bluefin host countme reporting now and across reboots, mask its systemd timer:
+**Bluefin host countme:**
 
 ```bash
 sudo systemctl mask --now projectbluefin-countme.timer
 ```
 
-A mask of the previous `bluefin-countme.timer` or `bluefin-countme.service` units, and the
-`/etc/projectbluefin/countme/disabled` opt-out file, still stop reporting.
+(The older `bluefin-countme` units or `/etc/projectbluefin/countme/disabled` also stop reporting.)
 
-To disable countme reporting for a printer container, create a `.countme_disabled` file in its state directory (for ChairLift, in `${XDG_DATA_HOME:-$HOME/.local/share}/chairlift/printers/<family>/<instance>/.countme_disabled` on the host, which maps to `/var/lib/<family>-printer-app/.countme_disabled` inside the container):
+**Printer containers:** create `.countme_disabled` in the container's state directory (for ChairLift, `${XDG_DATA_HOME:-$HOME/.local/share}/chairlift/printers/<family>/<instance>/.countme_disabled`).
 
-```bash
-touch "${XDG_DATA_HOME:-$HOME/.local/share}/chairlift/printers/<family>/<instance>/.countme_disabled"
-```
+**Fedora countme:** see the [Fedora countme docs](https://coreos.github.io/rpm-ostree/countme/).
 
-To disable upstream Fedora countme:
-
-- [Fedora countme documentation](https://coreos.github.io/rpm-ostree/countme/)
-
-To disable Homebrew analytics:
-
-```bash
-brew analytics off
-```
-
-See the [Homebrew analytics documentation](https://docs.brew.sh/Analytics) for additional details.
-
-### Contributor Metrics Methodology
-
-The contributor charts measure participation, not pull request throughput. A
-contributor is one identifiable GitHub account with a recorded public contribution
-in a repository currently owned by `projectbluefin`. Each account is counted once
-across the organization.
-
-- **Ways to contribute:** code and documentation changes, pull requests, issues,
-  comments, submitted reviews, and GitHub Discussions, including replies. Changes
-  do not have to be merged to recognize their authors.
-- **Repository coverage:** all public organization repositories, including archived
-  repositories and forks. Commit authors are read from non-merge commits on non-fork
-  default branches; imported fork commit history is excluded. Other participation
-  in forks is included. Recorded history may predate a repository joining the org.
-- **Community growth:** the cumulative number of accounts by their first recorded
-  contribution date. This is surviving public history, not a claim to recover deleted
-  contributions or activity in private repositories.
-- **Recent participation:** distinct accounts active in the last 90 days. Monthly
-  counts use completed UTC calendar months; the current in-progress month is omitted from the monthly chart. The same person
-  may help in multiple ways, so the contribution-type counts must not be added together.
-- **Identity limits:** known bots and bot account types are excluded. Accounts that
-  cannot be linked to a public GitHub identity are not counted. Public GitHub data
-  cannot establish whether an ordinary account used AI assistance, or whether two
-  accounts belong to the same person.
-- **Freshness and gaps:** the scheduled collector follows every required page of
-  the original public GitHub APIs. A failed collection retains the last successful
-  snapshot and its timestamp, with a visible reason rather than a partial total.
-
-Sources: GitHub's [repository API](https://docs.github.com/en/rest/repos/repos#list-organization-repositories),
-[GraphQL repository reference](https://docs.github.com/en/graphql/reference/objects#repository),
-and [pagination documentation](https://docs.github.com/en/graphql/guides/using-pagination-in-the-graphql-api).
-The precise local definition is implemented in `scripts/fetch-contributor-metrics.js`.
-Community forum discussions at [ublue-os/bluefin](https://github.com/ublue-os/bluefin/discussions)
-are outside this organization and are not mixed into its totals.
-
-### Development Metrics Methodology
-
-These charts measure merged pull request flow, not individual productivity.
-
-- **Merged PRs:** pull requests merged in public `projectbluefin` repositories,
-  counted in rolling 7-day (168-hour) UTC windows ending at collection time, plus a
-  trailing 30-day total. The chart shows the last 52 such windows.
-- **Merge cycle:** elapsed time from pull request creation to merge, including draft
-  time. Median and P75 cover pull requests merged in the latest 7-day window.
-- **Exclusions:** known bots and bot account types are excluded.
-- **Freshness:** a failed collection retains the last successful snapshot with a
-  visible reason.
+**Homebrew analytics:** run `brew analytics off` ([docs](https://docs.brew.sh/Analytics)).
