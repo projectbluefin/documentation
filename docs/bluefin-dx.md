@@ -40,7 +40,7 @@ We picked the cloud native pattern because local development in containers trans
 
 ![image](/img/user-attachments/51415b6c-b7fe-45e9-af74-c01694b26fbe.webp)
 
-The pattern in `bluefin-dx` (and `aurora-dx`) centers around [devcontainers](https://containers.dev). Since devcontainers live in the project's git repository, they can be deployed on any operating system: Linux, macOS, or Windows (via WSL). This facilitates "distributed by default" development and avoids Linux users being "the odd one out" when working with teammates on other operating systems.
+The pattern in Bluefin centers around [devcontainers](https://containers.dev). Since devcontainers live in the project's git repository, they can be deployed on any operating system: Linux, macOS, or Windows (via WSL). This facilitates "distributed by default" development and avoids Linux users being "the odd one out" when working with teammates on other operating systems.
 
 Each project includes a declarative environment intended to start the user with a "best practice" cloud-native workflow out of the box. The [Ultimate Guide to Dev Containers](https://web.archive.org/web/20260313112015/https://www.daytona.io/dotfiles/ultimate-guide-to-dev-containers) has a good write-up on the advantages of using devcontainers. This means that the development environment is kept in version control instead of coupled to the host.
 
@@ -52,25 +52,13 @@ You can always use whatever you want. You do not need to use everything in here 
 
 ## Enabling Developer Mode
 
-Turning on developer mode is a two-step process:
+You can turn Developer Mode on in the Control Panel: 
 
-### Step 1: Turn it on
-
-`ujust devmode` to enable or disable the dx mode, then reboot:
-
-![image](/img/user-attachments/76df5201-da02-42d0-bec9-fad259df9b0d.webp)
-
-### Step 2: Add yourself to the right groups
-
-`ujust dx-group` - to add your user account to the right groups. Then reboot. This step only needs to be done once.
-
-Like all Universal Blue images, switching is atomic, allowing for clean switching between modes depending on the use case.
+![chairlift](https://github.com/user-attachments/assets/3d8b5673-1e87-4892-a973-994a0e7b63ce)
 
 ## Features
 
-### Visual Studio Code with Docker
-
-[Visual Studio Code](https://code.visualstudio.com/) is included in the image as the default IDE. It comes with the [devcontainers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) already installed. It's the recommended developer experience, so start here if you're new to containerized development!
+### Visual Studio Code
 
 - [Dev Containers Documentation](https://code.visualstudio.com/docs/devcontainers/containers) - you can skip most of the installation instructions and go directly to [the tutorial](https://code.visualstudio.com/docs/devcontainers/tutorial#_install-the-extension)
 - [Dev Containers Specification](https://containers.dev/)
@@ -89,14 +77,6 @@ The Dev Containers extension defaults to Docker. To switch it to Podman, add the
 ```
 
 Run `systemctl --user status podman.socket` to confirm the socket path for your user ID. For rootful Podman, use `/run/podman/podman.sock`.
-
-**SELinux troubleshooting:** If your devcontainer fails to start with SELinux access errors (check `ausearch -m avc -ts recent`), run `restorecon -R -v $HOME/.local/share`. For volume mount errors, run `restorecon -R -v /path/to/your/project`. As a last resort only, you can disable SELinux labeling for a specific container in `.devcontainer/devcontainer.json`:
-
-```json
-{
-  "runArgs": ["--security-opt", "label=disable"]
-}
-```
 
 ### Podman and Podman Desktop
 
@@ -128,21 +108,9 @@ Use DistroShelf's interface to create your own pet containers from whichever dis
 
 ![image](/img/user-attachments/2daf276d-2aed-47b9-9792-923d674ef226.webp)
 
-For CLI warriors you can manage your containers with the Terminal's built-in container support:
-
-![image](/img/user-attachments/2a4dc4b5-f1a8-4781-80a4-92ea4dfeeb97.webp)
-
-The included [Terminal](https://gitlab.gnome.org/GNOME/ptyxis) includes a host terminal so that you can quickly switch between containers and the host.
-
-- The default terminal is [Ptyxis](https://gitlab.gnome.org/GNOME/ptyxis), which includes built in integration of distrobox containers. It is aliased as "Terminal" in the menu. It is mapped to <kbd>Ctrl</kbd>-<kbd>Alt</kbd>-<kbd>Enter</kbd> by default for quick launch
-- [Podman Desktop](https://flathub.org/apps/io.podman_desktop.PodmanDesktop) - Containers and Kubernetes for application developers
-- [Pods](https://flathub.org/apps/com.github.marhkb.Pods) is also a great way to manage your containers graphically
-
 ## Other Tooling
 
 ### JetBrains
-
-`ujust jetbrains-toolbox` will fetch and install the [JetBrains Toolbox](https://www.jetbrains.com/toolbox-app) application, which will manage the installation of the JetBrains set of tools. This application will handle installation, removal, and upgrade of the JetBrains products, and is handled completely in your home directory, independent of the operating system image. We do not recommend using the JetBrains flatpaks.
 
 - Check the [JetBrains documentation](https://www.jetbrains.com/help/idea/podman.html) for integrating those tools with the podman runtime.
 - Check out how to [setup JetBrains with devcontainers](https://www.jetbrains.com/help/idea/connect-to-devcontainer.html)
@@ -160,12 +128,10 @@ The JetBrains blog also has more information on JetBrains Dev Containers support
 
 ### Virtualization and Container Runtimes
 
+Bluefin also includes Virt Manager and Incus:
+
 - [virt-manager](https://virt-manager.org/) and associated tooling (KVM, qemu)
 - [Incus](https://linuxcontainers.org/incus/) provides system containers
-
-### Local Application Development
-
-[GNOME Builder](https://developer.gnome.org/documentation/introduction/builder.html) is the recommended application stack for making application.
 
 ### Kubernetes
 
@@ -206,15 +172,3 @@ Install curated developer fonts via Homebrew (`brew install --cask <font-name>`)
 | [Ubuntu Nerd Font](https://formulae.brew.sh/cask/font-ubuntu-nerd-font)                       |
 | [FiraCode Nerd Font](https://formulae.brew.sh/cask/font-fira-code-nerd-font)                  |
 | [0xProto Nerd Font](https://formulae.brew.sh/cask/font-0xproto-nerd-font)                     |
-
-## Building Custom Images with Finpilot
-
-If you want to create your own customized, bootable `bootc` operating system image based on Bluefin:
-
-- **[finpilot](https://github.com/projectbluefin/finpilot)** provides an official template repository for building custom Linux images.
-- Implements a multi-stage container build architecture for layered packages, configuration files, and desktop customizations.
-- Includes GitHub Actions workflows for automated builds, keyless image signing via Cosign, and publishing to GitHub Container Registry (GHCR).
-- To deploy your custom image, switch with:
-  ```bash
-  sudo bootc switch ghcr.io/<your-username>/<your-image>:latest --enforce-container-sigpolicy
-  ```
