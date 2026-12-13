@@ -47,7 +47,6 @@ In **Settings** → **Network** → A network setting, set **Metered Connection:
 
 - [Using Tailscale with Mullvad](https://tailscale.com/docs/features/exit-nodes/mullvad-exit-nodes) - provides the best out of the box experience
 - [Using Tailscale with Docker](https://tailscale.com/docs/features/containers/docker) - for development
-- [Using the system tray with tailscale](https://tailscale.com/docs/features/client/linux-systray) - follow this for setting up the tailscale icon in the system tray. Note that `wl-clipboard` is already included on the system so you do not need to install that.
 - Tailscale's [YouTube channel](https://www.youtube.com/@Tailscale) has lots of great tips and tricks
 - Good VPN providers may provide Wireguard configurations that can be imported directly into the Network Manager, check their documentation for more information:
   - [NordVPN](https://support.nordvpn.com/hc/en-us/articles/20347784574097-Connecting-to-NordVPN-Linux-Network-Manager)
@@ -58,32 +57,6 @@ There are also VPN providers on Flathub which will offer a good experience:
 - [ProtonVPN client](https://flathub.org/apps/com.protonvpn.www) - available on Flathub
 
 Other VPN providers that are not explicitly mentioned here may a poor packaging experience and are not recommended. If your VPN provider falls into this category then exporting the wireguard configuration and importing it manually may be the best approach.
-
-## Local Layering
-
-Adding packages directly onto the host image is discouraged in Bluefin. The operating system is designed to remain pristine and reproducible as an OCI image managed by `bootc`.
-
-Workloads should be isolated in containers (via Distrobox or Devcontainers), CLI tools installed via Homebrew, and graphical applications installed from Flathub.
-
-If you must temporarily layer a host package:
-
-```sh
-rpm-ostree install <package>
-```
-
-To remove all layered packages and return to the pure image baseline:
-
-```sh
-rpm-ostree reset
-```
-
-Reboot to apply.
-
-| Recommended Alternative | Avoid Layering on Host |
-| ----------------------- | ---------------------- |
-| Flatpak apps            | Graphical desktop apps |
-| Homebrew CLI tools      | Host utilities         |
-| Distrobox / Containers  | Developer runtimes     |
 
 ## Overwriting System Defaults
 
