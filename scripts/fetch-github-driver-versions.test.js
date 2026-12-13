@@ -660,3 +660,102 @@ test("buildStreamFromSbom builds bluefin-server stream with systemd and sysexts"
   assert.equal(stream.latest?.versions?.nvidia, "595.104.02");
   assert.equal(stream.latest?.publishedAt, "2026-10-10T02:49:23.000Z");
 });
+
+test("rowFromSbomRelease emits digest-pinned imageRef for floating streams with full sha256 digest", () => {
+  const fullDigest =
+    "sha256:9092cb12ef8e134bb29b7a185dd4eb4f61299f5568d75d9c26457a9860a7d8d4";
+  const dakotaRow = rowFromSbomRelease(
+    "dakota-stable",
+    "stable-20261210",
+    {
+      tag: "stable",
+      digest: fullDigest.toUpperCase(),
+      packageVersions: { kernel: "7.3.8" },
+    },
+    null,
+  );
+  assert.equal(
+    dakotaRow.imageRef,
+    `ghcr.io/projectbluefin/dakota@${fullDigest}`,
+  );
+
+  const utahRow = rowFromSbomRelease(
+    "utah-testing",
+    "testing-20261210",
+    {
+      tag: "testing",
+      digest: fullDigest,
+      packageVersions: { kernel: "7.3.8" },
+    },
+    null,
+  );
+  assert.equal(utahRow.imageRef, `ghcr.io/projectbluefin/utah@${fullDigest}`);
+
+  const truncatedRow = rowFromSbomRelease(
+    "dakota-stable",
+    "stable-20261208",
+    {
+      tag: "stable",
+      digest: "sha256:5ff420cfd97c",
+      packageVersions: { kernel: "7.3.8" },
+    },
+    null,
+  );
+  assert.equal(truncatedRow.imageRef, null);
+
+  const serverRow = rowFromSbomRelease(
+    "bluefin-server",
+    "26.10.1081",
+    {
+      tag: "v26.10.1081",
+      digest: fullDigest,
+      packageVersions: { kernel: "7.2.2" },
+    },
+    null,
+  );
+  assert.equal(serverRow.imageRef, null);
+});
+
+test("buildStreamFromSbom deduplicates backfilled truncated-digest rows against full-digest rows", () => {
+  const fullDigest =
+    "sha256:5ff420cfd97c398f03665087e90dd6b66d9e6d271a31c1668c8dac1a7699456c";
+  const cache = {
+    streams: {
+      "dakota-stable": {
+        releases: {
+          "stable-20261208": {
+            tag: "stable",
+            releaseUrl:
+              "https://github.com/projectbluefin/dakota/releases/tag/stable-20261208",
+            digest: "sha256:5ff420cfd97c",
+            packageVersions: { kernel: "7.3.8" },
+          },
+          "stable-20261207": {
+            tag: "stable",
+            releaseUrl:
+              "https://github.com/projectbluefin/dakota/releases/tag/stable-20261208",
+            digest: fullDigest,
+            packageVersions: { kernel: "7.3.8" },
+          },
+        },
+      },
+    },
+  };
+
+  const stream = buildStreamFromSbom(
+    "dakota-stable",
+    "Dakota",
+    "GNOME OS-based image.",
+    "sudo bootc switch --enforce-container-sigpolicy ghcr.io/projectbluefin/dakota:stable",
+    cache,
+    {},
+    9999,
+  );
+
+  assert.equal(stream.rowCount, 1);
+  assert.equal(stream.history.length, 1);
+  assert.equal(
+    stream.history[0].imageRef,
+    `ghcr.io/projectbluefin/dakota@${fullDigest}`,
+  );
+});

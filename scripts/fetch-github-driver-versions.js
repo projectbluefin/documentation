@@ -18,6 +18,8 @@ const FORCE_REFRESH = process.argv.includes("--force");
 const SBOM_UNAVAILABLE_REASON =
   "SBOM attestation cache not found or empty — run fetch-github-sbom.js first";
 
+const FULL_DIGEST_RE = /^sha256:[a-f0-9]{64}$/i;
+
 const RELEASE_URL_BY_STREAM = {
   "bluefin-stable": "https://github.com/ublue-os/bluefin/releases",
   "dakota-stable": "https://github.com/projectbluefin/dakota/releases",
@@ -171,9 +173,19 @@ function rowFromSbomRelease(streamId, cacheKey, releaseEntry, nvidiaVersion) {
         ? `https://github.com/${repo}/releases/tag/${tag}`
         : RELEASE_URL_BY_STREAM[streamId] || null;
     })(),
-    imageRef: /[.-]\d{8}$/.test(releaseEntry?.tag || "")
-      ? releaseEntry?.imageRef || null
-      : null,
+    imageRef: (() => {
+      if (streamId === "bluefin-server") return null;
+      if (/[.-]\d{8}$/.test(releaseEntry?.tag || "")) {
+        return releaseEntry?.imageRef || null;
+      }
+      const digest =
+        typeof releaseEntry?.digest === "string" ? releaseEntry.digest : "";
+      const repo = RELEASE_REPO_BY_STREAM[streamId];
+      if (repo && FULL_DIGEST_RE.test(digest)) {
+        return `ghcr.io/${repo}@${digest.toLowerCase()}`;
+      }
+      return null;
+    })(),
     publishedAt,
     versions: {
       kernel: pkg.kernel || null,
@@ -201,6 +213,45 @@ function resolveCompanionNvidia(nvidiaByTag, cacheKey, releaseUrl = null) {
   return null;
 }
 
+function sameFloatingBuild(a, b) {
+  const digestA = a.digest;
+  const digestB = b.digest;
+  if (digestA && digestB) {
+    return digestA.startsWith(digestB) || digestB.startsWith(digestA);
+  }
+  const hasSpecificReleaseUrl =
+    a.row.releaseUrl &&
+    b.row.releaseUrl &&
+    a.row.releaseUrl === b.row.releaseUrl &&
+    /\/releases\/tag\//.test(a.row.releaseUrl);
+  if (!hasSpecificReleaseUrl) return false;
+  const aFull = Boolean(digestA && FULL_DIGEST_RE.test(digestA));
+  const bFull = Boolean(digestB && FULL_DIGEST_RE.test(digestB));
+  return aFull !== bFull;
+}
+
+function deduplicateFloatingRows(items) {
+  const deduped = [];
+  for (const item of items) {
+    const existingIndex = deduped.findIndex((existing) =>
+      sameFloatingBuild(existing, item),
+    );
+    if (existingIndex === -1) {
+      deduped.push(item);
+      continue;
+    }
+    const existing = deduped[existingIndex];
+    const existingFull = Boolean(
+      existing.digest && FULL_DIGEST_RE.test(existing.digest),
+    );
+    const itemFull = Boolean(item.digest && FULL_DIGEST_RE.test(item.digest));
+    if (itemFull && !existingFull) {
+      deduped[existingIndex] = item;
+    }
+  }
+  return deduped;
+}
+
 function buildStreamFromSbom(
   streamId,
   name,
@@ -214,7 +265,7 @@ function buildStreamFromSbom(
   const releases = stream?.releases || {};
   const cutoff = Date.now() - historyDays * 24 * 60 * 60 * 1000;
 
-  const allRows = Object.entries(releases)
+  const allItems = Object.entries(releases)
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([cacheKey, entry]) => {
       const pkg = entry?.packageVersions || {};
@@ -225,29 +276,35 @@ function buildStreamFromSbom(
         ? resolveCompanionNvidia(nvidiaByTag, cacheKey, entry?.releaseUrl)
         : null;
       const nvidiaVersion = pkg.nvidia || companionNvidia;
-      return rowFromSbomRelease(streamId, cacheKey, entry, nvidiaVersion);
+      return {
+        row: rowFromSbomRelease(streamId, cacheKey, entry, nvidiaVersion),
+        digest:
+          typeof entry?.digest === "string" ? entry.digest.toLowerCase() : null,
+      };
     })
-    .filter((row) => {
+    .filter(({ row }) => {
       const parsed = Date.parse(row.publishedAt || "");
       return !Number.isNaN(parsed);
     });
 
-  const validRows = allRows.filter((row) => {
+  const validItems = allItems.filter(({ row }) => {
     const v = row.versions || {};
     return Boolean(
       v.kernel || v.mesa || v.nvidia || v.gnome || v.systemd || v.zfs || v.k0s,
     );
   });
 
-  validRows.sort(
-    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+  validItems.sort(
+    (a, b) => Date.parse(b.row.publishedAt) - Date.parse(a.row.publishedAt),
   );
 
-  const withinCutoff = validRows.filter(
+  const dedupedRows = deduplicateFloatingRows(validItems).map(({ row }) => row);
+
+  const withinCutoff = dedupedRows.filter(
     (row) => Date.parse(row.publishedAt) >= cutoff,
   );
   const history =
-    withinCutoff.length < 5 ? validRows.slice(0, 5) : withinCutoff;
+    withinCutoff.length < 5 ? dedupedRows.slice(0, 5) : withinCutoff;
 
   return {
     id: streamId,

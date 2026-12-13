@@ -469,6 +469,100 @@ test("backfillReleaseSboms: skips spec without releaseSbomAsset", async () => {
   assert.deepEqual(releases, {});
 });
 
+test("backfillReleaseSboms: extracts full 64-hex digest, avoids duplicates, and upgrades truncated digests", async () => {
+  const fullDigest =
+    "sha256:5ff420cfd97c398f03665087e90dd6b66d9e6d271a31c1668c8dac1a7699456c";
+  const newDigest =
+    "sha256:9092cb12ef8e134bb29b7a185dd4eb4f61299f5568d75d9c26457a9860a7d8d4";
+  const now = new Date();
+  const yyyymmdd = (d) => d.toISOString().slice(0, 10).replace(/-/g, "");
+  const d1 = yyyymmdd(new Date(now.getTime() - 2 * 86400000));
+  const d2 = yyyymmdd(new Date(now.getTime() - 1 * 86400000));
+
+  const releases = {
+    [`stable-${d1}`]: {
+      tag: "stable",
+      imageRef: "ghcr.io/projectbluefin/dakota:stable",
+      releaseUrl: `https://github.com/projectbluefin/dakota/releases/tag/stable-${d1}`,
+      digest: "sha256:5ff420cfd97c",
+      packageVersions: { kernel: "7.3.8" },
+    },
+  };
+
+  const spec = {
+    id: "dakota-stable",
+    org: "projectbluefin",
+    package: "dakota",
+    floatingTag: "stable",
+    releasesRepo: "projectbluefin/dakota",
+    releaseSbomAsset: "dakota.spdx.json",
+  };
+
+  const mockReleases = [
+    {
+      tag_name: `stable-${d1}`,
+      draft: false,
+      prerelease: false,
+      html_url: `https://github.com/projectbluefin/dakota/releases/tag/stable-${d1}`,
+      published_at: now.toISOString(),
+      body: [
+        "| `dakota` | `:stable` | `sha256:5ff420cfd97c` |",
+        `ghcr.io/projectbluefin/dakota@${fullDigest}`,
+      ].join("\n"),
+      assets: [
+        {
+          name: "dakota.spdx.json",
+          browser_download_url: "https://example.invalid/dakota-1.spdx.json",
+        },
+      ],
+    },
+    {
+      tag_name: `stable-${d2}`,
+      draft: false,
+      prerelease: false,
+      html_url: `https://github.com/projectbluefin/dakota/releases/tag/stable-${d2}`,
+      published_at: now.toISOString(),
+      body: [
+        "| `dakota` | `:stable` | `sha256:9092cb12ef8e` |",
+        `ghcr.io/projectbluefin/dakota@${newDigest}`,
+      ].join("\n"),
+      assets: [
+        {
+          name: "dakota.spdx.json",
+          browser_download_url: "https://example.invalid/dakota-2.spdx.json",
+        },
+      ],
+    },
+  ];
+
+  const mockSpdx = {
+    packages: [
+      {
+        name: "linux",
+        versionInfo: "7.3.9",
+        externalRefs: [
+          {
+            referenceType: "bst-element",
+            referenceLocator: "freedesktop-sdk.bst:core/linux-fdsdk.bst",
+          },
+        ],
+      },
+    ],
+  };
+
+  await backfillReleaseSboms(spec, releases, {
+    ghPaginate: async () => mockReleases,
+    fetch: async () => ({
+      ok: true,
+      json: async () => mockSpdx,
+    }),
+  });
+
+  assert.equal(releases[`stable-${d1}`].digest, fullDigest);
+  assert.equal(releases[`stable-${d2}`].digest, newDigest);
+  assert.equal(Object.keys(releases).length, 2);
+});
+
 test("STREAM_SPECS declares dakota-stable release backfill metadata", () => {
   const dakotaSpec = STREAM_SPECS.find((s) => s.id === "dakota-stable");
   assert.ok(dakotaSpec);
