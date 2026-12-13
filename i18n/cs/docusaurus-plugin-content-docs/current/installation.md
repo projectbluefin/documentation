@@ -217,7 +217,6 @@ Bluefin se snaží udělat údržbu co nejjednodušší, přesto lze mnoho autom
   - `ujust changelogs` zobrazí nadcházející změny a aktualizace z Fedory
   - `ujust bios` restartuje stroj a přejde do nabídky BIOS/UEFI. To se hodí pro spuštění z disku s Windows
 - Přihlaste se k odběru [blogu](/blog)
-- Seznamte se s [postupy pro rebase a rollback](/administration#switching-between-streams)
 - Ke správě životního cyklu Flatpaků použijte [aplikaci Warehouse](https://github.com/flattool/warehouse):
   - Připnutí ke starší verzi nebo návrat zpět
   - Snadné hromadné odebrání aplikací

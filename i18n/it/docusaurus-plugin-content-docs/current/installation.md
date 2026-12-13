@@ -217,7 +217,6 @@ Bluefin cerca di rendere la manutenzione il più semplice possibile; molte delle
   - `ujust changelogs` mostra le modifiche in arrivo e gli aggiornamenti provenienti da Fedora
   - `ujust bios` riavvia il computer e apre il menu BIOS/UEFI. È utile per avviare un'unità Windows
 - Iscriviti al [blog](/blog)
-- Familiarizza con le [procedure di rebase e rollback](/administration#switching-between-streams)
 - Usa l'[applicazione Warehouse](https://github.com/flattool/warehouse) per gestire il ciclo di vita dei Flatpak:
   - Blocca un'applicazione a una versione precedente o esegui un rollback
   - Rimuovi facilmente più applicazioni in una volta
