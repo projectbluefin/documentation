@@ -12,7 +12,7 @@ import DriverVersionsCatalog from "@site/src/components/DriverVersionsCatalog";
 
 Sometimes the raptor just gets you. This page tracks major driver versions across Bluefin releases to help users identify and switch to specific driver versions. Good for ruling out major components. Remember to rebase back to the release stream later if you want to see if your issue gets fixed, use `ujust rebase-helper` for that. Good luck, you got this.
 
-Versions shown below come from image SBOMs for the selected stream. A missing SBOM is shown as unavailable; an archival SBOM snapshot without a published image tag cannot be rebased to.
+Versions shown below come from image SBOMs for the selected stream. Prior snapshots can be switched to by dated tag or image digest; missing SBOMs or unrecorded digests are shown as unavailable.
 
 <Tabs groupId="driver-stream" queryString>
   <TabItem value="bluefin" label="Bluefin" default>

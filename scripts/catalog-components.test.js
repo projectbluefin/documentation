@@ -368,6 +368,10 @@ test("DriverVersionsCatalog showRebootStep prop controls reboot banner", () => {
 });
 
 test("DriverVersionsCatalog uses published image refs and never invents archival tags", () => {
+  const fullDigestLatest =
+    "sha256:9092cb12ef8e134bb29b7a185dd4eb4f61299f5568d75d9c26457a9860a7d8d4";
+  const fullDigestPrior =
+    "sha256:5ff420cfd97c398f03665087e90dd6b66d9e6d271a31c1668c8dac1a7699456c";
   const catalog = {
     streams: [
       {
@@ -388,26 +392,36 @@ test("DriverVersionsCatalog uses published image refs and never invents archival
         id: "dakota-stable",
         name: "Dakota Stable",
         source: "sbom",
-        rowCount: 2,
+        rowCount: 3,
         imageRef: "ghcr.io/projectbluefin/dakota:stable",
         latest: {
           stream: "dakota-stable",
-          tag: "dakota-stable-20260906",
-          imageRef: null,
-          versions: { kernel: "6.18.13" },
+          tag: "stable",
+          imageRef: `ghcr.io/projectbluefin/dakota@${fullDigestLatest}`,
+          publishedAt: "2026-12-10T00:00:00.000Z",
+          versions: { kernel: "7.3.8" },
         },
         history: [
           {
             stream: "dakota-stable",
-            tag: "dakota-stable-20260906",
-            imageRef: null,
-            versions: { kernel: "6.18.13" },
+            tag: "stable",
+            imageRef: `ghcr.io/projectbluefin/dakota@${fullDigestLatest}`,
+            publishedAt: "2026-12-10T00:00:00.000Z",
+            versions: { kernel: "7.3.8" },
           },
           {
             stream: "dakota-stable",
-            tag: "dakota-stable-20260905",
+            tag: "stable",
+            imageRef: `ghcr.io/projectbluefin/dakota@${fullDigestPrior}`,
+            publishedAt: "2026-12-08T00:00:00.000Z",
+            versions: { kernel: "7.3.7" },
+          },
+          {
+            stream: "dakota-stable",
+            tag: "stable",
             imageRef: null,
-            versions: { kernel: "6.18.12" },
+            publishedAt: "2026-09-21T00:00:00.000Z",
+            versions: { kernel: "7.2.6" },
           },
         ],
       },
@@ -426,20 +440,28 @@ test("DriverVersionsCatalog uses published image refs and never invents archival
     streamId: "dakota-stable",
     catalogOverride: catalog,
   });
-  assert.ok(dakota.includes("ghcr.io/projectbluefin/dakota:stable"));
   assert.ok(
-    !dakota.includes("ghcr.io/projectbluefin/dakota:dakota-stable-20260905"),
+    dakota.includes(
+      "sudo bootc switch --enforce-container-sigpolicy ghcr.io/projectbluefin/dakota:stable",
+    ),
   );
+  assert.ok(dakota.includes("Switch to current stream"));
   assert.ok(
-    !dakota.includes("ghcr.io/projectbluefin/dakota:dakota-stable-20260906"),
+    dakota.includes(
+      `sudo bootc switch --enforce-container-sigpolicy ghcr.io/projectbluefin/dakota@${fullDigestPrior}`,
+    ),
   );
+  assert.ok(dakota.includes("Pin to this release"));
   assert.ok(
-    dakota.includes("No published image for this historical SBOM snapshot"),
+    !dakota.includes(`ghcr.io/projectbluefin/dakota@${fullDigestLatest}`),
+    "latest floating row keeps the floating channel tag instead of pinning",
   );
+  assert.ok(!dakota.includes("ghcr.io/projectbluefin/dakota:stable-20260921"));
+  assert.ok(dakota.includes("Image digest not recorded for this snapshot."));
 
   catalog.streams[1].latest = {
     stream: "dakota-stable",
-    tag: "dakota-stable-20260907",
+    tag: "stable",
     imageRef: null,
     versions: { kernel: null },
   };

@@ -363,30 +363,48 @@ function ReleaseNode({
           )}
         </div>
 
-        {row.imageRef ||
-        (emphasize && row === stream.latest && stream.imageRef) ? (
-          <div className={styles.rebaseInline}>
-            <span className={styles.rebaseInlineLabel}>
-              {row.imageRef
-                ? "Rebase to this release"
-                : "Switch to current stream"}
-            </span>
-            <div className={styles.commandBlock}>
-              <CodeBlock language="bash">
-                {`sudo bootc switch --enforce-container-sigpolicy ${row.imageRef || stream.imageRef}`}
-              </CodeBlock>
-            </div>
-          </div>
-        ) : stream.id === "bluefin-server" ? (
-          <p className={styles.rebaseInline}>
-            Bluefin Server deploys and updates as an OS DDI via{" "}
-            <code>systemd-sysupdate</code>.
-          </p>
-        ) : (
-          <p className={styles.rebaseInline}>
-            No published image for this historical SBOM snapshot.
-          </p>
-        )}
+        {(() => {
+          const isDigestRef = Boolean(
+            row.imageRef && row.imageRef.includes("@sha256:"),
+          );
+          const useFloatingLatest = Boolean(
+            emphasize &&
+            row === stream.latest &&
+            stream.imageRef &&
+            (!row.imageRef || isDigestRef),
+          );
+          const switchRef = useFloatingLatest ? stream.imageRef : row.imageRef;
+          if (switchRef) {
+            const label = useFloatingLatest
+              ? "Switch to current stream"
+              : isDigestRef
+                ? "Pin to this release"
+                : "Rebase to this release";
+            return (
+              <div className={styles.rebaseInline}>
+                <span className={styles.rebaseInlineLabel}>{label}</span>
+                <div className={styles.commandBlock}>
+                  <CodeBlock language="bash">
+                    {`sudo bootc switch --enforce-container-sigpolicy ${switchRef}`}
+                  </CodeBlock>
+                </div>
+              </div>
+            );
+          }
+          if (stream.id === "bluefin-server") {
+            return (
+              <p className={styles.rebaseInline}>
+                Bluefin Server deploys and updates as an OS DDI via{" "}
+                <code>systemd-sysupdate</code>.
+              </p>
+            );
+          }
+          return (
+            <p className={styles.rebaseInline}>
+              Image digest not recorded for this snapshot.
+            </p>
+          );
+        })()}
       </div>
     </article>
   );

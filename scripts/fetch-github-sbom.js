@@ -266,11 +266,49 @@ function refreshRegression(previousEntry, attestation, packageVersions) {
   return reasons.length > 0 ? reasons.join(", ") : null;
 }
 
+function extractReleaseDigest(releaseBody, spec) {
+  if (typeof releaseBody !== "string") return null;
+  const fullDigestMatch = releaseBody.match(
+    new RegExp(
+      `ghcr\\.io/${spec.org}/${spec.package}@(sha256:[a-f0-9]{64})`,
+      "i",
+    ),
+  );
+  if (fullDigestMatch) return fullDigestMatch[1].toLowerCase();
+  const tableDigestMatch = releaseBody.match(
+    new RegExp(
+      `\\|\\s*\`?${spec.package}\`?\\s*\\|\\s*\`?:${spec.floatingTag}\`?\\s*\\|\\s*\`?(sha256:[a-f0-9]+)\`?\\s*\\|`,
+      "i",
+    ),
+  );
+  return tableDigestMatch ? tableDigestMatch[1].toLowerCase() : null;
+}
+
+function findMatchingReleaseEntry(releases, releaseUrl, releaseDigest) {
+  for (const entry of Object.values(releases)) {
+    if (!entry) continue;
+    if (releaseUrl && entry.releaseUrl === releaseUrl) return entry;
+    const existingDigest =
+      typeof entry.digest === "string" ? entry.digest.toLowerCase() : null;
+    if (
+      existingDigest &&
+      releaseDigest &&
+      (existingDigest.startsWith(releaseDigest) ||
+        releaseDigest.startsWith(existingDigest))
+    ) {
+      return entry;
+    }
+  }
+  return null;
+}
+
 // Release SBOMs recover history even when the registry only retains :stable.
-async function backfillReleaseSboms(spec, releases) {
+async function backfillReleaseSboms(spec, releases, deps = {}) {
   if (!spec.releaseSbomAsset) return;
-  const { ghPaginate } = await import("./lib/gh.js");
-  const published = await ghPaginate(`/repos/${spec.releasesRepo}/releases`, {
+  const ghPaginateFn =
+    deps.ghPaginate || (await import("./lib/gh.js")).ghPaginate;
+  const fetchFn = deps.fetch || fetch;
+  const published = await ghPaginateFn(`/repos/${spec.releasesRepo}/releases`, {
     signal: AbortSignal.timeout(30000),
   });
   const rawReleases = published.filter(
@@ -302,8 +340,37 @@ async function backfillReleaseSboms(spec, releases) {
   const entries = await mapWithConcurrency(
     candidates,
     async ({ tag, cacheKey }) => {
-      if (releases[cacheKey]?.packageVersions) return null;
       const release = published.find((entry) => entry.tag_name === tag);
+      const releaseDigest = extractReleaseDigest(release?.body, spec);
+      const isFullDigest = Boolean(
+        releaseDigest && /^sha256:[a-f0-9]{64}$/.test(releaseDigest),
+      );
+      const existingByKey = releases[cacheKey];
+      if (existingByKey?.packageVersions) {
+        if (
+          isFullDigest &&
+          (!existingByKey.digest ||
+            !/^sha256:[a-f0-9]{64}$/i.test(existingByKey.digest))
+        ) {
+          existingByKey.digest = releaseDigest;
+        }
+        return null;
+      }
+      const existingMatch = findMatchingReleaseEntry(
+        releases,
+        release?.html_url,
+        releaseDigest,
+      );
+      if (existingMatch) {
+        if (
+          isFullDigest &&
+          (!existingMatch.digest ||
+            !/^sha256:[a-f0-9]{64}$/i.test(existingMatch.digest))
+        ) {
+          existingMatch.digest = releaseDigest;
+        }
+        return null;
+      }
       const asset = release?.assets?.find((entry) => {
         if (spec.releaseSbomAsset instanceof RegExp) {
           return spec.releaseSbomAsset.test(entry.name);
@@ -312,7 +379,7 @@ async function backfillReleaseSboms(spec, releases) {
       });
       if (!asset) return null;
       try {
-        const response = await fetch(asset.browser_download_url, {
+        const response = await fetchFn(asset.browser_download_url, {
           signal: AbortSignal.timeout(30000),
         });
         if (!response.ok) throw new Error(`SBOM asset HTTP ${response.status}`);
@@ -328,13 +395,6 @@ async function backfillReleaseSboms(spec, releases) {
         ) {
           return null;
         }
-        const digestMatch = release.body?.match(
-          new RegExp(
-            `\\|\\s*\`?${spec.package}\`?\\s*\\|\\s*\`?:${spec.floatingTag}\`?\\s*\\|\\s*\`?(sha256:[a-f0-9]+)\`?\\s*\\|`,
-            "i",
-          ),
-        );
-        const releaseDigest = digestMatch ? digestMatch[1] : null;
         return [
           cacheKey,
           {
