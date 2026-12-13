@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "org": "projectbluefin",
-  "generatedAt": "2026-12-06T02:12:05.120Z",
+  "generatedAt": "2026-12-13T02:25:03.684Z",
   "unavailable": false,
   "stateReason": null,
   "coverage": {
@@ -377,6 +377,18 @@
         "name": "media-writer",
         "fork": true,
         "archived": false
+      },
+      {
+        "id": "R_kgDOWJh-Og",
+        "name": "discussions",
+        "fork": false,
+        "archived": false
+      },
+      {
+        "id": "R_kgDOWKdMCw",
+        "name": "knowledge-mcp",
+        "fork": false,
+        "archived": false
       }
     ],
     "kinds": [
@@ -387,444 +399,444 @@
       "discussions"
     ],
     "complete": true,
-    "unlinkedAuthors": 1651
+    "unlinkedAuthors": 1693
   },
   "summary": {
-    "totalContributors": 493,
-    "activeContributors90d": 164,
-    "activeRepositories90d": 42,
+    "totalContributors": 631,
+    "activeContributors90d": 244,
+    "activeRepositories90d": 40,
     "byType90d": {
-      "changes": 60,
-      "issues": 112,
-      "comments": 126,
+      "changes": 58,
+      "issues": 132,
+      "comments": 149,
       "reviews": 22,
-      "discussions": 0
+      "discussions": 96
     }
   },
   "development": {
     "current": {
-      "mergedPRs7d": 328,
-      "mergedPRs30d": 1228,
-      "activeRepositories7d": 22,
-      "medianDurationHours7d": 1.5,
-      "p75DurationHours7d": 10.6
+      "mergedPRs7d": 303,
+      "mergedPRs30d": 1345,
+      "activeRepositories7d": 23,
+      "medianDurationHours7d": 3.7,
+      "p75DurationHours7d": 15.7
     },
     "windows": [
       {
-        "start": "2026-11-29T02:12:05.120Z",
-        "end": "2026-12-06T02:12:05.120Z",
-        "mergedPRs": 328,
-        "activeRepositories": 22,
-        "medianDurationHours": 1.5,
-        "p75DurationHours": 10.6
-      },
-      {
-        "start": "2026-11-22T02:12:05.120Z",
-        "end": "2026-11-29T02:12:05.120Z",
-        "mergedPRs": 236,
+        "start": "2026-12-06T02:25:03.684Z",
+        "end": "2026-12-13T02:25:03.684Z",
+        "mergedPRs": 303,
         "activeRepositories": 23,
-        "medianDurationHours": 2.4,
-        "p75DurationHours": 8.1
+        "medianDurationHours": 3.7,
+        "p75DurationHours": 15.7
       },
       {
-        "start": "2026-11-15T02:12:05.120Z",
-        "end": "2026-11-22T02:12:05.120Z",
-        "mergedPRs": 350,
+        "start": "2026-11-29T02:25:03.684Z",
+        "end": "2026-12-06T02:25:03.684Z",
+        "mergedPRs": 322,
+        "activeRepositories": 22,
+        "medianDurationHours": 1.6,
+        "p75DurationHours": 11.1
+      },
+      {
+        "start": "2026-11-22T02:25:03.684Z",
+        "end": "2026-11-29T02:25:03.684Z",
+        "mergedPRs": 242,
+        "activeRepositories": 23,
+        "medianDurationHours": 2.3,
+        "p75DurationHours": 8
+      },
+      {
+        "start": "2026-11-15T02:25:03.684Z",
+        "end": "2026-11-22T02:25:03.684Z",
+        "mergedPRs": 347,
         "activeRepositories": 22,
         "medianDurationHours": 3,
         "p75DurationHours": 21.9
       },
       {
-        "start": "2026-11-08T02:12:05.120Z",
-        "end": "2026-11-15T02:12:05.120Z",
-        "mergedPRs": 249,
+        "start": "2026-11-08T02:25:03.684Z",
+        "end": "2026-11-15T02:25:03.684Z",
+        "mergedPRs": 252,
         "activeRepositories": 24,
         "medianDurationHours": 1.9,
         "p75DurationHours": 15.6
       },
       {
-        "start": "2026-11-01T02:12:05.120Z",
-        "end": "2026-11-08T02:12:05.120Z",
-        "mergedPRs": 214,
+        "start": "2026-11-01T02:25:03.684Z",
+        "end": "2026-11-08T02:25:03.684Z",
+        "mergedPRs": 213,
         "activeRepositories": 23,
         "medianDurationHours": 2.5,
-        "p75DurationHours": 14.5
+        "p75DurationHours": 14.6
       },
       {
-        "start": "2026-10-25T02:12:05.120Z",
-        "end": "2026-11-01T02:12:05.120Z",
-        "mergedPRs": 318,
+        "start": "2026-10-25T02:25:03.684Z",
+        "end": "2026-11-01T02:25:03.684Z",
+        "mergedPRs": 319,
         "activeRepositories": 21,
         "medianDurationHours": 3.7,
         "p75DurationHours": 19.5
       },
       {
-        "start": "2026-10-18T02:12:05.120Z",
-        "end": "2026-10-25T02:12:05.120Z",
+        "start": "2026-10-18T02:25:03.684Z",
+        "end": "2026-10-25T02:25:03.684Z",
         "mergedPRs": 170,
         "activeRepositories": 24,
         "medianDurationHours": 3.3,
         "p75DurationHours": 29.9
       },
       {
-        "start": "2026-10-11T02:12:05.120Z",
-        "end": "2026-10-18T02:12:05.120Z",
-        "mergedPRs": 170,
+        "start": "2026-10-11T02:25:03.684Z",
+        "end": "2026-10-18T02:25:03.684Z",
+        "mergedPRs": 169,
         "activeRepositories": 22,
-        "medianDurationHours": 9.7,
-        "p75DurationHours": 47.7
+        "medianDurationHours": 10,
+        "p75DurationHours": 47.9
       },
       {
-        "start": "2026-10-04T02:12:05.120Z",
-        "end": "2026-10-11T02:12:05.120Z",
-        "mergedPRs": 308,
+        "start": "2026-10-04T02:25:03.684Z",
+        "end": "2026-10-11T02:25:03.684Z",
+        "mergedPRs": 309,
         "activeRepositories": 22,
         "medianDurationHours": 3.7,
         "p75DurationHours": 16.9
       },
       {
-        "start": "2026-09-27T02:12:05.120Z",
-        "end": "2026-10-04T02:12:05.120Z",
-        "mergedPRs": 439,
+        "start": "2026-09-27T02:25:03.684Z",
+        "end": "2026-10-04T02:25:03.684Z",
+        "mergedPRs": 436,
         "activeRepositories": 24,
         "medianDurationHours": 5.2,
         "p75DurationHours": 19.1
       },
       {
-        "start": "2026-09-20T02:12:05.120Z",
-        "end": "2026-09-27T02:12:05.120Z",
-        "mergedPRs": 608,
+        "start": "2026-09-20T02:25:03.684Z",
+        "end": "2026-09-27T02:25:03.684Z",
+        "mergedPRs": 611,
         "activeRepositories": 25,
-        "medianDurationHours": 11.2,
-        "p75DurationHours": 43.3
+        "medianDurationHours": 10.9,
+        "p75DurationHours": 43
       },
       {
-        "start": "2026-09-13T02:12:05.120Z",
-        "end": "2026-09-20T02:12:05.120Z",
+        "start": "2026-09-13T02:25:03.684Z",
+        "end": "2026-09-20T02:25:03.684Z",
         "mergedPRs": 258,
         "activeRepositories": 21,
         "medianDurationHours": 3.6,
         "p75DurationHours": 34.8
       },
       {
-        "start": "2026-09-06T02:12:05.120Z",
-        "end": "2026-09-13T02:12:05.120Z",
+        "start": "2026-09-06T02:25:03.684Z",
+        "end": "2026-09-13T02:25:03.684Z",
         "mergedPRs": 255,
         "activeRepositories": 21,
         "medianDurationHours": 1.9,
         "p75DurationHours": 29.6
       },
       {
-        "start": "2026-08-30T02:12:05.120Z",
-        "end": "2026-09-06T02:12:05.120Z",
+        "start": "2026-08-30T02:25:03.684Z",
+        "end": "2026-09-06T02:25:03.684Z",
         "mergedPRs": 35,
         "activeRepositories": 11,
         "medianDurationHours": 0.4,
         "p75DurationHours": 44.9
       },
       {
-        "start": "2026-08-23T02:12:05.120Z",
-        "end": "2026-08-30T02:12:05.120Z",
+        "start": "2026-08-23T02:25:03.684Z",
+        "end": "2026-08-30T02:25:03.684Z",
         "mergedPRs": 64,
         "activeRepositories": 13,
         "medianDurationHours": 41.4,
         "p75DurationHours": 256.5
       },
       {
-        "start": "2026-08-16T02:12:05.120Z",
-        "end": "2026-08-23T02:12:05.120Z",
+        "start": "2026-08-16T02:25:03.684Z",
+        "end": "2026-08-23T02:25:03.684Z",
         "mergedPRs": 96,
         "activeRepositories": 10,
         "medianDurationHours": 0.4,
         "p75DurationHours": 13.9
       },
       {
-        "start": "2026-08-09T02:12:05.120Z",
-        "end": "2026-08-16T02:12:05.120Z",
-        "mergedPRs": 91,
+        "start": "2026-08-09T02:25:03.684Z",
+        "end": "2026-08-16T02:25:03.684Z",
+        "mergedPRs": 90,
         "activeRepositories": 12,
         "medianDurationHours": 1.1,
-        "p75DurationHours": 7.6
+        "p75DurationHours": 5.9
       },
       {
-        "start": "2026-08-02T02:12:05.120Z",
-        "end": "2026-08-09T02:12:05.120Z",
-        "mergedPRs": 211,
+        "start": "2026-08-02T02:25:03.684Z",
+        "end": "2026-08-09T02:25:03.684Z",
+        "mergedPRs": 212,
         "activeRepositories": 13,
         "medianDurationHours": 0.4,
         "p75DurationHours": 6.7
       },
       {
-        "start": "2026-07-26T02:12:05.120Z",
-        "end": "2026-08-02T02:12:05.120Z",
-        "mergedPRs": 284,
+        "start": "2026-07-26T02:25:03.684Z",
+        "end": "2026-08-02T02:25:03.684Z",
+        "mergedPRs": 283,
         "activeRepositories": 15,
         "medianDurationHours": 0,
         "p75DurationHours": 0.7
       },
       {
-        "start": "2026-07-19T02:12:05.120Z",
-        "end": "2026-07-26T02:12:05.120Z",
+        "start": "2026-07-19T02:25:03.684Z",
+        "end": "2026-07-26T02:25:03.684Z",
         "mergedPRs": 134,
         "activeRepositories": 12,
         "medianDurationHours": 0,
         "p75DurationHours": 0.7
       },
       {
-        "start": "2026-07-12T02:12:05.120Z",
-        "end": "2026-07-19T02:12:05.120Z",
-        "mergedPRs": 4,
+        "start": "2026-07-12T02:25:03.684Z",
+        "end": "2026-07-19T02:25:03.684Z",
+        "mergedPRs": 5,
         "activeRepositories": 3,
-        "medianDurationHours": 0.4,
-        "p75DurationHours": 2.5
+        "medianDurationHours": 0,
+        "p75DurationHours": 0.9
       },
       {
-        "start": "2026-07-05T02:12:05.120Z",
-        "end": "2026-07-12T02:12:05.120Z",
+        "start": "2026-07-05T02:25:03.684Z",
+        "end": "2026-07-12T02:25:03.684Z",
         "mergedPRs": 3,
         "activeRepositories": 3,
         "medianDurationHours": 0.3,
         "p75DurationHours": 74.1
       },
       {
-        "start": "2026-06-28T02:12:05.120Z",
-        "end": "2026-07-05T02:12:05.120Z",
+        "start": "2026-06-28T02:25:03.684Z",
+        "end": "2026-07-05T02:25:03.684Z",
         "mergedPRs": 24,
         "activeRepositories": 10,
         "medianDurationHours": 0.1,
         "p75DurationHours": 9.9
       },
       {
-        "start": "2026-06-21T02:12:05.120Z",
-        "end": "2026-06-28T02:12:05.120Z",
+        "start": "2026-06-21T02:25:03.684Z",
+        "end": "2026-06-28T02:25:03.684Z",
         "mergedPRs": 311,
         "activeRepositories": 16,
         "medianDurationHours": 0.1,
         "p75DurationHours": 0.5
       },
       {
-        "start": "2026-06-14T02:12:05.120Z",
-        "end": "2026-06-21T02:12:05.120Z",
+        "start": "2026-06-14T02:25:03.684Z",
+        "end": "2026-06-21T02:25:03.684Z",
         "mergedPRs": 109,
         "activeRepositories": 11,
         "medianDurationHours": 0.3,
         "p75DurationHours": 15.6
       },
       {
-        "start": "2026-06-07T02:12:05.120Z",
-        "end": "2026-06-14T02:12:05.120Z",
+        "start": "2026-06-07T02:25:03.684Z",
+        "end": "2026-06-14T02:25:03.684Z",
         "mergedPRs": 322,
         "activeRepositories": 14,
         "medianDurationHours": 0.1,
         "p75DurationHours": 0.6
       },
       {
-        "start": "2026-05-31T02:12:05.120Z",
-        "end": "2026-06-07T02:12:05.120Z",
+        "start": "2026-05-31T02:25:03.684Z",
+        "end": "2026-06-07T02:25:03.684Z",
         "mergedPRs": 622,
         "activeRepositories": 16,
         "medianDurationHours": 0.1,
         "p75DurationHours": 1.7
       },
       {
-        "start": "2026-05-24T02:12:05.120Z",
-        "end": "2026-05-31T02:12:05.120Z",
-        "mergedPRs": 211,
+        "start": "2026-05-24T02:25:03.684Z",
+        "end": "2026-05-31T02:25:03.684Z",
+        "mergedPRs": 209,
         "activeRepositories": 12,
         "medianDurationHours": 0.2,
-        "p75DurationHours": 2.4
+        "p75DurationHours": 2.3
       },
       {
-        "start": "2026-05-17T02:12:05.120Z",
-        "end": "2026-05-24T02:12:05.120Z",
-        "mergedPRs": 96,
+        "start": "2026-05-17T02:25:03.684Z",
+        "end": "2026-05-24T02:25:03.684Z",
+        "mergedPRs": 98,
         "activeRepositories": 5,
         "medianDurationHours": 1.4,
-        "p75DurationHours": 10
+        "p75DurationHours": 10.3
       },
       {
-        "start": "2026-05-10T02:12:05.120Z",
-        "end": "2026-05-17T02:12:05.120Z",
+        "start": "2026-05-10T02:25:03.684Z",
+        "end": "2026-05-17T02:25:03.684Z",
         "mergedPRs": 58,
         "activeRepositories": 6,
         "medianDurationHours": 0,
         "p75DurationHours": 0.2
       },
       {
-        "start": "2026-05-03T02:12:05.120Z",
-        "end": "2026-05-10T02:12:05.120Z",
+        "start": "2026-05-03T02:25:03.684Z",
+        "end": "2026-05-10T02:25:03.684Z",
         "mergedPRs": 51,
         "activeRepositories": 6,
         "medianDurationHours": 0.3,
         "p75DurationHours": 6.1
       },
       {
-        "start": "2026-04-26T02:12:05.120Z",
-        "end": "2026-05-03T02:12:05.120Z",
+        "start": "2026-04-26T02:25:03.684Z",
+        "end": "2026-05-03T02:25:03.684Z",
         "mergedPRs": 48,
         "activeRepositories": 4,
         "medianDurationHours": 0.3,
         "p75DurationHours": 2.9
       },
       {
-        "start": "2026-04-19T02:12:05.120Z",
-        "end": "2026-04-26T02:12:05.120Z",
+        "start": "2026-04-19T02:25:03.684Z",
+        "end": "2026-04-26T02:25:03.684Z",
         "mergedPRs": 35,
         "activeRepositories": 7,
         "medianDurationHours": 0.1,
         "p75DurationHours": 4.3
       },
       {
-        "start": "2026-04-12T02:12:05.120Z",
-        "end": "2026-04-19T02:12:05.120Z",
+        "start": "2026-04-12T02:25:03.684Z",
+        "end": "2026-04-19T02:25:03.684Z",
         "mergedPRs": 65,
         "activeRepositories": 5,
         "medianDurationHours": 0.1,
         "p75DurationHours": 2.3
       },
       {
-        "start": "2026-04-05T02:12:05.120Z",
-        "end": "2026-04-12T02:12:05.120Z",
+        "start": "2026-04-05T02:25:03.684Z",
+        "end": "2026-04-12T02:25:03.684Z",
         "mergedPRs": 34,
         "activeRepositories": 4,
         "medianDurationHours": 0.3,
         "p75DurationHours": 0.7
       },
       {
-        "start": "2026-03-29T02:12:05.120Z",
-        "end": "2026-04-05T02:12:05.120Z",
+        "start": "2026-03-29T02:25:03.684Z",
+        "end": "2026-04-05T02:25:03.684Z",
         "mergedPRs": 51,
         "activeRepositories": 6,
         "medianDurationHours": 0,
         "p75DurationHours": 0.4
       },
       {
-        "start": "2026-03-22T02:12:05.120Z",
-        "end": "2026-03-29T02:12:05.120Z",
+        "start": "2026-03-22T02:25:03.684Z",
+        "end": "2026-03-29T02:25:03.684Z",
         "mergedPRs": 12,
         "activeRepositories": 3,
         "medianDurationHours": 74.3,
         "p75DurationHours": 74.3
       },
       {
-        "start": "2026-03-15T02:12:05.120Z",
-        "end": "2026-03-22T02:12:05.120Z",
+        "start": "2026-03-15T02:25:03.684Z",
+        "end": "2026-03-22T02:25:03.684Z",
         "mergedPRs": 4,
         "activeRepositories": 2,
         "medianDurationHours": 0,
         "p75DurationHours": 0.1
       },
       {
-        "start": "2026-03-08T02:12:05.120Z",
-        "end": "2026-03-15T02:12:05.120Z",
+        "start": "2026-03-08T02:25:03.684Z",
+        "end": "2026-03-15T02:25:03.684Z",
         "mergedPRs": 33,
         "activeRepositories": 6,
         "medianDurationHours": 0.2,
         "p75DurationHours": 1.7
       },
       {
-        "start": "2026-03-01T02:12:05.120Z",
-        "end": "2026-03-08T02:12:05.120Z",
+        "start": "2026-03-01T02:25:03.684Z",
+        "end": "2026-03-08T02:25:03.684Z",
         "mergedPRs": 8,
         "activeRepositories": 4,
         "medianDurationHours": 3.2,
         "p75DurationHours": 54.9
       },
       {
-        "start": "2026-02-22T02:12:05.120Z",
-        "end": "2026-03-01T02:12:05.120Z",
+        "start": "2026-02-22T02:25:03.684Z",
+        "end": "2026-03-01T02:25:03.684Z",
         "mergedPRs": 8,
         "activeRepositories": 4,
         "medianDurationHours": 0.4,
         "p75DurationHours": 39.2
       },
       {
-        "start": "2026-02-15T02:12:05.120Z",
-        "end": "2026-02-22T02:12:05.120Z",
+        "start": "2026-02-15T02:25:03.684Z",
+        "end": "2026-02-22T02:25:03.684Z",
         "mergedPRs": 18,
         "activeRepositories": 5,
         "medianDurationHours": 0.1,
         "p75DurationHours": 6
       },
       {
-        "start": "2026-02-08T02:12:05.120Z",
-        "end": "2026-02-15T02:12:05.120Z",
+        "start": "2026-02-08T02:25:03.684Z",
+        "end": "2026-02-15T02:25:03.684Z",
         "mergedPRs": 4,
         "activeRepositories": 2,
         "medianDurationHours": 5.3,
         "p75DurationHours": 64.8
       },
       {
-        "start": "2026-02-01T02:12:05.120Z",
-        "end": "2026-02-08T02:12:05.120Z",
+        "start": "2026-02-01T02:25:03.684Z",
+        "end": "2026-02-08T02:25:03.684Z",
         "mergedPRs": 17,
         "activeRepositories": 4,
         "medianDurationHours": 0.6,
         "p75DurationHours": 72.5
       },
       {
-        "start": "2026-01-25T02:12:05.120Z",
-        "end": "2026-02-01T02:12:05.120Z",
+        "start": "2026-01-25T02:25:03.684Z",
+        "end": "2026-02-01T02:25:03.684Z",
         "mergedPRs": 29,
         "activeRepositories": 4,
         "medianDurationHours": 0.3,
         "p75DurationHours": 4.3
       },
       {
-        "start": "2026-01-18T02:12:05.120Z",
-        "end": "2026-01-25T02:12:05.120Z",
+        "start": "2026-01-18T02:25:03.684Z",
+        "end": "2026-01-25T02:25:03.684Z",
         "mergedPRs": 17,
         "activeRepositories": 6,
         "medianDurationHours": 2.7,
         "p75DurationHours": 12
       },
       {
-        "start": "2026-01-11T02:12:05.120Z",
-        "end": "2026-01-18T02:12:05.120Z",
+        "start": "2026-01-11T02:25:03.684Z",
+        "end": "2026-01-18T02:25:03.684Z",
         "mergedPRs": 19,
         "activeRepositories": 6,
         "medianDurationHours": 4.5,
         "p75DurationHours": 19
       },
       {
-        "start": "2026-01-04T02:12:05.120Z",
-        "end": "2026-01-11T02:12:05.120Z",
+        "start": "2026-01-04T02:25:03.684Z",
+        "end": "2026-01-11T02:25:03.684Z",
         "mergedPRs": 20,
         "activeRepositories": 5,
         "medianDurationHours": 1.7,
         "p75DurationHours": 8.6
       },
       {
-        "start": "2025-12-28T02:12:05.120Z",
-        "end": "2026-01-04T02:12:05.120Z",
+        "start": "2025-12-28T02:25:03.684Z",
+        "end": "2026-01-04T02:25:03.684Z",
         "mergedPRs": 43,
         "activeRepositories": 6,
         "medianDurationHours": 0.8,
         "p75DurationHours": 14.2
       },
       {
-        "start": "2025-12-21T02:12:05.120Z",
-        "end": "2025-12-28T02:12:05.120Z",
+        "start": "2025-12-21T02:25:03.684Z",
+        "end": "2025-12-28T02:25:03.684Z",
         "mergedPRs": 13,
         "activeRepositories": 4,
         "medianDurationHours": 0.4,
         "p75DurationHours": 36.4
       },
       {
-        "start": "2025-12-14T02:12:05.120Z",
-        "end": "2025-12-21T02:12:05.120Z",
+        "start": "2025-12-14T02:25:03.684Z",
+        "end": "2025-12-21T02:25:03.684Z",
         "mergedPRs": 33,
         "activeRepositories": 3,
         "medianDurationHours": 0.1,
         "p75DurationHours": 19.4
-      },
-      {
-        "start": "2025-12-07T02:12:05.120Z",
-        "end": "2025-12-14T02:12:05.120Z",
-        "mergedPRs": 38,
-        "activeRepositories": 5,
-        "medianDurationHours": 0.3,
-        "p75DurationHours": 11.7
       }
     ]
   },
@@ -833,13 +845,13 @@
       "id": "MDQ6VXNlcjc0MDI4MTI=",
       "login": "pieterv-icloud-com",
       "firstContributionAt": "2026-10-22T16:25:19.000Z",
-      "lastContributionAt": "2026-11-09T05:19:06.000Z"
+      "lastContributionAt": "2026-12-09T04:42:18.000Z"
     },
     {
       "id": "MDQ6VXNlcjc0MDM2MQ==",
       "login": "heyakyra",
       "firstContributionAt": "2026-12-05T03:05:28.000Z",
-      "lastContributionAt": "2026-12-05T14:09:30.000Z"
+      "lastContributionAt": "2026-12-11T02:09:05.000Z"
     },
     {
       "id": "MDQ6VXNlcjc1MDk5ODY2",
@@ -851,7 +863,7 @@
       "id": "MDQ6VXNlcjc1MTc2MDE2",
       "login": "notaf0e",
       "firstContributionAt": "2026-08-23T22:35:14.000Z",
-      "lastContributionAt": "2026-12-01T11:18:32.000Z"
+      "lastContributionAt": "2026-12-06T16:36:50.000Z"
     },
     {
       "id": "MDQ6VXNlcjc1MzI0MDc3",
@@ -864,6 +876,12 @@
       "login": "Alexander14210",
       "firstContributionAt": "2025-12-12T12:50:19.000Z",
       "lastContributionAt": "2026-06-20T19:53:31.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjc2MDU4OTY=",
+      "login": "ParaplegicRacehorse",
+      "firstContributionAt": "2026-11-28T00:43:38.000Z",
+      "lastContributionAt": "2026-11-28T00:43:38.000Z"
     },
     {
       "id": "MDQ6VXNlcjc2MTYwNjY4",
@@ -890,6 +908,12 @@
       "lastContributionAt": "2026-11-08T23:42:07.000Z"
     },
     {
+      "id": "MDQ6VXNlcjc2ODA1NzI=",
+      "login": "nokernel",
+      "firstContributionAt": "2026-02-06T02:31:04.000Z",
+      "lastContributionAt": "2026-02-06T02:31:04.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjc3NjM1OTc=",
       "login": "190n",
       "firstContributionAt": "2023-06-30T21:47:04.000Z",
@@ -899,7 +923,13 @@
       "id": "MDQ6VXNlcjc3NTE0OTE5",
       "login": "TB516",
       "firstContributionAt": "2026-06-09T03:04:36.000Z",
-      "lastContributionAt": "2026-11-21T07:02:56.000Z"
+      "lastContributionAt": "2026-10-22T01:35:48.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjc3ODA1NjI=",
+      "login": "cyril279",
+      "firstContributionAt": "2026-12-08T19:48:36.000Z",
+      "lastContributionAt": "2026-12-09T14:32:01.000Z"
     },
     {
       "id": "MDQ6VXNlcjc4MjkyMA==",
@@ -914,6 +944,12 @@
       "lastContributionAt": "2026-12-02T00:32:37.000Z"
     },
     {
+      "id": "MDQ6VXNlcjc4MTQ4MQ==",
+      "login": "yudin-s",
+      "firstContributionAt": "2026-06-06T07:09:44.000Z",
+      "lastContributionAt": "2026-06-06T07:09:44.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjc4NjU2Mjc4",
       "login": "amogus07",
       "firstContributionAt": "2025-02-21T20:55:07.000Z",
@@ -924,6 +960,18 @@
       "login": "codegod100",
       "firstContributionAt": "2026-08-21T01:06:21.000Z",
       "lastContributionAt": "2026-08-28T03:55:51.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjc4ODUzODA=",
+      "login": "themadcodger",
+      "firstContributionAt": "2026-12-12T20:33:47.000Z",
+      "lastContributionAt": "2026-12-12T20:33:52.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjc4ODY5NDQ4",
+      "login": "alex-ha-192",
+      "firstContributionAt": "2025-09-19T15:16:44.000Z",
+      "lastContributionAt": "2025-09-19T15:16:44.000Z"
     },
     {
       "id": "MDQ6VXNlcjc5NDU4NDY=",
@@ -971,13 +1019,25 @@
       "id": "MDQ6VXNlcjcxMDY5NTE=",
       "login": "apwiggins",
       "firstContributionAt": "2026-08-01T20:35:45.000Z",
-      "lastContributionAt": "2026-12-06T00:09:38.000Z"
+      "lastContributionAt": "2026-12-10T20:54:02.000Z"
     },
     {
       "id": "MDQ6VXNlcjcxMjcxNTQ1",
       "login": "RaduAvramescu",
       "firstContributionAt": "2026-01-18T14:09:32.000Z",
       "lastContributionAt": "2026-01-18T15:34:20.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjcxMTA2NzE=",
+      "login": "atonal440",
+      "firstContributionAt": "2025-11-19T21:56:06.000Z",
+      "lastContributionAt": "2025-11-19T23:34:45.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjcxMTE3Mjk5",
+      "login": "commodiousvicus",
+      "firstContributionAt": "2026-09-26T02:54:57.000Z",
+      "lastContributionAt": "2026-09-26T02:54:57.000Z"
     },
     {
       "id": "MDQ6VXNlcjcxMTM1NTc=",
@@ -1001,7 +1061,7 @@
       "id": "MDQ6VXNlcjcxODM2Mg==",
       "login": "j1mc",
       "firstContributionAt": "2026-10-03T03:17:46.000Z",
-      "lastContributionAt": "2026-12-06T01:13:48.000Z"
+      "lastContributionAt": "2026-12-12T13:38:27.000Z"
     },
     {
       "id": "MDQ6VXNlcjcyMDM2MDY5",
@@ -1028,6 +1088,12 @@
       "lastContributionAt": "2025-09-27T22:55:44.000Z"
     },
     {
+      "id": "MDQ6VXNlcjcyNDQyMTk3",
+      "login": "sulphur-mercurius",
+      "firstContributionAt": "2025-07-23T20:47:49.000Z",
+      "lastContributionAt": "2025-07-24T21:38:15.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjcyNjUzMDk=",
       "login": "marksvc",
       "firstContributionAt": "2026-02-17T20:03:13.000Z",
@@ -1043,7 +1109,19 @@
       "id": "MDQ6VXNlcjczMjY3",
       "login": "hunger",
       "firstContributionAt": "2026-08-14T08:51:07.000Z",
-      "lastContributionAt": "2026-10-24T17:49:34.000Z"
+      "lastContributionAt": "2026-12-09T10:24:33.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjczMzE2MjM5",
+      "login": "Kevin-Pember",
+      "firstContributionAt": "2025-11-19T19:59:43.000Z",
+      "lastContributionAt": "2025-11-19T19:59:43.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjczNzg5",
+      "login": "ndrake",
+      "firstContributionAt": "2025-03-22T15:57:36.000Z",
+      "lastContributionAt": "2025-03-28T17:22:13.000Z"
     },
     {
       "id": "MDQ6VXNlcjE0NDcwNzE=",
@@ -1079,13 +1157,25 @@
       "id": "MDQ6VXNlcjE1MDM1OTIz",
       "login": "bashfuldragon",
       "firstContributionAt": "2026-11-08T19:09:42.000Z",
-      "lastContributionAt": "2026-11-30T23:59:39.000Z"
+      "lastContributionAt": "2026-12-09T17:41:07.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjE1MDY0NTc=",
+      "login": "rgaiacs",
+      "firstContributionAt": "2025-12-20T14:35:39.000Z",
+      "lastContributionAt": "2026-12-10T19:04:37.000Z"
     },
     {
       "id": "MDQ6VXNlcjE1MjEzOQ==",
       "login": "sramkrishna",
       "firstContributionAt": "2026-09-22T07:11:38.000Z",
       "lastContributionAt": "2026-10-04T23:42:07.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjE1MjU1NjU0",
+      "login": "starfreck",
+      "firstContributionAt": "2026-03-30T04:27:51.000Z",
+      "lastContributionAt": "2026-03-30T04:27:51.000Z"
     },
     {
       "id": "MDQ6VXNlcjE1Mzg2OTI=",
@@ -1112,6 +1202,12 @@
       "lastContributionAt": "2023-07-30T00:42:31.000Z"
     },
     {
+      "id": "MDQ6VXNlcjE2Mjk5NDEy",
+      "login": "XakV",
+      "firstContributionAt": "2026-11-20T02:03:49.000Z",
+      "lastContributionAt": "2026-11-20T02:03:49.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjE2MTcwMjQ1",
       "login": "paulhey",
       "firstContributionAt": "2026-05-13T00:06:48.000Z",
@@ -1121,7 +1217,7 @@
       "id": "MDQ6VXNlcjE2MTEwOQ==",
       "login": "pauldoo",
       "firstContributionAt": "2025-11-02T14:36:40.000Z",
-      "lastContributionAt": "2025-11-21T14:57:04.000Z"
+      "lastContributionAt": "2026-08-30T12:26:25.000Z"
     },
     {
       "id": "MDQ6VXNlcjE2NDg4MDA1",
@@ -1136,6 +1232,12 @@
       "lastContributionAt": "2026-05-25T14:29:50.000Z"
     },
     {
+      "id": "MDQ6VXNlcjE2ODI3NDYx",
+      "login": "RasheedAZ",
+      "firstContributionAt": "2025-07-01T02:55:45.000Z",
+      "lastContributionAt": "2025-07-01T02:55:45.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjE2OTQyNzU=",
       "login": "ericcurtin",
       "firstContributionAt": "2026-09-09T10:40:30.000Z",
@@ -1146,6 +1248,12 @@
       "login": "philippgille",
       "firstContributionAt": "2025-08-17T18:42:01.000Z",
       "lastContributionAt": "2025-08-17T19:05:14.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjE3MjQ5NjE3",
+      "login": "FlammLex",
+      "firstContributionAt": "2026-10-26T08:43:56.000Z",
+      "lastContributionAt": "2026-10-26T08:43:56.000Z"
     },
     {
       "id": "MDQ6VXNlcjE3MjQyNjYz",
@@ -1220,9 +1328,21 @@
       "lastContributionAt": "2025-12-05T11:59:28.000Z"
     },
     {
+      "id": "MDQ6VXNlcjE4MDYzNTg2",
+      "login": "detectflow",
+      "firstContributionAt": "2025-07-30T06:45:54.000Z",
+      "lastContributionAt": "2025-07-30T06:45:54.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjE4MjA0OTI1",
+      "login": "naheller",
+      "firstContributionAt": "2026-12-08T06:48:17.000Z",
+      "lastContributionAt": "2026-12-09T03:53:01.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjE4MTE2MTI=",
       "login": "ehsanullahjan",
-      "firstContributionAt": "2026-04-22T02:53:38.000Z",
+      "firstContributionAt": "2025-09-09T02:00:30.000Z",
       "lastContributionAt": "2026-05-30T17:12:13.000Z"
     },
     {
@@ -1250,6 +1370,18 @@
       "lastContributionAt": "2025-01-24T03:46:11.000Z"
     },
     {
+      "id": "MDQ6VXNlcjE4NTU5Mg==",
+      "login": "parasquid",
+      "firstContributionAt": "2025-07-18T06:56:10.000Z",
+      "lastContributionAt": "2025-07-18T06:56:10.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjE4NTYwMzU=",
+      "login": "nalyd88",
+      "firstContributionAt": "2025-11-19T22:33:03.000Z",
+      "lastContributionAt": "2025-11-19T22:33:03.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjE4NzA1MTY=",
       "login": "adiviness",
       "firstContributionAt": "2025-01-28T22:24:35.000Z",
@@ -1265,7 +1397,7 @@
       "id": "MDQ6VXNlcjE4OTIyMjU=",
       "login": "ahmedadan",
       "firstContributionAt": "2025-08-03T17:39:13.000Z",
-      "lastContributionAt": "2026-12-05T19:42:15.000Z"
+      "lastContributionAt": "2026-12-12T21:47:06.000Z"
     },
     {
       "id": "MDQ6VXNlcjE5MDUxMjE=",
@@ -1277,13 +1409,13 @@
       "id": "MDQ6VXNlcjE5MjA=",
       "login": "defeated",
       "firstContributionAt": "2024-11-09T21:32:42.000Z",
-      "lastContributionAt": "2026-08-30T16:30:59.000Z"
+      "lastContributionAt": "2026-10-25T19:19:10.000Z"
     },
     {
       "id": "MDQ6VXNlcjE5Mjg0Mg==",
       "login": "manfredlotz",
-      "firstContributionAt": "2026-09-07T18:16:22.000Z",
-      "lastContributionAt": "2026-09-18T15:50:34.000Z"
+      "firstContributionAt": "2026-07-30T13:10:39.000Z",
+      "lastContributionAt": "2026-11-29T20:31:51.000Z"
     },
     {
       "id": "MDQ6VXNlcjE5Mzg3NjAy",
@@ -1306,8 +1438,8 @@
     {
       "id": "MDQ6VXNlcjE5NzIyNA==",
       "login": "colindean",
-      "firstContributionAt": "2026-11-11T00:47:30.000Z",
-      "lastContributionAt": "2026-11-12T22:39:38.000Z"
+      "firstContributionAt": "2026-05-08T01:17:02.000Z",
+      "lastContributionAt": "2026-11-16T00:55:02.000Z"
     },
     {
       "id": "MDQ6VXNlcjE5ODY0NDQ3",
@@ -1328,10 +1460,28 @@
       "lastContributionAt": "2024-04-23T18:58:01.000Z"
     },
     {
+      "id": "MDQ6VXNlcjEwMjM5NQ==",
+      "login": "dennyhalim",
+      "firstContributionAt": "2025-10-02T01:20:17.000Z",
+      "lastContributionAt": "2025-10-02T06:33:18.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjEwMTMxOTc3",
+      "login": "TomBous",
+      "firstContributionAt": "2026-12-09T11:43:07.000Z",
+      "lastContributionAt": "2026-12-09T11:43:20.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjEwMzU0NA==",
       "login": "buggtb",
-      "firstContributionAt": "2026-09-20T15:09:34.000Z",
+      "firstContributionAt": "2026-09-19T01:28:40.000Z",
       "lastContributionAt": "2026-10-03T03:19:17.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjEwMzUyMjM=",
+      "login": "jorti",
+      "firstContributionAt": "2026-06-06T09:05:42.000Z",
+      "lastContributionAt": "2026-06-08T06:43:54.000Z"
     },
     {
       "id": "MDQ6VXNlcjEwNDk5ODQ1",
@@ -1361,13 +1511,13 @@
       "id": "MDQ6VXNlcjEwNzA0MzU4",
       "login": "KyleGospo",
       "firstContributionAt": "2023-06-23T22:54:26.000Z",
-      "lastContributionAt": "2026-03-12T05:00:13.000Z"
+      "lastContributionAt": "2026-12-07T01:10:17.000Z"
     },
     {
       "id": "MDQ6VXNlcjEwNzgyODQz",
       "login": "inffy",
       "firstContributionAt": "2024-11-16T09:00:57.000Z",
-      "lastContributionAt": "2026-06-01T13:18:34.000Z"
+      "lastContributionAt": "2026-11-06T10:53:42.000Z"
     },
     {
       "id": "MDQ6VXNlcjEwOTQ1Nzgx",
@@ -1388,10 +1538,22 @@
       "lastContributionAt": "2026-02-26T02:35:30.000Z"
     },
     {
+      "id": "MDQ6VXNlcjExMTQ1NzQ=",
+      "login": "serandel",
+      "firstContributionAt": "2026-12-09T13:25:44.000Z",
+      "lastContributionAt": "2026-12-09T13:25:51.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjExMTUzNjQ=",
+      "login": "ddeimeke",
+      "firstContributionAt": "2025-08-04T09:54:13.000Z",
+      "lastContributionAt": "2025-08-04T11:33:14.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjExMzA0MDE5",
       "login": "dtg01100",
       "firstContributionAt": "2025-04-04T13:36:49.000Z",
-      "lastContributionAt": "2026-12-04T07:11:40.000Z"
+      "lastContributionAt": "2026-12-12T22:31:27.000Z"
     },
     {
       "id": "MDQ6VXNlcjExMzY2NDc=",
@@ -1409,7 +1571,7 @@
       "id": "MDQ6VXNlcjExNzg3ODA=",
       "login": "wshanks",
       "firstContributionAt": "2026-04-14T16:07:40.000Z",
-      "lastContributionAt": "2026-05-29T04:00:12.000Z"
+      "lastContributionAt": "2026-11-16T18:05:54.000Z"
     },
     {
       "id": "MDQ6VXNlcjExNzUwMA==",
@@ -1422,6 +1584,18 @@
       "login": "idvoretskyi",
       "firstContributionAt": "2026-11-26T17:22:52.000Z",
       "lastContributionAt": "2026-12-01T21:30:03.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjExODY4NDQ4",
+      "login": "stephan-klein",
+      "firstContributionAt": "2026-05-31T12:50:52.000Z",
+      "lastContributionAt": "2026-05-31T12:50:52.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjExOTgxNTQ3",
+      "login": "prototact",
+      "firstContributionAt": "2025-10-29T09:55:08.000Z",
+      "lastContributionAt": "2026-10-03T17:42:34.000Z"
     },
     {
       "id": "MDQ6VXNlcjExOTM0NjI4",
@@ -1442,6 +1616,12 @@
       "lastContributionAt": "2026-08-14T20:16:03.000Z"
     },
     {
+      "id": "MDQ6VXNlcjEyMjExMDE=",
+      "login": "karypid",
+      "firstContributionAt": "2025-07-06T16:13:55.000Z",
+      "lastContributionAt": "2026-10-24T19:34:23.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjEyMjY4NDI=",
       "login": "mcphail",
       "firstContributionAt": "2025-08-09T18:34:41.000Z",
@@ -1451,7 +1631,13 @@
       "id": "MDQ6VXNlcjEyMTI3ODc3",
       "login": "kylerankin",
       "firstContributionAt": "2026-08-04T01:23:58.000Z",
-      "lastContributionAt": "2026-12-05T23:02:23.000Z"
+      "lastContributionAt": "2026-12-13T00:35:19.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjEyMzgzMjA=",
+      "login": "hellpe",
+      "firstContributionAt": "2025-10-02T14:21:50.000Z",
+      "lastContributionAt": "2026-03-02T16:53:43.000Z"
     },
     {
       "id": "MDQ6VXNlcjEyMzk1OTEy",
@@ -1460,10 +1646,22 @@
       "lastContributionAt": "2026-11-03T18:52:11.000Z"
     },
     {
+      "id": "MDQ6VXNlcjEyMzk5NjYx",
+      "login": "bmacphail",
+      "firstContributionAt": "2026-12-12T01:52:18.000Z",
+      "lastContributionAt": "2026-12-12T01:59:12.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjEyNjMzMDYy",
+      "login": "lparolari",
+      "firstContributionAt": "2026-03-22T13:56:25.000Z",
+      "lastContributionAt": "2026-04-28T06:34:36.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjEyNjQxMDk=",
       "login": "castrojo",
       "firstContributionAt": "2023-03-08T19:19:39.000Z",
-      "lastContributionAt": "2026-12-06T01:03:51.000Z"
+      "lastContributionAt": "2026-12-13T01:08:02.000Z"
     },
     {
       "id": "MDQ6VXNlcjEyNzc5MTc=",
@@ -1476,6 +1674,12 @@
       "login": "R0flcopt3r",
       "firstContributionAt": "2025-03-16T17:33:49.000Z",
       "lastContributionAt": "2025-03-17T00:15:55.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjEyOTU1ODk=",
+      "login": "sprintcowboy",
+      "firstContributionAt": "2026-10-15T00:48:12.000Z",
+      "lastContributionAt": "2026-11-08T01:49:36.000Z"
     },
     {
       "id": "MDQ6VXNlcjEzMDMxMjUx",
@@ -1504,7 +1708,7 @@
     {
       "id": "MDQ6VXNlcjEzMjg1NzE=",
       "login": "bdflemin",
-      "firstContributionAt": "2025-10-30T00:07:35.000Z",
+      "firstContributionAt": "2025-10-27T22:08:52.000Z",
       "lastContributionAt": "2025-11-05T04:23:35.000Z"
     },
     {
@@ -1517,7 +1721,13 @@
       "id": "MDQ6VXNlcjEzMzI0NjI=",
       "login": "klmcwhirter",
       "firstContributionAt": "2024-12-26T12:35:38.000Z",
-      "lastContributionAt": "2025-05-02T12:47:33.000Z"
+      "lastContributionAt": "2026-10-23T14:16:16.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjEzMzU2NjMw",
+      "login": "arisjulio",
+      "firstContributionAt": "2026-11-18T20:41:25.000Z",
+      "lastContributionAt": "2026-11-18T21:00:20.000Z"
     },
     {
       "id": "MDQ6VXNlcjEzMzY1NTMx",
@@ -1534,7 +1744,7 @@
     {
       "id": "MDQ6VXNlcjEzNTIxNTM2",
       "login": "pfalkingham",
-      "firstContributionAt": "2026-06-28T07:58:33.000Z",
+      "firstContributionAt": "2026-05-28T15:28:19.000Z",
       "lastContributionAt": "2026-07-05T05:36:59.000Z"
     },
     {
@@ -1547,13 +1757,19 @@
       "id": "MDQ6VXNlcjEzOTQ1NTI=",
       "login": "jeefy",
       "firstContributionAt": "2023-08-09T02:43:03.000Z",
-      "lastContributionAt": "2026-12-06T00:28:06.000Z"
+      "lastContributionAt": "2026-12-13T01:22:12.000Z"
     },
     {
       "id": "MDQ6VXNlcjEzOTUyODE2",
       "login": "ebcarty",
       "firstContributionAt": "2026-02-15T03:11:46.000Z",
       "lastContributionAt": "2026-02-15T03:11:46.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjg0MTc1MjM5",
+      "login": "jiesou",
+      "firstContributionAt": "2025-10-23T00:44:29.000Z",
+      "lastContributionAt": "2026-02-28T14:34:58.000Z"
     },
     {
       "id": "MDQ6VXNlcjg0MTQxMjMw",
@@ -1588,14 +1804,26 @@
     {
       "id": "MDQ6VXNlcjg2NzEyODky",
       "login": "BigBoyBarney",
-      "firstContributionAt": "2025-08-04T12:00:54.000Z",
+      "firstContributionAt": "2025-07-31T18:21:07.000Z",
       "lastContributionAt": "2025-08-04T12:01:04.000Z"
     },
     {
       "id": "MDQ6VXNlcjg2NzY2MA==",
       "login": "repires",
-      "firstContributionAt": "2026-01-04T06:34:49.000Z",
-      "lastContributionAt": "2026-11-19T20:10:17.000Z"
+      "firstContributionAt": "2025-08-12T19:33:13.000Z",
+      "lastContributionAt": "2026-12-12T23:36:02.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjg3MDc5ODA=",
+      "login": "malgam",
+      "firstContributionAt": "2025-08-17T01:45:53.000Z",
+      "lastContributionAt": "2026-02-23T02:00:11.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjg3NDc=",
+      "login": "paolomainardi",
+      "firstContributionAt": "2025-05-18T18:19:56.000Z",
+      "lastContributionAt": "2025-05-18T18:33:16.000Z"
     },
     {
       "id": "MDQ6VXNlcjg3NTUxMjU1",
@@ -1652,10 +1880,34 @@
       "lastContributionAt": "2023-08-08T04:37:27.000Z"
     },
     {
+      "id": "MDQ6VXNlcjgxNDc2",
+      "login": "fonnesbeck",
+      "firstContributionAt": "2025-08-29T16:36:47.000Z",
+      "lastContributionAt": "2026-09-25T16:21:15.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjgxNTA4MQ==",
+      "login": "murphym18",
+      "firstContributionAt": "2026-09-13T21:25:07.000Z",
+      "lastContributionAt": "2026-09-22T16:58:33.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjgxODIwNzE4",
+      "login": "BreadMakesYouFull",
+      "firstContributionAt": "2026-12-03T03:11:31.000Z",
+      "lastContributionAt": "2026-12-03T03:11:31.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjgxODQ3",
       "login": "claude",
       "firstContributionAt": "2026-05-30T16:05:01.000Z",
       "lastContributionAt": "2026-10-15T17:12:52.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjgyODg4OTk4",
+      "login": "twihno",
+      "firstContributionAt": "2025-04-08T22:59:29.000Z",
+      "lastContributionAt": "2025-04-08T22:59:29.000Z"
     },
     {
       "id": "MDQ6VXNlcjgyODY5MA==",
@@ -1666,7 +1918,7 @@
     {
       "id": "MDQ6VXNlcjgyOTkyNDQy",
       "login": "nikhil00shinde",
-      "firstContributionAt": "2026-09-17T18:22:39.000Z",
+      "firstContributionAt": "2025-11-13T17:39:39.000Z",
       "lastContributionAt": "2026-09-18T01:33:12.000Z"
     },
     {
@@ -1674,6 +1926,12 @@
       "login": "moosingin3space",
       "firstContributionAt": "2026-09-07T20:35:27.000Z",
       "lastContributionAt": "2026-09-07T21:59:46.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjI0MjcyMTEx",
+      "login": "Sirico",
+      "firstContributionAt": "2026-12-08T14:36:03.000Z",
+      "lastContributionAt": "2026-12-08T22:13:58.000Z"
     },
     {
       "id": "MDQ6VXNlcjI0MzIwMjEy",
@@ -1694,6 +1952,12 @@
       "lastContributionAt": "2026-05-10T23:51:48.000Z"
     },
     {
+      "id": "MDQ6VXNlcjI0NDUzMzY5",
+      "login": "two-jays",
+      "firstContributionAt": "2026-12-08T19:21:10.000Z",
+      "lastContributionAt": "2026-12-08T19:21:10.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjI0Njk0NA==",
       "login": "lazypower",
       "firstContributionAt": "2025-08-01T03:39:11.000Z",
@@ -1706,6 +1970,12 @@
       "lastContributionAt": "2026-10-27T23:39:21.000Z"
     },
     {
+      "id": "MDQ6VXNlcjI1MDMyNjY4",
+      "login": "juliuszaesar",
+      "firstContributionAt": "2026-01-20T13:41:26.000Z",
+      "lastContributionAt": "2026-01-20T15:26:17.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjI1MDMzMDA3",
       "login": "myz96",
       "firstContributionAt": "2026-11-09T00:01:20.000Z",
@@ -1715,7 +1985,7 @@
       "id": "MDQ6VXNlcjI1MjQzODk0",
       "login": "xlionjuan",
       "firstContributionAt": "2024-11-12T14:15:07.000Z",
-      "lastContributionAt": "2024-11-26T19:18:22.000Z"
+      "lastContributionAt": "2026-12-12T17:34:19.000Z"
     },
     {
       "id": "MDQ6VXNlcjI1NDE5OTc4",
@@ -1739,7 +2009,13 @@
       "id": "MDQ6VXNlcjI1NTE5OTY0",
       "login": "andrew-pyle",
       "firstContributionAt": "2026-11-20T21:20:35.000Z",
-      "lastContributionAt": "2026-11-26T21:24:05.000Z"
+      "lastContributionAt": "2026-12-12T23:25:45.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjI1OTY1MzA4",
+      "login": "devhead67",
+      "firstContributionAt": "2026-10-17T14:55:24.000Z",
+      "lastContributionAt": "2026-12-08T16:13:05.000Z"
     },
     {
       "id": "MDQ6VXNlcjI2MDkzMjMx",
@@ -1754,10 +2030,22 @@
       "lastContributionAt": "2026-12-02T13:34:34.000Z"
     },
     {
+      "id": "MDQ6VXNlcjI2MzI5",
+      "login": "cmhobbs",
+      "firstContributionAt": "2026-01-13T20:11:10.000Z",
+      "lastContributionAt": "2026-01-13T22:07:50.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjI2MzUxNTI4",
       "login": "L0g0ff",
       "firstContributionAt": "2026-05-03T12:32:29.000Z",
       "lastContributionAt": "2026-05-03T12:36:52.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjI2NjIxODk5",
+      "login": "bayazidbh",
+      "firstContributionAt": "2025-07-19T14:32:25.000Z",
+      "lastContributionAt": "2025-07-19T14:32:25.000Z"
     },
     {
       "id": "MDQ6VXNlcjI2NzA5MDMz",
@@ -1772,16 +2060,34 @@
       "lastContributionAt": "2024-08-19T18:41:58.000Z"
     },
     {
+      "id": "MDQ6VXNlcjI2ODkxMDg4",
+      "login": "hamedrabah",
+      "firstContributionAt": "2026-09-06T19:15:06.000Z",
+      "lastContributionAt": "2026-09-06T19:15:06.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjI2OTQwNTEx",
+      "login": "Beehtrix",
+      "firstContributionAt": "2026-12-09T11:55:56.000Z",
+      "lastContributionAt": "2026-12-11T11:34:26.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjI3MjcwNDg=",
       "login": "blfpd",
       "firstContributionAt": "2025-02-11T16:14:49.000Z",
-      "lastContributionAt": "2025-02-11T16:24:07.000Z"
+      "lastContributionAt": "2026-10-13T07:34:24.000Z"
     },
     {
       "id": "MDQ6VXNlcjI3NjkwMDM0",
       "login": "LevitatingBusinessMan",
       "firstContributionAt": "2026-04-03T15:32:53.000Z",
       "lastContributionAt": "2026-05-02T11:39:21.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjI3NzI2Njk=",
+      "login": "bitnapper",
+      "firstContributionAt": "2025-08-29T11:29:49.000Z",
+      "lastContributionAt": "2025-09-23T17:51:18.000Z"
     },
     {
       "id": "MDQ6VXNlcjI3NzkyNw==",
@@ -1802,9 +2108,15 @@
       "lastContributionAt": "2024-11-16T18:12:59.000Z"
     },
     {
+      "id": "MDQ6VXNlcjI4NjkyOTE3",
+      "login": "jetthanna",
+      "firstContributionAt": "2025-08-18T22:12:08.000Z",
+      "lastContributionAt": "2025-08-18T22:12:08.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjI4NTI4Mzk=",
       "login": "dylanvdmerwe",
-      "firstContributionAt": "2026-01-04T21:45:06.000Z",
+      "firstContributionAt": "2025-12-16T22:23:46.000Z",
       "lastContributionAt": "2026-01-04T21:45:06.000Z"
     },
     {
@@ -1818,6 +2130,12 @@
       "login": "r0x0d",
       "firstContributionAt": "2026-01-12T17:26:11.000Z",
       "lastContributionAt": "2026-01-12T17:26:11.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjI5MDAxOTQ2",
+      "login": "Creanimo",
+      "firstContributionAt": "2025-11-24T14:47:20.000Z",
+      "lastContributionAt": "2025-11-24T14:47:20.000Z"
     },
     {
       "id": "MDQ6VXNlcjI5MTc0",
@@ -1868,10 +2186,16 @@
       "lastContributionAt": "2025-10-31T14:28:57.000Z"
     },
     {
+      "id": "MDQ6VXNlcjIwNDY3NjEw",
+      "login": "aalexandersson",
+      "firstContributionAt": "2026-10-13T19:17:42.000Z",
+      "lastContributionAt": "2026-10-13T19:17:42.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjIwNTM1Mzkw",
       "login": "kitten-lily",
       "firstContributionAt": "2026-08-06T07:22:50.000Z",
-      "lastContributionAt": "2026-08-06T07:22:50.000Z"
+      "lastContributionAt": "2026-12-11T05:09:50.000Z"
     },
     {
       "id": "MDQ6VXNlcjIwODEyMA==",
@@ -1890,6 +2214,12 @@
       "login": "matildepark",
       "firstContributionAt": "2026-01-17T21:52:02.000Z",
       "lastContributionAt": "2026-01-23T22:17:29.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjIwOTk1Nzk=",
+      "login": "alexreid",
+      "firstContributionAt": "2026-10-19T11:05:54.000Z",
+      "lastContributionAt": "2026-10-19T11:05:54.000Z"
     },
     {
       "id": "MDQ6VXNlcjIxMjc5MzU1",
@@ -1912,8 +2242,8 @@
     {
       "id": "MDQ6VXNlcjIxMzEwNTky",
       "login": "lodgnewt",
-      "firstContributionAt": "2026-11-24T15:12:12.000Z",
-      "lastContributionAt": "2026-11-30T15:51:37.000Z"
+      "firstContributionAt": "2026-11-10T16:20:42.000Z",
+      "lastContributionAt": "2026-12-07T15:01:24.000Z"
     },
     {
       "id": "MDQ6VXNlcjIxMzQ2OTQ1",
@@ -1938,6 +2268,12 @@
       "login": "SvyatoslavScherbina",
       "firstContributionAt": "2024-10-01T17:11:51.000Z",
       "lastContributionAt": "2024-10-02T07:07:00.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjIyMDgyMTMx",
+      "login": "WayneSherman",
+      "firstContributionAt": "2026-10-11T21:34:37.000Z",
+      "lastContributionAt": "2026-10-11T21:34:37.000Z"
     },
     {
       "id": "MDQ6VXNlcjIyMjYwMDc1",
@@ -1973,7 +2309,13 @@
       "id": "MDQ6VXNlcjIzOTA5NTA=",
       "login": "xordspar0",
       "firstContributionAt": "2026-10-03T00:11:48.000Z",
-      "lastContributionAt": "2026-10-03T00:41:05.000Z"
+      "lastContributionAt": "2026-12-11T19:48:20.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjk1MTI1MA==",
+      "login": "gtaranti",
+      "firstContributionAt": "2025-11-13T13:53:21.000Z",
+      "lastContributionAt": "2025-11-14T14:14:41.000Z"
     },
     {
       "id": "MDQ6VXNlcjk1MTQ0ODY=",
@@ -1998,6 +2340,12 @@
       "login": "Tree4Free",
       "firstContributionAt": "2025-10-27T14:13:53.000Z",
       "lastContributionAt": "2025-11-02T09:55:15.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjk4ODYxNDQ=",
+      "login": "gichiba",
+      "firstContributionAt": "2026-09-28T08:59:57.000Z",
+      "lastContributionAt": "2026-10-26T08:16:14.000Z"
     },
     {
       "id": "MDQ6VXNlcjkwMTk0ODU=",
@@ -2057,7 +2405,7 @@
       "id": "MDQ6VXNlcjM1MjM5NTg3",
       "login": "arteeh",
       "firstContributionAt": "2026-09-01T21:05:15.000Z",
-      "lastContributionAt": "2026-11-17T14:55:50.000Z"
+      "lastContributionAt": "2026-12-12T21:23:57.000Z"
     },
     {
       "id": "MDQ6VXNlcjM1MzA3NDU1",
@@ -2108,10 +2456,22 @@
       "lastContributionAt": "2026-11-09T13:47:48.000Z"
     },
     {
+      "id": "MDQ6VXNlcjM2ODc2NDQ=",
+      "login": "Laflamme",
+      "firstContributionAt": "2025-08-05T01:14:48.000Z",
+      "lastContributionAt": "2025-10-02T19:20:59.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjM2OTIzODkw",
       "login": "Mike-Morrell",
       "firstContributionAt": "2025-11-29T03:27:47.000Z",
       "lastContributionAt": "2025-11-29T03:27:47.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjM3MDM2NzYy",
+      "login": "aaravrav",
+      "firstContributionAt": "2025-07-27T20:46:39.000Z",
+      "lastContributionAt": "2025-07-30T14:39:06.000Z"
     },
     {
       "id": "MDQ6VXNlcjM3MTc5Ng==",
@@ -2138,10 +2498,22 @@
       "lastContributionAt": "2026-05-02T22:48:29.000Z"
     },
     {
+      "id": "MDQ6VXNlcjM4Mzg1ODIw",
+      "login": "cvsickle",
+      "firstContributionAt": "2026-06-16T00:58:34.000Z",
+      "lastContributionAt": "2026-06-18T11:26:23.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjM4Mzg2MjY=",
       "login": "rsc3",
       "firstContributionAt": "2026-11-06T23:38:43.000Z",
       "lastContributionAt": "2026-11-08T04:43:43.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjM4NjI4NA==",
+      "login": "demoulin",
+      "firstContributionAt": "2026-10-28T20:36:23.000Z",
+      "lastContributionAt": "2026-10-28T20:36:23.000Z"
     },
     {
       "id": "MDQ6VXNlcjM4NjY1NzE4",
@@ -2153,7 +2525,7 @@
       "id": "MDQ6VXNlcjM4NTE1NjY0",
       "login": "treyburn",
       "firstContributionAt": "2026-11-28T00:39:41.000Z",
-      "lastContributionAt": "2026-12-03T22:27:15.000Z"
+      "lastContributionAt": "2026-12-11T21:52:32.000Z"
     },
     {
       "id": "MDQ6VXNlcjM4NTU3ODAx",
@@ -2176,8 +2548,14 @@
     {
       "id": "MDQ6VXNlcjM4ODQxNDEw",
       "login": "sanmue",
-      "firstContributionAt": "2026-11-06T15:17:17.000Z",
+      "firstContributionAt": "2026-04-25T08:02:09.000Z",
       "lastContributionAt": "2026-11-08T15:16:09.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjM5MDE0NzE2",
+      "login": "vhforbes",
+      "firstContributionAt": "2026-01-14T13:11:05.000Z",
+      "lastContributionAt": "2026-01-15T00:00:03.000Z"
     },
     {
       "id": "MDQ6VXNlcjM5MTY2OTU3",
@@ -2192,10 +2570,22 @@
       "lastContributionAt": "2024-11-17T23:36:25.000Z"
     },
     {
+      "id": "MDQ6VXNlcjM5NDcyODQ4",
+      "login": "thegreatzach",
+      "firstContributionAt": "2025-09-16T02:03:30.000Z",
+      "lastContributionAt": "2025-09-16T02:03:30.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjM5NDk5Njk=",
       "login": "pysj",
       "firstContributionAt": "2026-08-22T07:39:10.000Z",
       "lastContributionAt": "2026-08-23T09:51:14.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjM5NTUyMzk4",
+      "login": "umibozu83",
+      "firstContributionAt": "2026-04-01T08:45:55.000Z",
+      "lastContributionAt": "2026-06-10T07:45:38.000Z"
     },
     {
       "id": "MDQ6VXNlcjM5OTY4ODU4",
@@ -2206,8 +2596,14 @@
     {
       "id": "MDQ6VXNlcjMwMzMzMQ==",
       "login": "cheese",
-      "firstContributionAt": "2026-11-17T08:11:14.000Z",
+      "firstContributionAt": "2026-11-06T02:33:23.000Z",
       "lastContributionAt": "2026-11-26T16:47:21.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjMwNDQ5MTA5",
+      "login": "ewonchang",
+      "firstContributionAt": "2026-12-11T18:34:44.000Z",
+      "lastContributionAt": "2026-12-11T18:34:44.000Z"
     },
     {
       "id": "MDQ6VXNlcjMwNDUyOQ==",
@@ -2228,6 +2624,12 @@
       "lastContributionAt": "2026-04-16T14:37:54.000Z"
     },
     {
+      "id": "MDQ6VXNlcjMwNzYyNjk3",
+      "login": "dbrassard",
+      "firstContributionAt": "2026-08-20T20:20:07.000Z",
+      "lastContributionAt": "2026-08-24T19:15:28.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjMxMDEzMjA1",
       "login": "simon511000",
       "firstContributionAt": "2023-03-28T15:38:45.000Z",
@@ -2237,7 +2639,7 @@
       "id": "MDQ6VXNlcjMxMjM1OTE=",
       "login": "passthejoe",
       "firstContributionAt": "2025-11-03T23:10:37.000Z",
-      "lastContributionAt": "2026-06-26T00:45:10.000Z"
+      "lastContributionAt": "2026-07-30T19:13:46.000Z"
     },
     {
       "id": "MDQ6VXNlcjMyNDQxNDc1",
@@ -2252,6 +2654,12 @@
       "lastContributionAt": "2025-03-12T19:24:03.000Z"
     },
     {
+      "id": "MDQ6VXNlcjMzMTM0MTk3",
+      "login": "jordanreger",
+      "firstContributionAt": "2026-12-07T15:33:47.000Z",
+      "lastContributionAt": "2026-12-07T15:33:47.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjMzMzc0Mjk3",
       "login": "oberon227",
       "firstContributionAt": "2023-06-20T00:29:44.000Z",
@@ -2264,10 +2672,22 @@
       "lastContributionAt": "2026-11-04T13:07:10.000Z"
     },
     {
+      "id": "MDQ6VXNlcjMzNzExNzE=",
+      "login": "pyrignis",
+      "firstContributionAt": "2026-12-12T11:51:18.000Z",
+      "lastContributionAt": "2026-12-12T11:51:18.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjMzNzgxMzk4",
       "login": "Zeglius",
       "firstContributionAt": "2024-11-24T19:08:13.000Z",
       "lastContributionAt": "2025-10-21T15:38:28.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ0MDQzMDU=",
+      "login": "ClixTW",
+      "firstContributionAt": "2026-06-29T14:40:31.000Z",
+      "lastContributionAt": "2026-06-29T14:40:31.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ0MTE2NjE=",
@@ -2296,8 +2716,14 @@
     {
       "id": "MDQ6VXNlcjQ0ODA1MTAx",
       "login": "ericrocha97",
-      "firstContributionAt": "2026-10-09T13:16:53.000Z",
+      "firstContributionAt": "2026-09-29T01:49:38.000Z",
       "lastContributionAt": "2026-10-09T13:17:25.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ0ODk5Njk4",
+      "login": "justin-case-studio",
+      "firstContributionAt": "2025-12-16T14:46:34.000Z",
+      "lastContributionAt": "2025-12-16T15:06:35.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ0OTc3MzQz",
@@ -2306,10 +2732,34 @@
       "lastContributionAt": "2025-04-25T13:25:36.000Z"
     },
     {
+      "id": "MDQ6VXNlcjQ1MjA3MzE1",
+      "login": "jspurrier",
+      "firstContributionAt": "2026-12-09T20:43:17.000Z",
+      "lastContributionAt": "2026-12-09T20:43:17.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ1MTI5NzI0",
+      "login": "GloverChris",
+      "firstContributionAt": "2026-11-05T20:02:32.000Z",
+      "lastContributionAt": "2026-11-07T23:17:32.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjQ1MzAwMzA=",
       "login": "dustymabe",
       "firstContributionAt": "2026-05-30T03:01:25.000Z",
       "lastContributionAt": "2026-05-30T03:01:25.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ1Njc1OTAy",
+      "login": "remkolems",
+      "firstContributionAt": "2026-09-01T08:51:11.000Z",
+      "lastContributionAt": "2026-11-15T21:15:32.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ1NTQy",
+      "login": "bcachet",
+      "firstContributionAt": "2026-10-28T20:23:09.000Z",
+      "lastContributionAt": "2026-10-28T20:23:09.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ2MzA0Njcy",
@@ -2339,7 +2789,7 @@
       "id": "MDQ6VXNlcjQ3NzMx",
       "login": "tunix",
       "firstContributionAt": "2025-11-18T10:16:24.000Z",
-      "lastContributionAt": "2026-11-22T10:53:25.000Z"
+      "lastContributionAt": "2026-12-12T20:56:55.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ4MDU3MzAz",
@@ -2360,10 +2810,28 @@
       "lastContributionAt": "2026-06-03T10:00:12.000Z"
     },
     {
+      "id": "MDQ6VXNlcjQ4MjkzMQ==",
+      "login": "ArturDorochowicz",
+      "firstContributionAt": "2026-05-31T08:47:28.000Z",
+      "lastContributionAt": "2026-05-31T16:00:07.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ4MTY0Njc3",
+      "login": "f-fuchs",
+      "firstContributionAt": "2025-03-19T07:23:37.000Z",
+      "lastContributionAt": "2025-03-19T12:31:57.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjQ4NDIwMTkz",
       "login": "kronikpillow",
-      "firstContributionAt": "2026-09-26T17:04:41.000Z",
+      "firstContributionAt": "2026-09-26T06:44:50.000Z",
       "lastContributionAt": "2026-09-26T21:02:47.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ4NjIwMA==",
+      "login": "maphew",
+      "firstContributionAt": "2025-11-20T14:18:58.000Z",
+      "lastContributionAt": "2025-11-20T15:30:39.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ5MDkz",
@@ -2375,13 +2843,19 @@
       "id": "MDQ6VXNlcjQ5Mzg=",
       "login": "znmeb",
       "firstContributionAt": "2025-12-29T05:37:27.000Z",
-      "lastContributionAt": "2026-11-21T20:44:39.000Z"
+      "lastContributionAt": "2026-12-09T15:48:48.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ5NDEyNzgz",
       "login": "KingJordan152",
       "firstContributionAt": "2026-10-20T20:18:49.000Z",
       "lastContributionAt": "2026-10-21T15:25:25.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQ5NjY1MzE1",
+      "login": "alexliluz",
+      "firstContributionAt": "2026-07-30T16:18:58.000Z",
+      "lastContributionAt": "2026-07-30T16:18:58.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ5ODk2NDAx",
@@ -2393,7 +2867,7 @@
       "id": "MDQ6VXNlcjQ5ODkzODky",
       "login": "rjallais",
       "firstContributionAt": "2026-09-25T00:27:51.000Z",
-      "lastContributionAt": "2026-12-05T13:41:40.000Z"
+      "lastContributionAt": "2026-12-10T05:37:37.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ5ODMxMzg=",
@@ -2406,6 +2880,12 @@
       "login": "NiHaiden",
       "firstContributionAt": "2024-04-20T20:21:18.000Z",
       "lastContributionAt": "2026-05-15T18:47:00.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQwNjQ3MjA0",
+      "login": "gabenavarro",
+      "firstContributionAt": "2026-03-20T19:09:27.000Z",
+      "lastContributionAt": "2026-03-20T19:10:05.000Z"
     },
     {
       "id": "MDQ6VXNlcjQwNzI1MDUz",
@@ -2435,7 +2915,7 @@
       "id": "MDQ6VXNlcjQwOTUwMzY0",
       "login": "istvan-derda",
       "firstContributionAt": "2025-07-01T14:17:16.000Z",
-      "lastContributionAt": "2025-07-01T14:17:16.000Z"
+      "lastContributionAt": "2026-02-13T16:20:03.000Z"
     },
     {
       "id": "MDQ6VXNlcjQxMzM3MjY2",
@@ -2477,7 +2957,7 @@
       "id": "MDQ6VXNlcjQyMzE5MDkw",
       "login": "marczuverink",
       "firstContributionAt": "2026-10-10T13:55:41.000Z",
-      "lastContributionAt": "2026-12-05T23:37:57.000Z"
+      "lastContributionAt": "2026-12-12T21:54:01.000Z"
     },
     {
       "id": "MDQ6VXNlcjQyMzg1OQ==",
@@ -2486,10 +2966,34 @@
       "lastContributionAt": "2024-08-26T07:52:06.000Z"
     },
     {
+      "id": "MDQ6VXNlcjQyNzk3Nzcy",
+      "login": "TvT82",
+      "firstContributionAt": "2026-11-11T06:19:01.000Z",
+      "lastContributionAt": "2026-11-11T06:19:01.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQyODA1Mzg=",
+      "login": "jhoshy",
+      "firstContributionAt": "2025-10-23T03:37:33.000Z",
+      "lastContributionAt": "2025-10-23T03:37:33.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjQyODc1MjAy",
       "login": "ispanos",
       "firstContributionAt": "2023-12-31T20:01:16.000Z",
       "lastContributionAt": "2026-08-26T20:23:51.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQyODYxNTAx",
+      "login": "pcarlip",
+      "firstContributionAt": "2026-06-01T22:13:17.000Z",
+      "lastContributionAt": "2026-06-02T19:31:43.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjQzMDU0NA==",
+      "login": "ryanhellyer",
+      "firstContributionAt": "2026-09-14T15:08:39.000Z",
+      "lastContributionAt": "2026-09-14T15:08:39.000Z"
     },
     {
       "id": "MDQ6VXNlcjQzMjE2ODk=",
@@ -2512,8 +3016,8 @@
     {
       "id": "MDQ6VXNlcjQzNjY5NDY=",
       "login": "ximian",
-      "firstContributionAt": "2026-07-25T09:54:54.000Z",
-      "lastContributionAt": "2026-12-02T17:40:07.000Z"
+      "firstContributionAt": "2026-03-20T21:31:47.000Z",
+      "lastContributionAt": "2026-12-12T19:57:42.000Z"
     },
     {
       "id": "MDQ6VXNlcjQzNzA4",
@@ -2531,7 +3035,7 @@
       "id": "MDQ6VXNlcjQzNzM1MTc1",
       "login": "TeamLinux01",
       "firstContributionAt": "2024-07-30T17:53:39.000Z",
-      "lastContributionAt": "2026-09-02T11:48:03.000Z"
+      "lastContributionAt": "2026-11-10T22:22:50.000Z"
     },
     {
       "id": "MDQ6VXNlcjQzNzU2Ng==",
@@ -2555,13 +3059,13 @@
       "id": "MDQ6VXNlcjU0MjE5Nzc1",
       "login": "jfmongrain",
       "firstContributionAt": "2025-11-02T01:38:58.000Z",
-      "lastContributionAt": "2026-12-02T03:28:50.000Z"
+      "lastContributionAt": "2026-12-13T01:46:43.000Z"
     },
     {
       "id": "MDQ6VXNlcjU0MjQ4NTkx",
       "login": "joshyorko",
       "firstContributionAt": "2025-12-22T17:11:28.000Z",
-      "lastContributionAt": "2026-11-28T22:23:54.000Z"
+      "lastContributionAt": "2026-12-10T01:05:03.000Z"
     },
     {
       "id": "MDQ6VXNlcjU0NzY2MzI3",
@@ -2574,6 +3078,24 @@
       "login": "osalbahr",
       "firstContributionAt": "2025-09-02T20:44:48.000Z",
       "lastContributionAt": "2025-09-02T20:45:03.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjU0OTA5MDY2",
+      "login": "miggs597",
+      "firstContributionAt": "2026-12-08T19:03:07.000Z",
+      "lastContributionAt": "2026-12-08T19:03:13.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjU1MDQ2ODY=",
+      "login": "ScarletPachydermDev",
+      "firstContributionAt": "2026-12-09T21:44:48.000Z",
+      "lastContributionAt": "2026-12-11T20:21:01.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjU1MTA5Mjgw",
+      "login": "robtalee-dev",
+      "firstContributionAt": "2026-10-21T15:17:58.000Z",
+      "lastContributionAt": "2026-10-21T15:17:58.000Z"
     },
     {
       "id": "MDQ6VXNlcjU1NDEwNTk0",
@@ -2597,7 +3119,7 @@
       "id": "MDQ6VXNlcjU3MjAwNzQ=",
       "login": "JohnAtl",
       "firstContributionAt": "2024-10-01T16:05:08.000Z",
-      "lastContributionAt": "2025-08-09T18:46:56.000Z"
+      "lastContributionAt": "2025-11-05T17:28:57.000Z"
     },
     {
       "id": "MDQ6VXNlcjU3MjExNDc=",
@@ -2608,7 +3130,7 @@
     {
       "id": "MDQ6VXNlcjU3NDY4MzMy",
       "login": "jmmabanta",
-      "firstContributionAt": "2026-08-24T15:53:13.000Z",
+      "firstContributionAt": "2026-08-23T14:58:19.000Z",
       "lastContributionAt": "2026-11-09T08:33:32.000Z"
     },
     {
@@ -2621,7 +3143,7 @@
       "id": "MDQ6VXNlcjU4NDA0NDE=",
       "login": "hanthor",
       "firstContributionAt": "2025-01-04T16:27:59.000Z",
-      "lastContributionAt": "2026-12-05T12:07:22.000Z"
+      "lastContributionAt": "2026-12-13T01:28:53.000Z"
     },
     {
       "id": "MDQ6VXNlcjU4NjU0NDQx",
@@ -2636,10 +3158,22 @@
       "lastContributionAt": "2026-11-13T12:51:15.000Z"
     },
     {
+      "id": "MDQ6VXNlcjU4NzQxNjg3",
+      "login": "victoitor",
+      "firstContributionAt": "2025-08-27T15:01:23.000Z",
+      "lastContributionAt": "2026-10-23T19:16:21.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjU5MDUwOTY=",
       "login": "SNThrailkill",
       "firstContributionAt": "2025-03-14T00:30:38.000Z",
       "lastContributionAt": "2026-09-10T18:33:58.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjU5MzEyNDU4",
+      "login": "Jagdish-Deshmukh",
+      "firstContributionAt": "2026-08-23T10:56:24.000Z",
+      "lastContributionAt": "2026-10-29T21:22:01.000Z"
     },
     {
       "id": "MDQ6VXNlcjU5NjUwNjg4",
@@ -2684,15 +3218,21 @@
       "lastContributionAt": "2026-09-26T19:57:11.000Z"
     },
     {
+      "id": "MDQ6VXNlcjUwMTMwNzI=",
+      "login": "AlexFullmoon",
+      "firstContributionAt": "2025-07-18T13:39:36.000Z",
+      "lastContributionAt": "2026-11-26T22:08:00.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjUwMzg0Mzg2",
       "login": "juanresendiz813",
-      "firstContributionAt": "2026-09-29T04:13:02.000Z",
-      "lastContributionAt": "2026-12-05T01:35:24.000Z"
+      "firstContributionAt": "2026-09-19T01:59:39.000Z",
+      "lastContributionAt": "2026-12-08T05:21:05.000Z"
     },
     {
       "id": "MDQ6VXNlcjUwNjM3",
       "login": "agriffis",
-      "firstContributionAt": "2026-03-09T11:30:15.000Z",
+      "firstContributionAt": "2025-09-17T17:03:58.000Z",
       "lastContributionAt": "2026-09-13T20:56:49.000Z"
     },
     {
@@ -2711,7 +3251,13 @@
       "id": "MDQ6VXNlcjUxNDE5MTE=",
       "login": "DarkGhostHunter",
       "firstContributionAt": "2026-05-14T19:09:46.000Z",
-      "lastContributionAt": "2026-12-01T19:25:30.000Z"
+      "lastContributionAt": "2026-12-03T17:20:39.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjUxNjY2NDk=",
+      "login": "btegs",
+      "firstContributionAt": "2026-09-26T15:59:40.000Z",
+      "lastContributionAt": "2026-09-29T21:07:15.000Z"
     },
     {
       "id": "MDQ6VXNlcjUxNTQyMjQ=",
@@ -2744,10 +3290,34 @@
       "lastContributionAt": "2024-04-28T16:00:09.000Z"
     },
     {
+      "id": "MDQ6VXNlcjUyMzMwNTg0",
+      "login": "clintmayer",
+      "firstContributionAt": "2026-11-21T09:40:00.000Z",
+      "lastContributionAt": "2026-11-21T09:40:00.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjUyOTAwMw==",
       "login": "Xe",
       "firstContributionAt": "2024-03-25T20:28:38.000Z",
       "lastContributionAt": "2025-11-08T19:00:21.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjUyOTgxOQ==",
+      "login": "func0der",
+      "firstContributionAt": "2026-01-20T00:15:42.000Z",
+      "lastContributionAt": "2026-01-20T00:15:42.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjUzMTk1ODQy",
+      "login": "ToughDBlue",
+      "firstContributionAt": "2026-09-24T18:21:55.000Z",
+      "lastContributionAt": "2026-09-24T18:21:55.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjUzMTQ5NjU3",
+      "login": "redcodeworks",
+      "firstContributionAt": "2026-12-11T06:18:20.000Z",
+      "lastContributionAt": "2026-12-11T15:37:35.000Z"
     },
     {
       "id": "MDQ6VXNlcjUzNjY2Njkz",
@@ -2780,6 +3350,12 @@
       "lastContributionAt": "2026-06-07T20:10:24.000Z"
     },
     {
+      "id": "MDQ6VXNlcjY0NjY0OTM4",
+      "login": "skyler544",
+      "firstContributionAt": "2025-08-15T14:09:58.000Z",
+      "lastContributionAt": "2025-12-21T19:31:08.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjY0Nzk1NzIw",
       "login": "travier",
       "firstContributionAt": "2024-07-29T14:45:39.000Z",
@@ -2796,6 +3372,12 @@
       "login": "antidoid",
       "firstContributionAt": "2026-09-08T17:53:38.000Z",
       "lastContributionAt": "2026-09-08T17:53:38.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjY1MDE4MDUw",
+      "login": "jessemacdonough-adot",
+      "firstContributionAt": "2026-09-23T14:30:43.000Z",
+      "lastContributionAt": "2026-09-23T14:30:43.000Z"
     },
     {
       "id": "MDQ6VXNlcjY1MjI3NTE=",
@@ -2822,6 +3404,12 @@
       "lastContributionAt": "2026-07-11T12:24:47.000Z"
     },
     {
+      "id": "MDQ6VXNlcjY1MzQ4MA==",
+      "login": "gregbeck",
+      "firstContributionAt": "2025-11-08T19:04:42.000Z",
+      "lastContributionAt": "2025-11-08T21:04:37.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjY1NjU2",
       "login": "kreed",
       "firstContributionAt": "2025-09-05T10:46:28.000Z",
@@ -2830,14 +3418,14 @@
     {
       "id": "MDQ6VXNlcjY1NTIzNDc=",
       "login": "stevehipwell",
-      "firstContributionAt": "2026-10-09T08:11:24.000Z",
-      "lastContributionAt": "2026-11-12T15:19:58.000Z"
+      "firstContributionAt": "2026-09-21T14:39:26.000Z",
+      "lastContributionAt": "2026-12-11T19:24:24.000Z"
     },
     {
       "id": "MDQ6VXNlcjY1OTg4Mjk=",
       "login": "Venefilyn",
       "firstContributionAt": "2025-05-05T16:21:58.000Z",
-      "lastContributionAt": "2025-05-05T16:21:58.000Z"
+      "lastContributionAt": "2026-12-03T17:30:13.000Z"
     },
     {
       "id": "MDQ6VXNlcjY2NzkyNTA1",
@@ -2855,7 +3443,7 @@
       "id": "MDQ6VXNlcjY3NzIzMzU=",
       "login": "Danathar",
       "firstContributionAt": "2026-05-30T19:26:09.000Z",
-      "lastContributionAt": "2026-12-05T22:44:51.000Z"
+      "lastContributionAt": "2026-12-12T21:36:37.000Z"
     },
     {
       "id": "MDQ6VXNlcjY3ODU5NzM=",
@@ -2874,6 +3462,12 @@
       "login": "mjdescy",
       "firstContributionAt": "2026-09-19T01:30:49.000Z",
       "lastContributionAt": "2026-11-02T16:19:27.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjY4NjU1MA==",
+      "login": "petestmarie",
+      "firstContributionAt": "2026-09-29T00:44:12.000Z",
+      "lastContributionAt": "2026-09-29T00:44:12.000Z"
     },
     {
       "id": "MDQ6VXNlcjY5MjE5MTM=",
@@ -2900,10 +3494,22 @@
       "lastContributionAt": "2025-07-17T20:59:50.000Z"
     },
     {
+      "id": "MDQ6VXNlcjY5NDI1MDkz",
+      "login": "zoeleu",
+      "firstContributionAt": "2026-05-31T15:26:23.000Z",
+      "lastContributionAt": "2026-06-01T09:13:18.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjY5Nzg2NjIz",
       "login": "reece0306",
       "firstContributionAt": "2026-10-02T22:14:34.000Z",
       "lastContributionAt": "2026-10-02T22:14:34.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjY5ODU5Mjkw",
+      "login": "m-obeid",
+      "firstContributionAt": "2026-12-09T16:33:10.000Z",
+      "lastContributionAt": "2026-12-09T16:33:10.000Z"
     },
     {
       "id": "MDQ6VXNlcjYwMzk5OTc=",
@@ -2916,6 +3522,12 @@
       "login": "izacarias",
       "firstContributionAt": "2026-04-16T14:39:30.000Z",
       "lastContributionAt": "2026-11-03T10:28:37.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjYwNDM5MjM3",
+      "login": "cydnax",
+      "firstContributionAt": "2025-11-07T18:46:18.000Z",
+      "lastContributionAt": "2025-11-07T18:46:18.000Z"
     },
     {
       "id": "MDQ6VXNlcjYwNTU3",
@@ -2933,19 +3545,25 @@
       "id": "MDQ6VXNlcjYwODYzMDgx",
       "login": "pedrohqb",
       "firstContributionAt": "2026-11-16T01:04:44.000Z",
-      "lastContributionAt": "2026-11-18T00:32:56.000Z"
+      "lastContributionAt": "2026-12-11T01:24:16.000Z"
     },
     {
       "id": "MDQ6VXNlcjYxMDcyOQ==",
       "login": "treb0r",
       "firstContributionAt": "2026-07-27T23:00:23.000Z",
-      "lastContributionAt": "2026-11-19T18:18:49.000Z"
+      "lastContributionAt": "2026-12-12T19:19:36.000Z"
     },
     {
       "id": "MDQ6VXNlcjYxMDIzNzky",
       "login": "GooseRooster",
       "firstContributionAt": "2026-07-27T19:26:31.000Z",
       "lastContributionAt": "2026-08-09T05:49:59.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjYxMTEyMjY5",
+      "login": "montymalik",
+      "firstContributionAt": "2026-01-24T01:40:50.000Z",
+      "lastContributionAt": "2026-01-24T11:35:48.000Z"
     },
     {
       "id": "MDQ6VXNlcjYxMzM2NjE1",
@@ -2958,6 +3576,12 @@
       "login": "CarterLi",
       "firstContributionAt": "2024-06-03T02:23:42.000Z",
       "lastContributionAt": "2024-06-03T02:23:42.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjYxNzI0ODMz",
+      "login": "CodaBool",
+      "firstContributionAt": "2026-05-27T20:43:27.000Z",
+      "lastContributionAt": "2026-05-27T20:43:27.000Z"
     },
     {
       "id": "MDQ6VXNlcjYyMjEyMjIw",
@@ -2976,6 +3600,12 @@
       "login": "RealDishwash",
       "firstContributionAt": "2024-07-29T14:45:56.000Z",
       "lastContributionAt": "2024-11-23T21:34:12.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjYyOTExNjEw",
+      "login": "andrfisch",
+      "firstContributionAt": "2026-12-09T00:26:02.000Z",
+      "lastContributionAt": "2026-12-09T01:57:25.000Z"
     },
     {
       "id": "MDQ6VXNlcjYzMTUzMzM0",
@@ -3002,10 +3632,22 @@
       "lastContributionAt": "2026-11-10T06:21:09.000Z"
     },
     {
+      "id": "MDQ6VXNlcjYzOTIyNjU=",
+      "login": "nabeelr",
+      "firstContributionAt": "2025-12-25T11:23:02.000Z",
+      "lastContributionAt": "2025-12-25T11:23:02.000Z"
+    },
+    {
       "id": "U_kgDOB0G9Fw",
       "login": "lzumot",
       "firstContributionAt": "2023-08-08T23:50:57.000Z",
       "lastContributionAt": "2023-09-30T15:16:08.000Z"
+    },
+    {
+      "id": "U_kgDOB1imsw",
+      "login": "glenernstrom",
+      "firstContributionAt": "2026-07-10T21:09:05.000Z",
+      "lastContributionAt": "2026-08-04T16:14:57.000Z"
     },
     {
       "id": "U_kgDOB1NATw",
@@ -3016,14 +3658,14 @@
     {
       "id": "U_kgDOB4i5zQ",
       "login": "arvindautar",
-      "firstContributionAt": "2026-09-25T16:11:48.000Z",
+      "firstContributionAt": "2026-09-25T14:50:22.000Z",
       "lastContributionAt": "2026-12-03T13:16:49.000Z"
     },
     {
       "id": "U_kgDOB6Qcpg",
       "login": "HuntedRaven7",
       "firstContributionAt": "2026-08-09T19:51:39.000Z",
-      "lastContributionAt": "2026-12-05T19:11:23.000Z"
+      "lastContributionAt": "2026-12-11T02:49:53.000Z"
     },
     {
       "id": "U_kgDOB7IIPg",
@@ -3041,7 +3683,13 @@
       "id": "U_kgDOB8DtkQ",
       "login": "Xarianne",
       "firstContributionAt": "2026-01-17T08:40:05.000Z",
-      "lastContributionAt": "2026-08-04T08:45:01.000Z"
+      "lastContributionAt": "2026-12-10T14:23:30.000Z"
+    },
+    {
+      "id": "U_kgDOBbvX-w",
+      "login": "ghorn79",
+      "firstContributionAt": "2026-11-24T18:48:21.000Z",
+      "lastContributionAt": "2026-11-27T21:40:32.000Z"
     },
     {
       "id": "U_kgDOBcpy9w",
@@ -3065,7 +3713,7 @@
       "id": "U_kgDOBdRLzw",
       "login": "catdodger",
       "firstContributionAt": "2026-08-24T14:29:44.000Z",
-      "lastContributionAt": "2026-08-27T18:32:52.000Z"
+      "lastContributionAt": "2026-12-12T19:12:19.000Z"
     },
     {
       "id": "U_kgDOBe_kxA",
@@ -3077,7 +3725,13 @@
       "id": "U_kgDOBeRLLw",
       "login": "k3nsh0",
       "firstContributionAt": "2026-06-04T15:21:47.000Z",
-      "lastContributionAt": "2026-06-04T20:26:14.000Z"
+      "lastContributionAt": "2026-12-11T04:18:38.000Z"
+    },
+    {
+      "id": "U_kgDOBgItvg",
+      "login": "Sirmadsen",
+      "firstContributionAt": "2025-05-11T20:46:05.000Z",
+      "lastContributionAt": "2025-05-11T21:36:02.000Z"
     },
     {
       "id": "U_kgDOBhLmjA",
@@ -3098,6 +3752,18 @@
       "lastContributionAt": "2023-04-10T19:56:49.000Z"
     },
     {
+      "id": "U_kgDOBkkgag",
+      "login": "masakk1",
+      "firstContributionAt": "2026-03-09T21:25:58.000Z",
+      "lastContributionAt": "2026-03-10T13:31:28.000Z"
+    },
+    {
+      "id": "U_kgDOBkKW0w",
+      "login": "jordosoft",
+      "firstContributionAt": "2026-05-27T22:19:07.000Z",
+      "lastContributionAt": "2026-10-31T20:57:20.000Z"
+    },
+    {
       "id": "U_kgDOBlhZDQ",
       "login": "wtf-is-flying",
       "firstContributionAt": "2024-09-14T10:44:06.000Z",
@@ -3108,6 +3774,12 @@
       "login": "Pryka",
       "firstContributionAt": "2025-04-14T13:13:31.000Z",
       "lastContributionAt": "2025-04-14T13:13:31.000Z"
+    },
+    {
+      "id": "U_kgDOBmdfNw",
+      "login": "anders322github",
+      "firstContributionAt": "2026-05-27T18:00:46.000Z",
+      "lastContributionAt": "2026-05-28T16:43:51.000Z"
     },
     {
       "id": "U_kgDOBnEw7Q",
@@ -3179,19 +3851,37 @@
       "id": "U_kgDOBvDRkQ",
       "login": "PunkPangolin",
       "firstContributionAt": "2026-06-12T11:52:43.000Z",
-      "lastContributionAt": "2026-06-21T13:17:29.000Z"
+      "lastContributionAt": "2026-09-17T03:48:01.000Z"
+    },
+    {
+      "id": "U_kgDOBvi9dg",
+      "login": "cosmicstasia",
+      "firstContributionAt": "2026-12-10T23:21:32.000Z",
+      "lastContributionAt": "2026-12-11T02:38:30.000Z"
     },
     {
       "id": "U_kgDOBwIReg",
       "login": "cjgibbons",
       "firstContributionAt": "2026-09-26T15:45:46.000Z",
-      "lastContributionAt": "2026-09-28T22:07:09.000Z"
+      "lastContributionAt": "2026-11-01T02:19:49.000Z"
     },
     {
       "id": "U_kgDOBwv3NQ",
       "login": "codebymarshall",
       "firstContributionAt": "2026-10-21T15:34:25.000Z",
       "lastContributionAt": "2026-11-06T12:08:51.000Z"
+    },
+    {
+      "id": "U_kgDOBxhl0w",
+      "login": "luohoa97",
+      "firstContributionAt": "2026-09-24T23:24:02.000Z",
+      "lastContributionAt": "2026-09-24T23:24:02.000Z"
+    },
+    {
+      "id": "U_kgDOBXibRg",
+      "login": "ZeroXMK",
+      "firstContributionAt": "2026-02-24T04:41:53.000Z",
+      "lastContributionAt": "2026-02-24T04:41:53.000Z"
     },
     {
       "id": "U_kgDOBXRqSQ",
@@ -3203,7 +3893,7 @@
       "id": "U_kgDOBXuOeA",
       "login": "e10withadot",
       "firstContributionAt": "2026-01-13T14:34:18.000Z",
-      "lastContributionAt": "2026-01-13T14:34:18.000Z"
+      "lastContributionAt": "2026-12-08T12:46:16.000Z"
     },
     {
       "id": "U_kgDOBY5_rw",
@@ -3254,6 +3944,18 @@
       "lastContributionAt": "2026-02-03T20:46:02.000Z"
     },
     {
+      "id": "U_kgDOC_6luA",
+      "login": "jlbauss",
+      "firstContributionAt": "2026-08-24T19:01:11.000Z",
+      "lastContributionAt": "2026-10-02T21:00:53.000Z"
+    },
+    {
+      "id": "U_kgDOC_fJMw",
+      "login": "oreanmos",
+      "firstContributionAt": "2026-08-21T09:25:58.000Z",
+      "lastContributionAt": "2026-11-04T17:11:18.000Z"
+    },
+    {
       "id": "U_kgDOC_V1Ow",
       "login": "GHX5T-SOL",
       "firstContributionAt": "2026-05-25T19:46:38.000Z",
@@ -3263,7 +3965,7 @@
       "id": "U_kgDOC_xMEQ",
       "login": "giocasalini",
       "firstContributionAt": "2026-10-01T13:17:29.000Z",
-      "lastContributionAt": "2026-11-28T17:59:43.000Z"
+      "lastContributionAt": "2026-12-08T22:34:43.000Z"
     },
     {
       "id": "U_kgDOC-ADRQ",
@@ -3272,16 +3974,40 @@
       "lastContributionAt": "2026-02-17T15:13:22.000Z"
     },
     {
+      "id": "U_kgDOC-MagA",
+      "login": "therealknewman",
+      "firstContributionAt": "2026-02-25T02:54:27.000Z",
+      "lastContributionAt": "2026-12-10T14:37:48.000Z"
+    },
+    {
       "id": "U_kgDOC1V-Ug",
       "login": "uxshie",
       "firstContributionAt": "2026-04-18T22:02:11.000Z",
       "lastContributionAt": "2026-04-18T22:02:11.000Z"
     },
     {
+      "id": "U_kgDOC4nHrA",
+      "login": "rowie324",
+      "firstContributionAt": "2026-09-30T06:01:27.000Z",
+      "lastContributionAt": "2026-09-30T06:01:27.000Z"
+    },
+    {
+      "id": "U_kgDOC6Vb7w",
+      "login": "AmmarBasha2011",
+      "firstContributionAt": "2026-12-10T01:50:16.000Z",
+      "lastContributionAt": "2026-12-10T01:50:16.000Z"
+    },
+    {
       "id": "U_kgDOC6vxSQ",
       "login": "HerrBerliner",
       "firstContributionAt": "2025-03-12T05:25:20.000Z",
       "lastContributionAt": "2025-03-12T05:35:44.000Z"
+    },
+    {
+      "id": "U_kgDOC85suQ",
+      "login": "alok-vandalay",
+      "firstContributionAt": "2025-11-17T16:51:49.000Z",
+      "lastContributionAt": "2025-11-17T16:51:49.000Z"
     },
     {
       "id": "U_kgDOC9I0Tg",
@@ -3314,16 +4040,22 @@
       "lastContributionAt": "2025-05-06T16:34:49.000Z"
     },
     {
+      "id": "U_kgDOCddtnw",
+      "login": "MLuc24",
+      "firstContributionAt": "2026-08-23T14:45:22.000Z",
+      "lastContributionAt": "2026-09-02T01:28:58.000Z"
+    },
+    {
       "id": "U_kgDOCdtuLA",
       "login": "CodingKoalaGeneral",
       "firstContributionAt": "2024-05-05T12:13:21.000Z",
-      "lastContributionAt": "2026-04-18T14:55:33.000Z"
+      "lastContributionAt": "2026-12-08T21:13:24.000Z"
     },
     {
       "id": "U_kgDOCe3KsA",
       "login": "hesaratha",
       "firstContributionAt": "2026-06-20T08:02:47.000Z",
-      "lastContributionAt": "2026-07-28T07:15:25.000Z"
+      "lastContributionAt": "2026-08-21T11:57:32.000Z"
     },
     {
       "id": "U_kgDOCF_E0A",
@@ -3350,6 +4082,18 @@
       "lastContributionAt": "2026-01-13T21:35:35.000Z"
     },
     {
+      "id": "U_kgDOCHbVXw",
+      "login": "FrantaNautilus",
+      "firstContributionAt": "2025-08-01T21:38:44.000Z",
+      "lastContributionAt": "2025-08-11T12:05:46.000Z"
+    },
+    {
+      "id": "U_kgDOCjBM7Q",
+      "login": "Piotre0000",
+      "firstContributionAt": "2026-06-01T20:22:50.000Z",
+      "lastContributionAt": "2026-06-01T20:22:50.000Z"
+    },
+    {
       "id": "U_kgDOCJP_gg",
       "login": "rangelovd",
       "firstContributionAt": "2025-12-22T15:57:36.000Z",
@@ -3364,14 +4108,14 @@
     {
       "id": "U_kgDOCJsvzQ",
       "login": "asormanni",
-      "firstContributionAt": "2026-09-30T08:38:09.000Z",
+      "firstContributionAt": "2026-09-07T20:42:08.000Z",
       "lastContributionAt": "2026-11-17T09:48:02.000Z"
     },
     {
       "id": "U_kgDOCkzUKQ",
       "login": "befanyt",
       "firstContributionAt": "2024-10-13T23:54:19.000Z",
-      "lastContributionAt": "2026-12-05T17:06:47.000Z"
+      "lastContributionAt": "2026-12-09T12:06:49.000Z"
     },
     {
       "id": "U_kgDOCLA-wA",
@@ -3383,7 +4127,7 @@
       "id": "U_kgDOCLkOFw",
       "login": "alvaroburns",
       "firstContributionAt": "2026-02-05T18:50:30.000Z",
-      "lastContributionAt": "2026-06-22T13:36:15.000Z"
+      "lastContributionAt": "2026-12-08T13:47:02.000Z"
     },
     {
       "id": "U_kgDOCnBG2g",
@@ -3398,6 +4142,18 @@
       "lastContributionAt": "2026-07-19T21:06:35.000Z"
     },
     {
+      "id": "U_kgDOCnYEZQ",
+      "login": "shishimaru90",
+      "firstContributionAt": "2026-10-02T16:41:37.000Z",
+      "lastContributionAt": "2026-10-02T16:41:37.000Z"
+    },
+    {
+      "id": "U_kgDOCOaq1Q",
+      "login": "Ramonspe",
+      "firstContributionAt": "2026-10-29T14:40:06.000Z",
+      "lastContributionAt": "2026-10-29T14:40:06.000Z"
+    },
+    {
       "id": "U_kgDOCP-iAA",
       "login": "rafi-gh",
       "firstContributionAt": "2026-01-28T08:10:14.000Z",
@@ -3407,7 +4163,7 @@
       "id": "U_kgDOCpoPHg",
       "login": "nchrtd22",
       "firstContributionAt": "2026-10-19T16:20:22.000Z",
-      "lastContributionAt": "2026-11-18T04:16:13.000Z"
+      "lastContributionAt": "2026-12-08T16:32:10.000Z"
     },
     {
       "id": "U_kgDOCpShqw",
@@ -3420,6 +4176,12 @@
       "login": "Raindrac",
       "firstContributionAt": "2024-06-23T18:20:21.000Z",
       "lastContributionAt": "2026-10-17T21:47:22.000Z"
+    },
+    {
+      "id": "U_kgDOCr5dOg",
+      "login": "prabhjot-vi",
+      "firstContributionAt": "2026-12-09T13:23:41.000Z",
+      "lastContributionAt": "2026-12-09T13:23:50.000Z"
     },
     {
       "id": "U_kgDOCREp0Q",
@@ -3443,7 +4205,13 @@
       "id": "U_kgDOCRZ9sw",
       "login": "ryanpham-dev",
       "firstContributionAt": "2026-12-01T22:13:51.000Z",
-      "lastContributionAt": "2026-12-01T22:13:53.000Z"
+      "lastContributionAt": "2026-12-11T19:20:15.000Z"
+    },
+    {
+      "id": "U_kgDOCSp0sg",
+      "login": "AugustDeer",
+      "firstContributionAt": "2026-12-08T21:22:49.000Z",
+      "lastContributionAt": "2026-12-08T21:22:50.000Z"
     },
     {
       "id": "U_kgDOCT1EqA",
@@ -3485,13 +4253,13 @@
       "id": "U_kgDOCV7PMg",
       "login": "Karibhou",
       "firstContributionAt": "2026-10-16T19:07:11.000Z",
-      "lastContributionAt": "2026-12-06T01:17:08.000Z"
+      "lastContributionAt": "2026-12-12T21:32:55.000Z"
     },
     {
       "id": "U_kgDOCVQ4MA",
       "login": "aweterings",
-      "firstContributionAt": "2026-10-13T18:46:13.000Z",
-      "lastContributionAt": "2026-10-13T18:46:13.000Z"
+      "firstContributionAt": "2026-10-12T07:31:00.000Z",
+      "lastContributionAt": "2026-10-13T19:34:14.000Z"
     },
     {
       "id": "U_kgDOCWnGdg",
@@ -3512,6 +4280,12 @@
       "lastContributionAt": "2026-02-10T23:53:52.000Z"
     },
     {
+      "id": "U_kgDOCys2xw",
+      "login": "nhsmit",
+      "firstContributionAt": "2025-03-19T12:35:28.000Z",
+      "lastContributionAt": "2025-03-21T08:49:00.000Z"
+    },
+    {
       "id": "U_kgDOCzbjTw",
       "login": "MrMayo1980",
       "firstContributionAt": "2026-11-03T09:00:49.000Z",
@@ -3526,20 +4300,32 @@
     {
       "id": "U_kgDOCzODqQ",
       "login": "MineGene",
-      "firstContributionAt": "2025-12-07T15:34:47.000Z",
-      "lastContributionAt": "2025-12-07T15:34:47.000Z"
+      "firstContributionAt": "2025-08-12T12:37:25.000Z",
+      "lastContributionAt": "2026-02-16T04:00:19.000Z"
     },
     {
       "id": "U_kgDOD_PA4w",
       "login": "Pinhead-cs",
       "firstContributionAt": "2026-05-17T06:31:33.000Z",
-      "lastContributionAt": "2026-05-17T10:28:41.000Z"
+      "lastContributionAt": "2026-06-06T08:02:34.000Z"
     },
     {
       "id": "U_kgDOD0DosA",
       "login": "elwoodos",
       "firstContributionAt": "2026-06-08T10:57:52.000Z",
-      "lastContributionAt": "2026-06-09T09:27:46.000Z"
+      "lastContributionAt": "2026-11-13T13:56:12.000Z"
+    },
+    {
+      "id": "U_kgDOD0DXyA",
+      "login": "TotAnon",
+      "firstContributionAt": "2026-09-12T21:50:55.000Z",
+      "lastContributionAt": "2026-09-12T22:04:17.000Z"
+    },
+    {
+      "id": "U_kgDOD2Tvcw",
+      "login": "sillybilly10",
+      "firstContributionAt": "2026-05-31T16:25:42.000Z",
+      "lastContributionAt": "2026-05-31T16:25:42.000Z"
     },
     {
       "id": "U_kgDOD8mTWQ",
@@ -3551,13 +4337,19 @@
       "id": "U_kgDOD8pemg",
       "login": "terryw00",
       "firstContributionAt": "2026-05-05T15:51:10.000Z",
-      "lastContributionAt": "2026-05-05T15:51:10.000Z"
+      "lastContributionAt": "2026-12-11T03:13:36.000Z"
+    },
+    {
+      "id": "U_kgDODa5fzA",
+      "login": "wired8989",
+      "firstContributionAt": "2025-11-18T15:29:57.000Z",
+      "lastContributionAt": "2026-11-11T13:15:53.000Z"
     },
     {
       "id": "U_kgDODaEZXw",
       "login": "blu-sea",
       "firstContributionAt": "2026-09-24T02:30:54.000Z",
-      "lastContributionAt": "2026-11-07T02:35:53.000Z"
+      "lastContributionAt": "2026-11-13T23:26:40.000Z"
     },
     {
       "id": "U_kgDODbh8IQ",
@@ -3580,8 +4372,8 @@
     {
       "id": "U_kgDODddytg",
       "login": "Kirdann",
-      "firstContributionAt": "2026-11-06T16:51:41.000Z",
-      "lastContributionAt": "2026-11-16T21:28:26.000Z"
+      "firstContributionAt": "2025-09-14T16:22:47.000Z",
+      "lastContributionAt": "2026-12-12T13:17:34.000Z"
     },
     {
       "id": "U_kgDODE4BTg",
@@ -3590,16 +4382,34 @@
       "lastContributionAt": "2026-05-25T19:05:46.000Z"
     },
     {
+      "id": "U_kgDODe9lbQ",
+      "login": "AdeshDeshmukh",
+      "firstContributionAt": "2026-12-11T13:00:52.000Z",
+      "lastContributionAt": "2026-12-11T13:00:52.000Z"
+    },
+    {
+      "id": "U_kgDODeTOig",
+      "login": "jaroslavsimon68-maker",
+      "firstContributionAt": "2025-09-18T17:49:37.000Z",
+      "lastContributionAt": "2025-09-18T17:49:37.000Z"
+    },
+    {
       "id": "U_kgDODF_Yig",
       "login": "jacob-steward",
       "firstContributionAt": "2026-01-19T00:52:05.000Z",
       "lastContributionAt": "2026-01-19T00:52:05.000Z"
     },
     {
+      "id": "U_kgDODFqklQ",
+      "login": "Raoul-Amstaff",
+      "firstContributionAt": "2025-11-25T08:55:22.000Z",
+      "lastContributionAt": "2025-11-25T08:55:22.000Z"
+    },
+    {
       "id": "U_kgDODh1n5g",
       "login": "Ffffnord",
       "firstContributionAt": "2026-06-02T18:39:09.000Z",
-      "lastContributionAt": "2026-07-26T10:25:48.000Z"
+      "lastContributionAt": "2026-09-24T20:05:59.000Z"
     },
     {
       "id": "U_kgDODHMLKg",
@@ -3652,7 +4462,7 @@
     {
       "id": "U_kgDODTciRw",
       "login": "pfanzola",
-      "firstContributionAt": "2026-01-07T23:34:09.000Z",
+      "firstContributionAt": "2025-12-18T01:19:21.000Z",
       "lastContributionAt": "2026-06-08T12:13:37.000Z"
     },
     {
@@ -3666,6 +4476,12 @@
       "login": "tdb11235",
       "firstContributionAt": "2026-09-25T23:40:28.000Z",
       "lastContributionAt": "2026-10-01T17:45:37.000Z"
+    },
+    {
+      "id": "U_kgDODUOJrQ",
+      "login": "deepdowntraumahound",
+      "firstContributionAt": "2025-07-29T02:37:31.000Z",
+      "lastContributionAt": "2026-09-21T18:28:45.000Z"
     },
     {
       "id": "U_kgDODVkUyQ",
@@ -3690,6 +4506,12 @@
       "login": "PlainTofu",
       "firstContributionAt": "2026-04-30T14:18:52.000Z",
       "lastContributionAt": "2026-04-30T14:18:52.000Z"
+    },
+    {
+      "id": "U_kgDOEoRdBw",
+      "login": "domenicocortez",
+      "firstContributionAt": "2026-11-15T13:48:23.000Z",
+      "lastContributionAt": "2026-11-16T12:33:14.000Z"
     },
     {
       "id": "U_kgDOEoukFQ",
@@ -3740,6 +4562,24 @@
       "lastContributionAt": "2026-10-23T17:41:30.000Z"
     },
     {
+      "id": "U_kgDOEy_UWQ",
+      "login": "urman0-git",
+      "firstContributionAt": "2026-12-06T20:50:36.000Z",
+      "lastContributionAt": "2026-12-11T05:19:43.000Z"
+    },
+    {
+      "id": "U_kgDOEY3i1g",
+      "login": "portfolio-2026br",
+      "firstContributionAt": "2026-12-03T16:19:18.000Z",
+      "lastContributionAt": "2026-12-11T17:43:24.000Z"
+    },
+    {
+      "id": "U_kgDOEY6xHw",
+      "login": "therivernix",
+      "firstContributionAt": "2026-09-16T06:38:33.000Z",
+      "lastContributionAt": "2026-09-16T06:38:33.000Z"
+    },
+    {
       "id": "U_kgDOEzpRSw",
       "login": "proteanvoid",
       "firstContributionAt": "2026-09-12T22:58:33.000Z",
@@ -3766,7 +4606,7 @@
     {
       "id": "U_kgDOFGm_zw",
       "login": "ArchyCosmic",
-      "firstContributionAt": "2026-10-30T21:11:40.000Z",
+      "firstContributionAt": "2026-10-30T19:53:23.000Z",
       "lastContributionAt": "2026-10-30T21:11:40.000Z"
     },
     {
@@ -3911,113 +4751,113 @@
     },
     {
       "month": "2025-03",
-      "contributors": 22,
-      "cumulativeContributors": 143
+      "contributors": 25,
+      "cumulativeContributors": 146
     },
     {
       "month": "2025-04",
-      "contributors": 24,
-      "cumulativeContributors": 154
+      "contributors": 25,
+      "cumulativeContributors": 158
     },
     {
       "month": "2025-05",
-      "contributors": 25,
-      "cumulativeContributors": 164
+      "contributors": 27,
+      "cumulativeContributors": 170
     },
     {
       "month": "2025-06",
       "contributors": 13,
-      "cumulativeContributors": 167
+      "cumulativeContributors": 173
     },
     {
       "month": "2025-07",
-      "contributors": 17,
-      "cumulativeContributors": 171
+      "contributors": 31,
+      "cumulativeContributors": 187
     },
     {
       "month": "2025-08",
-      "contributors": 25,
-      "cumulativeContributors": 185
+      "contributors": 37,
+      "cumulativeContributors": 211
     },
     {
       "month": "2025-09",
-      "contributors": 21,
-      "cumulativeContributors": 193
+      "contributors": 30,
+      "cumulativeContributors": 225
     },
     {
       "month": "2025-10",
-      "contributors": 25,
-      "cumulativeContributors": 203
+      "contributors": 34,
+      "cumulativeContributors": 240
     },
     {
       "month": "2025-11",
-      "contributors": 26,
-      "cumulativeContributors": 212
+      "contributors": 43,
+      "cumulativeContributors": 261
     },
     {
       "month": "2025-12",
-      "contributors": 30,
-      "cumulativeContributors": 223
+      "contributors": 38,
+      "cumulativeContributors": 276
     },
     {
       "month": "2026-01",
-      "contributors": 55,
-      "cumulativeContributors": 256
+      "contributors": 62,
+      "cumulativeContributors": 311
     },
     {
       "month": "2026-02",
-      "contributors": 30,
-      "cumulativeContributors": 271
+      "contributors": 43,
+      "cumulativeContributors": 329
     },
     {
       "month": "2026-03",
-      "contributors": 31,
-      "cumulativeContributors": 279
+      "contributors": 40,
+      "cumulativeContributors": 341
     },
     {
       "month": "2026-04",
-      "contributors": 38,
-      "cumulativeContributors": 297
+      "contributors": 44,
+      "cumulativeContributors": 360
     },
     {
       "month": "2026-05",
-      "contributors": 61,
-      "cumulativeContributors": 324
+      "contributors": 70,
+      "cumulativeContributors": 396
     },
     {
       "month": "2026-06",
-      "contributors": 50,
-      "cumulativeContributors": 349
-    },
-    {
-      "month": "2026-07",
-      "contributors": 40,
-      "cumulativeContributors": 358
-    },
-    {
-      "month": "2026-08",
-      "contributors": 56,
-      "cumulativeContributors": 388
-    },
-    {
-      "month": "2026-09",
-      "contributors": 88,
+      "contributors": 61,
       "cumulativeContributors": 426
     },
     {
+      "month": "2026-07",
+      "contributors": 45,
+      "cumulativeContributors": 437
+    },
+    {
+      "month": "2026-08",
+      "contributors": 66,
+      "cumulativeContributors": 472
+    },
+    {
+      "month": "2026-09",
+      "contributors": 112,
+      "cumulativeContributors": 524
+    },
+    {
       "month": "2026-10",
-      "contributors": 82,
-      "cumulativeContributors": 459
+      "contributors": 110,
+      "cumulativeContributors": 566
     },
     {
       "month": "2026-11",
-      "contributors": 85,
-      "cumulativeContributors": 489
+      "contributors": 105,
+      "cumulativeContributors": 601
     },
     {
       "month": "2026-12",
-      "contributors": 29,
-      "cumulativeContributors": 493
+      "contributors": 86,
+      "cumulativeContributors": 631
     }
   ]
 }
