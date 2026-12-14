@@ -68,8 +68,16 @@ function buildHeaders(object, rangeHeader) {
   headers.set("accept-ranges", "bytes");
 
   if (rangeHeader && object.range && typeof object.size === "number") {
-    const offset = object.range.offset ?? 0;
-    const length = object.range.length ?? object.size - offset;
+    const suffix = object.range.suffix;
+    const length =
+      typeof suffix === "number"
+        ? Math.min(suffix, object.size)
+        : (object.range.length ??
+          object.size - (object.range.offset ?? 0));
+    const offset =
+      typeof suffix === "number"
+        ? object.size - length
+        : (object.range.offset ?? 0);
     const end = offset + length - 1;
     headers.set("content-range", `bytes ${offset}-${end}/${object.size}`);
     headers.set("content-length", String(length));
