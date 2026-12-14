@@ -11,16 +11,22 @@
  *      Auto-discovers Casks/*.rb in projectbluefin/homebrew-tap via GitHub API
  *      and sums matching archive asset downloads from each upstream repository.
  *
- * Degradation: if either source fails, its section records `unavailable: true`
- * and a `stateReason` while keeping the other section intact. Top-level
- * `unavailable` is true only when both fail. Never exits non-zero.
+ * Degradation: the output file is a tracked seed, so a failed fetch must not
+ * throw away the last good numbers. When a Homebrew window or the releases
+ * section fails and the previous file had it available, the previous data is
+ * kept, with `keptFrom` (when it was fetched) and a `stateReason` of
+ * "kept previous data from <keptFrom>: <failure>". Only a part with no previous
+ * data records `unavailable: true`; top-level `unavailable` is true only when
+ * both sections end up unavailable. When nothing new was fetched the previous
+ * `generatedAt` is kept. Never exits non-zero.
  *
- * Cache TTL: 12 hours (override with HOMEBREW_TAP_CACHE_HOURS), bypassed with --force.
+ * Cache TTL: 12 hours (override with HOMEBREW_TAP_CACHE_HOURS), bypassed with
+ * --force. A seed with any unavailable or kept part is always refetched.
  *
  * Usage: node scripts/fetch-homebrew-tap-downloads.js [--force]
  */
 
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
@@ -284,6 +290,87 @@ export function buildPayload({ homebrew, releases, generatedAt }) {
   };
 }
 
+/**
+ * The payload a previous run left at `file`, or null when it is missing,
+ * unreadable, or from another schema version.
+ */
+export function readPreviousPayload(file, read = readFileSync) {
+  try {
+    const parsed = JSON.parse(read(file, "utf8"));
+    return parsed?.schemaVersion === SCHEMA_VERSION ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when any part of a payload is unavailable or carries previous data, so
+ * a cache hit on it must not skip the next fetch.
+ */
+export function isDegraded(payload) {
+  const parts = [
+    payload?.homebrew,
+    payload?.releases,
+    ...WINDOWS.map((w) => payload?.homebrew?.windows?.[w]),
+  ];
+  return (
+    !payload ||
+    payload.unavailable !== false ||
+    parts.some(
+      (part) => !part || part.unavailable !== false || part.stateReason,
+    )
+  );
+}
+
+/**
+ * Replace each unavailable Homebrew window and an unavailable releases section
+ * of a freshly built payload with the previous payload's copy when that copy
+ * was available. Keeps the previous `generatedAt` when nothing new was fetched.
+ */
+export function keepPreviousData(fresh, previous) {
+  const previousAt = previous?.generatedAt ?? null;
+  const keep = (next, prior) => {
+    if (!next.unavailable || prior?.unavailable !== false) return next;
+    const keptFrom = prior.keptFrom ?? previousAt;
+    return {
+      ...prior,
+      keptFrom,
+      stateReason: `kept previous data from ${keptFrom ?? "an earlier run"}: ${next.stateReason}`,
+    };
+  };
+
+  const windows = Object.fromEntries(
+    WINDOWS.map((w) => [
+      w,
+      keep(fresh.homebrew.windows[w], previous?.homebrew?.windows?.[w]),
+    ]),
+  );
+  const allUnavailable = WINDOWS.every((w) => windows[w].unavailable);
+  const homebrew = {
+    ...fresh.homebrew,
+    unavailable: allUnavailable,
+    stateReason: allUnavailable ? fresh.homebrew.stateReason : null,
+    windows,
+  };
+  const releases = keep(fresh.releases, previous?.releases);
+
+  const fetchedAnything =
+    !fresh.releases.unavailable ||
+    WINDOWS.some((w) => !fresh.homebrew.windows[w].unavailable);
+  return buildPayload({
+    homebrew,
+    releases,
+    generatedAt: fetchedAnything
+      ? fresh.generatedAt
+      : (previousAt ?? fresh.generatedAt),
+  });
+}
+
+function writePayload(payload) {
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, JSON.stringify(payload, null, 2) + "\n", "utf8");
+}
+
 // ── fetchers ─────────────────────────────────────────────────────────────
 
 async function fetchBrewEndpoint(category, window) {
@@ -453,7 +540,8 @@ async function main() {
   const ttlHours = parseFloat(process.env.HOMEBREW_TAP_CACHE_HOURS ?? "12");
   const force = process.argv.includes("--force");
 
-  if (!force && seedIsFresh(OUT, ttlHours)) {
+  const previous = readPreviousPayload(OUT);
+  if (!force && !isDegraded(previous) && seedIsFresh(OUT, ttlHours)) {
     const age = seedAgeMs(OUT) ?? 0;
     console.log(
       `fetch-homebrew-tap-downloads: cache fresh (${Math.round(age / 60000)}m old), skipping`,
@@ -466,14 +554,16 @@ async function main() {
     fetchReleasesSection(),
   ]);
 
-  const payload = buildPayload({
-    homebrew,
-    releases,
-    generatedAt: new Date().toISOString(),
-  });
-
-  mkdirSync(dirname(OUT), { recursive: true });
-  writeFileSync(OUT, JSON.stringify(payload, null, 2) + "\n", "utf8");
+  writePayload(
+    keepPreviousData(
+      buildPayload({
+        homebrew,
+        releases,
+        generatedAt: new Date().toISOString(),
+      }),
+      previous,
+    ),
+  );
 
   if (!homebrew.unavailable) {
     const w30 = homebrew.windows["30d"]?.totalInstalls ?? "n/a";
@@ -498,18 +588,14 @@ if (
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`fetch-homebrew-tap-downloads: ${msg}`);
-    mkdirSync(dirname(OUT), { recursive: true });
-    writeFileSync(
-      OUT,
-      JSON.stringify(
+    writePayload(
+      keepPreviousData(
         unavailablePayload(
           `Homebrew tap downloads could not be fetched: ${msg}`,
           new Date().toISOString(),
         ),
-        null,
-        2,
-      ) + "\n",
-      "utf8",
+        readPreviousPayload(OUT),
+      ),
     );
   }
 }
