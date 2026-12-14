@@ -563,15 +563,14 @@ docs(skills): document dnf-cache key format
 
 ### AI attribution
 
-If an AI tool wrote or helped with any part of a commit, say so and name the tool you actually used. Add this trailer to the commit message:
+If any AI tool wrote or assisted any part of this commit, both trailers are required:
 
 ```
-Assisted-by: <Model> via Tool
+Assisted-by: <Model> via GitHub Copilot
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
 ```
 
-For example: `Assisted-by: Claude Opus 5.5 via Claude Code`.
-
-This applies to people using AI tools, not only to agents. Pull requests opened by the hive already disclose this in their `-- hive:` footer, which names the backend and model.
+This applies to humans using AI tools, not just agents running autonomously.
 
 ### SHA pinning for GitHub Actions references
 
@@ -844,7 +843,7 @@ All contributors follow the [Bluefin Code of Conduct](/code-of-conduct).
 
 **ACMM** — AI Codebase Maturity Model. A 5-to-6-level framework (Anderson, arXiv:2604.09388) describing how codebases evolve from AI-assisted to fully autonomous. Each level is defined by its feedback loop topology.
 
-**Assisted-by** — Commit trailer that names the AI model and tool that helped with a contribution, for example `Assisted-by: Claude Opus 5.5 via Claude Code`.
+**Assisted-by** — Required commit trailer for any AI-assisted contribution, paired with the Copilot Co-authored-by trailer.
 
 **Beads** — KubeStellar Hive's system for cross-agent memory continuity (arXiv:2604.09388).
 
