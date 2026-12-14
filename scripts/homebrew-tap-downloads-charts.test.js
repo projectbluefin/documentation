@@ -181,3 +181,32 @@ test("HomebrewTapDownloadsCharts handles partial unavailability cleanly", () => 
   assert.match(html, /12,119/);
   assert.match(html, /GitHub rate limit/);
 });
+
+test("HomebrewTapDownloadsCharts dates kept parts instead of labelling them with the new refresh time", () => {
+  const fresh = renderToStaticMarkup(
+    React.createElement(HomebrewTapDownloadsCharts, { data: sampleFixture() }),
+  );
+  assert.doesNotMatch(fresh, /earlier data/);
+
+  const mixed = sampleFixture();
+  mixed.homebrew.windows["90d"].keptFrom = "2026-12-10T09:00:00.000Z";
+  mixed.homebrew.windows["90d"].stateReason =
+    "kept previous data from 2026-12-10T09:00:00.000Z: HTTP 503";
+  mixed.releases.keptFrom = "2026-12-09T21:00:00.000Z";
+  mixed.releases.stateReason =
+    "kept previous data from 2026-12-09T21:00:00.000Z: GitHub rate limit";
+  const html = renderToStaticMarkup(
+    React.createElement(HomebrewTapDownloadsCharts, { data: mixed }),
+  );
+  assert.match(html, /Snapshot refreshed:.*2026-12-11 21:00:00 UTC/);
+  assert.match(
+    html,
+    /Homebrew 90d from <time dateTime="2026-12-10T09:00:00.000Z">2026-12-10 09:00:00 UTC<\/time>/,
+  );
+  assert.match(
+    html,
+    /GitHub release downloads from <time dateTime="2026-12-09T21:00:00.000Z">2026-12-09 21:00:00 UTC<\/time>/,
+  );
+  assert.doesNotMatch(html, /Homebrew 30d from/);
+  assert.match(html, /2,485/);
+});
