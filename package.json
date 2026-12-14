@@ -92,7 +92,7 @@
     "@types/react-dom": "19.3.0",
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "pdf-lib": "1.17.1",
     "prettier": "3.10.2",
     "puppeteer-core": "26.1.0",
