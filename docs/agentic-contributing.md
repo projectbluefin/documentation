@@ -566,7 +566,7 @@ docs(skills): document dnf-cache key format
 If an AI tool wrote or helped with any part of a commit, say so and name the tool you actually used. Add this trailer to the commit message:
 
 ```
-Assisted-by: <Model> via Tool
+Assisted-by: <Model> via <Tool>
 ```
 
 For example: `Assisted-by: Claude Opus 5.5 via Claude Code`.
