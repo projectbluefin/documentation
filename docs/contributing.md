@@ -455,7 +455,7 @@ and are no longer needed with the updated kernel modules."
 
 ### AI Attribution
 
-If an AI tool wrote or helped with any part of a commit, disclose the tool and model used in the commit footer with an "Assisted-by" trailer. This applies to people using AI tools, not only to agents running on their own. The `AGENTS.md` used in Bluefin's repo will tell your agent to enforce this policy:
+If an AI tool wrote or helped with any part of a commit, say so and name the tool you actually used. Add an "Assisted-by" trailer to the commit footer. This applies to people using AI tools, not only to agents. The `AGENTS.md` used in Bluefin's repo will tell your agent to enforce this policy:
 
 ```
 Assisted-by: <Model> via <Tool>
@@ -467,7 +467,7 @@ Example:
 Assisted-by: Claude Opus 5.5 via Claude Code
 ```
 
-Name the model and tool that actually did the work. See [Agentic Contributing](/agentic-contributing#ai-attribution) for the full policy.
+See [Agentic Contributing](/agentic-contributing#ai-attribution) for the full policy.
 
 ### Making the Commit
 
