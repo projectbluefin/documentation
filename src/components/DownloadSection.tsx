@@ -51,6 +51,7 @@ export const BluefinDownloadSection: React.FC = () => (
         label: "AMD / Intel + Nvidia (Unified)",
         isoUrl: `${DAKOTA_BASE}/bluefin-stable-x86_64.iso`,
         isoFilename: "bluefin-stable-x86_64.iso",
+        torrentUrl: `${DAKOTA_BASE}/bluefin-stable-x86_64.iso.torrent`,
         checksumUrl: `${DAKOTA_BASE}/bluefin-stable-x86_64.iso-CHECKSUM`,
         signatureUrl: `${DAKOTA_BASE}/bluefin-stable-x86_64.iso-CHECKSUM.sigstore.json`,
       },
