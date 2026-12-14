@@ -8,6 +8,7 @@ import {
   classifyAssetArch,
   summarizeRepoReleases,
   buildPayload,
+  keepPreviousData,
 } from "./fetch-homebrew-tap-downloads.js";
 
 describe("parseCount", () => {
@@ -275,5 +276,79 @@ describe("buildPayload degradation", () => {
     assert.equal(payload.unavailable, true);
     assert.match(payload.stateReason, /brew down/);
     assert.match(payload.stateReason, /gh down/);
+  });
+});
+
+describe("keepPreviousData", () => {
+  it("dates repeatedly kept data from when it was fetched, not the last run", () => {
+    const down = (reason) => ({
+      totalInstalls: null,
+      items: [],
+      unavailable: true,
+      stateReason: reason,
+    });
+    const releasesDown = {
+      unavailable: true,
+      stateReason: "gh down",
+      totalDownloads: null,
+      byArch: { amd64: null, arm64: null, noarch: null },
+      packages: [],
+    };
+    const previous = buildPayload({
+      generatedAt: "2026-12-12T00:00:00.000Z",
+      homebrew: {
+        unavailable: false,
+        stateReason: null,
+        windows: {
+          "30d": {
+            totalInstalls: 5,
+            items: [],
+            unavailable: false,
+            stateReason: null,
+          },
+          "90d": {
+            totalInstalls: 7,
+            items: [],
+            unavailable: false,
+            keptFrom: "2026-12-01T00:00:00.000Z",
+            stateReason:
+              "kept previous data from 2026-12-01T00:00:00.000Z: old",
+          },
+          "365d": down("never fetched"),
+        },
+      },
+      releases: releasesDown,
+    });
+    const fresh = buildPayload({
+      generatedAt: "2026-12-13T00:00:00.000Z",
+      homebrew: {
+        unavailable: false,
+        stateReason: null,
+        windows: {
+          "30d": {
+            totalInstalls: 6,
+            items: [],
+            unavailable: false,
+            stateReason: null,
+          },
+          "90d": down("brew 90d down"),
+          "365d": down("brew 365d down"),
+        },
+      },
+      releases: releasesDown,
+    });
+
+    const out = keepPreviousData(fresh, previous);
+    const { windows } = out.homebrew;
+    assert.equal(windows["30d"].totalInstalls, 6);
+    assert.equal(windows["90d"].totalInstalls, 7);
+    assert.equal(windows["90d"].keptFrom, "2026-12-01T00:00:00.000Z");
+    assert.equal(
+      windows["90d"].stateReason,
+      "kept previous data from 2026-12-01T00:00:00.000Z: brew 90d down",
+    );
+    assert.equal(windows["365d"].stateReason, "brew 365d down");
+    assert.equal(out.releases.stateReason, "gh down");
+    assert.equal(out.generatedAt, "2026-12-13T00:00:00.000Z");
   });
 });

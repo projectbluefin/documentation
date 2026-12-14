@@ -109,6 +109,13 @@ instead of restating a token read or a header object.
     the full archive. A tracked seed can exist on a fresh checkout even when
     its gitignored full-archive cache does not.
 
+    A fetcher whose output is itself a tracked seed must read it before
+    writing: a failed section keeps the previous available copy (record
+    `keptFrom` and a "kept previous data from …" `stateReason`), keep the old
+    `generatedAt` when nothing new arrived, and never skip a refetch on a seed
+    with an unavailable or kept part. `fetch-homebrew-tap-downloads.js` and its
+    `-run.test.js` black-box tests are the reference.
+
 12. **`.mjs` files are not linted.** `eslint.config.mjs` matches
     `**/*.{js,jsx,ts,tsx}`, so `npm run lint` says nothing about
     `scripts/lib/*.mjs`. A green lint on an ESM-client change is not evidence —
