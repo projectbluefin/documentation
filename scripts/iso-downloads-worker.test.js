@@ -133,6 +133,72 @@ describe("shouldCountRequest", () => {
 });
 
 describe("handleIsoRequest", () => {
+  it("reports the real byte range for suffix Range requests", async () => {
+    const body = "iso-bytes-here";
+    const suffix = 5;
+    const bucket = {
+      async get() {
+        return {
+          body: body.slice(-suffix),
+          size: body.length,
+          range: { suffix },
+          httpEtag: '"etag"',
+          writeHttpMetadata(headers) {
+            headers.set("content-type", "application/octet-stream");
+          },
+        };
+      },
+    };
+    const res = await handleIsoRequest(
+      new Request("https://projectbluefin.dev/bluefin-stable-x86_64.iso", {
+        headers: { Range: `bytes=-${suffix}` },
+      }),
+      { BUCKET: bucket },
+      undefined,
+      new Date("2026-11-29T14:00:00Z"),
+    );
+    assert.equal(res.status, 206);
+    assert.equal(
+      res.headers.get("content-range"),
+      `bytes ${body.length - suffix}-${body.length - 1}/${body.length}`,
+    );
+    assert.equal(res.headers.get("content-length"), String(suffix));
+    assert.equal(await res.text(), body.slice(-suffix));
+  });
+
+  it("clamps a suffix larger than the file to the whole file", async () => {
+    const body = "iso-bytes-here";
+    const suffix = body.length + 100;
+    const bucket = {
+      async get() {
+        return {
+          body,
+          size: body.length,
+          range: { suffix },
+          httpEtag: '"etag"',
+          writeHttpMetadata(headers) {
+            headers.set("content-type", "application/octet-stream");
+          },
+        };
+      },
+    };
+    const res = await handleIsoRequest(
+      new Request("https://projectbluefin.dev/bluefin-stable-x86_64.iso", {
+        headers: { Range: `bytes=-${suffix}` },
+      }),
+      { BUCKET: bucket },
+      undefined,
+      new Date("2026-11-29T14:00:00Z"),
+    );
+    assert.equal(res.status, 206);
+    assert.equal(
+      res.headers.get("content-range"),
+      `bytes 0-${body.length - 1}/${body.length}`,
+    );
+    assert.equal(res.headers.get("content-length"), String(body.length));
+    assert.equal(await res.text(), body);
+  });
+
   it("counts initial GETs, skips HEAD and continuation ranges, and reports exact totals", async () => {
     const db = makeMemoryDb();
     const bucket = makeMemoryBucket(
