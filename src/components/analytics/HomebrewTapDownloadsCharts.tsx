@@ -24,6 +24,8 @@ export interface TapWindow {
   items: TapInstallItem[];
   unavailable: boolean;
   stateReason: string | null;
+  /** Set when the last refresh failed and these numbers are from an earlier run. */
+  keptFrom?: string | null;
 }
 
 export interface RecentReleasePoint {
@@ -72,6 +74,7 @@ export interface HomebrewTapDownloadsDataset {
     source: string;
     unavailable: boolean;
     stateReason: string | null;
+    keptFrom?: string | null;
     totalDownloads: Count;
     byArch: {
       amd64: Count;
@@ -114,6 +117,33 @@ function validDataset(value: unknown): value is HomebrewTapDownloadsDataset {
 
 const display = (value: Count) =>
   value === null ? "—" : value.toLocaleString("en-US");
+
+const formatTimestamp = (iso: string) =>
+  iso.replace("T", " ").replace(/\.\d{3}Z$/, " UTC");
+
+interface KeptPart {
+  label: string;
+  keptFrom: string;
+}
+
+/** Available parts whose numbers were carried over from an earlier run. */
+function keptParts(dataset: HomebrewTapDownloadsDataset): KeptPart[] {
+  const parts: KeptPart[] = [];
+  for (const key of ["30d", "90d", "365d"]) {
+    const win = dataset.homebrew.windows[key];
+    if (win && !win.unavailable && win.keptFrom) {
+      parts.push({ label: `Homebrew ${key}`, keptFrom: win.keptFrom });
+    }
+  }
+  const { releases } = dataset;
+  if (!releases.unavailable && releases.keptFrom) {
+    parts.push({
+      label: "GitHub release downloads",
+      keptFrom: releases.keptFrom,
+    });
+  }
+  return parts;
+}
 
 function findBrewItem(
   win: TapWindow | undefined,
@@ -210,6 +240,7 @@ export default function HomebrewTapDownloadsCharts({
 
   const { homebrew, releases } = data;
   const rows = buildPackageRows(data);
+  const kept = keptParts(data);
 
   // Shared domain across all sparklines (Presentation Rule #2)
   const allRecentCounts = rows.flatMap((r) =>
@@ -322,12 +353,29 @@ export default function HomebrewTapDownloadsCharts({
         Tap: <code>{data.tap}</code> · Snapshot refreshed:{" "}
         {data.generatedAt ? (
           <time dateTime={data.generatedAt}>
-            {data.generatedAt.replace("T", " ").replace(/\.\d{3}Z$/, " UTC")}
+            {formatTimestamp(data.generatedAt)}
           </time>
         ) : (
           "refresh date unavailable"
         )}
         .
+        {kept.length > 0 && (
+          <>
+            {" "}
+            The latest refresh could not update some numbers, so these show
+            earlier data:{" "}
+            {kept.map((part, i) => (
+              <React.Fragment key={part.label}>
+                {i > 0 && "; "}
+                {part.label} from{" "}
+                <time dateTime={part.keptFrom}>
+                  {formatTimestamp(part.keptFrom)}
+                </time>
+              </React.Fragment>
+            ))}
+            .
+          </>
+        )}
       </p>
     </div>
   );
