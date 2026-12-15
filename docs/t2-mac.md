@@ -34,7 +34,7 @@ Anaconda, the installation software Bluefin uses doesn't support a dualboot for 
 
 #### Create a Bluefin USB
 
-Using dd, [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora/latest/preparing-boot-media/), or similar.
+Using dd, [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora-user-docs/preparing-boot-media/), or similar.
 
 #### Install Bluefin
 
