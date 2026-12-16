@@ -83,7 +83,7 @@ Většinou může fungovat, ale může vyžadovat konfiguraci po instalaci. Něk
 
 Před instalací Bluefin zvažte následující:
 
-- K vytvoření instalačního média použijte [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora/latest/preparing-boot-media/#_fedora_media_writer). Jiné způsoby vytvoření nemusí fungovat správně
+- K vytvoření instalačního média použijte [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora-user-docs/preparing-boot-media/#_fedora_media_writer#_fedora_media_writer). Jiné způsoby vytvoření nemusí fungovat správně
   - Použití Ventoy **není podporováno**
 - Starší systémy založené na BIOSu **nejsou podporovány**; podporovány jsou pouze systémy UEFI
 - Dual boot ze stejného disku **není podporován**; pro jiný operační systém použijte samostatný disk a k výběru OS pro spuštění použijte BIOS
