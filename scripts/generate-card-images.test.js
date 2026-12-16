@@ -274,7 +274,14 @@ test("pruneStaleCards ignores non-card files and a missing outDir", async () => 
 
 test("card hash includes the installed satori version", () => {
   const src = readFileSync(join(__dirname, "generate-card-images.mjs"), "utf8");
-  const fn = src.slice(src.indexOf("function computeCardHash"));
-  assert.match(src, /satori\/package\.json/);
-  assert.match(fn.slice(0, fn.indexOf("return h.digest")), /SATORI_VERSION/);
+  assert.match(src, /getRendererVersion\("satori"\)/);
+  assert.match(src, /SATORI_VERSION = getRendererVersion\("satori"\)/);
+  assert.match(src, /h\.update\(`satori@\$\{SATORI_VERSION\}`\)/);
+});
+
+test("card hash includes the installed resvg version", () => {
+  const src = readFileSync(join(__dirname, "generate-card-images.mjs"), "utf8");
+  assert.match(src, /getRendererVersion\("@resvg\/resvg-js"\)/);
+  assert.match(src, /RESVG_VERSION = getRendererVersion\("@resvg\/resvg-js"\)/);
+  assert.match(src, /h\.update\(`resvg@\$\{RESVG_VERSION\}`\)/);
 });

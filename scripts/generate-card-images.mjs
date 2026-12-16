@@ -94,26 +94,29 @@ function loadLatestRelease(feedPath, streamHint) {
 const HASH_MANIFEST_PATH = join(ROOT, "static/data/card-hashes.json");
 
 /**
- * Installed satori version. Part of the card hash so a renderer upgrade
- * redraws cached cards instead of keeping output from the old version.
+ * Installed renderer version. Part of the card hash so an upgrade redraws
+ * cached cards instead of keeping output from the old version.
  */
-function getSatoriVersion() {
+function getRendererVersion(packageName) {
   try {
     const require = createRequire(import.meta.url);
-    return readFileSync(
-      join(dirname(require.resolve("satori/package.json")), "package.json"),
-      "utf8",
-    ).match(/"version"\s*:\s*"([^"]+)"/)?.[1] ?? "unknown";
+    return (
+      readFileSync(
+        require.resolve(`${packageName}/package.json`),
+        "utf8",
+      ).match(/"version"\s*:\s*"([^"]+)"/)?.[1] ?? "unknown"
+    );
   } catch {
     return "unknown";
   }
 }
 
-const SATORI_VERSION = getSatoriVersion();
+const SATORI_VERSION = getRendererVersion("satori");
+const RESVG_VERSION = getRendererVersion("@resvg/resvg-js");
 
 /**
  * Compute a SHA-256 hash of the release data, card-template source and
- * renderer (satori) version that determine the visual output of a card.
+ * renderer versions that determine the visual output of a card.
  * If this hash hasn't changed, the cached PNG is expected to match what a
  * fresh render would produce, so regeneration is skipped.
  */
@@ -123,8 +126,9 @@ function computeCardHash(release, stream) {
   h.update(JSON.stringify(release));
   // Include stream (affects theme colors / mascot selection)
   h.update(stream);
-  // Include the renderer version (an upgrade can change drawn output)
+  // Include both rendering stages (an upgrade can change the PNG output)
   h.update(`satori@${SATORI_VERSION}`);
+  h.update(`resvg@${RESVG_VERSION}`);
   // Include the card-template source (layout/style changes invalidate cache)
   try {
     h.update(readFileSync(join(__dirname, "lib/card-template.mjs"), "utf8"));
