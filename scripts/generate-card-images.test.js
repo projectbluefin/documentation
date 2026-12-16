@@ -271,3 +271,10 @@ test("pruneStaleCards ignores non-card files and a missing outDir", async () => 
     rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+test("card hash includes the installed satori version", () => {
+  const src = readFileSync(join(__dirname, "generate-card-images.mjs"), "utf8");
+  const fn = src.slice(src.indexOf("function computeCardHash"));
+  assert.match(src, /satori\/package\.json/);
+  assert.match(fn.slice(0, fn.indexOf("return h.digest")), /SATORI_VERSION/);
+});
