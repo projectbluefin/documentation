@@ -34,7 +34,7 @@ T2 Mac의 전문화된 하드웨어 요구사항과 그들의 하드웨어에서
 
 #### Bluefin USB 만들기
 
-dd, [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora/latest/preparing-boot-media/), 또는 유사한 것을 사용합니다.
+dd, [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora-user-docs/preparing-boot-media/), 또는 유사한 것을 사용합니다.
 
 #### Bluefin 설치
 
