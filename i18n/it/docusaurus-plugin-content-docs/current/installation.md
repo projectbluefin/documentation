@@ -83,7 +83,7 @@ Il livello 3 è per lo più privo di supporto: potrebbe funzionare perfettamente
 
 Valuta i seguenti aspetti prima di installare Bluefin:
 
-- Usa [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora/latest/preparing-boot-media/#_fedora_media_writer) per creare il supporto di installazione. Altri metodi potrebbero non funzionare correttamente
+- Usa [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora-user-docs/preparing-boot-media/#_fedora_media_writer#_fedora_media_writer) per creare il supporto di installazione. Altri metodi potrebbero non funzionare correttamente
   - L'uso di Ventoy **non è supportato**
 - I sistemi meno recenti basati su BIOS **non sono supportati**; sono supportati solo i sistemi UEFI
 - Il dual boot dallo stesso disco **non è supportato**; usa un'unità dedicata per un altro sistema operativo e il BIOS per scegliere quale sistema avviare
