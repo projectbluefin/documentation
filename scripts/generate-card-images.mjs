@@ -90,12 +90,24 @@ function loadLatestRelease(feedPath, streamHint) {
 
 // ── Content hashing ──────────────────────────────────────────────────────────
 
+// Installed satori version: a renderer upgrade can change output even when the
+// release data and template are unchanged, so it must invalidate cached cards.
+let SATORI_VERSION = "unknown";
+try {
+  SATORI_VERSION = JSON.parse(
+    readFileSync(join(ROOT, "node_modules/satori/package.json"), "utf8"),
+  ).version;
+} catch {
+  // Fall back to a stable marker; the template/data hashes still apply.
+}
+
 const HASH_MANIFEST_PATH = join(ROOT, "static/data/card-hashes.json");
 
 /**
- * Compute a SHA-256 hash of the release data + card-template source that
- * determines the visual output of a card. If this hash hasn't changed,
- * the generated PNG will be byte-identical — no need to regenerate.
+ * Compute a SHA-256 hash of the release data, card-template source and
+ * satori renderer version that determine the visual output of a card. If this
+ * hash hasn't changed, the inputs to the renderer are unchanged, so the cached
+ * PNG is reused instead of regenerated.
  */
 function computeCardHash(release, stream) {
   const h = createHash("sha256");
@@ -103,6 +115,8 @@ function computeCardHash(release, stream) {
   h.update(JSON.stringify(release));
   // Include stream (affects theme colors / mascot selection)
   h.update(stream);
+  // Include the renderer version (upgrades can change output)
+  h.update(`satori@${SATORI_VERSION}`);
   // Include the card-template source (layout/style changes invalidate cache)
   try {
     h.update(readFileSync(join(__dirname, "lib/card-template.mjs"), "utf8"));
