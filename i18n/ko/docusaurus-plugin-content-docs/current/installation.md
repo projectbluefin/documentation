@@ -83,7 +83,7 @@ Tier 3는 대부분 지원되지 않습니다. 완벽하게 동작할 수도 있
 
 Bluefin을 설치하기 전에 다음 사항을 검토하세요:
 
-- 설치 미디어를 만들려면 [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora/latest/preparing-boot-media/#_fedora_media_writer)를 사용하세요. 다른 생성 방법은 제대로 동작하지 않을 수 있습니다
+- 설치 미디어를 만들려면 [Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora-user-docs/preparing-boot-media/#_fedora_media_writer#_fedora_media_writer)를 사용하세요. 다른 생성 방법은 제대로 동작하지 않을 수 있습니다
   - Ventoy 사용은 **지원되지 않습니다**
 - 구형 BIOS 기반 시스템은 **지원되지 않으며**, UEFI 시스템만 지원됩니다
 - 같은 디스크에서의 듀얼 부팅은 **지원되지 않습니다**. 다른 운영체제를 위해 전용 드라이브를 사용하고 BIOS에서 부팅할 다른 OS를 선택하세요
