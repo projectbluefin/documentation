@@ -34,7 +34,7 @@ Bluefin 使用的安装软件 Anaconda 不支持 OCI 部署的双启动，因此
 
 #### 创建 Bluefin USB
 
-使用 dd、[Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora/latest/preparing-boot-media/) 或类似工具。
+使用 dd、[Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora-user-docs/preparing-boot-media/) 或类似工具。
 
 #### 安装 Bluefin
 
