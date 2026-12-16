@@ -83,7 +83,7 @@ Bluefin 刻意设计跟随时序的 Linux 开发前沿，项目优化了一条�
 
 安装 Bluefin 之前请查阅以下考量：
 
-- 使用[Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora/latest/preparing-boot-media/#_fedora_media_writer)创建安装介质。其他创建方法可能无法正常工作。
+- 使用[Fedora Media Writer](https://docs.fedoraproject.org/en-US/fedora-user-docs/preparing-boot-media/#_fedora_media_writer)创建安装介质。其他创建方法可能无法正常工作。
   - 使用 Ventoy **不受支持**
 - 较老的基于 BIOS 的系统**不受支持**；仅支持 UEFI 系统
 - 同一磁盘上双启动**不受支持**；为另一个操作系统使用独立磁盘，并用 BIOS 选择从另一个 OS 启动
