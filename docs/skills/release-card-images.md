@@ -92,9 +92,11 @@ cp /tmp/sbom-seed.json static/data/sbom-attestations-frontend.json   # always re
 
 Then view `static/img/cards/dakota-light.png`. Never commit the swapped seed.
 
-`static/data/card-hashes.json` caches a content hash per slug; a card is only
-re-rendered when its release data or `scripts/lib/card-template.mjs` changes.
-Delete the entry if you need to force a re-render.
+`static/data/card-hashes.json` caches a content hash per slug. The hash includes
+the release data, `scripts/lib/card-template.mjs`, and the installed versions of
+both `satori` (which creates the drawing) and `@resvg/resvg-js` (which turns it
+into a PNG). Upgrading either renderer therefore redraws cached cards. Delete an
+entry if you need to force a re-render.
 
 ### Tests
 
