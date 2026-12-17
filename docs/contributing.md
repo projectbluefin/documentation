@@ -453,19 +453,21 @@ and are no longer needed with the updated kernel modules."
 - Provide context in the body for complex changes
 - Reference issues with `Fixes #123` or `Closes #456`
 
-### AI Agent Attribution
+### AI Attribution
 
-AI agents must disclose the tool and model used in the commit footer with an "Assisted-by" trailer. The `AGENTS.md` used in Bluefin's repo will tell your agent to enforce this policy:
+If an AI tool wrote or helped with any part of a commit, say so and name the tool you actually used. Add an "Assisted-by" trailer to the commit footer. This applies to people using AI tools, not only to agents. The `AGENTS.md` used in Bluefin's repo will tell your agent to enforce this policy:
 
 ```
-Assisted-by: [Model Name] via [Tool Name]
+Assisted-by: <Model> via <Tool>
 ```
 
 Example:
 
 ```text
-Assisted-by: Claude 4.5 Opus via GitHub Copilot
+Assisted-by: Claude Opus 5.5 via Claude Code
 ```
+
+See [Agentic Contributing](/agentic-contributing#ai-attribution) for the full policy.
 
 ### Making the Commit
 
