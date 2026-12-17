@@ -27,6 +27,7 @@ import { execFile } from "child_process";
 import { promisify } from "util";
 import { githubToken, ghFetch, ghPaginate, ageDays } from "./lib/gh.js";
 import { mapWithConcurrency } from "./lib/request-queue.js";
+import { seedAgeMs } from "./lib/seed-cache.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -311,7 +312,8 @@ async function main() {
   const force = process.argv.includes("--force");
 
   if (!force && existsSync(OUT)) {
-    const age = Date.now() - statSync(OUT).mtimeMs;
+    const seedAge = seedAgeMs(OUT);
+    const age = seedAge !== null ? seedAge : Date.now() - statSync(OUT).mtimeMs;
     if (age < cacheTtlHours * 60 * 60 * 1000) {
       console.log(
         `fetch-ghcr-packages: cache fresh (${Math.round(age / 60000)}m old), skipping`,

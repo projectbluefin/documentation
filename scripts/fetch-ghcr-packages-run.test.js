@@ -21,6 +21,7 @@ const FILES = [
   "fetch-factory-stats.js",
   "lib/gh.js",
   "lib/request-queue.js",
+  "lib/seed-cache.js",
 ];
 const API = "https://api.github.com/orgs/projectbluefin/packages";
 

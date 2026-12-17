@@ -1,0 +1,80 @@
+name: Update GHCR Packages Cache
+
+on:
+  schedule:
+    - cron: "30 */6 * * *" # every 6 hours, aligned with pages.yml
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force refresh regardless of TTL"
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  update-ghcr-packages:
+    name: Fetch and cache GHCR packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/static/img
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Restore existing GHCR packages cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: static/data/ghcr-packages.json
+          key: ghcr-packages-v1-${{ github.run_id }}
+          restore-keys: |
+            ghcr-packages-v1-
+
+      - name: Fetch GHCR packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.force }}" = "true" ]; then
+            node scripts/fetch-ghcr-packages.js --force
+          else
+            node scripts/fetch-ghcr-packages.js
+          fi
+
+      - name: Validate GHCR packages output
+        run: |
+          node -e "
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('static/data/ghcr-packages.json', 'utf8'));
+            const packages = (data.packages || []).length;
+            console.log('GHCR packages:', packages, 'unavailable:', Boolean(data.unavailable));
+            if (data.unavailable || packages === 0) {
+              console.error('ERROR: ghcr-packages.json produced no usable data:', data.stateReason);
+              process.exit(1);
+            }
+          "
+
+      - name: Save GHCR packages cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: static/data/ghcr-packages.json
+          key: ghcr-packages-v1-${{ github.run_id }}

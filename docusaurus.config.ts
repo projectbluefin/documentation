@@ -136,15 +136,13 @@ const config: Config = {
         // Main blog is searchable; blogDir also feeds the index hash.
         blogRouteBasePath: "/blog",
         blogDir: "blog",
-        // One list for every locale: the plugin sets up lunr once per build
-        // process and reuses it for each locale that follows. English stays
-        // first; untranslated pages fall back to it.
-        language: [
-          "en",
-          ...new Set(
-            liveLocales.flatMap((locale) => SEARCH_LANGUAGES[locale] ?? []),
-          ),
-        ],
+        // Each locale builds in its own process (scripts/build-site.mjs), so
+        // it only needs English (fallback for untranslated pages) plus its own
+        // lunr language stemmer.
+        language:
+          isTranslation && currentLocale && SEARCH_LANGUAGES[currentLocale]
+            ? ["en", SEARCH_LANGUAGES[currentLocale]]
+            : ["en"],
       },
     ],
     // Legacy URL redirects are English-only; several target the blog.
