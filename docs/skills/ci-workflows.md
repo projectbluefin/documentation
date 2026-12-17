@@ -1,7 +1,7 @@
 ---
 name: ci-workflows
-version: "1.1"
-last_updated: "2026-12-03"
+version: "1.2"
+last_updated: "2026-12-17"
 id: ci-workflows
 one_line_purpose: Edit GitHub Actions workflows without breaking caches, gates, or data.
 entry_point: docs/skills/ci-workflows.md
@@ -143,11 +143,29 @@ stops firing, or a cache entry that carries corrupt build state.
 
 11. **Align cron cadences and cache pins.** Cron cache workflows use
     `actions/cache/*@v6` (`55cc8345863c7cc4c66a329aec7e433d2d1c52a9`). Keep
-    `update-hive-cache.yml` on a 6-hour cadence (`30 */6 * * *`) aligned with
-    `pages.yml` so caches are not overwritten unused between builds, and keep
-    `update-contributor-metrics.yml` weekly on Sundays (`0 2 * * 0`).
+    `update-hive-cache.yml` and `update-ghcr-packages-cache.yml` on a 6-hour
+    cadence (`30 */6 * * *`) aligned with `pages.yml` so caches are not
+    overwritten unused between builds, and keep `update-contributor-metrics.yml`
+    weekly on Sundays (`0 2 * * 0`).
 
-12. **Post-build PDF generation (`pdf.yml`).** `pdf.yml` builds the English
+12. **Prune `node-modules-*` and never pair `cache: npm` with `node_modules` caching.**
+    When `pages.yml` saves a new `node-modules-<os>-<hash>` entry on `main`, it
+    deletes older `node-modules-<os>-*` entries so stale lockfile caches do not
+    consume the 10 GB repo limit. Never set `cache: npm` on `actions/setup-node`
+    in a workflow that already caches `node_modules` — `~/.npm` is unused on a
+    cache hit and duplicates ~300 MB per lockfile hash.
+
+13. **Keep `Build en` and PRs fast.** `pages.yml` caches the monthly social
+    preview card (`social-card-YYYY-MM-*`) so `libjxl-tools`/`webp` install and
+    card generation only run once per month, runs `npm run typecheck` in
+    parallel with `npm run build:ci -- --part en`, and scopes
+    `@easyops-cn/docusaurus-search-local` `language` to `["en"]` (or
+    `["en", SEARCH_LANGUAGES[locale]]` per translated process). Non-i18n PRs
+    (`pull_request` not touching `i18n/**`, `docusaurus.config.ts`,
+    `scripts/build-site.mjs`, or `scripts/lib/translated-locales.mjs`) build
+    English only; `merge_group` and `main` always build every locale.
+
+14. **Post-build PDF generation (`pdf.yml`).** `pdf.yml` builds the English
     site (`npm run build:ci -- --part en`) and runs `scripts/generate-pdf.mjs`
     (`puppeteer-core` + `pdf-lib`, open-source) against `./build` and
     `.docusaurus` sidebar metadata, producing `pdf/bluefin.pdf` with a cover

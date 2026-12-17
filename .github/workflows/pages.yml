@@ -32,6 +32,10 @@ jobs:
   data:
     name: Fetch site data
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      actions: write
     concurrency:
       group: ${{ github.workflow }}-data-${{ github.ref }}
       cancel-in-progress: true
@@ -93,13 +97,29 @@ jobs:
           path: node_modules
           key: ${{ steps.cache-node-modules.outputs.cache-primary-key }}
 
+      - name: Prune old node_modules caches
+        if: >-
+          steps.cache-node-modules.outputs.cache-hit != 'true' &&
+          github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP_KEY: ${{ steps.cache-node-modules.outputs.cache-primary-key }}
+          PREFIX: node-modules-${{ runner.os }}-
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100&key=${PREFIX}" \
+            --jq '.actions_caches[] | select(.key != env.KEEP_KEY) | .id' | \
+            while read -r id; do
+              [ -n "$id" ] && gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" || true
+            done
+
       - name: Restore GitHub data cache
         # Caches only gitignored files produced by fetch scripts. Git-tracked
         # seeds (SBOM attestations, images, driver-versions, firehose-apps,
         # artwork*, countme/scorecard/update-churn history, gnome-extensions)
         # are excluded so a stale cache entry never overwrites committed data.
-        # github-profiles and hive-history have their own dedicated caches.
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        # github-profiles, hive-history, and ghcr-packages have their own
+        # dedicated caches.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             static/data/brew-analytics.json
@@ -107,15 +127,25 @@ jobs:
             static/data/factory-stats.json
             static/data/file-contributors.json
             static/data/flathub-stats.json
-            static/data/ghcr-packages.json
             static/data/github-repos.json
             static/data/playlist-metadata.json
             static/data/registry-data.json
             static/data/test-runs.json
             static/data/hive-live-data.json
-          key: github-data-${{ hashFiles('scripts/fetch-*.js', 'scripts/fetch-*.mjs') }}
+          key: github-data-v2-${{ hashFiles('scripts/fetch-*.js', 'scripts/fetch-*.mjs') }}-${{ github.run_id }}
           restore-keys: |
-            github-data-
+            github-data-v2-${{ hashFiles('scripts/fetch-*.js', 'scripts/fetch-*.mjs') }}-
+            github-data-v2-
+
+      - name: Restore GHCR packages cache
+        # Populated by update-ghcr-packages-cache.yml every 6 hours.
+        # Primary key never matches; restore-keys fetches the latest entry.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: static/data/ghcr-packages.json
+          key: ghcr-packages-v1-${{ github.run_id }}
+          restore-keys: |
+            ghcr-packages-v1-
 
       - name: Restore GitHub profiles cache
         # Populated by update-github-profiles-cache.yml in a separate workflow.
@@ -160,9 +190,11 @@ jobs:
             github-data-sbom-v2-
 
       - name: Install cosign
+        if: steps.sbom-cache.outputs.cache-matched-key == ''
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Install oras
+        if: steps.sbom-cache.outputs.cache-matched-key == ''
         uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
       - name: Fetch SBOM on cache miss
         if: steps.sbom-cache.outputs.cache-matched-key == ''
@@ -176,39 +208,67 @@ jobs:
       - name: Fetch data
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          ISO_DOWNLOADS_CACHE_HOURS: "0"
-          # Always re-fetch image metadata on every build so hasAttestation,
+          ISO_DOWNLOADS_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
+          # Always re-fetch image metadata on main builds so hasAttestation,
           # versions, and security info stay current. IMAGES_REFRESH_HOURS: "0"
           # forces the per-product inner cache to also refresh (it defaults to
           # 336h and would otherwise serve stale nvidia tag data from GHA cache).
-          IMAGES_CACHE_HOURS: "0"
-          IMAGES_REFRESH_HOURS: "0"
-          # Always re-fetch driver versions on every build so GNOME/kernel/mesa
+          IMAGES_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
+          IMAGES_REFRESH_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
+          # Always re-fetch driver versions on main builds so GNOME/kernel/mesa
           # versions stay current. The data is small (GitHub API call) and the
           # script's internal 168h TTL would otherwise serve stale cached data.
-          DRIVER_VERSIONS_CACHE_HOURS: "0"
-          # Always re-fetch firehose app data on every build so the changelogs
+          DRIVER_VERSIONS_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
+          # Always re-fetch firehose app data on main builds so the changelogs
           # page shows current releases. The committed seed is an empty array;
           # without this the cache check sees a fresh mtime and skips the fetch.
-          FIREHOSE_CACHE_HOURS: "0"
-          # Always re-fetch projectbluefin GitHub releases on every build so
+          FIREHOSE_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
+          # Always re-fetch projectbluefin GitHub releases on main builds so
           # /changelogs stays current.
-          PROJECTBLUEFIN_RELEASES_CACHE_HOURS: "0"
+          PROJECTBLUEFIN_RELEASES_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
           # Always re-fetch hive live data (Guardians, Ghosts, PRs, stats) on
-          # every build so the factory dashboard shows current GitHub state.
-          HIVE_LIVE_CACHE_HOURS: "0"
+          # main builds so the factory dashboard shows current GitHub state.
+          HIVE_LIVE_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
           # Always re-fetch public hive registry data (tasks, heartbeat, health)
-          # on every build so the leaderboard shows current task completions.
-          REGISTRY_CACHE_HOURS: "0"
+          # on main builds so the leaderboard shows current task completions.
+          REGISTRY_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
         run: npm run fetch-data
+
+      - name: Save GitHub data cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            static/data/brew-analytics.json
+            static/data/dora.json
+            static/data/factory-stats.json
+            static/data/file-contributors.json
+            static/data/flathub-stats.json
+            static/data/github-repos.json
+            static/data/playlist-metadata.json
+            static/data/registry-data.json
+            static/data/test-runs.json
+            static/data/hive-live-data.json
+          key: github-data-v2-${{ hashFiles('scripts/fetch-*.js', 'scripts/fetch-*.mjs') }}-${{ github.run_id }}
 
       # One job per build part: English, plus translated locales in shards of
       # up to 4 (scripts/build-site.mjs). Locales build one after another in a
       # single Docusaurus process, so this keeps build time flat as
-      # translations go live instead of adding ~10s per locale.
+      # translations go live instead of adding ~10s per locale. Non-i18n PRs
+      # build English only; merge_group and main always build every locale.
       - name: Plan build parts
         id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            changed=$(gh pr view "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --json files --jq '.files[].path' || true)
+            if [ -n "$changed" ] && ! echo "$changed" | grep -qE '^(i18n/|docusaurus\.config\.ts$|scripts/build-site\.mjs$|scripts/lib/translated-locales\.mjs$)'; then
+              echo 'matrix={"include":[{"part":"en"}]}' >> "$GITHUB_OUTPUT"
+              echo "locales=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
           echo "matrix=$(node scripts/build-site.mjs --matrix)" >> "$GITHUB_OUTPUT"
           echo "locales=$(node scripts/build-site.mjs --list-locales)" >> "$GITHUB_OUTPUT"
 
@@ -316,24 +376,47 @@ jobs:
         if: matrix.part == 'en'
         run: npm run generate-card-images
 
+      # Social preview card only rotates monthly; cache by UTC YYYY-MM + script.
+      - name: Resolve social card month
+        id: social-month
+        if: matrix.part == 'en'
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore social preview card cache
+        id: social-card-cache
+        if: matrix.part == 'en'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            static/img/meta.png
+            static/img/meta.webp
+          key: social-card-${{ steps.social-month.outputs.month }}-${{ hashFiles('scripts/generate-social-cards.mjs', 'static/img/bluefin-wordmark.svg') }}
+
       # Fetch the current upstream night wallpaper; JXL needs djxl, November
       # SVG is rasterized by Resvg, and cwebp writes the companion preview.
       - name: Install social image tools
-        if: matrix.part == 'en'
+        if: matrix.part == 'en' && steps.social-card-cache.outputs.cache-hit != 'true'
         run: sudo apt-get install -y --no-install-recommends libjxl-tools webp || (sudo apt-get update && sudo apt-get install -y --no-install-recommends libjxl-tools webp)
 
       - name: Generate social preview card
-        if: matrix.part == 'en'
+        if: matrix.part == 'en' && steps.social-card-cache.outputs.cache-hit != 'true'
         run: npm run generate-social-cards -- --strict
 
       # Tests and lint run in the parallel `verify` job. Typecheck needs the
-      # gitignored static/data/*.json that src/ imports, so it runs here.
-      - name: Typecheck
-        if: matrix.part == 'en'
-        run: npm run typecheck
-
+      # gitignored static/data/*.json that src/ imports, so it runs alongside
+      # the English build here.
       - name: Build website (${{ matrix.part }})
-        run: npm run build:ci -- --part ${{ matrix.part }}
+        run: |
+          if [ "${{ matrix.part }}" = "en" ]; then
+            npm run typecheck &
+            typecheck_pid=$!
+            status=0
+            npm run build:ci -- --part en || status=1
+            wait "$typecheck_pid" || status=1
+            exit "$status"
+          else
+            npm run build:ci -- --part "${{ matrix.part }}"
+          fi
 
       - name: Upload build part
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
