@@ -108,7 +108,9 @@ export function remarkEnglishOnlyUrls({ siteUrl, routes }) {
 
 /**
  * lunr-languages code for each locale that has one, for the search index.
- * cs, id, and uk have none and index with English rules only.
+ * cs, id, and uk have none, and lunr-languages/lunr.hi throws
+ * `TypeError: token.update is not a function` under lunr.multiLanguage("en", "hi"),
+ * so they index with English rules only.
  * @type {Record<string, string | undefined>}
  */
 export const SEARCH_LANGUAGES = {
@@ -116,7 +118,6 @@ export const SEARCH_LANGUAGES = {
   de: "de",
   es: "es",
   fr: "fr",
-  hi: "hi",
   it: "it",
   ja: "ja",
   ko: "ko",
