@@ -414,19 +414,21 @@ and are no longer needed with the updated kernel modules."
 - 복잡한 변경에 대해 본문에서 맥락을 제공하세요
 - `Fixes #123` 또는 `Closes #456`로 이슈를 참조하세요
 
-### AI 에이전트 귀속
+### AI 귀속
 
-AI 에이전트는 커밋 footer에 "Assisted-by" trailer로 사용한 도구와 모델을 공개해야 합니다. Bluefin repo에서 사용되는 `AGENTS.md`는 에이전트에 이 정책을 강제하도록 지시할 것입니다:
+AI 도구가 커밋의 일부라도 작성하거나 도왔다면, 그렇게 했다고 알리고 실제로 사용한 도구를 명시하세요. 커밋 footer에 "Assisted-by" trailer를 추가하세요. 이것은 에이전트뿐만 아니라 AI 도구를 사용하는 사람에게도 적용됩니다. Bluefin repo에서 사용되는 `AGENTS.md`는 에이전트에 이 정책을 강제하도록 지시할 것입니다:
 
 ```
-Assisted-by: [Model Name] via [Tool Name]
+Assisted-by: <Model> via <Tool>
 ```
 
 예제:
 
 ```text
-Assisted-by: Claude 4.5 Opus via GitHub Copilot
+Assisted-by: Claude Opus 5.5 via Claude Code
 ```
+
+전체 정책은 [Agentic Contributing](/agentic-contributing)을 참고하세요.
 
 ### 커밋 만들기
 
