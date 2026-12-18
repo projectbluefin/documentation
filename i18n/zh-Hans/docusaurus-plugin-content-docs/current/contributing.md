@@ -414,19 +414,21 @@ and are no longer needed with the updated kernel modules."
 - 为复杂变化在正文中提供上下文
 - 用 `Fixes #123` 或 `Closes #456` 引用 issue
 
-### AI Agent 归属
+### AI 归属
 
-AI agent 必须在提交 footer 中披露所用工具和模型，使用 "Assisted-by" 后缀。Bluefin 仓库中使用的 `AGENTS.md` 会告诉你的 agent 强制执行此策略：
+如果 AI 工具编写或协助完成了提交的任何部分，请如实说明，并注明你实际使用的工具。在提交 footer 中添加 "Assisted-by" 后缀。这适用于使用 AI 工具的人，不仅仅适用于 agent。Bluefin 仓库中使用的 `AGENTS.md` 会告诉你的 agent 强制执行此策略：
 
 ```
-Assisted-by: [Model Name] via [Tool Name]
+Assisted-by: <Model> via <Tool>
 ```
 
 示例：
 
 ```text
-Assisted-by: Claude 4.5 Opus via GitHub Copilot
+Assisted-by: Claude Opus 5.5 via Claude Code
 ```
+
+完整政策请参阅 [Agentic Contributing](/agentic-contributing)。
 
 ### 进行提交
 
