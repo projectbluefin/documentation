@@ -127,14 +127,14 @@ KubeStellar Hive 由 **Andy Anderson** 设计——IBM 的高级平台工程师�
 
 ACMM 描述了代码库如何从基础的 AI 辅助编码演进到完全自主的系统。该模型围绕 5 个递进等级构建（arXiv:2604.09388），并在论文第 5 节为 Hive 引入了第 6 个“完全自主”等级：
 
-| 等级 |         名称 |                                                                            定义性反馈循环 |
-| ---: | -----------: | ----------------------------------------------------------------------------------------: |
-|    1 |     **辅助** |                                               作为智能自动补全的 AI——没有持久上下文或产物 |
-|    2 |   **被指示** | 编码在文件中的明确偏好（CLAUDE.md、AGENTS.md、copilot-instructions.md）产生可复现的一致性 |
-|    3 |   **可测量** |                                        测试套件、覆盖率指标和持续监控基础设施提供定量评估 |
-|    4 |   **自适应** |                                  自动响应闭合反馈循环——自动调优、动态优先级排序、错误分类 |
-|    5 | **自我维持** |                            代码库成为活规范，编码策略和优先级；智能体以最少的人类介入实现 |
-|    6 | **完全自主** |                                                        Hive——参考实现（在论文 §5 中引入） |
+| 等级 | 名称         | 定义性反馈循环                                                                            |
+| ---- | ------------ | ----------------------------------------------------------------------------------------- |
+| 1    | **辅助**     | 作为智能自动补全的 AI——没有持久上下文或产物                                               |
+| 2    | **被指示**   | 编码在文件中的明确偏好（CLAUDE.md、AGENTS.md、copilot-instructions.md）产生可复现的一致性 |
+| 3    | **可测量**   | 测试套件、覆盖率指标和持续监控基础设施提供定量评估                                        |
+| 4    | **自适应**   | 自动响应闭合反馈循环——自动调优、动态优先级排序、错误分类                                  |
+| 5    | **自我维持** | 代码库成为活规范，编码策略和优先级；智能体以最少的人类介入实现                            |
+| 6    | **完全自主** | Hive——参考实现（在论文 §5 中引入）                                                        |
 
 来自摘要：
 
@@ -148,17 +148,17 @@ ACMM 描述了代码库如何从基础的 AI 辅助编码演进到完全自主�
 
 下列数字来自 ACMM 论文中的 **KubeStellar Console** 案例研究和 CNCF 博客——一个 82 天的测量周期。
 
-|                              指标 |                           值 |             来源 |
-| --------------------------------: | ---------------------------: | ---------------: |
-|                         PR 接受率 |                          81% | CNCF 博客，arXiv |
-|                        代码覆盖率 |         横跨 12 个分片的 91% |        CNCF 博客 |
-|                      CI/CD 工作流 |                           63 |        CNCF 博客 |
-|                      夜间测试套件 |                           32 |        CNCF 博客 |
-|                  问题到已修复合并 |                 低于 30 分钟 |        CNCF 博客 |
-|  PR 吞吐量提升（等级 2 → 等级 6） |                           5× |       arXiv 摘要 |
-| 问题吞吐量提升（等级 2 → 等级 6） |                          37× |       arXiv 摘要 |
-|             Hive Bluefin SLA 目标 | 问题提交到 PR 合并 < 30 分钟 |       arXiv 摘要 |
-|                 Hive Bluefin 范围 |                     6 个仓库 |       arXiv 摘要 |
+| 指标                              | 值                           | 来源             |
+| --------------------------------- | ---------------------------- | ---------------- |
+| PR 接受率                         | 81%                          | CNCF 博客，arXiv |
+| 代码覆盖率                        | 横跨 12 个分片的 91%         | CNCF 博客        |
+| CI/CD 工作流                      | 63                           | CNCF 博客        |
+| 夜间测试套件                      | 32                           | CNCF 博客        |
+| 问题到已修复合并                  | 低于 30 分钟                 | CNCF 博客        |
+| PR 吞吐量提升（等级 2 → 等级 6）  | 5×                           | arXiv 摘要       |
+| 问题吞吐量提升（等级 2 → 等级 6） | 37×                          | arXiv 摘要       |
+| Hive Bluefin SLA 目标             | 问题提交到 PR 合并 < 30 分钟 | arXiv 摘要       |
+| Hive Bluefin 范围                 | 6 个仓库                     | arXiv 摘要       |
 
 Hive 执行的特定自动化（来自 CNCF 博客）：每 15 分钟进行一次仓库分类；每 60 秒进行一次 PR 构建监控；带指数退错的错误恢复；每小时执行一次错误尖峰的分析查询。
 
@@ -174,11 +174,11 @@ Hive 中的跨智能体记忆连续性由一个名为 **Beads** 的系统处理�
 
 ### ACMM 如何映射到 Bluefin 的当前实现
 
-|           ACMM 等级 |                                              它在 Bluefin 中对应什么 |
-| ------------------: | -------------------------------------------------------------------: |
-|              被指示 |    每个仓库中的 `AGENTS.md`、`docs/SKILL.md`、`.github/skills/` 文件 |
-|              可测量 |                       多套件测试套件 + 夜间基线 + 2 人类生产环境关卡 |
-|              自适应 |                Renovate automerge、AI 版主、`hive-progress-sync.yml` |
+| ACMM 等级           | 它在 Bluefin 中对应什么                                              |
+| ------------------- | -------------------------------------------------------------------- |
+| 被指示              | 每个仓库中的 `AGENTS.md`、`docs/SKILL.md`、`.github/skills/` 文件    |
+| 可测量              | 多套件测试套件 + 夜间基线 + 2 人类生产环境关卡                       |
+| 自适应              | Renovate automerge、AI 版主、`hive-progress-sync.yml`                |
 | 自我维持 / 完全自主 | 活跃轨迹；KubeStellar Hive 管理 8 个仓库，kubestellar-bot 派遣智能体 |
 
 在各个等级上人类的角色都是相同的：决定构建什么、决定拒绝什么、定义“好”的含义。Anderson 的论文对此表述明确：“人类监督仍是关于构建什么、拒绝什么以及定义质量标准的决策来源。”
@@ -189,12 +189,12 @@ Hive 中的跨智能体记忆连续性由一个名为 **Beads** 的系统处理�
 
 智能体自主地实现工作，**除了**这四大关卡。当你遇到其中一个时，停下并请求人类输入。如果你是一个正在审查智能体 PR 的人类贡献者，这些正是你的判断最被需要的时刻。
 
-|         关卡 |                                                  触发时机 |                                                                   该做什么 |
-| -----------: | --------------------------------------------------------: | -------------------------------------------------------------------------: |
-| **设计关卡** |              架构变化、新子系统设计、对用户可见的行为变化 |                   用提案打开一个 draft PR 或问题。在构建之前等待明确审批。 |
-| **安全关卡** |             认证、签名、供应链、密钥处理、COPR/第三方来源 | 停下。清楚地说明你发现了什么以及你正在提议什么。在维护者批准之前不要实现。 |
-| **破坏关卡** | 跨仓库的破坏性变更——移除/重命名输入、影响消费仓库的默认值 |                           列出受影响的仓库。在触碰代码之前先打开一个问题。 |
-| **合并关卡** |                              最终 PR 审批——永远由人类负责 |            智能体不审批自己的 PR。生产构建需要两个不同的人类（机器强制）。 |
+| 关卡         | 触发时机                                                  | 该做什么                                                                   |
+| ------------ | --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **设计关卡** | 架构变化、新子系统设计、对用户可见的行为变化              | 用提案打开一个 draft PR 或问题。在构建之前等待明确审批。                   |
+| **安全关卡** | 认证、签名、供应链、密钥处理、COPR/第三方来源             | 停下。清楚地说明你发现了什么以及你正在提议什么。在维护者批准之前不要实现。 |
+| **破坏关卡** | 跨仓库的破坏性变更——移除/重命名输入、影响消费仓库的默认值 | 列出受影响的仓库。在触碰代码之前先打开一个问题。                           |
+| **合并关卡** | 最终 PR 审批——永远由人类负责                              | 智能体不审批自己的 PR。生产构建需要两个不同的人类（机器强制）。            |
 
 当有疑问时，用你的实现打开一个 draft PR 并明确询问。该系统在关卡处偏好过度沟通，而非沉默的自主行动。
 
@@ -239,11 +239,11 @@ flowchart LR
 
 ### 技能文件存放处
 
-|               你正在工作的位置 |                                                           写入到 |
-| -----------------------------: | ---------------------------------------------------------------: |
-|       `projectbluefin/actions` | `docs/skills/`（Copilot CLI）和 `.github/skills/`（Cloud Agent） |
-| 其他任何 `projectbluefin` 仓库 |                         该仓库的 `.github/skills/`——若缺失则创建 |
-|         跨切面（影响多个仓库） |       先在本地，然后在 `projectbluefin/actions` 打开一个传播问题 |
+| 你正在工作的位置               | 写入到                                                           |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `projectbluefin/actions`       | `docs/skills/`（Copilot CLI）和 `.github/skills/`（Cloud Agent） |
+| 其他任何 `projectbluefin` 仓库 | 该仓库的 `.github/skills/`——若缺失则创建                         |
+| 跨切面（影响多个仓库）         | 先在本地，然后在 `projectbluefin/actions` 打开一个传播问题       |
 
 ### 在哪里找到需要审查的内容
 
@@ -273,14 +273,14 @@ flowchart LR
 
 ### 核心镜像仓库
 
-|                                                                                  仓库 |                                         角色 |                          人类贡献什么 |
-| ------------------------------------------------------------------------------------: | -------------------------------------------: | ------------------------------------: |
-|                   [projectbluefin/bluefin](https://github.com/projectbluefin/bluefin) |                    主 OS 镜像（基于 Fedora） | 设计决策、PR 审查、`testing` 分支修复 |
-|                     [projectbluefin/common](https://github.com/projectbluefin/common) |     共享 OCI 层——桌面配置、ujust、GNOME 观点 |              适用于所有变体的共享行为 |
-| [projectbluefin/aurorafin-shared](https://github.com/projectbluefin/aurorafin-shared) |             Aurora 和 Bluefin 的共享系统文件 |                        跨项目共享配置 |
-|                     [projectbluefin/dakota](https://github.com/projectbluefin/dakota) | distroless 原型（Dakotaraptor，BuildStream） |              实验性；actions 库已接线 |
-|                   [projectbluefin/actions](https://github.com/projectbluefin/actions) |      共享 CI 库——10 个复合动作、标准技能中心 |         CI/actions 改进；技能文件传播 |
-|             [projectbluefin/bonedigger](https://github.com/projectbluefin/bonedigger) |              客户端报告 + 问题生命周期机器人 |         客户端 UX、生命周期机器人行为 |
+| 仓库                                                                                  | 角色                                         | 人类贡献什么                          |
+| ------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------- |
+| [projectbluefin/bluefin](https://github.com/projectbluefin/bluefin)                   | 主 OS 镜像（基于 Fedora）                    | 设计决策、PR 审查、`testing` 分支修复 |
+| [projectbluefin/common](https://github.com/projectbluefin/common)                     | 共享 OCI 层——桌面配置、ujust、GNOME 观点     | 适用于所有变体的共享行为              |
+| [projectbluefin/aurorafin-shared](https://github.com/projectbluefin/aurorafin-shared) | Aurora 和 Bluefin 的共享系统文件             | 跨项目共享配置                        |
+| [projectbluefin/dakota](https://github.com/projectbluefin/dakota)                     | distroless 原型（Dakotaraptor，BuildStream） | 实验性；actions 库已接线              |
+| [projectbluefin/actions](https://github.com/projectbluefin/actions)                   | 共享 CI 库——10 个复合动作、标准技能中心      | CI/actions 改进；技能文件传播         |
+| [projectbluefin/bonedigger](https://github.com/projectbluefin/bonedigger)             | 客户端报告 + 问题生命周期机器人              | 客户端 UX、生命周期机器人行为         |
 
 ```mermaid
 flowchart TB
@@ -312,23 +312,23 @@ flowchart TB
 
 ### 基础设施仓库
 
-|                                                                                仓库 |                                               角色 |
-| ----------------------------------------------------------------------------------: | -------------------------------------------------: |
-|                 [projectbluefin/actions](https://github.com/projectbluefin/actions) |           共享 CI 动作和组织级自动化（整理已弃用） |
-| [projectbluefin/renovate-config](https://github.com/projectbluefin/renovate-config) |      自托管 Renovate 配置——GitHub App 认证，无 PAT |
-|             [projectbluefin/testsuite](https://github.com/projectbluefin/testsuite) | QA 流水线——Argo Workflows + KubeVirt + AT-SPI 测试 |
-|         [projectbluefin/testing-lab](https://github.com/projectbluefin/testing-lab) |                               家庭实验室 QA 流水线 |
-|             [projectbluefin/bluespeed](https://github.com/projectbluefin/bluespeed) |                         KubeStellar 家庭实验室工厂 |
-|                         [projectbluefin/iso](https://github.com/projectbluefin/iso) |                                           ISO 构建 |
-|           [projectbluefin/dakota-iso](https://github.com/projectbluefin/dakota-iso) |                        Dakota 的可引导 UEFI 活 ISO |
+| 仓库                                                                                | 角色                                               |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------- |
+| [projectbluefin/actions](https://github.com/projectbluefin/actions)                 | 共享 CI 动作和组织级自动化（整理已弃用）           |
+| [projectbluefin/renovate-config](https://github.com/projectbluefin/renovate-config) | 自托管 Renovate 配置——GitHub App 认证，无 PAT      |
+| [projectbluefin/testsuite](https://github.com/projectbluefin/testsuite)             | QA 流水线——Argo Workflows + KubeVirt + AT-SPI 测试 |
+| [projectbluefin/testing-lab](https://github.com/projectbluefin/testing-lab)         | 家庭实验室 QA 流水线                               |
+| [projectbluefin/bluespeed](https://github.com/projectbluefin/bluespeed)             | KubeStellar 家庭实验室工厂                         |
+| [projectbluefin/iso](https://github.com/projectbluefin/iso)                         | ISO 构建                                           |
+| [projectbluefin/dakota-iso](https://github.com/projectbluefin/dakota-iso)           | Dakota 的可引导 UEFI 活 ISO                        |
 | [projectbluefin/bootc-installer](https://github.com/projectbluefin/bootc-installer) | libadwaita bootc 安装器（Vanilla OS 安装器的分支） |
-|               [projectbluefin/finpilot](https://github.com/projectbluefin/finpilot) |                           构建你自己的定制 Bluefin |
+| [projectbluefin/finpilot](https://github.com/projectbluefin/finpilot)               | 构建你自己的定制 Bluefin                           |
 
 ### 消费仓库（留在 ublue-os）
 
-|                                                    仓库 |     角色 |
-| ------------------------------------------------------: | -------: |
-|   [ublue-os/aurora](https://github.com/ublue-os/aurora) | KDE 变体 |
+| 仓库                                                    | 角色     |
+| ------------------------------------------------------- | -------- |
+| [ublue-os/aurora](https://github.com/ublue-os/aurora)   | KDE 变体 |
 | [ublue-os/bazzite](https://github.com/ublue-os/bazzite) | 游戏变体 |
 
 Aurora 和 Bazzite 消费 `projectbluefin/common`，但在 `ublue-os` 组织下维护。注意组织级硬规则：智能体**永远**不得针对任何 `ublue-os/*` 仓库创建问题、PR、评论或写入动作（允许只读的 `gh api` 检查）。
@@ -375,15 +375,15 @@ flowchart TB
 
 ### 每个阶段检查什么
 
-|                                            阶段 |                                                                                                            它检查什么 |            阻止它的因素 |
-| ----------------------------------------------: | --------------------------------------------------------------------------------------------------------------------: | ----------------------: |
-|              `pr-validation.yml`（约 1–2 分钟） |                                                         `just check`、shellcheck、hadolint、pre-commit、bats 单元测试 |          任何 lint 失败 |
-|                 `pr-smoke.yml`（仅构建相关 PR） | 完整镜像构建 + 冒烟测试套件——当 Containerfile、Justfile、image-versions.yml、build_files/ 或 system_files/ 变化时运行 |      构建失败或冒烟失败 |
-|                       `build.yml`（约 26 分钟） |                                                                       完整镜像构建，所有变体；由推送到 `testing` 触发 |                构建失败 |
-|                          `post-testing-e2e.yml` |                                                                  在 QEMU 虚拟机中通过 AT-SPI 运行 `smoke,common` 套件 |            任何场景失败 |
-| `promote-testing-to-main.yml`（每日 04:00 UTC） |                           锁定 testing SHA，验证 e2e，打开 squash PR 到 `main`；通过合并队列自动合并（需要 0 个审批） | 缺少 e2e 通过或合并冲突 |
-|                           `execute-release.yml` |                                            在推送到 `main` 时触发；`skopeo copy :testing@<digest> → :latest, :stable` |          复制或发布失败 |
-|                 `nightly.yml`（每日 02:00 UTC） |       针对 `:latest` 运行 `smoke,common,vanilla-gnome` 套件——vanilla-gnome 基线区分 Bluefin 特有回归与上游 GNOME 问题 |    仅提示性；不阻止合并 |
+| 阶段                                            | 它检查什么                                                                                                            | 阻止它的因素            |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `pr-validation.yml`（约 1–2 分钟）              | `just check`、shellcheck、hadolint、pre-commit、bats 单元测试                                                         | 任何 lint 失败          |
+| `pr-smoke.yml`（仅构建相关 PR）                 | 完整镜像构建 + 冒烟测试套件——当 Containerfile、Justfile、image-versions.yml、build_files/ 或 system_files/ 变化时运行 | 构建失败或冒烟失败      |
+| `build.yml`（约 26 分钟）                       | 完整镜像构建，所有变体；由推送到 `testing` 触发                                                                       | 构建失败                |
+| `post-testing-e2e.yml`                          | 在 QEMU 虚拟机中通过 AT-SPI 运行 `smoke,common` 套件                                                                  | 任何场景失败            |
+| `promote-testing-to-main.yml`（每日 04:00 UTC） | 锁定 testing SHA，验证 e2e，打开 squash PR 到 `main`；通过合并队列自动合并（需要 0 个审批）                           | 缺少 e2e 通过或合并冲突 |
+| `execute-release.yml`                           | 在推送到 `main` 时触发；`skopeo copy :testing@<digest> → :latest, :stable`                                            | 复制或发布失败          |
+| `nightly.yml`（每日 02:00 UTC）                 | 针对 `:latest` 运行 `smoke,common,vanilla-gnome` 套件——vanilla-gnome 基线区分 Bluefin 特有回归与上游 GNOME 问题       | 仅提示性；不阻止合并    |
 
 ### “`:stable`”在新模型下意味着什么
 
@@ -434,11 +434,11 @@ stateDiagram-v2
 
 ### 生命周期机器人命令
 
-|       命令 |       谁 |                                           效果 |
-| ---------: | -------: | ---------------------------------------------: |
-| `/approve` | 仅维护者 |                 把问题从 `filed` 移到 `queued` |
-|   `/claim` |   任何人 | 把问题从 `queued` 移到 `claimed`；分配给评论者 |
-| `/unclaim` | 被指派人 |               把问题从 `claimed` 退回 `queued` |
+| 命令       | 谁       | 效果                                           |
+| ---------- | -------- | ---------------------------------------------- |
+| `/approve` | 仅维护者 | 把问题从 `filed` 移到 `queued`                 |
+| `/claim`   | 任何人   | 把问题从 `queued` 移到 `claimed`；分配给评论者 |
+| `/unclaim` | 被指派人 | 把问题从 `claimed` 退回 `queued`               |
 
 ---
 
@@ -461,11 +461,11 @@ gh pr create --repo projectbluefin/bluefin --base testing
 
 ### 流
 
-|      流 |       标签 |                                              谁使用它 |
-| ------: | ---------: | ----------------------------------------------------: |
-| Testing | `:testing` |     每次推送到 `testing` 后构建；供开发者和测试者使用 |
-|  Latest |  `:latest` |   由 `main` 每日通过 `skopeo copy` 提升；供爱好者使用 |
-|  Stable |  `:stable` | 由 `main` 每日通过 `skopeo copy` 提升；供普通用户使用 |
+| 流      | 标签       | 谁使用它                                              |
+| ------- | ---------- | ----------------------------------------------------- |
+| Testing | `:testing` | 每次推送到 `testing` 后构建；供开发者和测试者使用     |
+| Latest  | `:latest`  | 由 `main` 每日通过 `skopeo copy` 提升；供爱好者使用   |
+| Stable  | `:stable`  | 由 `main` 每日通过 `skopeo copy` 提升；供普通用户使用 |
 
 ### 提升频率
 
@@ -518,11 +518,11 @@ gh search issues --owner projectbluefin --state open
 }
 ```
 
-|                                工具 |                                                           返回内容 |
-| ----------------------------------: | -----------------------------------------------------------------: |
+| 工具                                | 返回内容                                                           |
+| ----------------------------------- | ------------------------------------------------------------------ |
 | `search_knowledge(query, limit=10)` | 匹配的知识条目——来自 `projectbluefin/*` 的模式、覆盖缺口和 CI 约定 |
-|              `get_factory_status()` |      Hive 中枢的实时健康状况、活跃贡献者、可处理事项和各层级的限额 |
-|          `get_work_queue(limit=10)` |                                         实时的待实现队列和分流计数 |
+| `get_factory_status()`              | Hive 中枢的实时健康状况、活跃贡献者、可处理事项和各层级的限额      |
+| `get_work_queue(limit=10)`          | 实时的待实现队列和分流计数                                         |
 
 使用指南：
 
@@ -617,12 +617,12 @@ Assisted-by: <Model> via <Tool>
 
 ### 警示信号
 
-|                                        信号 |                                                   含义 |
-| ------------------------------------------: | -----------------------------------------------------: |
-|                         PR 描述只是差异摘要 | 代理叙述了做了什么，而不是为什么；原因应写在提交信息中 |
-|            没有 CI 运行链接，也没有验证记录 |                                 缺少工作证据；不要批准 |
-|              非简单 CI 更改没有技能文件更新 |                             未来的代理会重复同样的试错 |
-| 未经测量的通过率就移除了 `@quarantine` 标签 |                   操之过急——不稳定的门禁比没有门禁更糟 |
+| 信号                                        | 含义                                                   |
+| ------------------------------------------- | ------------------------------------------------------ |
+| PR 描述只是差异摘要                         | 代理叙述了做了什么，而不是为什么；原因应写在提交信息中 |
+| 没有 CI 运行链接，也没有验证记录            | 缺少工作证据；不要批准                                 |
+| 非简单 CI 更改没有技能文件更新              | 未来的代理会重复同样的试错                             |
+| 未经测量的通过率就移除了 `@quarantine` 标签 | 操之过急——不稳定的门禁比没有门禁更糟                   |
 
 ### PR 评论规则
 
@@ -685,21 +685,21 @@ sudo just build-ghcr bluefin testing main
 
 [`projectbluefin/testsuite`](https://github.com/projectbluefin/testsuite) 在标准的 GitHub Actions `ubuntu-latest` 运行器上通过 QEMU 和 KVM 运行，不需要自托管硬件。
 
-|            套件 |                                                               验证内容 |                                     用于 |
-| --------------: | ---------------------------------------------------------------------: | ---------------------------------------: |
-|         `smoke` |             通过 AT-SPI 检查 GNOME Shell、应用启动、锁屏、工作区和回归 |      post-testing-e2e、pr-smoke、nightly |
-|        `common` |                     Shell 环境、dconf/GSettings 默认值、桌面条目和签名 |                post-testing-e2e、nightly |
-|     `developer` |                                      Homebrew 往返测试、Podman、Ptyxis |                           testsuite 基线 |
-|            `dx` |                                                         开发者体验工具 |                                     可选 |
-|       `flatcar` |                                    Flatcar/CoreOS 模式的启动和生命周期 |                                     可选 |
-|      `software` |                                                   Flatpak 操作、Bazaar |                           testsuite 基线 |
-| `vanilla-gnome` | 不含 Bluefin 定制的 GNOME 核心——用于区分 Bluefin 回归与上游 GNOME 问题 |                                  nightly |
-|       `bazzite` |                                               Bazzite 专属扩展和 shell |                                     可选 |
-|        `nvidia` |                                                       GPU 驱动和运行时 |                                     可选 |
-|      `security` |                                                  镜像来源证明、SELinux |                                     可选 |
-|     `lifecycle` |                                            `bootc upgrade`、回滚和迁移 |                                     可选 |
-|      `hardware` |                                                               外设检测 |                                     可选 |
-|          `unit` |                                                   脚本和工具的单元测试 | 仅限 PR 验证——有意排除在镜像路径门禁之外 |
+| 套件            | 验证内容                                                               | 用于                                     |
+| --------------- | ---------------------------------------------------------------------- | ---------------------------------------- |
+| `smoke`         | 通过 AT-SPI 检查 GNOME Shell、应用启动、锁屏、工作区和回归             | post-testing-e2e、pr-smoke、nightly      |
+| `common`        | Shell 环境、dconf/GSettings 默认值、桌面条目和签名                     | post-testing-e2e、nightly                |
+| `developer`     | Homebrew 往返测试、Podman、Ptyxis                                      | testsuite 基线                           |
+| `dx`            | 开发者体验工具                                                         | 可选                                     |
+| `flatcar`       | Flatcar/CoreOS 模式的启动和生命周期                                    | 可选                                     |
+| `software`      | Flatpak 操作、Bazaar                                                   | testsuite 基线                           |
+| `vanilla-gnome` | 不含 Bluefin 定制的 GNOME 核心——用于区分 Bluefin 回归与上游 GNOME 问题 | nightly                                  |
+| `bazzite`       | Bazzite 专属扩展和 shell                                               | 可选                                     |
+| `nvidia`        | GPU 驱动和运行时                                                       | 可选                                     |
+| `security`      | 镜像来源证明、SELinux                                                  | 可选                                     |
+| `lifecycle`     | `bootc upgrade`、回滚和迁移                                            | 可选                                     |
+| `hardware`      | 外设检测                                                               | 可选                                     |
+| `unit`          | 脚本和工具的单元测试                                                   | 仅限 PR 验证——有意排除在镜像路径门禁之外 |
 
 标记为 `@quarantine` 的场景已存在于仓库中，但不会纳入提升门禁。只有当某个场景的通过率足以用于阻止提升后，才能移除它的 `@quarantine` 标签。
 
@@ -765,12 +765,12 @@ git push origin your-branch --force-with-lease
 
 ### 参与渠道
 
-|                                                                            渠道 |                                                                    用途 |
-| ------------------------------------------------------------------------------: | ----------------------------------------------------------------------: |
-|               [GitHub Issues](https://github.com/projectbluefin/bluefin/issues) |                                  Bug 报告、功能请求和永久保存的决策记录 |
-| [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions) |                                                      长篇讨论和支持问题 |
-|                                        [Discord](https://discord.gg/XUC8cANVHy) | 快速提问和实时调试——加入我们的 [Discord](https://discord.gg/XUC8cANVHy) |
-|        [pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io) |                                       等待审查的 PR；只读审查也很有价值 |
+| 渠道                                                                            | 用途                                                                    |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [GitHub Issues](https://github.com/projectbluefin/bluefin/issues)               | Bug 报告、功能请求和永久保存的决策记录                                  |
+| [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions) | 长篇讨论和支持问题                                                      |
+| [Discord](https://discord.gg/XUC8cANVHy)                                        | 快速提问和实时调试——加入我们的 [Discord](https://discord.gg/XUC8cANVHy) |
+| [pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io)        | 等待审查的 PR；只读审查也很有价值                                       |
 
 ### 记录问题的规范
 
