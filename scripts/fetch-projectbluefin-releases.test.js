@@ -161,3 +161,79 @@ test("buildReleasesDataset sorts newest first and unavailableDataset reports sta
   assert.equal(unavailable.stateReason, "missing token");
   assert.equal(unavailable.totalReleases, 0);
 });
+
+test("buildReleasesDataset records latestPublishedAt and isActiveChangelogRepo filters archived and stale repos", async () => {
+  const { buildReleasesDataset, isActiveChangelogRepo } = await import(LIB_URL);
+
+  const nowIso = "2026-12-18T21:00:00Z";
+  const nowMs = Date.parse(nowIso);
+
+  const dataset = buildReleasesDataset(
+    [
+      {
+        id: "common:26.12.1",
+        repo: "common",
+        tagName: "26.12.1",
+        publishedAt: "2026-12-18T19:36:42Z",
+        isArchived: false,
+      },
+      {
+        id: "common:26.11.0",
+        repo: "common",
+        tagName: "26.11.0",
+        publishedAt: "2026-11-01T00:00:00Z",
+        isArchived: false,
+      },
+      {
+        id: "media-writer:1.0",
+        repo: "media-writer",
+        tagName: "1.0",
+        publishedAt: "2026-12-04T22:12:12Z",
+        isArchived: true,
+      },
+      {
+        id: "website:1.0",
+        repo: "website",
+        tagName: "1.0",
+        publishedAt: "2023-08-30T02:57:21Z",
+        isArchived: false,
+      },
+      {
+        id: "contribute:1.0",
+        repo: "contribute",
+        tagName: "1.0",
+        publishedAt: "2026-09-13T23:34:49Z",
+        isArchived: false,
+      },
+    ],
+    { generatedAt: nowIso },
+  );
+
+  const byName = new Map(dataset.repos.map((r) => [r.name, r]));
+  assert.equal(byName.get("common").latestPublishedAt, "2026-12-18T19:36:42Z");
+  assert.equal(isActiveChangelogRepo(byName.get("common"), { nowMs }), true);
+  assert.equal(
+    isActiveChangelogRepo(byName.get("media-writer"), { nowMs }),
+    false,
+  );
+  assert.equal(isActiveChangelogRepo(byName.get("website"), { nowMs }), true);
+  assert.equal(
+    isActiveChangelogRepo(byName.get("contribute"), { nowMs }),
+    false,
+  );
+  // Older cached summaries without latestPublishedAt remain visible unless archived
+  assert.equal(
+    isActiveChangelogRepo(
+      { name: "common", count: 12, isArchived: false },
+      { nowMs },
+    ),
+    true,
+  );
+  assert.equal(
+    isActiveChangelogRepo(
+      { name: "bluefin", count: 28, isArchived: true },
+      { nowMs },
+    ),
+    false,
+  );
+});

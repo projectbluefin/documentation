@@ -31,6 +31,7 @@ export interface GitHubReleasesRepoSummary {
   name: string;
   count: number;
   isArchived: boolean;
+  latestPublishedAt?: string;
 }
 
 export interface GitHubReleasesDataset {
