@@ -564,14 +564,15 @@ docs(skills): document dnf-cache key format
 
 ### AI 귀속
 
-어떤 AI 도구든 이 커밋의 일부라도 작성하거나 도왔다면, 두 트레일러가 모두 필요합니다:
+AI 도구가 커밋의 일부라도 작성하거나 도왔다면, 그렇게 했다고 알리고 실제로 사용한 도구를 명시하세요. 커밋 메시지에 이 트레일러를 추가하세요:
 
 ```
-Assisted-by: <Model> via GitHub Copilot
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Assisted-by: <Model> via <Tool>
 ```
 
-이것은 자율적으로 실행하는 에이전트뿐만 아니라 AI 도구를 사용하는 인간에도 적용됩니다.
+예제: `Assisted-by: Claude Opus 5.5 via Claude Code`.
+
+이것은 자율적으로 실행하는 에이전트뿐만 아니라 AI 도구를 사용하는 인간에도 적용됩니다. hive가 연 PR은 이미 이를 공개합니다 — `-- hive:` footer에 백엔드와 모델 이름이 포함됩니다.
 
 ### GitHub Actions 참조를 위한 SHA 잠금
 
@@ -822,7 +823,7 @@ https://hive.projectbluefin.io/contribute/leaderboard?style=projectbluefin/docum
 
 **ACMM** — AI Codebase Maturity Model. Anderson (arXiv:2604.09388)의 5~6 수준 프레임워크. 코드베이스가 AI 보조에서 완전 자율로 어떻게 진화하는지를 설명합니다. 각 수준은 그 피드백 루프 토포지로 정의됩니다.
 
-**Assisted-by** — 모든 AI 보조 기여에 대한 필수 커밋 트레일러, Copilot Co-authored-by 트레일러와 짝을 이룹니다.
+**Assisted-by** — 기여를 도운 AI 모델과 도구를 명시하는 커밋 트레일러. 예제: `Assisted-by: Claude Opus 5.5 via Claude Code`.
 
 **Beads** — KubeStellar Hive의 크로스 에이전트 메모리 연속성 시스템 (arXiv:2604.09388).
 
