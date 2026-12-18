@@ -17,7 +17,7 @@ on:
   repository_dispatch:
     types: [dakota-release]
   schedule:
-    - cron: "0 */6 * * *" # Every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)
+    - cron: "0 6 * * *" # Daily at 06:00 UTC (analytics refresh)
 
 # Concurrency is per job, not per workflow: a workflow-level cancel would also
 # kill `verify`, and superseded main pushes (~29% of them) would get no test
@@ -183,9 +183,8 @@ jobs:
 
       - name: Restore SBOM attestation cache
         id: sbom-cache
-        # Populated by update-sbom-cache.yml nightly at 04:00 UTC and refreshed
-        # on dakota-release dispatches. Primary key never matches; restore-keys
-        # fetches the latest entry.
+        # Refreshed on dakota-release dispatches or manual update-sbom-cache.yml runs.
+        # Primary key never matches; restore-keys fetches the latest entry.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |

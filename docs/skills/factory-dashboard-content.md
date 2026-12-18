@@ -118,8 +118,8 @@ the three explicitly tracked factory forks (`dakota-iso`, `chairlift`,
   checkout or prior to `update-hive-cache.yml`'s initial post-merge run),
   panels render an explicit "Hive task data unavailable" notice (incorporating
   `milestonesError` if present) rather than displaying misleading zeros or empty tables.
-- **Publishing cadence matches cache TTL:** `pages.yml` publishes on a 6-hour
-  schedule (`0 */6 * * *`) aligned with the data refresh horizon.
+- **Publishing cadence:** `pages.yml` publishes on a daily
+  schedule (`0 6 * * *`) for analytics refreshes (and on `dakota-release` dispatches).
 - **Recent Milestones ledger of teamwork:** The Recent Milestones leaderboard celebrates
   collaborative milestones alongside individual standings:
   - Tracks contributors levelling up trust tiers (Contributor, Trusted, Merger, Advisor),

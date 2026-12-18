@@ -1,8 +1,8 @@
 name: Update SBOM Attestation Cache
 
 on:
-  schedule:
-    - cron: "0 4 * * *" # 04:00 UTC nightly
+  # SBOMs refresh automatically on dakota-release dispatches in pages.yml;
+  # keep workflow_dispatch for manual cache rebuilds.
   workflow_dispatch:
 
 concurrency:
