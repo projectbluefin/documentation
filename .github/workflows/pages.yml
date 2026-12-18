@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
   repository_dispatch:
-    types: [dakota-release]
+    types: [dakota-release, server-release]
   schedule:
     - cron: "0 6 * * *" # Daily at 06:00 UTC (analytics refresh)
 
@@ -183,7 +183,7 @@ jobs:
 
       - name: Restore SBOM attestation cache
         id: sbom-cache
-        # Refreshed on dakota-release dispatches or manual update-sbom-cache.yml runs.
+        # Refreshed on dakota-release/server-release dispatches or manual update-sbom-cache.yml runs.
         # Primary key never matches; restore-keys fetches the latest entry.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:

@@ -176,11 +176,12 @@ stops firing, or a cache entry that carries corrupt build state.
     the workflow level so scheduled and manual runs serialize version selection
     and release creation.
 
-15. **Incremental SBOM refresh on `dakota-release` (`pages.yml`).** `pages.yml`
+15. **Incremental SBOM refresh on release dispatches (`pages.yml`).** `pages.yml`
     restores `github-data-sbom-v2-*` first, then installs `cosign` and `oras`
     and runs `node scripts/fetch-github-sbom.js` on cache miss,
-    `repository_dispatch` (`dakota-release`), or `workflow_dispatch` with
-    `refresh_sbom: true`. On `main` (never `pull_request` or `merge_group`),
+    `repository_dispatch` (`dakota-release`, `server-release`), or
+    `workflow_dispatch` with `refresh_sbom: true`. On `main` (never
+    `pull_request` or `merge_group`),
     it validates that `static/data/sbom-attestations.json` is non-empty and not
     `unavailable` before saving `github-data-sbom-v2-${{ github.run_id }}`, so
     subsequent builds keep the fresh SBOMs (`update-sbom-cache.yml` has no
