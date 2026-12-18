@@ -9,6 +9,11 @@ on:
       - main
   merge_group:
   workflow_dispatch:
+    inputs:
+      refresh_sbom:
+        description: "Refresh SBOM attestations before building"
+        type: boolean
+        default: false
   repository_dispatch:
     types: [dakota-release]
   schedule:
@@ -178,8 +183,9 @@ jobs:
 
       - name: Restore SBOM attestation cache
         id: sbom-cache
-        # Populated by update-sbom-cache.yml nightly at 04:00 UTC.
-        # Primary key never matches; restore-keys fetches the latest entry.
+        # Populated by update-sbom-cache.yml nightly at 04:00 UTC and refreshed
+        # on dakota-release dispatches. Primary key never matches; restore-keys
+        # fetches the latest entry.
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
@@ -190,17 +196,54 @@ jobs:
             github-data-sbom-v2-
 
       - name: Install cosign
-        if: steps.sbom-cache.outputs.cache-matched-key == ''
+        if: >-
+          steps.sbom-cache.outputs.cache-matched-key == '' ||
+          github.event_name == 'repository_dispatch' ||
+          (github.event_name == 'workflow_dispatch' && inputs.refresh_sbom == true)
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Install oras
-        if: steps.sbom-cache.outputs.cache-matched-key == ''
+        if: >-
+          steps.sbom-cache.outputs.cache-matched-key == '' ||
+          github.event_name == 'repository_dispatch' ||
+          (github.event_name == 'workflow_dispatch' && inputs.refresh_sbom == true)
         uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
-      - name: Fetch SBOM on cache miss
-        if: steps.sbom-cache.outputs.cache-matched-key == ''
+
+      - name: Fetch SBOM attestations
+        if: >-
+          steps.sbom-cache.outputs.cache-matched-key == '' ||
+          github.event_name == 'repository_dispatch' ||
+          (github.event_name == 'workflow_dispatch' && inputs.refresh_sbom == true)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/fetch-github-sbom.js
+
+      - name: Validate refreshed SBOM cache
+        id: sbom-valid
+        if: >-
+          (steps.sbom-cache.outputs.cache-matched-key == '' ||
+          github.event_name == 'repository_dispatch' ||
+          (github.event_name == 'workflow_dispatch' && inputs.refresh_sbom == true)) &&
+          github.event_name != 'pull_request' &&
+          github.event_name != 'merge_group'
+        run: |
+          node -e "
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('static/data/sbom-attestations.json', 'utf8'));
+            const count = Object.values(data.streams || {}).reduce((acc, s) => acc + Object.keys(s.releases || {}).length, 0);
+            const valid = !data.unavailable && count > 0;
+            console.log('Total releases in refreshed SBOM cache:', count, 'unavailable:', Boolean(data.unavailable));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'valid=' + valid + '\n');
+          "
+
+      - name: Save SBOM attestation cache
+        if: steps.sbom-valid.outputs.valid == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            static/data/sbom-attestations.json
+            static/data/sbom-attestations-frontend.json
+          key: github-data-sbom-v2-${{ github.run_id }}
 
       - name: Check SBOM data freshness
         run: node scripts/check-sbom-staleness.js
