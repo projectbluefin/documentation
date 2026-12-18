@@ -142,11 +142,11 @@ stops firing, or a cache entry that carries corrupt build state.
     between runs.
 
 11. **Align cron cadences and cache pins.** Cron cache workflows use
-    `actions/cache/*@v6` (`55cc8345863c7cc4c66a329aec7e433d2d1c52a9`). Keep
-    `update-hive-cache.yml` and `update-ghcr-packages-cache.yml` on a 6-hour
-    cadence (`30 */6 * * *`) aligned with `pages.yml` so caches are not
-    overwritten unused between builds, and keep `update-contributor-metrics.yml`
-    weekly on Sundays (`0 2 * * 0`).
+    `actions/cache/*@v6` (`55cc8345863c7cc4c66a329aec7e433d2d1c52a9`). `pages.yml`
+    runs daily (`0 6 * * *`) for analytics refreshes alongside
+    `dakota-release` dispatches; keep `update-hive-cache.yml` and
+    `update-ghcr-packages-cache.yml` on `30 */6 * * *` and
+    `update-contributor-metrics.yml` weekly on Sundays (`0 2 * * 0`).
 
 12. **Prune `node-modules-*` and never pair `cache: npm` with `node_modules` caching.**
     When `pages.yml` saves a new `node-modules-<os>-<hash>` entry on `main`, it
@@ -183,8 +183,8 @@ stops firing, or a cache entry that carries corrupt build state.
     `refresh_sbom: true`. On `main` (never `pull_request` or `merge_group`),
     it validates that `static/data/sbom-attestations.json` is non-empty and not
     `unavailable` before saving `github-data-sbom-v2-${{ github.run_id }}`, so
-    subsequent builds keep the fresh SBOMs until the next nightly
-    `update-sbom-cache.yml` run.
+    subsequent builds keep the fresh SBOMs (`update-sbom-cache.yml` has no
+    cron schedule and is manual-only).
 
 ## Common Rationalizations
 
