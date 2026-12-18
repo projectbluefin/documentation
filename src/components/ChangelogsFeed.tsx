@@ -20,6 +20,9 @@ import styles from "./ChangelogsFeed.module.css";
 const initialReleasesData = rawRecentReleasesData as GitHubReleasesDataset;
 const PAGE_SIZE = 20;
 const WEEKLY_FILTER = "__weekly__";
+const ACTIVE_REPO_WINDOW_DAYS = 90;
+const ACTIVE_REPO_WINDOW_MS = ACTIVE_REPO_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+const ALWAYS_INCLUDED_CHANGELOG_REPOS = new Set(["website"]);
 
 type ChangelogStreamItem =
   | { kind: "weekly"; report: WeeklyReportEntry; publishedMs: number }
@@ -71,6 +74,28 @@ const ChangelogsFeed: React.FC = () => {
   const totalItems =
     (releasesData.unavailable ? 0 : releasesData.totalReleases) +
     WEEKLY_REPORTS.length;
+
+  const sourceRepos = useMemo(() => {
+    if (releasesData.unavailable) return [];
+    const latestByRepo = new Map<string, string>();
+    for (const release of releasesData.releases) {
+      const existing = latestByRepo.get(release.repo);
+      if (!existing || Date.parse(release.publishedAt) > Date.parse(existing)) {
+        latestByRepo.set(release.repo, release.publishedAt);
+      }
+    }
+    const referenceMs = Date.parse(releasesData.generatedAt) || Date.now();
+    const cutoffMs = referenceMs - ACTIVE_REPO_WINDOW_MS;
+    return releasesData.repos.filter((repo) => {
+      if (repo.isArchived) return false;
+      if (ALWAYS_INCLUDED_CHANGELOG_REPOS.has(repo.name)) return true;
+      const latestPublishedAt =
+        repo.latestPublishedAt ?? latestByRepo.get(repo.name);
+      if (!latestPublishedAt) return true;
+      const publishedMs = Date.parse(latestPublishedAt);
+      return Number.isFinite(publishedMs) && publishedMs >= cutoffMs;
+    });
+  }, [releasesData]);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -309,13 +334,11 @@ const ChangelogsFeed: React.FC = () => {
               <option value={WEEKLY_FILTER}>
                 This Week in Bluefin ({WEEKLY_REPORTS.length})
               </option>
-              {!releasesData.unavailable &&
-                releasesData.repos.map((repo) => (
-                  <option key={repo.name} value={repo.name}>
-                    {formatRepoDisplayName(repo.name)} ({repo.count})
-                    {repo.isArchived ? " [archived]" : ""}
-                  </option>
-                ))}
+              {sourceRepos.map((repo) => (
+                <option key={repo.name} value={repo.name}>
+                  {formatRepoDisplayName(repo.name)} ({repo.count})
+                </option>
+              ))}
             </select>
           </label>
 

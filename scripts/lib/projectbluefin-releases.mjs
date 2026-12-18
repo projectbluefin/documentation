@@ -220,6 +220,7 @@ export function buildReleasesDataset(
         name: r.repo,
         count: 1,
         isArchived: Boolean(r.isArchived),
+        latestPublishedAt: r.publishedAt,
       });
     }
   }
@@ -257,6 +258,27 @@ export function unavailableDataset(
 }
 
 export const RECENT_RELEASES_LIMIT = 20;
+export const ACTIVE_REPO_WINDOW_DAYS = 90;
+export const ALWAYS_INCLUDED_CHANGELOG_REPOS = new Set(["website"]);
+
+/**
+ * Return whether a repository summary should appear in the changelogs Source
+ * combo box: unarchived, and either explicitly pinned or with a release inside
+ * the rolling activity window. If `latestPublishedAt` is absent (older cached
+ * payloads), keep the repo so active repositories are not accidentally hidden
+ * before the next fetch.
+ */
+export function isActiveChangelogRepo(
+  repo,
+  { nowMs = Date.now(), maxAgeDays = ACTIVE_REPO_WINDOW_DAYS } = {},
+) {
+  if (!repo || repo.isArchived) return false;
+  if (ALWAYS_INCLUDED_CHANGELOG_REPOS.has(repo.name)) return true;
+  if (!repo.latestPublishedAt) return true;
+  const publishedMs = Date.parse(repo.latestPublishedAt);
+  if (!Number.isFinite(publishedMs)) return false;
+  return publishedMs >= nowMs - maxAgeDays * 24 * 60 * 60 * 1000;
+}
 
 export const REPO_DISPLAY_NAMES = {
   dakota: "Bluefin (Dakota)",
