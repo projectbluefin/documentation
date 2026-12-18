@@ -14,11 +14,15 @@ function findStep(steps, name) {
   return step;
 }
 
-test("pages.yml triggers on dakota-release and exposes manual refresh_sbom input", () => {
+test("pages.yml triggers on dakota-release and server-release and exposes manual refresh_sbom input", () => {
   const dispatchTypes = workflow.on?.repository_dispatch?.types ?? [];
   assert.ok(
     dispatchTypes.includes("dakota-release"),
     "Expected repository_dispatch.types to include dakota-release",
+  );
+  assert.ok(
+    dispatchTypes.includes("server-release"),
+    "Expected repository_dispatch.types to include server-release",
   );
 
   assert.deepEqual(workflow.on?.workflow_dispatch?.inputs?.refresh_sbom, {
