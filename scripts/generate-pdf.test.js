@@ -199,3 +199,90 @@ test("addPdfOutlines attaches 2-level Outlines bookmark tree to catalog", async 
     PDFName.of("UseOutlines"),
   );
 });
+
+// End-to-end coverage for the puppeteer-core render path (main()): the unit
+// tests above exercise only the pure helpers, and .github/workflows/pdf.yml
+// runs on schedule/dispatch only, so nothing else ran this path in PR CI.
+// Skips where no Chrome/Chromium executable exists (developer machines);
+// GitHub-hosted ubuntu runners ship /usr/bin/google-chrome, so PR CI runs it.
+test("main() renders a fixture site end-to-end into a merged PDF (#2039)", async (t) => {
+  const { main, findChromeExecutable } = await import("./generate-pdf.mjs");
+
+  let chromePath;
+  try {
+    chromePath = findChromeExecutable();
+  } catch {
+    t.skip("no Chrome/Chromium executable available");
+    return;
+  }
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pdf-e2e-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  // Minimal stand-in for Docusaurus build output: the resolved sidebar
+  // metadata the generator reads, plus two rendered pages to print.
+  const metaDir = path.join(
+    dir,
+    ".docusaurus/docusaurus-plugin-content-docs/default/p",
+  );
+  fs.mkdirSync(metaDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(metaDir, "index-fixture.json"),
+    JSON.stringify({
+      version: {
+        docsSidebars: {
+          baseSidebar: [
+            {
+              type: "category",
+              label: "Guides",
+              items: [
+                { type: "link", label: "Intro", href: "/docs/intro" },
+                { type: "link", label: "Install", href: "/docs/install" },
+              ],
+            },
+          ],
+        },
+      },
+    }),
+  );
+
+  const buildDir = path.join(dir, "build");
+  for (const [slug, title] of [
+    ["intro", "Intro"],
+    ["install", "Install"],
+  ]) {
+    const pageDir = path.join(buildDir, "docs", slug);
+    fs.mkdirSync(pageDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(pageDir, "index.html"),
+      `<!doctype html><html><body><main><h1>${title}</h1>` +
+        `<p>Fixture page for the PDF generator end-to-end test.</p>` +
+        `<details><summary>More</summary><p>Expanded content.</p></details>` +
+        `</main></body></html>`,
+    );
+  }
+
+  const outPath = path.join(dir, "out", "bluefin.pdf");
+  await main([
+    "--build-dir",
+    buildDir,
+    "--out",
+    outPath,
+    "--chrome",
+    chromePath,
+  ]);
+
+  const bytes = fs.readFileSync(outPath);
+  assert.equal(bytes.subarray(0, 5).toString("latin1"), "%PDF-");
+
+  const { PDFDocument, PDFDict, PDFName } = await import("pdf-lib");
+  const pdf = await PDFDocument.load(bytes);
+  // Cover page + table of contents + one page per fixture doc.
+  assert.ok(
+    pdf.getPageCount() >= 4,
+    `expected at least 4 pages (cover, TOC, 2 docs), got ${pdf.getPageCount()}`,
+  );
+  assert.equal(pdf.getTitle(), "Bluefin Documentation");
+  const outlines = pdf.catalog.lookupMaybe(PDFName.of("Outlines"), PDFDict);
+  assert.ok(outlines, "rendered PDF should carry the outline bookmarks");
+});

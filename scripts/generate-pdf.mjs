@@ -590,13 +590,14 @@ export async function main(argv = process.argv.slice(2)) {
   const baseUrl = `http://127.0.0.1:${port}`;
   console.log(`Serving ${buildDir} on ${baseUrl}`);
 
-  const browser = await puppeteer.launch({
-    executablePath: chromePath,
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
-
+  let browser;
   try {
+    browser = await puppeteer.launch({
+      executablePath: chromePath,
+      headless: true,
+      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    });
+
     const page = await browser.newPage();
     await page.setViewport({ width: 1200, height: 1600 });
 
@@ -720,7 +721,7 @@ export async function main(argv = process.argv.slice(2)) {
       `Wrote ${outPath} (${totalPages} pages, ${(finalBytes.length / 1048576).toFixed(2)} MiB)`,
     );
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
     server.close();
   }
 }
