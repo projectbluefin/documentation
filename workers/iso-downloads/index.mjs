@@ -1,7 +1,10 @@
-import { handleIsoRequest } from "./handler.mjs";
+import { handleIsoRequest, syncDailyDownloads } from "./handler.mjs";
 
 export default {
-  fetch(request, env, ctx) {
-    return handleIsoRequest(request, env, ctx);
+  fetch(request, env) {
+    return handleIsoRequest(request, env);
+  },
+  scheduled(_event, env, ctx) {
+    ctx.waitUntil(syncDailyDownloads(env));
   },
 };

@@ -4,13 +4,19 @@ compatibility_date = "2026-07-01"
 
 workers_dev = false
 
+# Only /iso-downloads.json hits the Worker; projectbluefin.dev serves ISOs,
+# checksums, and torrents directly from the `testing` R2 custom domain so
+# BitTorrent web-seed Range requests never invoke the Worker.
+# `request_limit_fail_open = true` is configured on the live route in Cloudflare.
 routes = [
-  { pattern = "projectbluefin.dev/*", zone_name = "projectbluefin.dev" }
+  { pattern = "projectbluefin.dev/iso-downloads.json", zone_name = "projectbluefin.dev" }
 ]
 
-[[r2_buckets]]
-binding = "BUCKET"
-bucket_name = "testing"
+[vars]
+CLOUDFLARE_ZONE_ID = "68c35f1211398cdfd6f1e4eaa908262a"
+
+[triggers]
+crons = ["15 1 * * *"]
 
 [[d1_databases]]
 binding = "DB"
