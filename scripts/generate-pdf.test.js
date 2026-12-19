@@ -203,8 +203,10 @@ test("addPdfOutlines attaches 2-level Outlines bookmark tree to catalog", async 
 // End-to-end coverage for the puppeteer-core render path (main()): the unit
 // tests above exercise only the pure helpers, and .github/workflows/pdf.yml
 // runs on schedule/dispatch only, so nothing else ran this path in PR CI.
-// Skips where no Chrome/Chromium executable exists (developer machines);
-// GitHub-hosted ubuntu runners ship /usr/bin/google-chrome, so PR CI runs it.
+// Skips where no Chrome/Chromium executable exists (developer machines), but
+// fails when CI is set: GitHub-hosted ubuntu runners ship
+// /usr/bin/google-chrome, so a missing browser there is a broken runner, not a
+// reason to go green without running.
 test("main() renders a fixture site end-to-end into a merged PDF (#2039)", async (t) => {
   const { main, findChromeExecutable } = await import("./generate-pdf.mjs");
 
@@ -212,15 +214,96 @@ test("main() renders a fixture site end-to-end into a merged PDF (#2039)", async
   try {
     chromePath = findChromeExecutable();
   } catch {
+    if (process.env.CI) {
+      throw new Error(
+        "CI must provide Chrome/Chromium for the PDF end-to-end test",
+      );
+    }
     t.skip("no Chrome/Chromium executable available");
     return;
   }
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pdf-e2e-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const buildDir = writeFixtureSite(dir);
 
-  // Minimal stand-in for Docusaurus build output: the resolved sidebar
-  // metadata the generator reads, plus two rendered pages to print.
+  const outPath = path.join(dir, "out", "bluefin.pdf");
+  await main([
+    "--build-dir",
+    buildDir,
+    "--out",
+    outPath,
+    "--chrome",
+    chromePath,
+  ]);
+
+  const bytes = fs.readFileSync(outPath);
+  assert.equal(bytes.subarray(0, 5).toString("latin1"), "%PDF-");
+
+  const { PDFDocument, PDFDict, PDFName } = await import("pdf-lib");
+  const pdf = await PDFDocument.load(bytes);
+  // Cover page + table of contents + one page per fixture doc.
+  assert.ok(
+    pdf.getPageCount() >= 4,
+    `expected at least 4 pages (cover, TOC, 2 docs), got ${pdf.getPageCount()}`,
+  );
+  assert.equal(pdf.getTitle(), "Bluefin Documentation");
+  const outlines = pdf.catalog.lookupMaybe(PDFName.of("Outlines"), PDFDict);
+  assert.ok(outlines, "rendered PDF should carry the outline bookmarks");
+});
+
+// main() starts a static server before launching the browser and closes it in
+// `finally`. A --chrome path that does not exist would not reach the launch:
+// findChromeExecutable falls back to the system browser, or throws before the
+// server starts. So point --chrome at a file that exists but exits at once,
+// which makes puppeteer.launch itself reject. Needs no real browser.
+test(
+  "main() closes its static server when the browser fails to launch",
+  { timeout: 30000, skip: process.platform === "win32" },
+  async (t) => {
+    const { main } = await import("./generate-pdf.mjs");
+
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pdf-launch-fail-"));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const buildDir = writeFixtureSite(dir);
+
+    const fakeChrome = path.join(dir, "not-a-browser");
+    fs.writeFileSync(fakeChrome, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+
+    const listeningServers = () =>
+      process.getActiveResourcesInfo().filter((r) => r === "TCPServerWrap")
+        .length;
+    const before = listeningServers();
+
+    await assert.rejects(
+      main([
+        "--build-dir",
+        buildDir,
+        "--out",
+        path.join(dir, "out", "bluefin.pdf"),
+        "--chrome",
+        fakeChrome,
+      ]),
+    );
+
+    // server.close() releases the listening handle asynchronously; give it a
+    // moment to settle. A server left open never does, and fails below.
+    for (let i = 0; i < 50 && listeningServers() > before; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    assert.equal(
+      listeningServers(),
+      before,
+      "main() left its static server listening after the launch failed",
+    );
+    assert.equal(fs.existsSync(path.join(dir, "out", "bluefin.pdf")), false);
+  },
+);
+
+// Minimal stand-in for Docusaurus build output under `dir`: the resolved
+// sidebar metadata the generator reads, plus two rendered pages to print.
+// Returns the build directory to pass as --build-dir.
+function writeFixtureSite(dir) {
   const metaDir = path.join(
     dir,
     ".docusaurus/docusaurus-plugin-content-docs/default/p",
@@ -261,28 +344,5 @@ test("main() renders a fixture site end-to-end into a merged PDF (#2039)", async
         `</main></body></html>`,
     );
   }
-
-  const outPath = path.join(dir, "out", "bluefin.pdf");
-  await main([
-    "--build-dir",
-    buildDir,
-    "--out",
-    outPath,
-    "--chrome",
-    chromePath,
-  ]);
-
-  const bytes = fs.readFileSync(outPath);
-  assert.equal(bytes.subarray(0, 5).toString("latin1"), "%PDF-");
-
-  const { PDFDocument, PDFDict, PDFName } = await import("pdf-lib");
-  const pdf = await PDFDocument.load(bytes);
-  // Cover page + table of contents + one page per fixture doc.
-  assert.ok(
-    pdf.getPageCount() >= 4,
-    `expected at least 4 pages (cover, TOC, 2 docs), got ${pdf.getPageCount()}`,
-  );
-  assert.equal(pdf.getTitle(), "Bluefin Documentation");
-  const outlines = pdf.catalog.lookupMaybe(PDFName.of("Outlines"), PDFDict);
-  assert.ok(outlines, "rendered PDF should carry the outline bookmarks");
-});
+  return buildDir;
+}
