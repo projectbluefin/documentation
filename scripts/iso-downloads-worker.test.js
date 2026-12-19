@@ -177,7 +177,10 @@ describe("syncDailyDownloads", () => {
     );
     const payload = await countsRes.json();
     assert.equal(payload.unavailable, false);
-    assert.deepEqual(payload.summary, { totalDownloads: 265, last7dTotal: 265 });
+    assert.deepEqual(payload.summary, {
+      totalDownloads: 265,
+      last7dTotal: 265,
+    });
     assert.deepEqual(payload.days, [
       { date: "2026-12-17", total: 130 },
       { date: "2026-12-18", total: 135 },
@@ -224,5 +227,126 @@ describe("handleIsoRequest", () => {
     const body = await res.json();
     assert.equal(body.unavailable, true);
     assert.deepEqual(body.days, []);
+  });
+});
+
+describe("syncDailyDownloads failure paths", () => {
+  const env = (db) => ({
+    DB: db,
+    CLOUDFLARE_ZONE_ID: "zone-id",
+    CF_ANALYTICS_TOKEN: "token",
+  });
+  const now = new Date("2026-12-19T01:15:00Z");
+
+  function seededDb() {
+    const db = makeMemoryDb();
+    db.counts.set("2026-12-17|bluefin", 130);
+    db.counts.set("2026-12-18|bluefin", 135);
+    return db;
+  }
+
+  it("throws on a non-OK analytics response and keeps stored counts", async () => {
+    const db = seededDb();
+    const fetchImpl = async () =>
+      new Response("upstream down", { status: 502 });
+    await assert.rejects(
+      syncDailyDownloads(env(db), now, { fetchImpl }),
+      /Cloudflare GraphQL API HTTP 502/,
+    );
+    assert.deepEqual(Object.fromEntries(db.counts), {
+      "2026-12-17|bluefin": 130,
+      "2026-12-18|bluefin": 135,
+    });
+  });
+
+  it("throws on GraphQL errors and keeps stored counts", async () => {
+    const db = seededDb();
+    const fetchImpl = async () =>
+      new Response(
+        JSON.stringify({
+          data: null,
+          errors: [{ message: "zone not authorized" }],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    await assert.rejects(
+      syncDailyDownloads(env(db), now, { fetchImpl }),
+      /Cloudflare GraphQL error: zone not authorized/,
+    );
+    assert.deepEqual(Object.fromEntries(db.counts), {
+      "2026-12-17|bluefin": 130,
+      "2026-12-18|bluefin": 135,
+    });
+  });
+
+  it("writes nothing when analytics returns no matching rows", async () => {
+    const db = seededDb();
+    let batches = 0;
+    const batch = db.batch.bind(db);
+    db.batch = async (statements) => {
+      batches += 1;
+      return batch(statements);
+    };
+    const fetchImpl = async () =>
+      new Response(
+        JSON.stringify({
+          data: { viewer: { zones: [{ httpRequestsAdaptiveGroups: [] }] } },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    const res = await syncDailyDownloads(env(db), now, { fetchImpl });
+    assert.deepEqual(res, { skipped: false, updated: [] });
+    assert.equal(batches, 0);
+    assert.deepEqual(Object.fromEntries(db.counts), {
+      "2026-12-17|bluefin": 130,
+      "2026-12-18|bluefin": 135,
+    });
+  });
+});
+
+describe("handleCountsRequest failure paths", () => {
+  it("returns unavailable: true when the D1 query fails", async () => {
+    const db = {
+      prepare() {
+        return {
+          async run() {
+            throw new Error("D1_ERROR: database is locked");
+          },
+          async all() {
+            throw new Error("D1_ERROR: database is locked");
+          },
+        };
+      },
+    };
+    const originalError = console.error;
+    console.error = () => undefined;
+    let res;
+    try {
+      res = await handleCountsRequest(
+        { DB: db },
+        new Date("2026-12-19T14:00:00Z"),
+      );
+    } finally {
+      console.error = originalError;
+    }
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.unavailable, true);
+    assert.equal(body.stateReason, "Failed to query ISO download counts");
+    assert.deepEqual(body.summary, {
+      totalDownloads: null,
+      last7dTotal: null,
+    });
+    assert.deepEqual(body.days, []);
+  });
+});
+
+describe("handleIsoRequest malformed paths", () => {
+  it("returns 400 for a path with invalid percent-encoding", async () => {
+    const res = await handleIsoRequest(
+      new Request("https://projectbluefin.dev/%E0%A4%A"),
+      { DB: makeMemoryDb() },
+    );
+    assert.equal(res.status, 400);
   });
 });
