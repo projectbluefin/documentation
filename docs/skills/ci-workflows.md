@@ -93,6 +93,10 @@ stops firing, or a cache entry that carries corrupt build state.
    For rolling histories, restore a separate gitignored cache file, merge it
    with the tracked seed, and save it from a scheduled default-branch job.
    Actions caches can expire or be evicted, so they are not permanent archives.
+   For generated images, include every output dependency in the cache key,
+   including `package-lock.json` when installed renderer versions affect the
+   pixels. Test the content-hash function with changed version values instead
+   of checking its source text.
 
 3. **`node_modules`: split restore and save, and save before the build.**
    `future.faster` turns on rspack's persistent cache, which writes
