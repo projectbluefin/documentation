@@ -50,7 +50,7 @@ Bluefin 已从 `ublue-os/bluefin`（一个由人类维护的社区镜像）重�
 
 ## 你即将加入的系统
 
-Bluefin 的智能体工厂由 **[KubeStellar Hive](https://hive.projectbluefin.io/）** 编排，这是一个 AI 原生的持续交付系统。架构如下：
+Bluefin 的智能体工厂由 **[KubeStellar Hive](https://hive.projectbluefin.io/)** 编排，这是一个 AI 原生的持续交付系统。架构如下：
 
 ```mermaid
 flowchart TB
@@ -98,7 +98,7 @@ flowchart TB
 
 ### 组件
 
-**[KubeStellar Hive](https://hive.projectbluefin.io/）** 是编排层。它管理 `projectbluefin` 组织下的 7 个仓库（`bluefin`、`common`、`dakota`、`actions`、`renovate-config`、`bonedigger`、`knuckle`）。你可以在 [hive.projectbluefin.io](https://hive.projectbluefin.io) 实时观察它的工作。
+**[KubeStellar Hive](https://hive.projectbluefin.io/)** 是编排层。它管理 `projectbluefin` 组织下的 7 个仓库（`bluefin`、`common`、`dakota`、`actions`、`renovate-config`、`bonedigger`、`knuckle`）。你可以在 [hive.projectbluefin.io](https://hive.projectbluefin.io) 实时观察它的工作。
 
 **[bonedigger](https://github.com/projectbluefin/bonedigger)** 是客户端 + 生命周期机器人。在 Bluefin 系统上，用户运行 `ujust report`——智能体收集人类难以手动收集的系统诊断，在设备上清除 PII，并向相关镜像仓库提交问题。GitHub Actions 生命周期机器人随后管理该流水线：`filed → approved → queued → claimed → done`。
 
@@ -247,7 +247,7 @@ flowchart LR
 
 ### 在哪里找到需要审查的内容
 
-**[queue.projectbluefin.io](https://queue.projectbluefin.io/）**——Clanker 控制面板——是组织中所有等待人类决策的事物的实时视图。它按审查状态对 PR 进行分桶并显示审批计数，并在优先级列中显示 hive P0/P1 问题。
+**[queue.projectbluefin.io](https://queue.projectbluefin.io/)**——Clanker 控制面板——是组织中所有等待人类决策的事物的实时视图。它按审查状态对 PR 进行分桶并显示审批计数，并在优先级列中显示 hive P0/P1 问题。
 
 机器可读的审查简报位于：
 
