@@ -98,7 +98,7 @@
     "puppeteer-core": "26.2.0",
     "satori": "0.66.1",
     "typescript": "6.0.3",
-    "wrangler": "4.174.0"
+    "wrangler": "4.175.0"
   },
   "overrides": {
     "react": "$react",
