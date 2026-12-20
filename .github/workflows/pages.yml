@@ -206,7 +206,7 @@ jobs:
           steps.sbom-cache.outputs.cache-matched-key == '' ||
           github.event_name == 'repository_dispatch' ||
           (github.event_name == 'workflow_dispatch' && inputs.refresh_sbom == true)
-        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
 
       - name: Fetch SBOM attestations
         if: >-
