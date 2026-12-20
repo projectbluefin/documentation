@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "org": "projectbluefin",
-  "generatedAt": "2026-12-13T02:25:03.684Z",
+  "generatedAt": "2026-12-20T02:08:59.155Z",
   "unavailable": false,
   "stateReason": null,
   "coverage": {
@@ -376,7 +376,7 @@
         "id": "R_kgDOWHQL2Q",
         "name": "media-writer",
         "fork": true,
-        "archived": false
+        "archived": true
       },
       {
         "id": "R_kgDOWJh-Og",
@@ -399,444 +399,444 @@
       "discussions"
     ],
     "complete": true,
-    "unlinkedAuthors": 1693
+    "unlinkedAuthors": 1710
   },
   "summary": {
-    "totalContributors": 631,
-    "activeContributors90d": 244,
-    "activeRepositories90d": 40,
+    "totalContributors": 643,
+    "activeContributors90d": 251,
+    "activeRepositories90d": 41,
     "byType90d": {
       "changes": 58,
-      "issues": 132,
-      "comments": 149,
-      "reviews": 22,
-      "discussions": 96
+      "issues": 139,
+      "comments": 153,
+      "reviews": 21,
+      "discussions": 93
     }
   },
   "development": {
     "current": {
-      "mergedPRs7d": 303,
-      "mergedPRs30d": 1345,
-      "activeRepositories7d": 23,
-      "medianDurationHours7d": 3.7,
-      "p75DurationHours7d": 15.7
+      "mergedPRs7d": 159,
+      "mergedPRs30d": 1159,
+      "activeRepositories7d": 16,
+      "medianDurationHours7d": 2.2,
+      "p75DurationHours7d": 17.2
     },
     "windows": [
       {
-        "start": "2026-12-06T02:25:03.684Z",
-        "end": "2026-12-13T02:25:03.684Z",
+        "start": "2026-12-13T02:08:59.155Z",
+        "end": "2026-12-20T02:08:59.155Z",
+        "mergedPRs": 159,
+        "activeRepositories": 16,
+        "medianDurationHours": 2.2,
+        "p75DurationHours": 17.2
+      },
+      {
+        "start": "2026-12-06T02:08:59.155Z",
+        "end": "2026-12-13T02:08:59.155Z",
         "mergedPRs": 303,
         "activeRepositories": 23,
         "medianDurationHours": 3.7,
         "p75DurationHours": 15.7
       },
       {
-        "start": "2026-11-29T02:25:03.684Z",
-        "end": "2026-12-06T02:25:03.684Z",
-        "mergedPRs": 322,
+        "start": "2026-11-29T02:08:59.155Z",
+        "end": "2026-12-06T02:08:59.155Z",
+        "mergedPRs": 330,
         "activeRepositories": 22,
-        "medianDurationHours": 1.6,
-        "p75DurationHours": 11.1
+        "medianDurationHours": 1.5,
+        "p75DurationHours": 10.4
       },
       {
-        "start": "2026-11-22T02:25:03.684Z",
-        "end": "2026-11-29T02:25:03.684Z",
-        "mergedPRs": 242,
+        "start": "2026-11-22T02:08:59.155Z",
+        "end": "2026-11-29T02:08:59.155Z",
+        "mergedPRs": 234,
         "activeRepositories": 23,
-        "medianDurationHours": 2.3,
-        "p75DurationHours": 8
+        "medianDurationHours": 2.4,
+        "p75DurationHours": 8.1
       },
       {
-        "start": "2026-11-15T02:25:03.684Z",
-        "end": "2026-11-22T02:25:03.684Z",
-        "mergedPRs": 347,
+        "start": "2026-11-15T02:08:59.155Z",
+        "end": "2026-11-22T02:08:59.155Z",
+        "mergedPRs": 351,
         "activeRepositories": 22,
         "medianDurationHours": 3,
         "p75DurationHours": 21.9
       },
       {
-        "start": "2026-11-08T02:25:03.684Z",
-        "end": "2026-11-15T02:25:03.684Z",
-        "mergedPRs": 252,
+        "start": "2026-11-08T02:08:59.155Z",
+        "end": "2026-11-15T02:08:59.155Z",
+        "mergedPRs": 248,
         "activeRepositories": 24,
         "medianDurationHours": 1.9,
         "p75DurationHours": 15.6
       },
       {
-        "start": "2026-11-01T02:25:03.684Z",
-        "end": "2026-11-08T02:25:03.684Z",
-        "mergedPRs": 213,
+        "start": "2026-11-01T02:08:59.155Z",
+        "end": "2026-11-08T02:08:59.155Z",
+        "mergedPRs": 218,
         "activeRepositories": 23,
-        "medianDurationHours": 2.5,
-        "p75DurationHours": 14.6
+        "medianDurationHours": 2.4,
+        "p75DurationHours": 14.3
       },
       {
-        "start": "2026-10-25T02:25:03.684Z",
-        "end": "2026-11-01T02:25:03.684Z",
-        "mergedPRs": 319,
-        "activeRepositories": 21,
+        "start": "2026-10-25T02:08:59.155Z",
+        "end": "2026-11-01T02:08:59.155Z",
+        "mergedPRs": 315,
+        "activeRepositories": 20,
         "medianDurationHours": 3.7,
-        "p75DurationHours": 19.5
+        "p75DurationHours": 19.7
       },
       {
-        "start": "2026-10-18T02:25:03.684Z",
-        "end": "2026-10-25T02:25:03.684Z",
-        "mergedPRs": 170,
-        "activeRepositories": 24,
-        "medianDurationHours": 3.3,
-        "p75DurationHours": 29.9
-      },
-      {
-        "start": "2026-10-11T02:25:03.684Z",
-        "end": "2026-10-18T02:25:03.684Z",
+        "start": "2026-10-18T02:08:59.155Z",
+        "end": "2026-10-25T02:08:59.155Z",
         "mergedPRs": 169,
-        "activeRepositories": 22,
-        "medianDurationHours": 10,
-        "p75DurationHours": 47.9
+        "activeRepositories": 24,
+        "medianDurationHours": 3.4,
+        "p75DurationHours": 30.1
       },
       {
-        "start": "2026-10-04T02:25:03.684Z",
-        "end": "2026-10-11T02:25:03.684Z",
-        "mergedPRs": 309,
+        "start": "2026-10-11T02:08:59.155Z",
+        "end": "2026-10-18T02:08:59.155Z",
+        "mergedPRs": 170,
+        "activeRepositories": 22,
+        "medianDurationHours": 9.7,
+        "p75DurationHours": 47.7
+      },
+      {
+        "start": "2026-10-04T02:08:59.155Z",
+        "end": "2026-10-11T02:08:59.155Z",
+        "mergedPRs": 308,
         "activeRepositories": 22,
         "medianDurationHours": 3.7,
         "p75DurationHours": 16.9
       },
       {
-        "start": "2026-09-27T02:25:03.684Z",
-        "end": "2026-10-04T02:25:03.684Z",
-        "mergedPRs": 436,
+        "start": "2026-09-27T02:08:59.155Z",
+        "end": "2026-10-04T02:08:59.155Z",
+        "mergedPRs": 439,
         "activeRepositories": 24,
         "medianDurationHours": 5.2,
         "p75DurationHours": 19.1
       },
       {
-        "start": "2026-09-20T02:25:03.684Z",
-        "end": "2026-09-27T02:25:03.684Z",
-        "mergedPRs": 611,
+        "start": "2026-09-20T02:08:59.155Z",
+        "end": "2026-09-27T02:08:59.155Z",
+        "mergedPRs": 608,
         "activeRepositories": 25,
-        "medianDurationHours": 10.9,
-        "p75DurationHours": 43
+        "medianDurationHours": 11.2,
+        "p75DurationHours": 43.3
       },
       {
-        "start": "2026-09-13T02:25:03.684Z",
-        "end": "2026-09-20T02:25:03.684Z",
+        "start": "2026-09-13T02:08:59.155Z",
+        "end": "2026-09-20T02:08:59.155Z",
         "mergedPRs": 258,
         "activeRepositories": 21,
         "medianDurationHours": 3.6,
         "p75DurationHours": 34.8
       },
       {
-        "start": "2026-09-06T02:25:03.684Z",
-        "end": "2026-09-13T02:25:03.684Z",
+        "start": "2026-09-06T02:08:59.155Z",
+        "end": "2026-09-13T02:08:59.155Z",
         "mergedPRs": 255,
         "activeRepositories": 21,
         "medianDurationHours": 1.9,
         "p75DurationHours": 29.6
       },
       {
-        "start": "2026-08-30T02:25:03.684Z",
-        "end": "2026-09-06T02:25:03.684Z",
+        "start": "2026-08-30T02:08:59.155Z",
+        "end": "2026-09-06T02:08:59.155Z",
         "mergedPRs": 35,
         "activeRepositories": 11,
         "medianDurationHours": 0.4,
         "p75DurationHours": 44.9
       },
       {
-        "start": "2026-08-23T02:25:03.684Z",
-        "end": "2026-08-30T02:25:03.684Z",
+        "start": "2026-08-23T02:08:59.155Z",
+        "end": "2026-08-30T02:08:59.155Z",
         "mergedPRs": 64,
         "activeRepositories": 13,
         "medianDurationHours": 41.4,
         "p75DurationHours": 256.5
       },
       {
-        "start": "2026-08-16T02:25:03.684Z",
-        "end": "2026-08-23T02:25:03.684Z",
+        "start": "2026-08-16T02:08:59.155Z",
+        "end": "2026-08-23T02:08:59.155Z",
         "mergedPRs": 96,
         "activeRepositories": 10,
         "medianDurationHours": 0.4,
         "p75DurationHours": 13.9
       },
       {
-        "start": "2026-08-09T02:25:03.684Z",
-        "end": "2026-08-16T02:25:03.684Z",
-        "mergedPRs": 90,
+        "start": "2026-08-09T02:08:59.155Z",
+        "end": "2026-08-16T02:08:59.155Z",
+        "mergedPRs": 93,
         "activeRepositories": 12,
         "medianDurationHours": 1.1,
-        "p75DurationHours": 5.9
+        "p75DurationHours": 12.5
       },
       {
-        "start": "2026-08-02T02:25:03.684Z",
-        "end": "2026-08-09T02:25:03.684Z",
-        "mergedPRs": 212,
+        "start": "2026-08-02T02:08:59.155Z",
+        "end": "2026-08-09T02:08:59.155Z",
+        "mergedPRs": 209,
         "activeRepositories": 13,
         "medianDurationHours": 0.4,
-        "p75DurationHours": 6.7
+        "p75DurationHours": 6.2
       },
       {
-        "start": "2026-07-26T02:25:03.684Z",
-        "end": "2026-08-02T02:25:03.684Z",
-        "mergedPRs": 283,
+        "start": "2026-07-26T02:08:59.155Z",
+        "end": "2026-08-02T02:08:59.155Z",
+        "mergedPRs": 284,
         "activeRepositories": 15,
         "medianDurationHours": 0,
         "p75DurationHours": 0.7
       },
       {
-        "start": "2026-07-19T02:25:03.684Z",
-        "end": "2026-07-26T02:25:03.684Z",
+        "start": "2026-07-19T02:08:59.155Z",
+        "end": "2026-07-26T02:08:59.155Z",
         "mergedPRs": 134,
         "activeRepositories": 12,
         "medianDurationHours": 0,
         "p75DurationHours": 0.7
       },
       {
-        "start": "2026-07-12T02:25:03.684Z",
-        "end": "2026-07-19T02:25:03.684Z",
-        "mergedPRs": 5,
+        "start": "2026-07-12T02:08:59.155Z",
+        "end": "2026-07-19T02:08:59.155Z",
+        "mergedPRs": 4,
         "activeRepositories": 3,
-        "medianDurationHours": 0,
-        "p75DurationHours": 0.9
+        "medianDurationHours": 0.4,
+        "p75DurationHours": 2.5
       },
       {
-        "start": "2026-07-05T02:25:03.684Z",
-        "end": "2026-07-12T02:25:03.684Z",
+        "start": "2026-07-05T02:08:59.155Z",
+        "end": "2026-07-12T02:08:59.155Z",
         "mergedPRs": 3,
         "activeRepositories": 3,
         "medianDurationHours": 0.3,
         "p75DurationHours": 74.1
       },
       {
-        "start": "2026-06-28T02:25:03.684Z",
-        "end": "2026-07-05T02:25:03.684Z",
+        "start": "2026-06-28T02:08:59.155Z",
+        "end": "2026-07-05T02:08:59.155Z",
         "mergedPRs": 24,
         "activeRepositories": 10,
         "medianDurationHours": 0.1,
         "p75DurationHours": 9.9
       },
       {
-        "start": "2026-06-21T02:25:03.684Z",
-        "end": "2026-06-28T02:25:03.684Z",
+        "start": "2026-06-21T02:08:59.155Z",
+        "end": "2026-06-28T02:08:59.155Z",
         "mergedPRs": 311,
         "activeRepositories": 16,
         "medianDurationHours": 0.1,
         "p75DurationHours": 0.5
       },
       {
-        "start": "2026-06-14T02:25:03.684Z",
-        "end": "2026-06-21T02:25:03.684Z",
+        "start": "2026-06-14T02:08:59.155Z",
+        "end": "2026-06-21T02:08:59.155Z",
         "mergedPRs": 109,
         "activeRepositories": 11,
         "medianDurationHours": 0.3,
         "p75DurationHours": 15.6
       },
       {
-        "start": "2026-06-07T02:25:03.684Z",
-        "end": "2026-06-14T02:25:03.684Z",
+        "start": "2026-06-07T02:08:59.155Z",
+        "end": "2026-06-14T02:08:59.155Z",
         "mergedPRs": 322,
         "activeRepositories": 14,
         "medianDurationHours": 0.1,
         "p75DurationHours": 0.6
       },
       {
-        "start": "2026-05-31T02:25:03.684Z",
-        "end": "2026-06-07T02:25:03.684Z",
+        "start": "2026-05-31T02:08:59.155Z",
+        "end": "2026-06-07T02:08:59.155Z",
         "mergedPRs": 622,
         "activeRepositories": 16,
         "medianDurationHours": 0.1,
         "p75DurationHours": 1.7
       },
       {
-        "start": "2026-05-24T02:25:03.684Z",
-        "end": "2026-05-31T02:25:03.684Z",
-        "mergedPRs": 209,
+        "start": "2026-05-24T02:08:59.155Z",
+        "end": "2026-05-31T02:08:59.155Z",
+        "mergedPRs": 211,
         "activeRepositories": 12,
         "medianDurationHours": 0.2,
-        "p75DurationHours": 2.3
+        "p75DurationHours": 2.4
       },
       {
-        "start": "2026-05-17T02:25:03.684Z",
-        "end": "2026-05-24T02:25:03.684Z",
-        "mergedPRs": 98,
+        "start": "2026-05-17T02:08:59.155Z",
+        "end": "2026-05-24T02:08:59.155Z",
+        "mergedPRs": 96,
         "activeRepositories": 5,
         "medianDurationHours": 1.4,
-        "p75DurationHours": 10.3
+        "p75DurationHours": 10
       },
       {
-        "start": "2026-05-10T02:25:03.684Z",
-        "end": "2026-05-17T02:25:03.684Z",
+        "start": "2026-05-10T02:08:59.155Z",
+        "end": "2026-05-17T02:08:59.155Z",
         "mergedPRs": 58,
         "activeRepositories": 6,
         "medianDurationHours": 0,
         "p75DurationHours": 0.2
       },
       {
-        "start": "2026-05-03T02:25:03.684Z",
-        "end": "2026-05-10T02:25:03.684Z",
+        "start": "2026-05-03T02:08:59.155Z",
+        "end": "2026-05-10T02:08:59.155Z",
         "mergedPRs": 51,
         "activeRepositories": 6,
         "medianDurationHours": 0.3,
         "p75DurationHours": 6.1
       },
       {
-        "start": "2026-04-26T02:25:03.684Z",
-        "end": "2026-05-03T02:25:03.684Z",
+        "start": "2026-04-26T02:08:59.155Z",
+        "end": "2026-05-03T02:08:59.155Z",
         "mergedPRs": 48,
         "activeRepositories": 4,
         "medianDurationHours": 0.3,
         "p75DurationHours": 2.9
       },
       {
-        "start": "2026-04-19T02:25:03.684Z",
-        "end": "2026-04-26T02:25:03.684Z",
+        "start": "2026-04-19T02:08:59.155Z",
+        "end": "2026-04-26T02:08:59.155Z",
         "mergedPRs": 35,
         "activeRepositories": 7,
         "medianDurationHours": 0.1,
         "p75DurationHours": 4.3
       },
       {
-        "start": "2026-04-12T02:25:03.684Z",
-        "end": "2026-04-19T02:25:03.684Z",
+        "start": "2026-04-12T02:08:59.155Z",
+        "end": "2026-04-19T02:08:59.155Z",
         "mergedPRs": 65,
         "activeRepositories": 5,
         "medianDurationHours": 0.1,
         "p75DurationHours": 2.3
       },
       {
-        "start": "2026-04-05T02:25:03.684Z",
-        "end": "2026-04-12T02:25:03.684Z",
+        "start": "2026-04-05T02:08:59.155Z",
+        "end": "2026-04-12T02:08:59.155Z",
         "mergedPRs": 34,
         "activeRepositories": 4,
         "medianDurationHours": 0.3,
         "p75DurationHours": 0.7
       },
       {
-        "start": "2026-03-29T02:25:03.684Z",
-        "end": "2026-04-05T02:25:03.684Z",
+        "start": "2026-03-29T02:08:59.155Z",
+        "end": "2026-04-05T02:08:59.155Z",
         "mergedPRs": 51,
         "activeRepositories": 6,
         "medianDurationHours": 0,
         "p75DurationHours": 0.4
       },
       {
-        "start": "2026-03-22T02:25:03.684Z",
-        "end": "2026-03-29T02:25:03.684Z",
+        "start": "2026-03-22T02:08:59.155Z",
+        "end": "2026-03-29T02:08:59.155Z",
         "mergedPRs": 12,
         "activeRepositories": 3,
         "medianDurationHours": 74.3,
         "p75DurationHours": 74.3
       },
       {
-        "start": "2026-03-15T02:25:03.684Z",
-        "end": "2026-03-22T02:25:03.684Z",
+        "start": "2026-03-15T02:08:59.155Z",
+        "end": "2026-03-22T02:08:59.155Z",
         "mergedPRs": 4,
         "activeRepositories": 2,
         "medianDurationHours": 0,
         "p75DurationHours": 0.1
       },
       {
-        "start": "2026-03-08T02:25:03.684Z",
-        "end": "2026-03-15T02:25:03.684Z",
+        "start": "2026-03-08T02:08:59.155Z",
+        "end": "2026-03-15T02:08:59.155Z",
         "mergedPRs": 33,
         "activeRepositories": 6,
         "medianDurationHours": 0.2,
         "p75DurationHours": 1.7
       },
       {
-        "start": "2026-03-01T02:25:03.684Z",
-        "end": "2026-03-08T02:25:03.684Z",
+        "start": "2026-03-01T02:08:59.155Z",
+        "end": "2026-03-08T02:08:59.155Z",
         "mergedPRs": 8,
         "activeRepositories": 4,
         "medianDurationHours": 3.2,
         "p75DurationHours": 54.9
       },
       {
-        "start": "2026-02-22T02:25:03.684Z",
-        "end": "2026-03-01T02:25:03.684Z",
+        "start": "2026-02-22T02:08:59.155Z",
+        "end": "2026-03-01T02:08:59.155Z",
         "mergedPRs": 8,
         "activeRepositories": 4,
         "medianDurationHours": 0.4,
         "p75DurationHours": 39.2
       },
       {
-        "start": "2026-02-15T02:25:03.684Z",
-        "end": "2026-02-22T02:25:03.684Z",
+        "start": "2026-02-15T02:08:59.155Z",
+        "end": "2026-02-22T02:08:59.155Z",
         "mergedPRs": 18,
         "activeRepositories": 5,
         "medianDurationHours": 0.1,
         "p75DurationHours": 6
       },
       {
-        "start": "2026-02-08T02:25:03.684Z",
-        "end": "2026-02-15T02:25:03.684Z",
+        "start": "2026-02-08T02:08:59.155Z",
+        "end": "2026-02-15T02:08:59.155Z",
         "mergedPRs": 4,
         "activeRepositories": 2,
         "medianDurationHours": 5.3,
         "p75DurationHours": 64.8
       },
       {
-        "start": "2026-02-01T02:25:03.684Z",
-        "end": "2026-02-08T02:25:03.684Z",
+        "start": "2026-02-01T02:08:59.155Z",
+        "end": "2026-02-08T02:08:59.155Z",
         "mergedPRs": 17,
         "activeRepositories": 4,
         "medianDurationHours": 0.6,
         "p75DurationHours": 72.5
       },
       {
-        "start": "2026-01-25T02:25:03.684Z",
-        "end": "2026-02-01T02:25:03.684Z",
+        "start": "2026-01-25T02:08:59.155Z",
+        "end": "2026-02-01T02:08:59.155Z",
         "mergedPRs": 29,
         "activeRepositories": 4,
         "medianDurationHours": 0.3,
         "p75DurationHours": 4.3
       },
       {
-        "start": "2026-01-18T02:25:03.684Z",
-        "end": "2026-01-25T02:25:03.684Z",
+        "start": "2026-01-18T02:08:59.155Z",
+        "end": "2026-01-25T02:08:59.155Z",
         "mergedPRs": 17,
         "activeRepositories": 6,
         "medianDurationHours": 2.7,
         "p75DurationHours": 12
       },
       {
-        "start": "2026-01-11T02:25:03.684Z",
-        "end": "2026-01-18T02:25:03.684Z",
+        "start": "2026-01-11T02:08:59.155Z",
+        "end": "2026-01-18T02:08:59.155Z",
         "mergedPRs": 19,
         "activeRepositories": 6,
         "medianDurationHours": 4.5,
         "p75DurationHours": 19
       },
       {
-        "start": "2026-01-04T02:25:03.684Z",
-        "end": "2026-01-11T02:25:03.684Z",
+        "start": "2026-01-04T02:08:59.155Z",
+        "end": "2026-01-11T02:08:59.155Z",
         "mergedPRs": 20,
         "activeRepositories": 5,
         "medianDurationHours": 1.7,
         "p75DurationHours": 8.6
       },
       {
-        "start": "2025-12-28T02:25:03.684Z",
-        "end": "2026-01-04T02:25:03.684Z",
+        "start": "2025-12-28T02:08:59.155Z",
+        "end": "2026-01-04T02:08:59.155Z",
         "mergedPRs": 43,
         "activeRepositories": 6,
         "medianDurationHours": 0.8,
         "p75DurationHours": 14.2
       },
       {
-        "start": "2025-12-21T02:25:03.684Z",
-        "end": "2025-12-28T02:25:03.684Z",
+        "start": "2025-12-21T02:08:59.155Z",
+        "end": "2025-12-28T02:08:59.155Z",
         "mergedPRs": 13,
         "activeRepositories": 4,
         "medianDurationHours": 0.4,
         "p75DurationHours": 36.4
-      },
-      {
-        "start": "2025-12-14T02:25:03.684Z",
-        "end": "2025-12-21T02:25:03.684Z",
-        "mergedPRs": 33,
-        "activeRepositories": 3,
-        "medianDurationHours": 0.1,
-        "p75DurationHours": 19.4
       }
     ]
   },
@@ -864,6 +864,12 @@
       "login": "notaf0e",
       "firstContributionAt": "2026-08-23T22:35:14.000Z",
       "lastContributionAt": "2026-12-06T16:36:50.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjc1MTQ4OTE5",
+      "login": "al1ull",
+      "firstContributionAt": "2026-12-18T16:14:36.000Z",
+      "lastContributionAt": "2026-12-18T16:14:43.000Z"
     },
     {
       "id": "MDQ6VXNlcjc1MzI0MDc3",
@@ -929,7 +935,7 @@
       "id": "MDQ6VXNlcjc3ODA1NjI=",
       "login": "cyril279",
       "firstContributionAt": "2026-12-08T19:48:36.000Z",
-      "lastContributionAt": "2026-12-09T14:32:01.000Z"
+      "lastContributionAt": "2026-12-14T15:37:21.000Z"
     },
     {
       "id": "MDQ6VXNlcjc4MjkyMA==",
@@ -965,7 +971,7 @@
       "id": "MDQ6VXNlcjc4ODUzODA=",
       "login": "themadcodger",
       "firstContributionAt": "2026-12-12T20:33:47.000Z",
-      "lastContributionAt": "2026-12-12T20:33:52.000Z"
+      "lastContributionAt": "2026-12-13T20:27:36.000Z"
     },
     {
       "id": "MDQ6VXNlcjc4ODY5NDQ4",
@@ -1004,6 +1010,12 @@
       "lastContributionAt": "2026-09-17T04:58:09.000Z"
     },
     {
+      "id": "MDQ6VXNlcjcwNTI3ODM2",
+      "login": "CHarrod283",
+      "firstContributionAt": "2026-12-19T14:55:40.000Z",
+      "lastContributionAt": "2026-12-19T21:57:57.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjcwOTc2Mzk1",
       "login": "ahmedadan-youi",
       "firstContributionAt": "2026-02-03T19:53:19.000Z",
@@ -1019,7 +1031,7 @@
       "id": "MDQ6VXNlcjcxMDY5NTE=",
       "login": "apwiggins",
       "firstContributionAt": "2026-08-01T20:35:45.000Z",
-      "lastContributionAt": "2026-12-10T20:54:02.000Z"
+      "lastContributionAt": "2026-12-19T21:08:55.000Z"
     },
     {
       "id": "MDQ6VXNlcjcxMjcxNTQ1",
@@ -1052,6 +1064,12 @@
       "lastContributionAt": "2026-07-19T21:47:20.000Z"
     },
     {
+      "id": "MDQ6VXNlcjcxNzE5NDU1",
+      "login": "SaifMSheikh",
+      "firstContributionAt": "2026-12-19T15:15:28.000Z",
+      "lastContributionAt": "2026-12-19T15:15:38.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjcxNzg1NzI=",
       "login": "fbunt",
       "firstContributionAt": "2024-04-28T18:21:19.000Z",
@@ -1061,7 +1079,7 @@
       "id": "MDQ6VXNlcjcxODM2Mg==",
       "login": "j1mc",
       "firstContributionAt": "2026-10-03T03:17:46.000Z",
-      "lastContributionAt": "2026-12-12T13:38:27.000Z"
+      "lastContributionAt": "2026-12-19T16:48:44.000Z"
     },
     {
       "id": "MDQ6VXNlcjcyMDM2MDY5",
@@ -1157,7 +1175,7 @@
       "id": "MDQ6VXNlcjE1MDM1OTIz",
       "login": "bashfuldragon",
       "firstContributionAt": "2026-11-08T19:09:42.000Z",
-      "lastContributionAt": "2026-12-09T17:41:07.000Z"
+      "lastContributionAt": "2026-12-17T21:17:38.000Z"
     },
     {
       "id": "MDQ6VXNlcjE1MDY0NTc=",
@@ -1259,7 +1277,7 @@
       "id": "MDQ6VXNlcjE3MjQyNjYz",
       "login": "blue42u",
       "firstContributionAt": "2026-09-27T17:19:39.000Z",
-      "lastContributionAt": "2026-09-30T01:36:33.000Z"
+      "lastContributionAt": "2026-12-16T22:48:46.000Z"
     },
     {
       "id": "MDQ6VXNlcjE3MjQzMTY3",
@@ -1397,7 +1415,7 @@
       "id": "MDQ6VXNlcjE4OTIyMjU=",
       "login": "ahmedadan",
       "firstContributionAt": "2025-08-03T17:39:13.000Z",
-      "lastContributionAt": "2026-12-12T21:47:06.000Z"
+      "lastContributionAt": "2026-12-18T19:41:37.000Z"
     },
     {
       "id": "MDQ6VXNlcjE5MDUxMjE=",
@@ -1427,7 +1445,7 @@
       "id": "MDQ6VXNlcjE5Njk5ODEw",
       "login": "omid-1985",
       "firstContributionAt": "2026-08-03T07:27:24.000Z",
-      "lastContributionAt": "2026-08-03T07:41:51.000Z"
+      "lastContributionAt": "2026-12-15T04:41:49.000Z"
     },
     {
       "id": "MDQ6VXNlcjE5NjU4NzM=",
@@ -1553,7 +1571,7 @@
       "id": "MDQ6VXNlcjExMzA0MDE5",
       "login": "dtg01100",
       "firstContributionAt": "2025-04-04T13:36:49.000Z",
-      "lastContributionAt": "2026-12-12T22:31:27.000Z"
+      "lastContributionAt": "2026-12-16T01:51:26.000Z"
     },
     {
       "id": "MDQ6VXNlcjExMzY2NDc=",
@@ -1631,7 +1649,7 @@
       "id": "MDQ6VXNlcjEyMTI3ODc3",
       "login": "kylerankin",
       "firstContributionAt": "2026-08-04T01:23:58.000Z",
-      "lastContributionAt": "2026-12-13T00:35:19.000Z"
+      "lastContributionAt": "2026-12-19T14:13:45.000Z"
     },
     {
       "id": "MDQ6VXNlcjEyMzgzMjA=",
@@ -1661,13 +1679,13 @@
       "id": "MDQ6VXNlcjEyNjQxMDk=",
       "login": "castrojo",
       "firstContributionAt": "2023-03-08T19:19:39.000Z",
-      "lastContributionAt": "2026-12-13T01:08:02.000Z"
+      "lastContributionAt": "2026-12-19T20:23:19.000Z"
     },
     {
       "id": "MDQ6VXNlcjEyNzc5MTc=",
       "login": "lbssousa",
       "firstContributionAt": "2026-09-18T03:40:49.000Z",
-      "lastContributionAt": "2026-11-19T12:46:36.000Z"
+      "lastContributionAt": "2026-12-16T11:27:44.000Z"
     },
     {
       "id": "MDQ6VXNlcjEyNzUyMDYw",
@@ -1679,7 +1697,13 @@
       "id": "MDQ6VXNlcjEyOTU1ODk=",
       "login": "sprintcowboy",
       "firstContributionAt": "2026-10-15T00:48:12.000Z",
-      "lastContributionAt": "2026-11-08T01:49:36.000Z"
+      "lastContributionAt": "2026-12-14T03:50:43.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjEyOTY4OTc4",
+      "login": "jobusch",
+      "firstContributionAt": "2026-12-14T15:37:55.000Z",
+      "lastContributionAt": "2026-12-16T17:40:03.000Z"
     },
     {
       "id": "MDQ6VXNlcjEzMDMxMjUx",
@@ -1757,7 +1781,7 @@
       "id": "MDQ6VXNlcjEzOTQ1NTI=",
       "login": "jeefy",
       "firstContributionAt": "2023-08-09T02:43:03.000Z",
-      "lastContributionAt": "2026-12-13T01:22:12.000Z"
+      "lastContributionAt": "2026-12-19T16:13:46.000Z"
     },
     {
       "id": "MDQ6VXNlcjEzOTUyODE2",
@@ -1811,7 +1835,7 @@
       "id": "MDQ6VXNlcjg2NzY2MA==",
       "login": "repires",
       "firstContributionAt": "2025-08-12T19:33:13.000Z",
-      "lastContributionAt": "2026-12-12T23:36:02.000Z"
+      "lastContributionAt": "2026-12-17T20:53:14.000Z"
     },
     {
       "id": "MDQ6VXNlcjg3MDc5ODA=",
@@ -1982,10 +2006,16 @@
       "lastContributionAt": "2026-11-09T00:01:20.000Z"
     },
     {
+      "id": "MDQ6VXNlcjI1MDY4",
+      "login": "vincentkoc",
+      "firstContributionAt": "2026-12-18T10:06:12.000Z",
+      "lastContributionAt": "2026-12-18T10:09:55.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjI1MjQzODk0",
       "login": "xlionjuan",
       "firstContributionAt": "2024-11-12T14:15:07.000Z",
-      "lastContributionAt": "2026-12-12T17:34:19.000Z"
+      "lastContributionAt": "2026-12-18T02:15:26.000Z"
     },
     {
       "id": "MDQ6VXNlcjI1NDE5OTc4",
@@ -2009,7 +2039,7 @@
       "id": "MDQ6VXNlcjI1NTE5OTY0",
       "login": "andrew-pyle",
       "firstContributionAt": "2026-11-20T21:20:35.000Z",
-      "lastContributionAt": "2026-12-12T23:25:45.000Z"
+      "lastContributionAt": "2026-12-13T21:30:17.000Z"
     },
     {
       "id": "MDQ6VXNlcjI1OTY1MzA4",
@@ -2291,7 +2321,7 @@
       "id": "MDQ6VXNlcjIzMzIzODY5",
       "login": "d0s1s",
       "firstContributionAt": "2026-10-24T17:51:01.000Z",
-      "lastContributionAt": "2026-10-31T10:19:09.000Z"
+      "lastContributionAt": "2026-12-19T20:32:12.000Z"
     },
     {
       "id": "MDQ6VXNlcjIzMzk5MzA=",
@@ -2346,6 +2376,12 @@
       "login": "gichiba",
       "firstContributionAt": "2026-09-28T08:59:57.000Z",
       "lastContributionAt": "2026-10-26T08:16:14.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjk5MTA1OTc=",
+      "login": "samuller",
+      "firstContributionAt": "2026-12-14T12:56:12.000Z",
+      "lastContributionAt": "2026-12-14T12:56:12.000Z"
     },
     {
       "id": "MDQ6VXNlcjkwMTk0ODU=",
@@ -2405,13 +2441,13 @@
       "id": "MDQ6VXNlcjM1MjM5NTg3",
       "login": "arteeh",
       "firstContributionAt": "2026-09-01T21:05:15.000Z",
-      "lastContributionAt": "2026-12-12T21:23:57.000Z"
+      "lastContributionAt": "2026-12-16T11:41:48.000Z"
     },
     {
       "id": "MDQ6VXNlcjM1MzA3NDU1",
       "login": "arturasb",
       "firstContributionAt": "2026-05-19T22:15:28.000Z",
-      "lastContributionAt": "2026-05-25T11:58:32.000Z"
+      "lastContributionAt": "2026-12-14T14:05:03.000Z"
     },
     {
       "id": "MDQ6VXNlcjM1MzY0ODI=",
@@ -2525,7 +2561,7 @@
       "id": "MDQ6VXNlcjM4NTE1NjY0",
       "login": "treyburn",
       "firstContributionAt": "2026-11-28T00:39:41.000Z",
-      "lastContributionAt": "2026-12-11T21:52:32.000Z"
+      "lastContributionAt": "2026-12-18T04:15:18.000Z"
     },
     {
       "id": "MDQ6VXNlcjM4NTU3ODAx",
@@ -2843,7 +2879,7 @@
       "id": "MDQ6VXNlcjQ5Mzg=",
       "login": "znmeb",
       "firstContributionAt": "2025-12-29T05:37:27.000Z",
-      "lastContributionAt": "2026-12-09T15:48:48.000Z"
+      "lastContributionAt": "2026-12-19T02:19:21.000Z"
     },
     {
       "id": "MDQ6VXNlcjQ5NDEyNzgz",
@@ -2915,7 +2951,7 @@
       "id": "MDQ6VXNlcjQwOTUwMzY0",
       "login": "istvan-derda",
       "firstContributionAt": "2025-07-01T14:17:16.000Z",
-      "lastContributionAt": "2026-02-13T16:20:03.000Z"
+      "lastContributionAt": "2026-12-18T10:07:42.000Z"
     },
     {
       "id": "MDQ6VXNlcjQxMzM3MjY2",
@@ -2957,7 +2993,7 @@
       "id": "MDQ6VXNlcjQyMzE5MDkw",
       "login": "marczuverink",
       "firstContributionAt": "2026-10-10T13:55:41.000Z",
-      "lastContributionAt": "2026-12-12T21:54:01.000Z"
+      "lastContributionAt": "2026-12-19T21:46:56.000Z"
     },
     {
       "id": "MDQ6VXNlcjQyMzg1OQ==",
@@ -3017,7 +3053,7 @@
       "id": "MDQ6VXNlcjQzNjY5NDY=",
       "login": "ximian",
       "firstContributionAt": "2026-03-20T21:31:47.000Z",
-      "lastContributionAt": "2026-12-12T19:57:42.000Z"
+      "lastContributionAt": "2026-12-13T11:03:00.000Z"
     },
     {
       "id": "MDQ6VXNlcjQzNzA4",
@@ -3065,7 +3101,7 @@
       "id": "MDQ6VXNlcjU0MjQ4NTkx",
       "login": "joshyorko",
       "firstContributionAt": "2025-12-22T17:11:28.000Z",
-      "lastContributionAt": "2026-12-10T01:05:03.000Z"
+      "lastContributionAt": "2026-12-15T10:48:33.000Z"
     },
     {
       "id": "MDQ6VXNlcjU0NzY2MzI3",
@@ -3143,13 +3179,19 @@
       "id": "MDQ6VXNlcjU4NDA0NDE=",
       "login": "hanthor",
       "firstContributionAt": "2025-01-04T16:27:59.000Z",
-      "lastContributionAt": "2026-12-13T01:28:53.000Z"
+      "lastContributionAt": "2026-12-20T01:37:13.000Z"
     },
     {
       "id": "MDQ6VXNlcjU4NjU0NDQx",
       "login": "goozkan",
       "firstContributionAt": "2026-04-25T00:01:42.000Z",
       "lastContributionAt": "2026-05-24T15:25:35.000Z"
+    },
+    {
+      "id": "MDQ6VXNlcjU4NTUxNjc0",
+      "login": "rgnldo",
+      "firstContributionAt": "2026-12-16T13:34:44.000Z",
+      "lastContributionAt": "2026-12-16T15:04:52.000Z"
     },
     {
       "id": "MDQ6VXNlcjU4NzAzMzI2",
@@ -3161,13 +3203,13 @@
       "id": "MDQ6VXNlcjU4NzQxNjg3",
       "login": "victoitor",
       "firstContributionAt": "2025-08-27T15:01:23.000Z",
-      "lastContributionAt": "2026-10-23T19:16:21.000Z"
+      "lastContributionAt": "2026-12-18T15:02:16.000Z"
     },
     {
       "id": "MDQ6VXNlcjU5MDUwOTY=",
       "login": "SNThrailkill",
       "firstContributionAt": "2025-03-14T00:30:38.000Z",
-      "lastContributionAt": "2026-09-10T18:33:58.000Z"
+      "lastContributionAt": "2026-12-19T15:54:26.000Z"
     },
     {
       "id": "MDQ6VXNlcjU5MzEyNDU4",
@@ -3227,7 +3269,7 @@
       "id": "MDQ6VXNlcjUwMzg0Mzg2",
       "login": "juanresendiz813",
       "firstContributionAt": "2026-09-19T01:59:39.000Z",
-      "lastContributionAt": "2026-12-08T05:21:05.000Z"
+      "lastContributionAt": "2026-12-18T01:29:36.000Z"
     },
     {
       "id": "MDQ6VXNlcjUwNjM3",
@@ -3356,6 +3398,12 @@
       "lastContributionAt": "2025-12-21T19:31:08.000Z"
     },
     {
+      "id": "MDQ6VXNlcjY0NTg2MjQz",
+      "login": "JanStrama",
+      "firstContributionAt": "2026-12-17T11:11:53.000Z",
+      "lastContributionAt": "2026-12-17T20:13:42.000Z"
+    },
+    {
       "id": "MDQ6VXNlcjY0Nzk1NzIw",
       "login": "travier",
       "firstContributionAt": "2024-07-29T14:45:39.000Z",
@@ -3443,7 +3491,7 @@
       "id": "MDQ6VXNlcjY3NzIzMzU=",
       "login": "Danathar",
       "firstContributionAt": "2026-05-30T19:26:09.000Z",
-      "lastContributionAt": "2026-12-12T21:36:37.000Z"
+      "lastContributionAt": "2026-12-19T19:22:43.000Z"
     },
     {
       "id": "MDQ6VXNlcjY3ODU5NzM=",
@@ -3461,7 +3509,7 @@
       "id": "MDQ6VXNlcjY4MDYyNTg=",
       "login": "mjdescy",
       "firstContributionAt": "2026-09-19T01:30:49.000Z",
-      "lastContributionAt": "2026-11-02T16:19:27.000Z"
+      "lastContributionAt": "2026-12-16T06:16:22.000Z"
     },
     {
       "id": "MDQ6VXNlcjY4NjU1MA==",
@@ -3545,7 +3593,7 @@
       "id": "MDQ6VXNlcjYwODYzMDgx",
       "login": "pedrohqb",
       "firstContributionAt": "2026-11-16T01:04:44.000Z",
-      "lastContributionAt": "2026-12-11T01:24:16.000Z"
+      "lastContributionAt": "2026-12-16T12:30:16.000Z"
     },
     {
       "id": "MDQ6VXNlcjYxMDcyOQ==",
@@ -3665,7 +3713,7 @@
       "id": "U_kgDOB6Qcpg",
       "login": "HuntedRaven7",
       "firstContributionAt": "2026-08-09T19:51:39.000Z",
-      "lastContributionAt": "2026-12-11T02:49:53.000Z"
+      "lastContributionAt": "2026-12-13T14:58:32.000Z"
     },
     {
       "id": "U_kgDOB7IIPg",
@@ -3683,7 +3731,7 @@
       "id": "U_kgDOB8DtkQ",
       "login": "Xarianne",
       "firstContributionAt": "2026-01-17T08:40:05.000Z",
-      "lastContributionAt": "2026-12-10T14:23:30.000Z"
+      "lastContributionAt": "2026-12-19T19:16:37.000Z"
     },
     {
       "id": "U_kgDOBbvX-w",
@@ -3896,6 +3944,12 @@
       "lastContributionAt": "2026-12-08T12:46:16.000Z"
     },
     {
+      "id": "U_kgDOBXytFQ",
+      "login": "twassman",
+      "firstContributionAt": "2026-12-18T01:12:54.000Z",
+      "lastContributionAt": "2026-12-18T01:12:54.000Z"
+    },
+    {
       "id": "U_kgDOBY5_rw",
       "login": "orowith2os",
       "firstContributionAt": "2023-06-08T03:16:14.000Z",
@@ -3965,7 +4019,7 @@
       "id": "U_kgDOC_xMEQ",
       "login": "giocasalini",
       "firstContributionAt": "2026-10-01T13:17:29.000Z",
-      "lastContributionAt": "2026-12-08T22:34:43.000Z"
+      "lastContributionAt": "2026-12-18T19:52:18.000Z"
     },
     {
       "id": "U_kgDOC-ADRQ",
@@ -4115,13 +4169,19 @@
       "id": "U_kgDOCkzUKQ",
       "login": "befanyt",
       "firstContributionAt": "2024-10-13T23:54:19.000Z",
-      "lastContributionAt": "2026-12-09T12:06:49.000Z"
+      "lastContributionAt": "2026-12-19T00:31:17.000Z"
     },
     {
       "id": "U_kgDOCLA-wA",
       "login": "thomasbrugman",
       "firstContributionAt": "2025-03-07T17:26:43.000Z",
       "lastContributionAt": "2026-04-27T10:43:02.000Z"
+    },
+    {
+      "id": "U_kgDOCLbX5w",
+      "login": "IvanVeloz",
+      "firstContributionAt": "2026-12-13T19:36:40.000Z",
+      "lastContributionAt": "2026-12-13T19:36:40.000Z"
     },
     {
       "id": "U_kgDOCLkOFw",
@@ -4211,7 +4271,7 @@
       "id": "U_kgDOCSp0sg",
       "login": "AugustDeer",
       "firstContributionAt": "2026-12-08T21:22:49.000Z",
-      "lastContributionAt": "2026-12-08T21:22:50.000Z"
+      "lastContributionAt": "2026-12-14T23:40:19.000Z"
     },
     {
       "id": "U_kgDOCT1EqA",
@@ -4253,7 +4313,7 @@
       "id": "U_kgDOCV7PMg",
       "login": "Karibhou",
       "firstContributionAt": "2026-10-16T19:07:11.000Z",
-      "lastContributionAt": "2026-12-12T21:32:55.000Z"
+      "lastContributionAt": "2026-12-20T00:57:07.000Z"
     },
     {
       "id": "U_kgDOCVQ4MA",
@@ -4325,7 +4385,7 @@
       "id": "U_kgDOD2Tvcw",
       "login": "sillybilly10",
       "firstContributionAt": "2026-05-31T16:25:42.000Z",
-      "lastContributionAt": "2026-05-31T16:25:42.000Z"
+      "lastContributionAt": "2026-12-15T23:14:26.000Z"
     },
     {
       "id": "U_kgDOD8mTWQ",
@@ -4368,6 +4428,12 @@
       "login": "Sals1994",
       "firstContributionAt": "2026-03-10T21:32:27.000Z",
       "lastContributionAt": "2026-03-10T21:32:27.000Z"
+    },
+    {
+      "id": "U_kgDODD4aYw",
+      "login": "dayitbiswas",
+      "firstContributionAt": "2026-12-14T19:45:15.000Z",
+      "lastContributionAt": "2026-12-15T04:03:54.000Z"
     },
     {
       "id": "U_kgDODddytg",
@@ -4565,13 +4631,13 @@
       "id": "U_kgDOEy_UWQ",
       "login": "urman0-git",
       "firstContributionAt": "2026-12-06T20:50:36.000Z",
-      "lastContributionAt": "2026-12-11T05:19:43.000Z"
+      "lastContributionAt": "2026-12-16T17:02:39.000Z"
     },
     {
       "id": "U_kgDOEY3i1g",
       "login": "portfolio-2026br",
       "firstContributionAt": "2026-12-03T16:19:18.000Z",
-      "lastContributionAt": "2026-12-11T17:43:24.000Z"
+      "lastContributionAt": "2026-12-18T17:49:01.000Z"
     },
     {
       "id": "U_kgDOEY6xHw",
@@ -4613,13 +4679,19 @@
       "id": "U_kgDOFHdcfA",
       "login": "thatguywob",
       "firstContributionAt": "2026-10-25T07:15:21.000Z",
-      "lastContributionAt": "2026-11-17T03:01:33.000Z"
+      "lastContributionAt": "2026-12-16T16:01:52.000Z"
     },
     {
       "id": "U_kgDOFJO_ng",
       "login": "soofreaky",
       "firstContributionAt": "2026-10-20T08:48:15.000Z",
       "lastContributionAt": "2026-10-20T08:48:15.000Z"
+    },
+    {
+      "id": "U_kgDOFPtzcA",
+      "login": "Dioknos",
+      "firstContributionAt": "2026-12-13T17:10:05.000Z",
+      "lastContributionAt": "2026-12-13T17:10:12.000Z"
     },
     {
       "id": "U_kgDOFUB9qg",
@@ -4856,8 +4928,8 @@
     },
     {
       "month": "2026-12",
-      "contributors": 86,
-      "cumulativeContributors": 631
+      "contributors": 110,
+      "cumulativeContributors": 643
     }
   ]
 }
