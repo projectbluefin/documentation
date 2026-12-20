@@ -40,13 +40,14 @@ jobs:
     permissions:
       contents: read
       packages: read
-      actions: write
     concurrency:
       group: ${{ github.workflow }}-data-${{ github.ref }}
       cancel-in-progress: true
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       locales: ${{ steps.plan.outputs.locales }}
+      node-modules-key: ${{ steps.cache-node-modules.outputs.cache-primary-key }}
+      node-modules-cache-hit: ${{ steps.cache-node-modules.outputs.cache-hit }}
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
@@ -101,21 +102,6 @@ jobs:
         with:
           path: node_modules
           key: ${{ steps.cache-node-modules.outputs.cache-primary-key }}
-
-      - name: Prune old node_modules caches
-        if: >-
-          steps.cache-node-modules.outputs.cache-hit != 'true' &&
-          github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          KEEP_KEY: ${{ steps.cache-node-modules.outputs.cache-primary-key }}
-          PREFIX: node-modules-${{ runner.os }}-
-        run: |
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100&key=${PREFIX}" \
-            --jq '.actions_caches[] | select(.key != env.KEEP_KEY) | .id' | \
-            while read -r id; do
-              [ -n "$id" ] && gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" || true
-            done
 
       - name: Restore GitHub data cache
         # Caches only gitignored files produced by fetch scripts. Git-tracked
@@ -322,6 +308,31 @@ jobs:
             static/data/*.json
             static/feeds/*.json
           retention-days: 1
+
+  # Deletes superseded node_modules caches. Kept out of `data` so the job that
+  # runs pull-request code never holds `actions: write`.
+  prune-node-modules-cache:
+    name: Prune old node_modules caches
+    needs: data
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      needs.data.outputs.node-modules-cache-hit != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Prune old node_modules caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP_KEY: ${{ needs.data.outputs.node-modules-key }}
+          PREFIX: node-modules-${{ runner.os }}-
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100&key=${PREFIX}" \
+            --jq '.actions_caches[] | select(.key != env.KEEP_KEY) | .id' | \
+            while read -r id; do
+              [ -n "$id" ] && gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" || true
+            done
 
   build:
     name: Build ${{ matrix.part }}

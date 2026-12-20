@@ -149,8 +149,8 @@ stops firing, or a cache entry that carries corrupt build state.
     `update-contributor-metrics.yml` weekly on Sundays (`0 2 * * 0`).
 
 12. **Prune `node-modules-*` and never pair `cache: npm` with `node_modules` caching.**
-    When `pages.yml` saves a new `node-modules-<os>-<hash>` entry on `main`, it
-    deletes older `node-modules-<os>-*` entries so stale lockfile caches do not
+    When `pages.yml` saves a new `node-modules-<os>-<hash>` entry on `main`, a
+    separate main-only job deletes older `node-modules-<os>-*` entries so stale lockfile caches do not
     consume the 10 GB repo limit. Never set `cache: npm` on `actions/setup-node`
     in a workflow that already caches `node_modules` — `~/.npm` is unused on a
     cache hit and duplicates ~300 MB per lockfile hash.
