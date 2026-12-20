@@ -1,0 +1,397 @@
+---
+title: "This Week in Bluefin: Week 52"
+date: 2026-12-20
+slug: weekly-report-2026-52
+authors: [bluefin]
+tags: [weekly-report, project-activity]
+description: "What merged across Project Bluefin from Sunday, December 13 to Saturday, December 19, 2026."
+---
+
+import WeeklyDonuts from "@site/src/components/reports/WeeklyDonuts";
+
+<p className="blog-post-subtitle">✦ Season of A Coruña · Week 14</p>
+
+{/* Maintainer intro goes here: a few sentences in your own words. Agents do not write this part (AGENTS.md, "Never write in a maintainer's voice"). */}
+
+{/* truncate */}
+
+<WeeklyDonuts merged={{ hive: 580, people: 108, automation: 116 }} wrote={{ hive: 39, people: 160, automation: 605 }} />
+
+"The hive" is [Hive](https://hive.hivecommons.dev) from Hive Commons. To run one for your own project, start at [hive.hivecommons.dev](https://hive.hivecommons.dev).
+
+## The week at a glance
+
+Sunday, December 13 to Saturday, December 19, 2026, midnight to midnight UTC: the same week as the leaderboards. In Eastern time it starts at 7:00 PM EST on Saturday, December 12.
+
+|                                                                   |     Count |
+| ----------------------------------------------------------------- | --------: |
+| Pull requests merged                                              |       804 |
+| Merged with no person clicking merge                              | 696 (87%) |
+| … merged by the hive                                              |       580 |
+| … merged by other automation (Renovate automerge and similar)     |       116 |
+| Merged by a person                                                |       108 |
+| Maintenance chores (dependency updates, version bumps, refreshes) | 605 (75%) |
+| Repositories with merges                                          |        28 |
+| People who wrote merged pull requests                             |        18 |
+
+## What merged
+
+| Kind                                                  | Pull requests |
+| ----------------------------------------------------- | ------------: |
+| Maintenance chores (dependency updates and refreshes) |     605 (75%) |
+| … dependency and pin updates                          |     546 (68%) |
+| … routine automated refreshes                         |       59 (7%) |
+| Written by the hive                                   |       39 (5%) |
+| Written by contributors and their AI agents           |     160 (20%) |
+| … of which tests                                      |             8 |
+| … of which docs                                       |            31 |
+
+## By repository
+
+For each repository: the pull requests the hive wrote, then new features and fixes from people. Under each name is the repository's description on GitHub. Repositories with neither are in the totals below.
+
+### [utah](https://github.com/projectbluefin/utah)
+
+_Bluefin built with Fedora Hummingbird technology_
+
+138 merged · 136 automatic · 86 dependency updates
+
+**From the hive**
+
+- chore(baselines): refresh image baselines and record gap decisions ([utah#2196](https://github.com/projectbluefin/utah/pull/2196))
+- ci(extensions): bump pinned GNOME extensions and allow dash-to-dock's guarded import ([utah#2195](https://github.com/projectbluefin/utah/pull/2195))
+- fix(uupd): only let people at the computer or admins update Utah without a password ([utah#2145](https://github.com/projectbluefin/utah/pull/2145))
+- chore: drop Utah's copy of the GTK3 dark-mode sync now that Common ships it ([utah#2144](https://github.com/projectbluefin/utah/pull/2144))
+- chore(ujust): use Common's shared terminal commands instead of Utah's copies ([utah#2146](https://github.com/projectbluefin/utah/pull/2146))
+
+**From people**
+
+- fix(build): assert build toolchain is gone after the last install (#2104) ([utah#2114](https://github.com/projectbluefin/utah/pull/2114))
+- fix(contract): require uupd polkit rule at Common /usr/share path (#2061/#2022) ([utah#2112](https://github.com/projectbluefin/utah/pull/2112))
+- fix: keep the installed software list accurate ([utah#2106](https://github.com/projectbluefin/utah/pull/2106))
+
+### [documentation](https://github.com/projectbluefin/documentation)
+
+_Bluefin Documentation_
+
+62 merged · 46 automatic · 22 dependency updates
+
+**From the hive**
+
+- fix(cards): redraw cached card images after a drawing library upgrade ([documentation#2017](https://github.com/projectbluefin/documentation/pull/2017))
+- fix: repair dead download-guide link on the Korean installation page ([documentation#2013](https://github.com/projectbluefin/documentation/pull/2013))
+- fix: repair dead download-guide link on the Italian installation page ([documentation#2012](https://github.com/projectbluefin/documentation/pull/2012))
+- fix: repair dead download-guide link on the German installation page ([documentation#2009](https://github.com/projectbluefin/documentation/pull/2009))
+- fix: repair dead download-guide link on the Czech installation page ([documentation#2011](https://github.com/projectbluefin/documentation/pull/2011))
+- fix: repair dead download-guide link on the Dutch installation page ([documentation#2010](https://github.com/projectbluefin/documentation/pull/2010))
+
+**From people**
+
+- feat(downloads): add torrent links to Bluefin and Bluefin Testing cards ([documentation#1962](https://github.com/projectbluefin/documentation/pull/1962))
+- feat(driver-versions): support digest-pinned bootc switch for prior snapshots ([documentation#1981](https://github.com/projectbluefin/documentation/pull/1981))
+- fix(iso-downloads): serve ISOs directly from R2 and count via analytics ([documentation#2052](https://github.com/projectbluefin/documentation/pull/2052))
+- fix: repair three Chinese-page links broken by a full-width bracket ([documentation#2042](https://github.com/projectbluefin/documentation/pull/2042))
+- fix(changelogs): hide archived and inactive repos from source dropdown ([documentation#2044](https://github.com/projectbluefin/documentation/pull/2044))
+- fix: refresh release cards when image tools change ([documentation#2019](https://github.com/projectbluefin/documentation/pull/2019))
+- and 6 more ([all merged pull requests in documentation](https://github.com/projectbluefin/documentation/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-12-13T00%3A00%3A00Z..2026-12-19T23%3A59%3A59Z))
+
+### [common](https://github.com/projectbluefin/common)
+
+_OCI layer for things that need to be on every bluefin_
+
+44 merged · 21 automatic · 15 dependency updates
+
+**From the hive**
+
+- chore(ci): remove the switched-off check for the retired Bluefin edition ([common#1942](https://github.com/projectbluefin/common/pull/1942))
+- feat(bluefin): keep older apps dark in dark mode on every edition ([common#1881](https://github.com/projectbluefin/common/pull/1881))
+- fix(wallpaper): keep one connection open when asking for location, so southern-hemisphere wallpapers work ([common#1866](https://github.com/projectbluefin/common/pull/1866))
+- ci(build): wait for GitHub's request allowance to refill before retrying image signing ([common#1899](https://github.com/projectbluefin/common/pull/1899))
+- feat(uupd): own the update services, config and polkit rule in Common ([common#1857](https://github.com/projectbluefin/common/pull/1857))
+
+**From people**
+
+- feat(ujust): share built-in terminal commands across Dakota and Utah ([common#1855](https://github.com/projectbluefin/common/pull/1855))
+- fix(flatpak): prune unmaintained full-desktop flatpaks ([common#1906](https://github.com/projectbluefin/common/pull/1906))
+- fix(bling): stop crash on new fish accounts and fix legacy uninstall ([common#1932](https://github.com/projectbluefin/common/pull/1932))
+- fix(just): make ujust bazaar-preview also install hooks and restart Bazaar cleanly ([common#1933](https://github.com/projectbluefin/common/pull/1933))
+- fix(zsh): make tab completion work reliably in new shells ([common#1938](https://github.com/projectbluefin/common/pull/1938))
+- fix: repair broken links in the built-in assistant guide ([common#1941](https://github.com/projectbluefin/common/pull/1941))
+- and 7 more ([all merged pull requests in common](https://github.com/projectbluefin/common/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-12-13T00%3A00%3A00Z..2026-12-19T23%3A59%3A59Z))
+
+### [utah-packages](https://github.com/projectbluefin/utah-packages)
+
+_GNOME 51 and desktop-stack RPMs for Fedora Hummingbird, built from verified upstream sources. Consumed by projectbluefin/utah._
+
+41 merged · 38 automatic · 15 dependency updates
+
+**From the hive**
+
+- test(bump): keep a hold off main when main already ships that version ([utah-packages#1531](https://github.com/projectbluefin/utah-packages/pull/1531))
+- fix(antiword): build the real 0.38.1 source and refuse version bumps that keep the old download ([utah-packages#1491](https://github.com/projectbluefin/utah-packages/pull/1491))
+- fix: run gRPC tests in parallel so its build fits the time limit ([utah-packages#1489](https://github.com/projectbluefin/utah-packages/pull/1489))
+
+**From people**
+
+- fix: build appstream without an unused translation tool ([utah-packages#1542](https://github.com/projectbluefin/utah-packages/pull/1542))
+- fix(webkitgtk): stop the web engine build from running out of memory ([utah-packages#1553](https://github.com/projectbluefin/utah-packages/pull/1553))
+- fix(containerd): make container runtime test work under container CPU limits ([utah-packages#1541](https://github.com/projectbluefin/utah-packages/pull/1541))
+- fix: keep blocked package updates from reappearing when a daily update fails to merge ([utah-packages#1510](https://github.com/projectbluefin/utah-packages/pull/1510))
+- fix(hermetic): redirect dead mirrors whose URL layout differs from /pub/fedora/ ([utah-packages#1468](https://github.com/projectbluefin/utah-packages/pull/1468))
+- fix: restore desktop display software by disabling unused screen sharing ([utah-packages#1494](https://github.com/projectbluefin/utah-packages/pull/1494))
+- and 2 more ([all merged pull requests in utah-packages](https://github.com/projectbluefin/utah-packages/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-12-13T00%3A00%3A00Z..2026-12-19T23%3A59%3A59Z))
+
+### [media-writer](https://github.com/projectbluefin/media-writer)
+
+_Bluefin.exe: move this computer to Bluefin, or write a USB installer (Windows and Linux)_
+
+40 merged · 38 automatic · 17 dependency updates
+
+**From the hive**
+
+- ci(linux): stop an unrelated Microsoft package server outage from failing the Linux build ([media-writer#621](https://github.com/projectbluefin/media-writer/pull/621))
+- feat(windows): MSI finish page with Launch, first-run docs, periodic guest screens ([media-writer#613](https://github.com/projectbluefin/media-writer/pull/613))
+- Add tests for disk space, drive size and graphics card advice ([media-writer#596](https://github.com/projectbluefin/media-writer/pull/596))
+- fix(windows): restore each recorded power setting independently ([media-writer#589](https://github.com/projectbluefin/media-writer/pull/589))
+- fix(windows): close security holes in the Windows migration tool ([media-writer#531](https://github.com/projectbluefin/media-writer/pull/531))
+
+**From people**
+
+- feat(windows): support replacing Windows on Bluefin Dakota systems ([media-writer#620](https://github.com/projectbluefin/media-writer/pull/620))
+- fix(windows): recognize offline installs after restart ([media-writer#591](https://github.com/projectbluefin/media-writer/pull/591))
+- fix(bootc-migrate): a linked container folder no longer makes the first-boot repair report a false failure ([media-writer#570](https://github.com/projectbluefin/media-writer/pull/570))
+- fix(windows): fix three first-boot faults on Dakota images ([media-writer#561](https://github.com/projectbluefin/media-writer/pull/561))
+- fix(windows): avoid login keyring prompt and notify when Windows removal is ready ([media-writer#562](https://github.com/projectbluefin/media-writer/pull/562))
+- fix(bootc-migrate): tag the dakota digest pins so Renovate can follow stable ([media-writer#564](https://github.com/projectbluefin/media-writer/pull/564))
+- and 5 more ([all merged pull requests in media-writer](https://github.com/projectbluefin/media-writer/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-12-13T00%3A00%3A00Z..2026-12-19T23%3A59%3A59Z))
+
+### [hplip-printer-app](https://github.com/projectbluefin/hplip-printer-app)
+
+_HPLIP Printer Application_
+
+39 merged · 39 automatic · 37 dependency updates
+
+**From the hive**
+
+- chore(renovate): stop the update bot rewriting the issue lifecycle version pin ([hplip-printer-app#418](https://github.com/projectbluefin/hplip-printer-app/pull/418))
+- ci: preview the shared check that asks reporters to confirm a bug fix ([hplip-printer-app#367](https://github.com/projectbluefin/hplip-printer-app/pull/367))
+
+### [dakota-iso](https://github.com/projectbluefin/dakota-iso)
+
+_Bootable UEFI live ISO for Dakota — offline installation via tuna-installer_
+
+34 merged · 34 automatic · 26 dependency updates
+
+**From people**
+
+- fix(ci): keep Utah installer downloads available while publishing updates ([dakota-iso#573](https://github.com/projectbluefin/dakota-iso/pull/573))
+- fix(ci): give daily Dakota installer builds more time and keep downloads available during updates ([dakota-iso#571](https://github.com/projectbluefin/dakota-iso/pull/571))
+- fix(ci): make the weekly graduation check use the shared, patched Python packages ([dakota-iso#567](https://github.com/projectbluefin/dakota-iso/pull/567))
+- fix: keep the encrypted install check from mistaking a dark screen for failure ([dakota-iso#566](https://github.com/projectbluefin/dakota-iso/pull/566))
+
+### [testsuite](https://github.com/projectbluefin/testsuite)
+
+_Cloud-native QA pipeline for Project Bluefin — Argo Workflows + KubeVirt + qecore/behave AT-SPI tests_
+
+34 merged · 32 automatic · 27 dependency updates
+
+**From people**
+
+- fix(ci): stop fetching unused video codec when building the test runner ([testsuite#1647](https://github.com/projectbluefin/testsuite/pull/1647))
+- fix(smoke): stop requiring kargs on Dakota ([testsuite#1639](https://github.com/projectbluefin/testsuite/pull/1639))
+- fix: check the virtual machine setup command only on Utah ([testsuite#1633](https://github.com/projectbluefin/testsuite/pull/1633))
+- fix(smoke): excuse NVIDIA module loading in a VM without an NVIDIA GPU ([testsuite#1630](https://github.com/projectbluefin/testsuite/pull/1630))
+- fix(extensions): close the startup overview before opening window-dimming test apps ([testsuite#1624](https://github.com/projectbluefin/testsuite/pull/1624))
+
+### [server](https://github.com/projectbluefin/server)
+
+_The world's premier FSDK server operating system_
+
+30 merged · 17 automatic · 24 dependency updates
+
+**From people**
+
+- fix(release): generate short changelog release notes ([server#764](https://github.com/projectbluefin/server/pull/764))
+
+### [dakota](https://github.com/projectbluefin/dakota)
+
+_The buildstream for making Bluefin._
+
+28 merged · 0 automatic · 12 dependency updates
+
+**From people**
+
+- feat(gaming): remove Feral GameMode, wire Steam session hooks ([dakota#2165](https://github.com/projectbluefin/dakota/pull/2165))
+- fix(bluefin): track common weekly release tags ([dakota#2144](https://github.com/projectbluefin/dakota/pull/2144))
+- fix(boot): silence non-fatal kernel errors before Plymouth ([dakota#2159](https://github.com/projectbluefin/dakota/pull/2159))
+- fix(bluefin): use fdsdk Go and RELEASE version for Syncthing ([dakota#2172](https://github.com/projectbluefin/dakota/pull/2172))
+- fix(ujust): fix heredoc injection and recipe bugs in default.just ([dakota#2173](https://github.com/projectbluefin/dakota/pull/2173))
+- fix(extensions): stop leaking files/dconf into custom-command-menu ([dakota#2174](https://github.com/projectbluefin/dakota/pull/2174))
+- and 3 more ([all merged pull requests in dakota](https://github.com/projectbluefin/dakota/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-12-13T00%3A00%3A00Z..2026-12-19T23%3A59%3A59Z))
+
+### [chairlift](https://github.com/projectbluefin/chairlift)
+
+_Manage your system_
+
+27 merged · 22 automatic · 12 dependency updates
+
+**From the hive**
+
+- fix(ci): retry the workflow safety check once when GitHub is briefly unreachable ([chairlift#1086](https://github.com/projectbluefin/chairlift/pull/1086))
+- test(flatpak): cover installs from a Brewfile-named app store ([chairlift#1065](https://github.com/projectbluefin/chairlift/pull/1065))
+- fix(bluefincli): keep switch on when upgrade adds packages ([chairlift#1053](https://github.com/projectbluefin/chairlift/pull/1053))
+
+**From people**
+
+- feat: include gnomad in Bluefin CLI ([chairlift#1050](https://github.com/projectbluefin/chairlift/pull/1050))
+- feat(bundles): allow a Brewfile flatpak entry to name an image remote ([chairlift#1043](https://github.com/projectbluefin/chairlift/pull/1043))
+- fix(hardware): install and remove asusctl daemon via chairlift-helper ([chairlift#1081](https://github.com/projectbluefin/chairlift/pull/1081))
+- fix(bootc): retry system update staging on transient network errors ([chairlift#1082](https://github.com/projectbluefin/chairlift/pull/1082))
+- fix: check updates for system images without a version tag ([chairlift#1080](https://github.com/projectbluefin/chairlift/pull/1080))
+- fix: align Dakota image matrix with published streams ([chairlift#1069](https://github.com/projectbluefin/chairlift/pull/1069))
+- and 3 more ([all merged pull requests in chairlift](https://github.com/projectbluefin/chairlift/pulls?q=is%3Apr%20is%3Amerged%20merged%3A2026-12-13T00%3A00%3A00Z..2026-12-19T23%3A59%3A59Z))
+
+### [fsdk-containers](https://github.com/projectbluefin/fsdk-containers)
+
+_Distroless OCI images carved from freedesktop-sdk components via BuildStream_
+
+26 merged · 23 automatic · 19 dependency updates
+
+**From the hive**
+
+- fix(ci): retry the Cosign tool install once when its download stalls ([fsdk-containers#718](https://github.com/projectbluefin/fsdk-containers/pull/718))
+- fix(ci): retry the vulnerability scan's tool install once when its download stalls ([fsdk-containers#715](https://github.com/projectbluefin/fsdk-containers/pull/715))
+- fix(ci): retry the image check tool install once when its download stalls ([fsdk-containers#713](https://github.com/projectbluefin/fsdk-containers/pull/713))
+- fix(ci): retry the printing files build after a brief network hiccup ([fsdk-containers#710](https://github.com/projectbluefin/fsdk-containers/pull/710))
+
+**From people**
+
+- feat(release): multi-lane release notes for containers, layers, and sysexts ([fsdk-containers#708](https://github.com/projectbluefin/fsdk-containers/pull/708))
+
+### [website](https://github.com/projectbluefin/website)
+
+_Website_
+
+22 merged · 21 automatic · 16 dependency updates
+
+**From the hive**
+
+- ci(deploy): name the exact upload-pages-artifact release in its pin comment ([website#1152](https://github.com/projectbluefin/website/pull/1152))
+- test(server-versions): check the site only shows server versions after their release is verified ([website#1139](https://github.com/projectbluefin/website/pull/1139))
+
+### [bluefin-bling](https://github.com/projectbluefin/bluefin-bling)
+
+_Desktop enhancements and GNOME Shell extensions for Project Bluefin_
+
+14 merged · 12 automatic · 12 dependency updates
+
+**From the hive**
+
+- fix: mount Syncthing folders added in the web UI ([bluefin-bling#317](https://github.com/projectbluefin/bluefin-bling/pull/317))
+
+### [homebrew-tap](https://github.com/projectbluefin/homebrew-tap)
+
+_Homebrew tap for Project Bluefin_
+
+13 merged · 11 automatic · 7 dependency updates
+
+**From people**
+
+- feat: add gnomad and tinty formulae ([homebrew-tap#111](https://github.com/projectbluefin/homebrew-tap/pull/111))
+- fix: include command-line tools in daily updates ([homebrew-tap#113](https://github.com/projectbluefin/homebrew-tap/pull/113))
+
+### [actions](https://github.com/projectbluefin/actions)
+
+_Shared GitHub Actions for bootc image builders_
+
+9 merged · 7 automatic · 0 dependency updates
+
+**From the hive**
+
+- docs(thin-caller-gate): drop the reference to the removed factory-drift backstop ([actions#856](https://github.com/projectbluefin/actions/pull/856))
+- test(shared-ci-rerun): check that the outage re-run job stops safely when GitHub fails to answer ([actions#849](https://github.com/projectbluefin/actions/pull/849))
+
+**From people**
+
+- feat(issue-lifecycle): read-only preview workflow and v1 SHA pin acceptance ([actions#848](https://github.com/projectbluefin/actions/pull/848))
+- fix(ci): remove factory-drift workflow ([actions#854](https://github.com/projectbluefin/actions/pull/854))
+- fix(release): target image tags and notes at the promoted commit ([actions#853](https://github.com/projectbluefin/actions/pull/853))
+- fix(sign-and-publish): retry signing during service outages ([actions#844](https://github.com/projectbluefin/actions/pull/844))
+
+### [bonedigger](https://github.com/projectbluefin/bonedigger)
+
+_Pastebin driven data donation - ujust report + issue lifecycle bot_
+
+9 merged · 9 automatic · 7 dependency updates
+
+**From the hive**
+
+- docs(skills): say template-sync commits are signed off ([bonedigger#144](https://github.com/projectbluefin/bonedigger/pull/144))
+
+**From people**
+
+- fix(sync-templates): sign off form-sync commits so receivers accept them ([bonedigger#141](https://github.com/projectbluefin/bonedigger/pull/141))
+
+## Totals by repository
+
+"Automatic" counts merges by the hive or other automation.
+
+| Repository                                                                           | Merged | Automatic | Dependency updates |
+| ------------------------------------------------------------------------------------ | -----: | --------: | -----------------: |
+| [utah](https://github.com/projectbluefin/utah)                                       |    138 |       136 |                 86 |
+| [documentation](https://github.com/projectbluefin/documentation)                     |     62 |        46 |                 22 |
+| [common](https://github.com/projectbluefin/common)                                   |     44 |        21 |                 15 |
+| [finpilot](https://github.com/projectbluefin/finpilot)                               |     44 |        43 |                 43 |
+| [utah-packages](https://github.com/projectbluefin/utah-packages)                     |     41 |        38 |                 15 |
+| [media-writer](https://github.com/projectbluefin/media-writer)                       |     40 |        38 |                 17 |
+| [hplip-printer-app](https://github.com/projectbluefin/hplip-printer-app)             |     39 |        39 |                 37 |
+| [ghostscript-printer-app](https://github.com/projectbluefin/ghostscript-printer-app) |     37 |        37 |                 37 |
+| [gutenprint-printer-app](https://github.com/projectbluefin/gutenprint-printer-app)   |     37 |        37 |                 37 |
+| [dakota-iso](https://github.com/projectbluefin/dakota-iso)                           |     34 |        34 |                 26 |
+| [testsuite](https://github.com/projectbluefin/testsuite)                             |     34 |        32 |                 27 |
+| [contribute](https://github.com/projectbluefin/contribute)                           |     33 |        33 |                 33 |
+| [server](https://github.com/projectbluefin/server)                                   |     30 |        17 |                 24 |
+| [dakota](https://github.com/projectbluefin/dakota)                                   |     28 |         0 |                 12 |
+| [chairlift](https://github.com/projectbluefin/chairlift)                             |     27 |        22 |                 12 |
+| [fsdk-containers](https://github.com/projectbluefin/fsdk-containers)                 |     26 |        23 |                 19 |
+| [website](https://github.com/projectbluefin/website)                                 |     22 |        21 |                 16 |
+| [ps-printer-app](https://github.com/projectbluefin/ps-printer-app)                   |     21 |        21 |                 21 |
+| [bluefin-bling](https://github.com/projectbluefin/bluefin-bling)                     |     14 |        12 |                 12 |
+| [homebrew-tap](https://github.com/projectbluefin/homebrew-tap)                       |     13 |        11 |                  7 |
+| [actions](https://github.com/projectbluefin/actions)                                 |      9 |         7 |                  0 |
+| [bluefin-report](https://github.com/projectbluefin/bluefin-report)                   |      9 |         9 |                  8 |
+| [bonedigger](https://github.com/projectbluefin/bonedigger)                           |      9 |         9 |                  7 |
+| [artwork](https://github.com/projectbluefin/artwork)                                 |      7 |         7 |                  7 |
+| [knowledge-mcp](https://github.com/projectbluefin/knowledge-mcp)                     |      3 |         0 |                  3 |
+| [.project](https://github.com/projectbluefin/.project)                               |      1 |         1 |                  1 |
+| [lab](https://github.com/projectbluefin/lab)                                         |      1 |         1 |                  1 |
+| [renovate-config](https://github.com/projectbluefin/renovate-config)                 |      1 |         1 |                  1 |
+
+## Contributors
+
+Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.
+
+| Person                                                | Wrote | Merged | Approved |
+| ----------------------------------------------------- | ----: | -----: | -------: |
+| [castrojo](https://github.com/castrojo)               |    44 |     78 |       57 |
+| [Danathar](https://github.com/Danathar)               |    12 |     12 |       98 |
+| [ahmedadan](https://github.com/ahmedadan)             |     4 |     15 |       15 |
+| [repires](https://github.com/repires)                 |    18 |      0 |        1 |
+| [hanthor](https://github.com/hanthor)                 |    12 |      3 |        1 |
+| [j1mc](https://github.com/j1mc)                       |    13 |      0 |        0 |
+| [SNThrailkill](https://github.com/SNThrailkill)       |    12 |      0 |        0 |
+| [juanresendiz813](https://github.com/juanresendiz813) |     2 |      0 |        8 |
+| [dtg01100](https://github.com/dtg01100)               |     9 |      0 |        0 |
+| [Karibhou](https://github.com/Karibhou)               |     9 |      0 |        0 |
+| [kylerankin](https://github.com/kylerankin)           |     8 |      0 |        0 |
+| [Xarianne](https://github.com/Xarianne)               |     6 |      0 |        0 |
+| [treyburn](https://github.com/treyburn)               |     4 |      0 |        0 |
+| [d0s1s](https://github.com/d0s1s)                     |     2 |      0 |        0 |
+| [thatguywob](https://github.com/thatguywob)           |     2 |      0 |        0 |
+| [HuntedRaven7](https://github.com/HuntedRaven7)       |     1 |      0 |        0 |
+| [marczuverink](https://github.com/marczuverink)       |     1 |      0 |        0 |
+| [tunix](https://github.com/tunix)                     |     1 |      0 |        0 |
+
+## About the numbers
+
+Counts come from GitHub: every pull request merged in a public `projectbluefin` repository during the week, with the account that wrote it, the account that merged it, and the people who approved it. Pull request titles are shown as merged.
