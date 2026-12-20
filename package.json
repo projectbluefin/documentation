@@ -95,7 +95,7 @@
     "eslint": "10.17.0",
     "pdf-lib": "1.17.1",
     "prettier": "3.10.3",
-    "puppeteer-core": "26.2.0",
+    "puppeteer-core": "26.3.0",
     "satori": "0.66.1",
     "typescript": "6.0.3",
     "wrangler": "4.175.0"
