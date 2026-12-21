@@ -96,7 +96,7 @@
     "pdf-lib": "1.17.1",
     "prettier": "3.10.3",
     "puppeteer-core": "26.3.0",
-    "satori": "0.67.0",
+    "satori": "0.67.1",
     "typescript": "6.0.3",
     "wrangler": "4.176.0"
   },
