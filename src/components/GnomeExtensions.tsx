@@ -1,54 +1,36 @@
 import React, { useState, useEffect } from "react";
+import type { GnomeExtension } from "../types/data";
+import { readGnomeExtensions } from "../utils/gnomeExtensions";
 import styles from "./GnomeExtensions.module.css";
-
-interface ExtensionData {
-  id: number;
-  uuid: string;
-  name: string;
-  creator: string;
-  creatorUrl: string | null;
-  description: string;
-  url: string;
-  screenshot: string | null;
-  remoteScreenshot: string | null;
-  icon: string | null;
-  donateUrl: string | null;
-}
 
 interface GnomeExtensionsProps {
   extensionId: number;
 }
 
 const GnomeExtensions: React.FC<GnomeExtensionsProps> = ({ extensionId }) => {
-  const [extension, setExtension] = useState<ExtensionData | null>(null);
+  const [extension, setExtension] = useState<GnomeExtension | null>(null);
   const [imageError, setImageError] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [unavailableReason, setUnavailableReason] = useState<string | null>(null);
+  const [unavailableReason, setUnavailableReason] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     fetch("/data/gnome-extensions.json")
       .then((response) => response.json())
       .then((data: unknown) => {
-        if (!data) {
+        const { extensions, reason } = readGnomeExtensions(data);
+        if (reason) {
+          setUnavailableReason(reason);
           setLoadError(true);
           return;
         }
-        if (Array.isArray(data)) {
-          const ext = data.find((item: ExtensionData) => item?.id === extensionId);
-          if (ext) {
-            setExtension(ext);
-          } else {
-            setNotFound(true);
-          }
-        } else if (typeof data === "object" && "unavailable" in data && Boolean(data.unavailable)) {
-          const reason = "stateReason" in data && typeof data.stateReason === "string"
-            ? data.stateReason
-            : "Extension data unavailable.";
-          setUnavailableReason(reason);
-          setLoadError(true);
+        const ext = extensions.find((item) => item?.id === extensionId);
+        if (ext) {
+          setExtension(ext);
         } else {
-          setLoadError(true);
+          setNotFound(true);
         }
       })
       .catch((error) => {
@@ -73,7 +55,9 @@ const GnomeExtensions: React.FC<GnomeExtensionsProps> = ({ extensionId }) => {
     return (
       <div className={styles.extensionBox}>
         <div className={styles.extensionInfo}>
-          <p className={styles.extensionDescription}>Extension #{extensionId} not found.</p>
+          <p className={styles.extensionDescription}>
+            Extension #{extensionId} not found.
+          </p>
         </div>
       </div>
     );
