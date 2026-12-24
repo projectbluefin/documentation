@@ -135,3 +135,67 @@ test("release feeds fall back to the recent dataset when the archive is unavaila
   fs.writeFileSync(recent, '{"unavailable":true}');
   assert.equal(readReleasesDataset([archive, recent]), null);
 });
+
+test("collectFeedItems, buildRssFeed, and buildAtomFeed exclude server prereleases and drafts", async () => {
+  const { collectFeedItems, buildRssFeed, buildAtomFeed } = await import(
+    FEED_LIB_URL
+  );
+
+  const items = collectFeedItems({
+    releasesDataset: {
+      unavailable: false,
+      releases: [
+        {
+          id: "server:v26.12.4984",
+          repo: "server",
+          name: "Bluefin Server 26.12.4984",
+          tagName: "v26.12.4984",
+          url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4984",
+          publishedAt: "2026-12-24T05:41:08Z",
+          isPrerelease: true,
+          bodyHtml: "<p>Testing prerelease.</p>",
+          author: { login: "github-actions[bot]" },
+          contributors: [],
+        },
+        {
+          id: "server:v26.12.4951",
+          repo: "server",
+          name: "Bluefin Server 26.12.4951",
+          tagName: "v26.12.4951",
+          url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4951",
+          publishedAt: "2026-12-23T23:34:44Z",
+          isPrerelease: false,
+          bodyHtml: "<p>Promoted stable release.</p>",
+          author: { login: "github-actions[bot]" },
+          contributors: [],
+        },
+        {
+          id: "server:v26.12.4999",
+          repo: "server",
+          name: "Bluefin Server 26.12.4999",
+          tagName: "v26.12.4999",
+          url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4999",
+          publishedAt: "2026-12-24T06:00:00Z",
+          isDraft: true,
+          isPrerelease: false,
+          bodyHtml: "<p>Draft release.</p>",
+          author: { login: "github-actions[bot]" },
+          contributors: [],
+        },
+      ],
+    },
+  });
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, "Bluefin Server 26.12.4951");
+
+  const rss = buildRssFeed(items, new Date("2026-12-24T07:00:00Z"));
+  assert.match(rss, /<title>Bluefin Server 26\.12\.4951<\/title>/);
+  assert.doesNotMatch(rss, /26\.12\.4984/);
+  assert.doesNotMatch(rss, /26\.12\.4999/);
+
+  const atom = buildAtomFeed(items, new Date("2026-12-24T07:00:00Z"));
+  assert.match(atom, /<title>Bluefin Server 26\.12\.4951<\/title>/);
+  assert.doesNotMatch(atom, /26\.12\.4984/);
+  assert.doesNotMatch(atom, /26\.12\.4999/);
+});

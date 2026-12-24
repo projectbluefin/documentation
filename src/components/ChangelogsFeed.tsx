@@ -79,6 +79,7 @@ const ChangelogsFeed: React.FC = () => {
     if (releasesData.unavailable) return [];
     const latestByRepo = new Map<string, string>();
     for (const release of releasesData.releases) {
+      if (release.isPrerelease) continue;
       const existing = latestByRepo.get(release.repo);
       if (!existing || Date.parse(release.publishedAt) > Date.parse(existing)) {
         latestByRepo.set(release.repo, release.publishedAt);

@@ -386,6 +386,51 @@ test("fetchImageReleases: server keeps its seven newest releases", async (t) => 
   );
 });
 
+test("fetchImageReleases: server skips prereleases and paginates past them to find stable releases", async (t) => {
+  const page1Prereleases = Array.from({ length: 100 }, (_, i) =>
+    imageRelease(
+      `v26.12.${5100 - i}`,
+      new Date(Date.UTC(2026, 11, 24, 12, 0 - i)).toISOString(),
+      { prerelease: true },
+    ),
+  );
+  const stablePage2 = [
+    imageRelease("v26.12.4951", "2026-12-23T23:34:44Z"),
+    imageRelease("v26.12.4935", "2026-12-23T23:11:21Z"),
+  ];
+  const requestedPages = [];
+
+  t.mock.method(globalThis, "fetch", async (url, init = {}) => {
+    if (init.method === "HEAD") return headResponse(404);
+    const apiPath = url.replace("https://api.github.com", "");
+    if (apiPath.startsWith("/repos/projectbluefin/server/releases?")) {
+      requestedPages.push(apiPath);
+      if (apiPath.endsWith("&page=1")) return jsonResponse(page1Prereleases);
+      if (apiPath.endsWith("&page=2")) return jsonResponse(stablePage2);
+      return jsonResponse([]);
+    }
+    if (apiPath.startsWith("/repos/projectbluefin/server/contents/")) {
+      return jsonResponse({
+        content: Buffer.from(
+          "kind: junction\nsources:\n- kind: git_repo\n  ref: freedesktop-sdk-26.08.4-0-gabc\n",
+        ).toString("base64"),
+      });
+    }
+    if (apiPath.includes("/releases?")) return jsonResponse([]);
+    throw new Error(`unexpected fetch ${url}`);
+  });
+
+  const { products } = await fetchImageReleases();
+  assert.deepEqual(requestedPages, [
+    "/repos/projectbluefin/server/releases?per_page=100&page=1",
+    "/repos/projectbluefin/server/releases?per_page=100&page=2",
+  ]);
+  assert.deepEqual(
+    products.server.releases.map((r) => r.tag),
+    ["v26.12.4951", "v26.12.4935"],
+  );
+});
+
 test("fetchImageReleases: failed, empty and malformed release lists mark the product unavailable", async (t) => {
   stubFetch(t);
   const { products } = await fetchImageReleases();
