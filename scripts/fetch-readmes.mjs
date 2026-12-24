@@ -226,29 +226,43 @@ export async function prepareReadme(
   walk(tree, (node) => {
     if (node.type === "definition") definitions.set(node.identifier, node.url);
   });
-  const serverIndexedDocs = new Set([
-    "ddi-installer.md",
-    "usb-installer.md",
-    "booty-integration.md",
-    "diskless-troubleshooting.md",
-    "systemd-sysext-extensions.md",
-    "kubeadm-sysext.md",
-    "k0s-sysext-ops.md",
-    "homelab-profile.md",
-    "nvidia-sysext.md",
-    "systemd-sysupdate-verification.md",
-    "secure-boot-keys.md",
-    "enabling-extensions.md",
+  const serverIndexedDocs = new Map([
+    ["docs/boot-and-install.md", "/server/boot-and-install"],
+    ["docs/usb-installer.md", "/server/usb-installer"],
+    ["docs/network-boot.md", "/server/network-boot"],
+    ["docs/provisioning.md", "/server/provisioning"],
+    ["docs/updates.md", "/server/updates"],
+    ["docs/secure-boot.md", "/server/secure-boot"],
+    ["docs/system-containers.md", "/server/system-containers"],
+    ["docs/troubleshooting.md", "/server/troubleshooting"],
+    ["docs/sysexts/index.md", "/server/sysexts"],
+    ["docs/sysexts/zfs.md", "/server/sysexts/zfs"],
+    ["docs/sysexts/nvidia.md", "/server/sysexts/nvidia"],
+    ["docs/sysexts/kubeadm.md", "/server/sysexts/kubeadm"],
+    ["docs/sysexts/k0s.md", "/server/sysexts/k0s"],
+    ["docs/sysexts/homelab.md", "/server/sysexts/homelab"],
+    ["docs/sysexts/containers.md", "/server/sysexts/containers"],
+    ["docs/sysexts/vpn.md", "/server/sysexts/vpn"],
+    ["docs/skills/ddi-installer.md", "/server/boot-and-install"],
+    ["docs/skills/usb-installer.md", "/server/usb-installer"],
+    ["docs/skills/booty-integration.md", "/server/network-boot"],
+    ["docs/skills/diskless-troubleshooting.md", "/server/troubleshooting"],
+    ["docs/skills/systemd-sysext-extensions.md", "/server/sysexts"],
+    ["docs/skills/enabling-extensions.md", "/server/sysexts"],
+    ["docs/skills/kubeadm-sysext.md", "/server/sysexts/kubeadm"],
+    ["docs/skills/k0s-sysext-ops.md", "/server/sysexts/k0s"],
+    ["docs/skills/homelab-profile.md", "/server/sysexts/homelab"],
+    ["docs/skills/nvidia-sysext.md", "/server/sysexts/nvidia"],
+    ["docs/skills/systemd-sysupdate-verification.md", "/server/updates"],
+    ["docs/skills/secure-boot-keys.md", "/server/secure-boot"],
   ]);
   const resolve = (value, image) => {
     if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return value;
     if (product === "server" && !image) {
-      const match = value.match(
-        /^(?:docs\/skills\/)?([^/#?]+?\.md)(?:#(.+))?$/,
-      );
+      const match = value.match(/^([^#?]+?\.md)(?:#(.+))?$/);
       if (match && serverIndexedDocs.has(match[1])) {
-        const slug = match[1].slice(0, -3);
-        return match[2] ? `/server/${slug}/#${match[2]}` : `/server/${slug}/`;
+        const slug = serverIndexedDocs.get(match[1]);
+        return match[2] ? `${slug}/#${match[2]}` : `${slug}/`;
       }
     }
     const base = image

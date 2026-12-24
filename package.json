@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "prestart": "node scripts/fetch-readmes.mjs && node scripts/build-weekly-index.mjs && node scripts/generate-changelogs-feed.mjs",
-    "prebuild": "node scripts/fetch-readmes.mjs && node scripts/build-weekly-index.mjs",
-    "prebuild:ci": "node scripts/fetch-readmes.mjs && node scripts/build-weekly-index.mjs",
+    "prestart": "node scripts/fetch-readmes.mjs && node scripts/fetch-server-docs.mjs && node scripts/build-weekly-index.mjs && node scripts/generate-changelogs-feed.mjs",
+    "prebuild": "node scripts/fetch-readmes.mjs && node scripts/fetch-server-docs.mjs && node scripts/build-weekly-index.mjs",
+    "prebuild:ci": "node scripts/fetch-readmes.mjs && node scripts/fetch-server-docs.mjs && node scripts/build-weekly-index.mjs",
     "start": "npm run fetch-data && docusaurus start --host 0.0.0.0",
     "build": "npm run fetch-data && node scripts/build-site.mjs",
     "build:ci": "node scripts/build-site.mjs",

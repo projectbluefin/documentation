@@ -166,6 +166,49 @@ const config: Config = {
                   from: "/knuckle",
                 },
                 {
+                  to: "/server/boot-and-install",
+                  from: "/server/ddi-installer",
+                },
+                {
+                  to: "/server/network-boot",
+                  from: "/server/booty-integration",
+                },
+                {
+                  to: "/server/troubleshooting",
+                  from: "/server/diskless-troubleshooting",
+                },
+                {
+                  to: "/server/sysexts",
+                  from: [
+                    "/server/systemd-sysext-extensions",
+                    "/server/enabling-extensions",
+                  ],
+                },
+                {
+                  to: "/server/sysexts/kubeadm",
+                  from: "/server/kubeadm-sysext",
+                },
+                {
+                  to: "/server/sysexts/k0s",
+                  from: "/server/k0s-sysext-ops",
+                },
+                {
+                  to: "/server/sysexts/homelab",
+                  from: "/server/homelab-profile",
+                },
+                {
+                  to: "/server/sysexts/nvidia",
+                  from: "/server/nvidia-sysext",
+                },
+                {
+                  to: "/server/updates",
+                  from: "/server/systemd-sysupdate-verification",
+                },
+                {
+                  to: "/server/secure-boot",
+                  from: "/server/secure-boot-keys",
+                },
+                {
                   // People who guess docs.projectbluefin.io/mcp want the MCP
                   // endpoint itself; it shows a setup page to browsers.
                   to: "https://mcp.projectbluefin.io/mcp",
