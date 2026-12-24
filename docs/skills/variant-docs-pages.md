@@ -175,6 +175,10 @@ for stable switch instructions.
 
 Bluefin LTS is retired; `/lts` is a redirect to `/downloads/` (`src/pages/lts.tsx`).
 
+For `projectbluefin/server`, `scripts/fetch-image-releases.mjs` filters out
+draft and prerelease GitHub releases and paginates past testing prereleases so
+`/server` tracks only weekly promoted stable releases.
+
 ## Sidebar
 
 Add the doc id to the `Images` category in `sidebars.ts`. The doc id

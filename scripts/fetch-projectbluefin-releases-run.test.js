@@ -199,7 +199,10 @@ test("main pages through org repos and their releases and writes both datasets",
         release("v2", "2026-11-01T00:00:00Z"),
         release("v2-rc", "2026-10-30T00:00:00Z", { isPrerelease: true }),
       ]),
-      "repo:server:-": releasesRoute([release("s1", "2026-11-15T00:00:00Z")]),
+      "repo:server:-": releasesRoute([
+        release("v26.12.4984", "2026-12-24T05:41:08Z", { isPrerelease: true }),
+        release("s1", "2026-11-15T00:00:00Z"),
+      ]),
     },
   });
   assert.equal(res.status, 0, res.stderr);

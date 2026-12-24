@@ -17,6 +17,9 @@ const OUT = resolve(
   "../static/data/image-releases.json",
 );
 const RECENT_LIMIT = 30;
+const SERVER_RELEASE_LIMIT = 7;
+const SERVER_RELEASES_PER_PAGE = 100;
+const MAX_SERVER_RELEASE_PAGES = 10;
 const PER_STREAM = 4;
 const ISO_REPOSITORY = "projectbluefin/iso";
 const TESTING_HOST = "https://projectbluefin.dev";
@@ -118,6 +121,11 @@ function recentReleases(releases, source) {
   const counts = new Map();
   return releases.filter((release) => {
     if (release.draft) return false;
+    if (
+      source.repository === PRODUCT_SOURCES.server.repository &&
+      release.prerelease
+    )
+      return false;
     const stream = releaseStream(release, source);
     const families =
       source.kind === "iso"
@@ -133,7 +141,9 @@ function recentReleases(releases, source) {
       (family) => `${family}:${stream}`,
     );
     const limit =
-      source.repository === PRODUCT_SOURCES.server.repository ? 7 : PER_STREAM;
+      source.repository === PRODUCT_SOURCES.server.repository
+        ? SERVER_RELEASE_LIMIT
+        : PER_STREAM;
     const keep = buckets.some((bucket) => (counts.get(bucket) ?? 0) < limit);
     for (const bucket of buckets)
       counts.set(bucket, (counts.get(bucket) ?? 0) + 1);
@@ -158,12 +168,35 @@ async function releaseAssets(release, repository) {
 
 async function fetchSource(source) {
   try {
-    const releases = await ghFetch(
-      `/repos/${source.repository}/releases?per_page=${RECENT_LIMIT}`,
-      { signal: AbortSignal.timeout(30000) },
-    );
-    if (!Array.isArray(releases))
-      throw new Error("Unexpected releases response");
+    let releases;
+    if (source.repository === PRODUCT_SOURCES.server.repository) {
+      releases = [];
+      let stableCount = 0;
+      for (let page = 1; page <= MAX_SERVER_RELEASE_PAGES; page += 1) {
+        const batch = await ghFetch(
+          `/repos/${source.repository}/releases?per_page=${SERVER_RELEASES_PER_PAGE}&page=${page}`,
+          { signal: AbortSignal.timeout(30000) },
+        );
+        if (!Array.isArray(batch))
+          throw new Error("Unexpected releases response");
+        releases.push(...batch);
+        stableCount += batch.filter(
+          (release) => !release.draft && !release.prerelease,
+        ).length;
+        if (
+          stableCount >= SERVER_RELEASE_LIMIT ||
+          batch.length < SERVER_RELEASES_PER_PAGE
+        )
+          break;
+      }
+    } else {
+      releases = await ghFetch(
+        `/repos/${source.repository}/releases?per_page=${RECENT_LIMIT}`,
+        { signal: AbortSignal.timeout(30000) },
+      );
+      if (!Array.isArray(releases))
+        throw new Error("Unexpected releases response");
+    }
     const selected = recentReleases(releases, source);
     const rows = [];
     for (const release of selected) {

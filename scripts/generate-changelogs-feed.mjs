@@ -116,7 +116,7 @@ export function collectFeedItems({
 
   if (releasesDataset && !releasesDataset.unavailable) {
     for (const r of releasesDataset.releases ?? []) {
-      if (!r?.id || !r?.publishedAt) continue;
+      if (!r?.id || !r?.publishedAt || r.isDraft || r.isPrerelease) continue;
       const title = formatReleaseTitle(r.repo, r.name, r.tagName);
       const contentHtml = renderReleaseHtmlWithContributors(r);
       const summary = stripHtmlSummary(r.bodyHtml) || `${title} (${r.tagName})`;

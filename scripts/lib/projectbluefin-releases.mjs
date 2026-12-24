@@ -202,13 +202,15 @@ export function buildReleasesDataset(
   releases,
   { generatedAt = new Date().toISOString(), org = "projectbluefin" } = {},
 ) {
-  const sorted = [...releases].sort((a, b) => {
-    const diff = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
-    if (diff !== 0) return diff;
-    const repoCmp = a.repo.localeCompare(b.repo);
-    if (repoCmp !== 0) return repoCmp;
-    return a.tagName.localeCompare(b.tagName);
-  });
+  const sorted = releases
+    .filter((r) => r && !r.isDraft && !r.isPrerelease)
+    .sort((a, b) => {
+      const diff = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+      if (diff !== 0) return diff;
+      const repoCmp = a.repo.localeCompare(b.repo);
+      if (repoCmp !== 0) return repoCmp;
+      return a.tagName.localeCompare(b.tagName);
+    });
 
   const repoMap = new Map();
   for (const r of sorted) {

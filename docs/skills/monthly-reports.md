@@ -224,7 +224,10 @@ are integrated directly into `/changelogs` via `scripts/build-weekly-index.mjs`
 (`src/generated/weeklyReports.ts`) and rendered inline alongside `projectbluefin`
 GitHub release announcements by `src/components/ChangelogsFeed.tsx` and
 `src/components/WeeklyReportCard.tsx`. Legacy `/weekly` URLs redirect to
-`/changelogs`.
+`/changelogs`. Draft and pre-release GitHub releases are filtered out in the
+dataset builder, `ChangelogsFeed`, and RSS/Atom feeds so repositories with a
+testing-to-stable promotion flow (such as `projectbluefin/server`) only appear
+once promoted to stable.
 
 The workflow opens each weekly post as a ready (non-draft) PR from mergeraptor,
 and the hive reviews and merges it like the other workflow PRs, usually within
