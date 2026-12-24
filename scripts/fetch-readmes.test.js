@@ -52,11 +52,21 @@ test("server indexed docs resolve to local documentation routes", async () => {
     readmePath: "README.md",
   };
   const input =
+    "[Boot and Install](docs/boot-and-install.md#diskless-boot)\n\n" +
+    "[Sysexts](docs/sysexts/index.md)\n\n" +
     "[DDI Installer](docs/skills/ddi-installer.md#boot)\n\n" +
     "[USB Installer](docs/skills/usb-installer.md)\n\n" +
     "[Architecture Roadmap](docs/skills/architecture-roadmap.md)\n";
   const result = await prepareReadme(input, serverSource);
-  assert.match(result, /\[DDI Installer\]\(\/server\/ddi-installer\/#boot\)/);
+  assert.match(
+    result,
+    /\[Boot and Install\]\(\/server\/boot-and-install\/#diskless-boot\)/,
+  );
+  assert.match(result, /\[Sysexts\]\(\/server\/sysexts\/\)/);
+  assert.match(
+    result,
+    /\[DDI Installer\]\(\/server\/boot-and-install\/#boot\)/,
+  );
   assert.match(result, /\[USB Installer\]\(\/server\/usb-installer\/\)/);
   assert.match(
     result,
