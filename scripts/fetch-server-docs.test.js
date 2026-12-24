@@ -10,6 +10,7 @@ import {
   fetchServerDoc,
   prepareServerDoc,
 } from "./fetch-server-docs.mjs";
+import { prepareReadme } from "./fetch-readmes.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -101,6 +102,44 @@ test("SERVER_DOCS manifest matches committed seeds and sidebars.ts", async () =>
     assert.ok(
       sidebars.includes(`"${docId}"`),
       `sidebars.ts missing doc id "${docId}"`,
+    );
+  }
+});
+
+test("prepareServerDoc neutralizes unsafe schemes in links, images and definitions", async () => {
+  const entry = SERVER_DOCS.find((d) => d.src === "updates.md");
+  const input = [
+    "[inline](javascript:alert(1)) and [mail](mailto:a@example.com)",
+    "",
+    "![image](data:text/html,payload)",
+    "",
+    "[reference][ref]",
+    "",
+    "[ref]: vbscript:payload",
+  ].join("\n");
+
+  const result = await prepareServerDoc(input, entry);
+  assert.doesNotMatch(result, /javascript:|data:|vbscript:/);
+  assert.match(result, /\[inline\]\(#\)/);
+  assert.match(result, /!\[image\]\(#\)/);
+  assert.match(result, /\[ref\]: #/);
+  assert.match(result, /\[mail\]\(mailto:a@example\.com\)/);
+});
+
+// The README importer keeps its own path-to-route table, so a page added only
+// to SERVER_DOCS would send README readers to GitHub instead of this site.
+test("README links to every server page resolve to the route in SERVER_DOCS", async () => {
+  const source = {
+    product: "server",
+    repo: "projectbluefin/server",
+    ref: "main",
+    readmePath: "README.md",
+  };
+  for (const { src, slug } of SERVER_DOCS) {
+    const result = await prepareReadme(`[Page](docs/${src}#part)\n`, source);
+    assert.ok(
+      result.includes(`[Page](${slug}/#part)`),
+      `README link to docs/${src} did not resolve to ${slug}`,
     );
   }
 });
