@@ -10,7 +10,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { ghFetch } from "./lib/gh.js";
 import { mapWithConcurrency } from "./lib/request-queue.js";
 import { splitMdRow, parseTwoColTableMd } from "./lib/card-feed-parser.mjs";
+import { SERVER_STABLE_CUTOFF_PUBLISHED_AT } from "./lib/projectbluefin-releases.mjs";
 import { extractBstPackageVersions } from "./lib/sbom/bst.js";
+
+const SERVER_STABLE_CUTOFF_MS = Date.parse(SERVER_STABLE_CUTOFF_PUBLISHED_AT);
 
 const OUT = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -117,13 +120,19 @@ export function normalizeRelease(
   };
 }
 
+function isStableServerRelease(release) {
+  if (release.draft || release.prerelease) return false;
+  const publishedMs = Date.parse(release.published_at ?? "");
+  return Number.isFinite(publishedMs) && publishedMs >= SERVER_STABLE_CUTOFF_MS;
+}
+
 function recentReleases(releases, source) {
   const counts = new Map();
   return releases.filter((release) => {
     if (release.draft) return false;
     if (
       source.repository === PRODUCT_SOURCES.server.repository &&
-      release.prerelease
+      !isStableServerRelease(release)
     )
       return false;
     const stream = releaseStream(release, source);
@@ -180,11 +189,17 @@ async function fetchSource(source) {
         if (!Array.isArray(batch))
           throw new Error("Unexpected releases response");
         releases.push(...batch);
-        stableCount += batch.filter(
-          (release) => !release.draft && !release.prerelease,
-        ).length;
+        stableCount += batch.filter(isStableServerRelease).length;
+        const reachedCutoff = batch.some((release) => {
+          const publishedMs = Date.parse(release.published_at ?? "");
+          return (
+            Number.isFinite(publishedMs) &&
+            publishedMs < SERVER_STABLE_CUTOFF_MS
+          );
+        });
         if (
           stableCount >= SERVER_RELEASE_LIMIT ||
+          reachedCutoff ||
           batch.length < SERVER_RELEASES_PER_PAGE
         )
           break;

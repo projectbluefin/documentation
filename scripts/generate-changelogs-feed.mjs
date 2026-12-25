@@ -12,6 +12,7 @@ import { parseWeeklyFrontmatter } from "./build-weekly-index.mjs";
 import {
   formatReleaseTitle,
   formatRepoDisplayName,
+  isIncludedRelease,
 } from "./lib/projectbluefin-releases.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -116,7 +117,7 @@ export function collectFeedItems({
 
   if (releasesDataset && !releasesDataset.unavailable) {
     for (const r of releasesDataset.releases ?? []) {
-      if (!r?.id || !r?.publishedAt || r.isDraft || r.isPrerelease) continue;
+      if (!r?.id || !r?.publishedAt || !isIncludedRelease(r)) continue;
       const title = formatReleaseTitle(r.repo, r.name, r.tagName);
       const contentHtml = renderReleaseHtmlWithContributors(r);
       const summary = stripHtmlSummary(r.bodyHtml) || `${title} (${r.tagName})`;

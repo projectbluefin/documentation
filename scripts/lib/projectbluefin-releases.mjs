@@ -130,15 +130,47 @@ export function sanitizeReleaseHtml(html) {
 }
 
 /**
+ * Bluefin Server switched from publishing every CI build as a non-prerelease
+ * to publishing `testing` builds as pre-releases and promoting `stable` weekly
+ * (promote-stable.yml). `v26.12.4951` is the latest non-prerelease at the
+ * cutover; truncate older pre-cutover `server` releases from the site so they
+ * do not flood changelogs, feeds, or /server.
+ */
+export const SERVER_STABLE_CUTOFF_PUBLISHED_AT = "2026-12-23T23:34:44Z";
+const SERVER_STABLE_CUTOFF_MS = Date.parse(SERVER_STABLE_CUTOFF_PUBLISHED_AT);
+
+/**
+ * Return whether a normalized release should be included on the site.
+ * Excludes drafts, prereleases, and pre-cutover `projectbluefin/server` builds.
+ */
+export function isIncludedRelease(release) {
+  if (!release || release.isDraft || release.isPrerelease) return false;
+  if (release.repo === "server") {
+    const publishedMs = Date.parse(release.publishedAt);
+    if (
+      !Number.isFinite(publishedMs) ||
+      publishedMs < SERVER_STABLE_CUTOFF_MS
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * Normalize one GraphQL repository + release node into the site payload shape.
- * Returns `null` for draft, prerelease, or unpublished releases.
+ * Returns `null` for draft, prerelease, unpublished, or pre-cutover server releases.
  */
 export function normalizeRelease(repoNode, releaseNode) {
   if (!repoNode || !releaseNode) return null;
   if (
-    releaseNode.isDraft ||
-    releaseNode.isPrerelease ||
-    !releaseNode.publishedAt
+    !releaseNode.publishedAt ||
+    !isIncludedRelease({
+      repo: repoNode.name,
+      isDraft: releaseNode.isDraft,
+      isPrerelease: releaseNode.isPrerelease,
+      publishedAt: releaseNode.publishedAt,
+    })
   ) {
     return null;
   }
@@ -203,7 +235,7 @@ export function buildReleasesDataset(
   { generatedAt = new Date().toISOString(), org = "projectbluefin" } = {},
 ) {
   const sorted = releases
-    .filter((r) => r && !r.isDraft && !r.isPrerelease)
+    .filter((r) => isIncludedRelease(r))
     .sort((a, b) => {
       const diff = Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
       if (diff !== 0) return diff;

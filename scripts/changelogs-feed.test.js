@@ -67,16 +67,16 @@ function makeRelease(overrides) {
   };
 }
 
-test("ChangelogsFeed renders stable Bluefin Server releases and hides prereleases", () => {
+test("ChangelogsFeed renders stable Bluefin Server releases and hides prereleases and pre-cutover builds", () => {
   const dataset = {
     generatedAt: "2026-12-24T06:00:00Z",
     org: "projectbluefin",
     unavailable: false,
-    totalReleases: 2,
+    totalReleases: 3,
     repos: [
       {
         name: "server",
-        count: 1,
+        count: 2,
         isArchived: false,
         latestPublishedAt: "2026-12-23T23:34:44Z",
       },
@@ -92,12 +92,23 @@ test("ChangelogsFeed renders stable Bluefin Server releases and hides prerelease
         bodyHtml: "<p>Testing prerelease notes.</p>",
       }),
       makeRelease(),
+      makeRelease({
+        id: "server:v26.12.4935",
+        name: "Bluefin Server 26.12.4935",
+        tagName: "v26.12.4935",
+        url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4935",
+        publishedAt: "2026-12-23T23:11:21Z",
+        isPrerelease: false,
+        bodyHtml: "<p>Pre-cutover continuous build.</p>",
+      }),
     ],
   };
 
   const html = renderChangelogsFeed(dataset);
   assert.match(html, /Bluefin Server 26\.12\.4951/);
+  assert.match(html, /<option value="server">Bluefin Server \(1\)<\/option>/);
   assert.doesNotMatch(html, /26\.12\.4984/);
+  assert.doesNotMatch(html, /26\.12\.4935/);
   assert.doesNotMatch(html, /Pre-release/);
   // Deterministic SSR output
   assert.equal(renderChangelogsFeed(dataset), html);

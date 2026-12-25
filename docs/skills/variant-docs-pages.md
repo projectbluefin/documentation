@@ -188,8 +188,9 @@ for stable switch instructions.
 Bluefin LTS is retired; `/lts` is a redirect to `/downloads/` (`src/pages/lts.tsx`).
 
 For `projectbluefin/server`, `scripts/fetch-image-releases.mjs` filters out
-draft and prerelease GitHub releases and paginates past testing prereleases so
-`/server` tracks only weekly promoted stable releases.
+draft, prerelease, and pre-cutover GitHub releases (older than `v26.12.4951`,
+`2026-12-23T23:34:44Z`, via `SERVER_STABLE_CUTOFF_PUBLISHED_AT`) and paginates
+past testing prereleases so `/server` tracks only weekly promoted stable releases.
 
 ## Sidebar
 
