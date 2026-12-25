@@ -93,6 +93,41 @@ test("fetchServerDoc preserves committed seed on HTTP failure and supports local
   }
 });
 
+test("fetchServerDoc raises a build annotation only for a permanently missing source", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  const warn = t.mock.method(console, "warn", () => {});
+  const annotations = () =>
+    log.mock.calls
+      .map((call) => call.arguments[0])
+      .filter((line) => line.startsWith("::warning::"));
+  const outRoot = await mkdtemp(join(tmpdir(), "server-docs-"));
+  const entry = SERVER_DOCS.find((d) => d.src === "updates.md");
+  const outFile = join(outRoot, entry.src);
+  const refresh = (status) =>
+    fetchServerDoc(entry, {
+      localDir: "",
+      outRoot,
+      fetchImpl: async () => new Response("unavailable", { status }),
+    });
+
+  try {
+    await writeFile(outFile, "# Seed\n");
+    await refresh(503);
+    assert.deepEqual(annotations(), []);
+    assert.equal(warn.mock.callCount(), 1);
+    await refresh(404);
+    await refresh(410);
+    assert.equal(annotations().length, 2);
+    for (const line of annotations()) {
+      assert.match(line, /projectbluefin\/server docs\/updates\.md/);
+    }
+    assert.equal(warn.mock.callCount(), 1);
+    assert.equal(await readFile(outFile, "utf8"), "# Seed\n");
+  } finally {
+    await rm(outRoot, { recursive: true, force: true });
+  }
+});
+
 test("SERVER_DOCS manifest matches committed seeds and sidebars.ts", async () => {
   const sidebars = await readFile(join(REPO_ROOT, "sidebars.ts"), "utf8");
   for (const entry of SERVER_DOCS) {

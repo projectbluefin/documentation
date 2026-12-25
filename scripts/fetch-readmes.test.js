@@ -155,6 +155,38 @@ test("a failed refresh preserves the offline seed rather than publishing an empt
   }
 });
 
+test("only a permanently missing README raises a build annotation", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  const warn = t.mock.method(console, "warn", () => {});
+  const annotations = () =>
+    log.mock.calls
+      .map((call) => call.arguments[0])
+      .filter((line) => line.startsWith("::warning::"));
+  const directory = await mkdtemp(join(tmpdir(), "readme-import-"));
+  const output = join(directory, "server-readme.md");
+  const refresh = (status) =>
+    fetchReadme(
+      { ...source, output },
+      async () => new Response("unavailable", { status }),
+    );
+  try {
+    await writeFile(output, "# Last successful README\n");
+    await refresh(503);
+    assert.deepEqual(annotations(), []);
+    assert.equal(warn.mock.callCount(), 1);
+    await refresh(404);
+    await refresh(410);
+    assert.equal(annotations().length, 2);
+    for (const line of annotations()) {
+      assert.match(line, /projectbluefin\/server README\.md/);
+    }
+    assert.equal(warn.mock.callCount(), 1);
+    assert.equal(await readFile(output, "utf8"), "# Last successful README\n");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("raw HTML from the upstream README keeps only allowlisted tags and attributes", async () => {
   const input = [
     '<p align="center">',

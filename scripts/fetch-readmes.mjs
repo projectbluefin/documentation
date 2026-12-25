@@ -408,13 +408,29 @@ export async function prepareReadme(
   return `---\nmdx:\n  format: md\n---\n\n${processor.stringify(tree)}`;
 }
 
+export function httpError(status) {
+  return Object.assign(new Error(`HTTP ${status}`), { status });
+}
+
+// A 404 or 410 will not fix itself: the upstream file moved or was deleted, so
+// the kept copy goes stale until someone updates the path. Annotate the build.
+export function warnFetchFailure(error, { repo, path, message }) {
+  if (error.status === 404 || error.status === 410) {
+    console.log(
+      `::warning::Upstream source missing: ${repo} ${path} (HTTP ${error.status}); preserving the existing seed`,
+    );
+  } else {
+    console.warn(message);
+  }
+}
+
 export async function fetchReadme(source, fetchImpl = fetch) {
   try {
     const response = await fetchImpl(
       `https://raw.githubusercontent.com/${source.repo}/${source.ref}/${source.readmePath}`,
       { signal: AbortSignal.timeout(15000) },
     );
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) throw httpError(response.status);
     const markdown = await response.text();
     if (!markdown.trim()) throw new Error("empty README");
     const content = await prepareReadme(markdown, source);
@@ -422,9 +438,11 @@ export async function fetchReadme(source, fetchImpl = fetch) {
     await writeFile(source.output, content);
     console.log(`README refreshed: ${source.repo}@${source.ref}`);
   } catch (error) {
-    console.warn(
-      `README unavailable: ${source.repo}: ${error.message}; preserving the existing seed`,
-    );
+    warnFetchFailure(error, {
+      repo: source.repo,
+      path: source.readmePath,
+      message: `README unavailable: ${source.repo}: ${error.message}; preserving the existing seed`,
+    });
   }
 }
 
