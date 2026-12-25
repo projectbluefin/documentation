@@ -201,6 +201,7 @@ test("main pages through org repos and their releases and writes both datasets",
       ]),
       "repo:server:-": releasesRoute([
         release("v26.12.4984", "2026-12-24T05:41:08Z", { isPrerelease: true }),
+        release("v26.12.4951", "2026-12-23T23:34:44Z"),
         release("s1", "2026-11-15T00:00:00Z"),
       ]),
     },
@@ -229,10 +230,10 @@ test("main pages through org repos and their releases and writes both datasets",
   assert.equal(full.unavailable, false);
   assert.equal(full.org, "projectbluefin");
   assert.equal(full.totalReleases, 3);
-  // Drafts and prereleases are dropped; the rest are newest first.
+  // Drafts, prereleases, and pre-cutover server builds are dropped; the rest are newest first.
   assert.deepEqual(
     full.releases.map((r) => r.id),
-    ["chairlift:v3", "server:s1", "chairlift:v2"],
+    ["server:v26.12.4951", "chairlift:v3", "chairlift:v2"],
   );
   assert.deepEqual(
     full.repos.map((r) => [r.name, r.count]),
@@ -296,7 +297,7 @@ test("PROJECTBLUEFIN_RELEASES_CACHE_HOURS=0 refetches even a fresh dataset", () 
     env: { PROJECTBLUEFIN_RELEASES_CACHE_HOURS: "0" },
     routes: {
       "org:-": orgRoute([repoNode("server")]),
-      "repo:server:-": releasesRoute([release("s9", "2026-12-01T00:00:00Z")]),
+      "repo:server:-": releasesRoute([release("s9", "2026-12-29T00:00:00Z")]),
     },
   });
   assert.equal(res.status, 0, res.stderr);

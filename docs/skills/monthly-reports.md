@@ -227,7 +227,9 @@ GitHub release announcements by `src/components/ChangelogsFeed.tsx` and
 `/changelogs`. Draft and pre-release GitHub releases are filtered out in the
 dataset builder, `ChangelogsFeed`, and RSS/Atom feeds so repositories with a
 testing-to-stable promotion flow (such as `projectbluefin/server`) only appear
-once promoted to stable.
+once promoted to stable. Pre-cutover `projectbluefin/server` builds published
+before `v26.12.4951` (`2026-12-23T23:34:44Z`, the latest non-prerelease before
+weekly promotion cutover) are truncated via `SERVER_STABLE_CUTOFF_PUBLISHED_AT`.
 
 The workflow opens each weekly post as a ready (non-draft) PR from mergeraptor,
 and the hive reviews and merges it like the other workflow PRs, usually within

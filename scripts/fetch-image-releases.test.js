@@ -194,7 +194,7 @@ function imageRelease(tag, publishedAt, extra = {}) {
   };
 }
 
-const serverRelease = imageRelease("v26.10.1200", "2026-10-10T00:00:00Z", {
+const serverRelease = imageRelease("v26.12.5000", "2026-12-30T00:00:00Z", {
   body: "## Key components\n| **bootc** | `1.16.13` | |",
   assets: [
     {
@@ -206,8 +206,12 @@ const serverRelease = imageRelease("v26.10.1200", "2026-10-10T00:00:00Z", {
 });
 
 // Older server releases, newest first, so the seven-release cap has to drop some.
-const olderServerReleases = [9, 8, 7, 6, 5, 4, 3, 2].map((day) =>
-  imageRelease(`v26.10.0${day}00`, `2026-10-0${day}T00:00:00Z`),
+const olderServerReleases = [29, 28, 27, 26, 25, 24].map((day) =>
+  imageRelease(`v26.12.49${day}`, `2026-12-${day}T00:00:00Z`),
+);
+olderServerReleases.push(
+  imageRelease("v26.12.4951", "2026-12-23T23:34:44Z"),
+  imageRelease("v26.12.4935", "2026-12-23T23:11:21Z"),
 );
 
 // Newest first, as the GitHub releases API returns them.
@@ -328,7 +332,7 @@ test("fetchImageReleases: server merges SBOM, release-notes and SDK junction ver
   assert.equal(row.versionsSource, SERVER_SBOM);
   assert.equal(
     row.fsdkSource,
-    "https://github.com/projectbluefin/server/blob/v26.10.1200/elements/freedesktop-sdk.bst",
+    "https://github.com/projectbluefin/server/blob/v26.12.5000/elements/freedesktop-sdk.bst",
   );
   assert.equal(row.versionsStateReason, undefined);
   assert.equal(products.server.unavailable, false);
@@ -386,7 +390,7 @@ test("fetchImageReleases: server keeps its seven newest releases", async (t) => 
   );
 });
 
-test("fetchImageReleases: server skips prereleases and paginates past them to find stable releases", async (t) => {
+test("fetchImageReleases: server skips prereleases and pre-cutover builds when paginating", async (t) => {
   const page1Prereleases = Array.from({ length: 100 }, (_, i) =>
     imageRelease(
       `v26.12.${5100 - i}`,
@@ -427,7 +431,7 @@ test("fetchImageReleases: server skips prereleases and paginates past them to fi
   ]);
   assert.deepEqual(
     products.server.releases.map((r) => r.tag),
-    ["v26.12.4951", "v26.12.4935"],
+    ["v26.12.4951"],
   );
 });
 

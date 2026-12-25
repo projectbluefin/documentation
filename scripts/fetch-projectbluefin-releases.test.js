@@ -238,7 +238,7 @@ test("buildReleasesDataset records latestPublishedAt and isActiveChangelogRepo f
   );
 });
 
-test("Bluefin Server prereleases are excluded by normalizeRelease and buildReleasesDataset", async () => {
+test("Bluefin Server prereleases and pre-cutover releases are excluded by normalizeRelease and buildReleasesDataset", async () => {
   const { normalizeRelease, buildReleasesDataset } = await import(LIB_URL);
 
   const serverRepo = {
@@ -256,6 +256,19 @@ test("Bluefin Server prereleases are excluded by normalizeRelease and buildRelea
       publishedAt: "2026-12-24T05:41:08Z",
       isDraft: false,
       isPrerelease: true,
+    }),
+    null,
+  );
+
+  // Pre-cutover continuous build (older than v26.12.4951) is truncated
+  assert.equal(
+    normalizeRelease(serverRepo, {
+      name: "Bluefin Server 26.12.4935",
+      tagName: "v26.12.4935",
+      url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4935",
+      publishedAt: "2026-12-23T23:11:21Z",
+      isDraft: false,
+      isPrerelease: false,
     }),
     null,
   );
@@ -287,6 +300,14 @@ test("Bluefin Server prereleases are excluded by normalizeRelease and buildRelea
         tagName: "v26.12.4999",
         publishedAt: "2026-12-24T06:00:00Z",
         isDraft: true,
+        isPrerelease: false,
+        isArchived: false,
+      },
+      {
+        id: "server:v26.12.4935",
+        repo: "server",
+        tagName: "v26.12.4935",
+        publishedAt: "2026-12-23T23:11:21Z",
         isPrerelease: false,
         isArchived: false,
       },

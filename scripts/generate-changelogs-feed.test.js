@@ -136,7 +136,7 @@ test("release feeds fall back to the recent dataset when the archive is unavaila
   assert.equal(readReleasesDataset([archive, recent]), null);
 });
 
-test("collectFeedItems, buildRssFeed, and buildAtomFeed exclude server prereleases and drafts", async () => {
+test("collectFeedItems, buildRssFeed, and buildAtomFeed exclude server prereleases, drafts, and pre-cutover builds", async () => {
   const { collectFeedItems, buildRssFeed, buildAtomFeed } = await import(
     FEED_LIB_URL
   );
@@ -170,6 +170,18 @@ test("collectFeedItems, buildRssFeed, and buildAtomFeed exclude server prereleas
           contributors: [],
         },
         {
+          id: "server:v26.12.4935",
+          repo: "server",
+          name: "Bluefin Server 26.12.4935",
+          tagName: "v26.12.4935",
+          url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4935",
+          publishedAt: "2026-12-23T23:11:21Z",
+          isPrerelease: false,
+          bodyHtml: "<p>Pre-cutover continuous build.</p>",
+          author: { login: "github-actions[bot]" },
+          contributors: [],
+        },
+        {
           id: "server:v26.12.4999",
           repo: "server",
           name: "Bluefin Server 26.12.4999",
@@ -192,10 +204,12 @@ test("collectFeedItems, buildRssFeed, and buildAtomFeed exclude server prereleas
   const rss = buildRssFeed(items, new Date("2026-12-24T07:00:00Z"));
   assert.match(rss, /<title>Bluefin Server 26\.12\.4951<\/title>/);
   assert.doesNotMatch(rss, /26\.12\.4984/);
+  assert.doesNotMatch(rss, /26\.12\.4935/);
   assert.doesNotMatch(rss, /26\.12\.4999/);
 
   const atom = buildAtomFeed(items, new Date("2026-12-24T07:00:00Z"));
   assert.match(atom, /<title>Bluefin Server 26\.12\.4951<\/title>/);
   assert.doesNotMatch(atom, /26\.12\.4984/);
+  assert.doesNotMatch(atom, /26\.12\.4935/);
   assert.doesNotMatch(atom, /26\.12\.4999/);
 });
