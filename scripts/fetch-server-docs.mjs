@@ -1,207 +1,116 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import yaml from "js-yaml";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
 import {
-  httpError,
   isSafeUrl,
   sanitizeHtmlFragment,
-  warnFetchFailure,
+  serverDocRelToSlug,
 } from "./fetch-readmes.mjs";
 
+const execFileAsync = promisify(execFile);
 const SERVER_REPO = "projectbluefin/server";
 const SERVER_REF = "main";
 const DOCS_OUT_ROOT = fileURLToPath(new URL("../docs/server", import.meta.url));
-
-export const SERVER_DOCS = [
-  {
-    src: "boot-and-install.md",
-    title: "Boot and Install",
-    slug: "/server/boot-and-install",
-    description:
-      "Architecture, diskless boot, install-to-disk, and base-OS storage clients.",
-  },
-  {
-    src: "usb-installer.md",
-    title: "Offline USB Installer",
-    slug: "/server/usb-installer",
-    description:
-      "Write the USB installer, pick a profile, and run interactive or unattended installs.",
-  },
-  {
-    src: "network-boot.md",
-    title: "Network Boot",
-    slug: "/server/network-boot",
-    description:
-      "Serve Bluefin Server releases and per-node Ignition configs with Booty.",
-  },
-  {
-    src: "provisioning.md",
-    title: "Provisioning and Node Access",
-    slug: "/server/provisioning",
-    description:
-      "Ignition, SSH access, hostnames, mDNS, and TPM2 credential sealing.",
-  },
-  {
-    src: "updates.md",
-    title: "Updates and Verification",
-    slug: "/server/updates",
-    description:
-      "A/B systemd-sysupdate, release channels, rollback, reboot coordination, and signature verification.",
-  },
-  {
-    src: "switching-kernels.md",
-    title: "Switching Kernels",
-    slug: "/server/switching-kernels",
-    description:
-      "Switch between the default Linux LTS kernel and the opt-in mainline kernel on installed and diskless nodes.",
-  },
-  {
-    src: "secure-boot.md",
-    title: "Secure Boot",
-    slug: "/server/secure-boot",
-    description:
-      "Key inventory, enrollment, shim status, and key rotation for Bluefin Server.",
-  },
-  {
-    src: "system-containers.md",
-    title: "System Containers and Homebrew",
-    slug: "/server/system-containers",
-    description:
-      "Manage systemd-nspawn containers with machinectl and inspect base-image Homebrew.",
-  },
-  {
-    src: "troubleshooting.md",
-    title: "Troubleshooting",
-    slug: "/server/troubleshooting",
-    description:
-      "Minimum RAM for diskless boot, failure symptoms, log capture, and recovery.",
-  },
-  {
-    src: "sysexts/index.md",
-    title: "System Extensions",
-    slug: "/server/sysexts",
-    description:
-      "Overview, full 14-extension matrix, and management commands for Bluefin Server sysexts.",
-  },
-  {
-    src: "sysexts/zfs.md",
-    title: "OpenZFS",
-    slug: "/server/sysexts/zfs",
-    description:
-      "Enable, load, and operate OpenZFS kernel modules and pools on Bluefin Server.",
-  },
-  {
-    src: "sysexts/nvidia.md",
-    title: "NVIDIA",
-    slug: "/server/sysexts/nvidia",
-    description:
-      "Enable NVIDIA open kernel modules and the independent Container Toolkit (CDI) sysext.",
-  },
-  {
-    src: "sysexts/kubeadm.md",
-    title: "kubeadm",
-    slug: "/server/sysexts/kubeadm",
-    description:
-      "Run Bluefin Server as a kubeadm worker or single-node control plane.",
-  },
-  {
-    src: "sysexts/k0s.md",
-    title: "k0s",
-    slug: "/server/sysexts/k0s",
-    description:
-      "Install, update, and operate the independent k0s Kubernetes sysext.",
-  },
-  {
-    src: "sysexts/homelab.md",
-    title: "Homelab",
-    slug: "/server/sysexts/homelab",
-    description:
-      "Homelab Ignition templates, mDNS cluster join, Argo Workflows, MCP, and KubeStellar.",
-  },
-  {
-    src: "sysexts/containers.md",
-    title: "Containers",
-    slug: "/server/sysexts/containers",
-    description:
-      "Rootless Podman, rootless Docker, and nspawn.org CLI system extensions.",
-  },
-  {
-    src: "sysexts/vpn.md",
-    title: "VPN",
-    slug: "/server/sysexts/vpn",
-    description:
-      "Enable and configure Tailscale and NetBird system extensions.",
-  },
+const ALLOWED_FM_KEYS = [
+  "title",
+  "description",
+  "sidebar_label",
+  "sidebar_position",
 ];
 
-const SRC_TO_SLUG = new Map(
-  SERVER_DOCS.map((entry) => [entry.src, entry.slug]),
-);
-
-function buildFrontmatter(entry) {
-  const editUrl = `https://github.com/${SERVER_REPO}/edit/${SERVER_REF}/docs/${entry.src}`;
-  return [
-    "---",
-    "mdx:",
-    "  format: md",
-    `title: ${JSON.stringify(entry.title)}`,
-    `slug: ${entry.slug}`,
-    `description: ${JSON.stringify(entry.description)}`,
-    `custom_edit_url: ${editUrl}`,
-    "---",
-    "",
-  ].join("\n");
+function isIncludedDocPath(relPath) {
+  const parts = relPath.split("/");
+  return parts.every((p) => p && !p.startsWith(".")) && parts[0] !== "skills";
 }
 
-function resolveDocLink(rawUrl, src) {
+function buildFrontmatter(markdown, relSrc) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(markdown);
+  const parsed = match
+    ? yaml.load(match[1], { schema: yaml.CORE_SCHEMA })
+    : null;
+  const upstream =
+    parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? parsed
+      : {};
+  const fm = { mdx: { format: "md" } };
+  for (const key of ALLOWED_FM_KEYS) {
+    if (upstream[key] !== undefined && upstream[key] !== null) {
+      fm[key] = upstream[key];
+    }
+  }
+  fm.custom_edit_url = `https://github.com/${SERVER_REPO}/edit/${SERVER_REF}/docs/${relSrc}`;
+  return {
+    frontmatter: `---\n${yaml.dump(fm, { lineWidth: -1 }).trimEnd()}\n---\n`,
+    body: match ? markdown.slice(match[0].length) : markdown,
+  };
+}
+
+function resolveDocLink(rawUrl, relSrc, { knownDocs, isImage = false } = {}) {
   if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(rawUrl)) return rawUrl;
   const [pathPart, hashPart] = rawUrl.split("#", 2);
   if (!pathPart) return rawUrl;
 
-  const baseDir = posix.dirname(`docs/${src}`);
+  const baseDir = posix.dirname(`docs/${relSrc}`);
   const resolved = pathPart.startsWith("/")
     ? posix.normalize(pathPart.slice(1))
     : posix.normalize(posix.join(baseDir, pathPart));
 
-  if (resolved.startsWith("docs/")) {
+  if (!isImage && resolved.startsWith("docs/")) {
     const rel = resolved.slice("docs/".length);
-    const slug = SRC_TO_SLUG.get(rel);
-    if (slug) {
+    const isKnown = knownDocs
+      ? knownDocs.has(rel)
+      : rel.endsWith(".md") && isIncludedDocPath(rel);
+    if (isKnown) {
+      const slug = serverDocRelToSlug(rel);
       return hashPart ? `${slug}/#${hashPart}` : `${slug}/`;
     }
   }
 
-  const upstream = `https://github.com/${SERVER_REPO}/blob/${SERVER_REF}/${resolved}`;
-  return hashPart ? `${upstream}#${hashPart}` : upstream;
+  const base = isImage
+    ? `https://raw.githubusercontent.com/${SERVER_REPO}/${SERVER_REF}/`
+    : `https://github.com/${SERVER_REPO}/blob/${SERVER_REF}/`;
+  return hashPart ? `${base}${resolved}#${hashPart}` : `${base}${resolved}`;
 }
 
-export async function prepareServerDoc(markdown, entry) {
+export async function prepareServerDoc(markdown, relSrc, { knownDocs } = {}) {
+  const { frontmatter, body } = buildFrontmatter(markdown, relSrc);
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkStringify);
-  const tree = processor.parse(markdown);
-
+  const tree = processor.parse(body);
+  const imageRefs = new Set();
   const walk = (node, visit) => {
     visit(node);
     node.children?.forEach((child) => walk(child, visit));
   };
-
+  walk(tree, (node) => {
+    if (node.type === "imageReference") imageRefs.add(node.identifier);
+  });
   walk(tree, (node) => {
     if (node.url) {
+      const isImage = node.type === "image" || imageRefs.has(node.identifier);
       node.url = isSafeUrl(node.url)
-        ? resolveDocLink(node.url, entry.src)
+        ? resolveDocLink(node.url, relSrc, { knownDocs, isImage })
         : "#";
     }
-    if (node.type === "html") {
-      node.value = sanitizeHtmlFragment(node.value);
-    }
+    if (node.type === "html") node.value = sanitizeHtmlFragment(node.value);
   });
-
   walk(tree, (node) => {
     if (node.children) {
       node.children = node.children.filter(
@@ -209,47 +118,95 @@ export async function prepareServerDoc(markdown, entry) {
       );
     }
   });
-
-  return `${buildFrontmatter(entry)}\n${processor.stringify(tree)}`;
+  return `${frontmatter}\n${processor.stringify(tree)}`;
 }
 
-export async function fetchServerDoc(
-  entry,
-  {
-    fetchImpl = fetch,
-    localDir = process.env.SERVER_DOCS_DIR || "",
-    outRoot = DOCS_OUT_ROOT,
-  } = {},
-) {
-  const output = join(outRoot, entry.src);
-  try {
-    let markdown;
-    if (localDir) {
-      markdown = await readFile(join(localDir, entry.src), "utf8");
-    } else {
-      const url = `https://raw.githubusercontent.com/${SERVER_REPO}/${SERVER_REF}/docs/${entry.src}`;
-      const response = await fetchImpl(url, {
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!response.ok) throw httpError(response.status);
-      markdown = await response.text();
+async function discoverLocalFiles(localDir, subDir = "") {
+  const dir = subDir ? join(localDir, subDir) : localDir;
+  const docs = [];
+  const categories = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const rel = subDir ? posix.join(subDir, entry.name) : entry.name;
+    if (!isIncludedDocPath(rel)) continue;
+    if (entry.isDirectory()) {
+      const nested = await discoverLocalFiles(localDir, rel);
+      docs.push(...nested.docs);
+      categories.push(...nested.categories);
+    } else if (entry.isFile()) {
+      if (entry.name.endsWith(".md")) docs.push(rel);
+      else if (entry.name === "_category_.json") categories.push(rel);
     }
-    if (!markdown.trim()) throw new Error("empty document");
-    const content = await prepareServerDoc(markdown, entry);
-    await mkdir(dirname(output), { recursive: true });
-    await writeFile(output, content);
-    console.log(
-      `Server doc refreshed: ${entry.src} (${localDir ? "local" : `${SERVER_REPO}@${SERVER_REF}`})`,
-    );
-  } catch (error) {
-    warnFetchFailure(error, {
-      repo: SERVER_REPO,
-      path: `docs/${entry.src}`,
-      message: `Server doc unavailable: ${entry.src}: ${error.message}; preserving the existing seed`,
-    });
+  }
+  return { docs: docs.sort(), categories: categories.sort() };
+}
+
+async function withServerDocsClone(fn) {
+  const tmp = await mkdtemp(join(tmpdir(), "server-docs-"));
+  try {
+    await execFileAsync("git", [
+      "clone",
+      "--depth=1",
+      "--filter=blob:none",
+      "--sparse",
+      "--branch",
+      SERVER_REF,
+      `https://github.com/${SERVER_REPO}.git`,
+      tmp,
+    ]);
+    await execFileAsync("git", ["-C", tmp, "sparse-checkout", "set", "docs"]);
+    return await fn(join(tmp, "docs"));
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
   }
 }
 
+export async function syncServerDocs({
+  localDir = process.env.SERVER_DOCS_DIR || "",
+  outRoot = DOCS_OUT_ROOT,
+} = {}) {
+  const run = async (sourceDir) => {
+    const { docs, categories } = await discoverLocalFiles(sourceDir);
+    if (docs.length === 0) {
+      throw new Error(`No server operator docs found in ${sourceDir}`);
+    }
+    const knownDocs = new Set(docs);
+    const prepared = [];
+    for (const relSrc of docs) {
+      const markdown = await readFile(join(sourceDir, relSrc), "utf8");
+      if (!markdown.trim()) throw new Error(`Empty server doc: docs/${relSrc}`);
+      prepared.push({
+        relSrc,
+        content: await prepareServerDoc(markdown, relSrc, { knownDocs }),
+      });
+    }
+    for (const relSrc of categories) {
+      const parsed = JSON.parse(
+        await readFile(join(sourceDir, relSrc), "utf8"),
+      );
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error(`Invalid category JSON: docs/${relSrc}`);
+      }
+      prepared.push({
+        relSrc,
+        content: `${JSON.stringify(parsed, null, 2)}\n`,
+      });
+    }
+    await rm(outRoot, { recursive: true, force: true });
+    await mkdir(outRoot, { recursive: true });
+    for (const { relSrc, content } of prepared) {
+      const output = join(outRoot, relSrc);
+      await mkdir(dirname(output), { recursive: true });
+      await writeFile(output, content);
+    }
+    console.log(
+      `Server docs synced: ${docs.length} page(s), ${categories.length} category file(s)`,
+    );
+    return { docs, categories };
+  };
+  return localDir ? run(localDir) : withServerDocsClone(run);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  await Promise.all(SERVER_DOCS.map((entry) => fetchServerDoc(entry)));
+  if (process.env.SKIP_FETCH_SERVER_DOCS === "1") process.exit(0);
+  await syncServerDocs();
 }

@@ -79,3 +79,29 @@ test("pages.yml validates and saves refreshed SBOM cache only outside PRs and me
     /static\/data\/sbom-attestations-frontend\.json/,
   );
 });
+
+test("pages.yml prepares server docs once in data and skips re-fetch in build shards", () => {
+  const dataSteps = workflow.jobs.data.steps;
+  const checkout = findStep(dataSteps, "Checkout projectbluefin/server docs");
+  assert.equal(checkout.with.repository, "projectbluefin/server");
+  assert.equal(checkout.with["sparse-checkout"], "docs");
+  assert.equal(checkout.with["persist-credentials"], false);
+
+  const prepare = findStep(dataSteps, "Prepare Bluefin Server docs");
+  assert.equal(prepare.env.SERVER_DOCS_DIR, ".server-docs-src/docs");
+
+  const upload = findStep(dataSteps, "Upload server docs");
+  assert.equal(upload.with.name, "server-docs");
+  assert.equal(upload.with.path, "docs/server");
+
+  const buildSteps = workflow.jobs.build.steps;
+  const download = buildSteps.find((s) => s.name === "Download server docs");
+  assert.ok(download, "Expected Download server docs step in jobs.build");
+  assert.equal(download.with.name, "server-docs");
+  assert.equal(download.with.path, "docs/server");
+
+  const buildStep = buildSteps.find(
+    (s) => s.name === "Build website (${{ matrix.part }})",
+  );
+  assert.equal(buildStep.env.SKIP_FETCH_SERVER_DOCS, "1");
+});
