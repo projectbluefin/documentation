@@ -46,7 +46,9 @@ test("prepareServerDoc injects mdx.format: md frontmatter and rewrites relative 
   assert.doesNotMatch(result, /<script>/);
 });
 
-test("fetchServerDoc preserves committed seed on HTTP failure and supports localDir", async () => {
+test("fetchServerDoc preserves committed seed on HTTP failure and supports localDir", async (t) => {
+  // The stubbed 404 below would otherwise print a real CI annotation.
+  t.mock.method(console, "log", () => {});
   const dir = await mkdtemp(join(tmpdir(), "server-docs-"));
   const localDir = join(dir, "upstream");
   const outRoot = join(dir, "out");
