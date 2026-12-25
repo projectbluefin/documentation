@@ -98,12 +98,12 @@
     "puppeteer-core": "26.3.0",
     "satori": "0.67.1",
     "typescript": "6.0.3",
-    "wrangler": "4.176.2"
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "react": "$react",
     "react-dom": "$react-dom",
-    "serialize-javascript": "^7.1.5",
+    "serialize-javascript": "^7.1.6",
     "tinypool": "^2.2.0",
     "postcss-selector-parser": "^7.2.1"
   },
