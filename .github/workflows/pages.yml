@@ -300,6 +300,29 @@ jobs:
           echo "matrix=$(node scripts/build-site.mjs --matrix)" >> "$GITHUB_OUTPUT"
           echo "locales=$(node scripts/build-site.mjs --list-locales)" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout projectbluefin/server docs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: projectbluefin/server
+          ref: main
+          path: .server-docs-src
+          sparse-checkout: docs
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+
+      - name: Prepare Bluefin Server docs
+        env:
+          SERVER_DOCS_DIR: .server-docs-src/docs
+        run: node scripts/fetch-server-docs.mjs
+
+      - name: Upload server docs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-docs
+          path: docs/server
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Upload site data
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -413,6 +436,12 @@ jobs:
           name: site-data
           path: static
 
+      - name: Download server docs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: server-docs
+          path: docs/server
+
       # English carries every static asset; translated builds link to it.
       - name: Restore card image cache
         if: matrix.part == 'en'
@@ -459,6 +488,8 @@ jobs:
       # gitignored static/data/*.json that src/ imports, so it runs alongside
       # the English build here.
       - name: Build website (${{ matrix.part }})
+        env:
+          SKIP_FETCH_SERVER_DOCS: "1"
         run: |
           if [ "${{ matrix.part }}" = "en" ]; then
             npm run typecheck &

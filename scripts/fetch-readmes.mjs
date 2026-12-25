@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { dirname, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
@@ -141,6 +141,17 @@ const decodeEntities = (value) => {
   return unknown ? null : decoded;
 };
 
+export function serverDocRelToSlug(relPath) {
+  let clean = posix.normalize(relPath.replace(/\\/g, "/")).replace(/^\/+/, "");
+  if (clean.startsWith("docs/")) clean = clean.slice("docs/".length);
+  if (clean.endsWith(".md")) clean = clean.slice(0, -".md".length);
+  if (clean === "" || clean === "index") return "/server";
+  if (clean.endsWith("/index")) {
+    return `/server/${clean.slice(0, -"/index".length)}`;
+  }
+  return `/server/${clean}`;
+}
+
 export function isSafeUrl(value) {
   const decoded = decodeEntities(value);
   if (decoded === null) return false;
@@ -226,43 +237,12 @@ export async function prepareReadme(
   walk(tree, (node) => {
     if (node.type === "definition") definitions.set(node.identifier, node.url);
   });
-  const serverIndexedDocs = new Map([
-    ["docs/boot-and-install.md", "/server/boot-and-install"],
-    ["docs/usb-installer.md", "/server/usb-installer"],
-    ["docs/network-boot.md", "/server/network-boot"],
-    ["docs/provisioning.md", "/server/provisioning"],
-    ["docs/updates.md", "/server/updates"],
-    ["docs/switching-kernels.md", "/server/switching-kernels"],
-    ["docs/secure-boot.md", "/server/secure-boot"],
-    ["docs/system-containers.md", "/server/system-containers"],
-    ["docs/troubleshooting.md", "/server/troubleshooting"],
-    ["docs/sysexts/index.md", "/server/sysexts"],
-    ["docs/sysexts/zfs.md", "/server/sysexts/zfs"],
-    ["docs/sysexts/nvidia.md", "/server/sysexts/nvidia"],
-    ["docs/sysexts/kubeadm.md", "/server/sysexts/kubeadm"],
-    ["docs/sysexts/k0s.md", "/server/sysexts/k0s"],
-    ["docs/sysexts/homelab.md", "/server/sysexts/homelab"],
-    ["docs/sysexts/containers.md", "/server/sysexts/containers"],
-    ["docs/sysexts/vpn.md", "/server/sysexts/vpn"],
-    ["docs/skills/ddi-installer.md", "/server/boot-and-install"],
-    ["docs/skills/usb-installer.md", "/server/usb-installer"],
-    ["docs/skills/booty-integration.md", "/server/network-boot"],
-    ["docs/skills/diskless-troubleshooting.md", "/server/troubleshooting"],
-    ["docs/skills/systemd-sysext-extensions.md", "/server/sysexts"],
-    ["docs/skills/enabling-extensions.md", "/server/sysexts"],
-    ["docs/skills/kubeadm-sysext.md", "/server/sysexts/kubeadm"],
-    ["docs/skills/k0s-sysext-ops.md", "/server/sysexts/k0s"],
-    ["docs/skills/homelab-profile.md", "/server/sysexts/homelab"],
-    ["docs/skills/nvidia-sysext.md", "/server/sysexts/nvidia"],
-    ["docs/skills/systemd-sysupdate-verification.md", "/server/updates"],
-    ["docs/skills/secure-boot-keys.md", "/server/secure-boot"],
-  ]);
   const resolve = (value, image) => {
     if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return value;
     if (product === "server" && !image) {
-      const match = value.match(/^([^#?]+?\.md)(?:#(.+))?$/);
-      if (match && serverIndexedDocs.has(match[1])) {
-        const slug = serverIndexedDocs.get(match[1]);
+      const match = value.match(/^docs\/(?!skills\/)([^#?]+?\.md)(?:#(.+))?$/);
+      if (match) {
+        const slug = serverDocRelToSlug(match[1]);
         return match[2] ? `${slug}/#${match[2]}` : `${slug}/`;
       }
     }

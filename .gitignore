@@ -14,6 +14,10 @@
 /.locale-build
 .cache-loader
 
+# Synced from projectbluefin/server at build time (source of truth lives there)
+/docs/server/
+/.server-docs-src/
+
 # Auto-generated documentation
 /static/feeds/*.json
 /static/feeds/*.xml

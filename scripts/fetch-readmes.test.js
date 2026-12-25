@@ -54,8 +54,7 @@ test("server indexed docs resolve to local documentation routes", async () => {
   const input =
     "[Boot and Install](docs/boot-and-install.md#diskless-boot)\n\n" +
     "[Sysexts](docs/sysexts/index.md)\n\n" +
-    "[DDI Installer](docs/skills/ddi-installer.md#boot)\n\n" +
-    "[USB Installer](docs/skills/usb-installer.md)\n\n" +
+    "[Brand New Guide](docs/brand-new-guide.md#intro)\n\n" +
     "[Architecture Roadmap](docs/skills/architecture-roadmap.md)\n";
   const result = await prepareReadme(input, serverSource);
   assert.match(
@@ -65,9 +64,8 @@ test("server indexed docs resolve to local documentation routes", async () => {
   assert.match(result, /\[Sysexts\]\(\/server\/sysexts\/\)/);
   assert.match(
     result,
-    /\[DDI Installer\]\(\/server\/boot-and-install\/#boot\)/,
+    /\[Brand New Guide\]\(\/server\/brand-new-guide\/#intro\)/,
   );
-  assert.match(result, /\[USB Installer\]\(\/server\/usb-installer\/\)/);
   assert.match(
     result,
     /\[Architecture Roadmap\]\(https:\/\/github.com\/projectbluefin\/server\/blob\/main\/docs\/skills\/architecture-roadmap.md\)/,
