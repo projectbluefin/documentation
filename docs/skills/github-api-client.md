@@ -116,6 +116,12 @@ instead of restating a token read or a header object.
     with an unavailable or kept part. `fetch-homebrew-tap-downloads.js` and its
     `-run.test.js` black-box tests are the reference.
 
+    The Pages data job checks out without `static/img` and uploads only JSON.
+    A fetcher that also downloads images must not record a path to a file it
+    downloaded there: the site never receives it. Keep the image path from the
+    tracked seed when the image directory is absent, as
+    `fetch-gnome-extensions.js` does.
+
 12. **`.mjs` files are not linted.** `eslint.config.mjs` matches
     `**/*.{js,jsx,ts,tsx}`, so `npm run lint` says nothing about
     `scripts/lib/*.mjs`. A green lint on an ESM-client change is not evidence —

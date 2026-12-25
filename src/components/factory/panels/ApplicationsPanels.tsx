@@ -4,6 +4,7 @@ import EChart from "../EChart";
 import { useDataset } from "../FactoryDataContext";
 import { gapSafe, seriesColor, seriesDash } from "../chartTheme";
 import { formatISO } from "date-fns";
+import { readGnomeExtensions } from "../../../utils/gnomeExtensions";
 import styles from "./ApplicationsPanels.module.css";
 import panelStyles from "./panels.module.css";
 
@@ -56,19 +57,6 @@ interface FlathubData {
   flatpakVersionsOnBluefin: Array<{ version: string; installs: number }>;
   unavailable: boolean;
   stateReason: string | null;
-}
-
-interface GnomeExtension {
-  id: number;
-  uuid: string;
-  name: string;
-  creator: string;
-  creatorUrl: string;
-  description: string;
-  url: string;
-  icon: string | null;
-  screenshot: string | null;
-  donateUrl: string | null;
 }
 
 /* ---------- Helpers ---------- */
@@ -154,14 +142,16 @@ export default function ApplicationsPanels(): React.JSX.Element {
     reason: flReason,
   } = useDataset<FlathubData>("flathub");
   const {
-    data: extensions,
+    data: extData,
     loading: extLoading,
-    reason: extReason,
-  } = useDataset<GnomeExtension[]>("gnomeExtensions");
+    reason: extLoadReason,
+  } = useDataset<unknown>("gnomeExtensions");
 
   const fhReady = firehose && !fhLoading;
   const flReady = flathub && !flLoading && !flathub.unavailable;
-  const extReady = extensions && !extLoading;
+  const extReady = extData && !extLoading;
+  const { extensions, reason: extDataReason } = readGnomeExtensions(extData);
+  const extReason = extLoadReason ?? (extReady ? extDataReason : null);
 
   /* Derived data */
   const cadence = fhReady ? releaseCadence(firehose.apps) : null;

@@ -344,3 +344,31 @@ test("GNOME extensions render", () => {
   assert.ok(html.includes("Battery Health Charging"));
   assert.ok(html.includes("Tiling Shell"));
 });
+
+test("GNOME extensions render from the dated payload too", () => {
+  const html = render({
+    firehoseApps: FIREHOSE_FIXTURE,
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: {
+      generatedAt: "2026-12-24T00:00:00.000Z",
+      extensions: GNOME_EXTENSIONS_FIXTURE,
+    },
+  });
+  assert.ok(html.includes("Battery Health Charging"));
+  assert.ok(html.includes("Tiling Shell"));
+});
+
+test("unavailable GNOME extensions show the reason, not a loading message", () => {
+  const html = render({
+    firehoseApps: FIREHOSE_FIXTURE,
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: {
+      generatedAt: "2026-12-24T00:00:00.000Z",
+      unavailable: true,
+      stateReason: "GNOME extensions API unavailable",
+      extensions: [],
+    },
+  });
+  assert.ok(html.includes("GNOME extensions API unavailable"));
+  assert.ok(!html.includes("Loading the extension inventory"));
+});

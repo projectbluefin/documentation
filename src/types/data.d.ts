@@ -49,7 +49,7 @@ export interface GitHubRepoStats {
 
 /**
  * GNOME extension metadata from scripts/fetch-gnome-extensions.js
- * Used by: src/components/GnomeExtensions.tsx
+ * Read through: src/utils/gnomeExtensions.ts
  */
 export interface GnomeExtension {
   id: number;
@@ -57,12 +57,14 @@ export interface GnomeExtension {
   name: string;
   description: string;
   creator: string;
-  creatorUrl: string;
+  creatorUrl: string | null;
   url: string;
-  screenshot: string;
-  remoteScreenshot: string;
-  icon: string;
+  screenshot: string | null;
+  remoteScreenshot: string | null;
+  icon: string | null;
   donateUrl: string | null;
+  /** Present when the last refresh failed: when this record was fetched. */
+  keptFrom?: string | null;
 }
 
 /**
