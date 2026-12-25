@@ -52,6 +52,7 @@ const sidebars: SidebarsConfig = {
         "server/network-boot",
         "server/provisioning",
         "server/updates",
+        "server/switching-kernels",
         "server/secure-boot",
         "server/system-containers",
         "server/troubleshooting",

@@ -44,6 +44,17 @@ sudo systemd-sysupdate --component=nvidia-container-toolkit list
 sudo systemd-sysupdate --component=nvidia-container-toolkit update
 ```
 
+### Try a Testing Release
+
+Installed nodes can pull one `testing` pre-release without changing `/etc`:
+
+```bash
+sudo bluefin-host update-testing            # newest pre-release
+sudo bluefin-host update-testing v<ver>     # a specific one
+```
+
+Enable any optional extensions first so they update with the OS, then reboot. The command also updates `k0s` and `nvidia-container-toolkit` if installed; update k0s controllers before workers. The OS returns to `stable` once a newer `stable` release ships. Diskless nodes cannot use this command; boot a testing image instead.
+
 ## Automatic Updates and Rollback
 
 Installed nodes enable `systemd-sysupdate.timer` and `systemd-sysupdate-reboot.timer` by default.
@@ -94,5 +105,6 @@ To verify offline from another host, download `files/os/sysupdate-keys/import-pu
 ## Related Pages
 
 * [Boot and Install](/server/boot-and-install/) — slot layout and UKI architecture.
+* [Switching Kernels](/server/switching-kernels/) — opt into the mainline kernel or switch back to LTS.
 * [System Extensions](/server/sysexts/) — how image-locked sysexts follow OS updates and rollback.
 * [Secure Boot](/server/secure-boot/) — signing key inventory and rotation.
