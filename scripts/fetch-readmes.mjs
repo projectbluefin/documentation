@@ -232,6 +232,7 @@ export async function prepareReadme(
     ["docs/network-boot.md", "/server/network-boot"],
     ["docs/provisioning.md", "/server/provisioning"],
     ["docs/updates.md", "/server/updates"],
+    ["docs/switching-kernels.md", "/server/switching-kernels"],
     ["docs/secure-boot.md", "/server/secure-boot"],
     ["docs/system-containers.md", "/server/system-containers"],
     ["docs/troubleshooting.md", "/server/troubleshooting"],

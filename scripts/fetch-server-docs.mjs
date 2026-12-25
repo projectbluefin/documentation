@@ -53,6 +53,13 @@ export const SERVER_DOCS = [
       "A/B systemd-sysupdate, release channels, rollback, reboot coordination, and signature verification.",
   },
   {
+    src: "switching-kernels.md",
+    title: "Switching Kernels",
+    slug: "/server/switching-kernels",
+    description:
+      "Switch between the default Linux LTS kernel and the opt-in mainline kernel on installed and diskless nodes.",
+  },
+  {
     src: "secure-boot.md",
     title: "Secure Boot",
     slug: "/server/secure-boot",
