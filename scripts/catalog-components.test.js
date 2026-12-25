@@ -519,42 +519,48 @@ test("DriverVersionsCatalog renders older historical snapshots even when tag is 
   );
 });
 
-test("DriverVersionsCatalog renders bluefin-server with systemd, sysexts, and sysupdate message", () => {
+test("DriverVersionsCatalog renders bluefin-server with kubeadm first, extensions strip, and compact history", () => {
+  const history = Array.from({ length: 7 }, (_, i) => ({
+    stream: "bluefin-server",
+    tag: `v26.12.${4951 + (6 - i) * 100}`,
+    imageRef: null,
+    publishedAt: new Date(Date.UTC(2026, 11, 23 + (6 - i) * 7)).toISOString(),
+    versions: {
+      kernel: i === 0 ? "7.3.10" : "7.3.9",
+      systemd: "261.5",
+      nvidia: "595.112.13",
+      zfs: "2.4.5",
+      k0s: "1.36.8",
+      kubeadm: i === 0 ? "1.36.0" : "1.35.12",
+    },
+    sysexts: {
+      "argo-workflows": "4.1.4",
+      docker: i <= 1 ? "29.10.0" : "29.9.0",
+      homelab: `26.12.${4951 + (6 - i) * 100}`,
+      k0s: "1.36.8",
+      kubeadm: i === 0 ? "1.36.0" : "1.35.12",
+      kubestellar: "0.4.0",
+      mcp: "0.0.67",
+      netbird: "0.81.5",
+      "nspawn-org": "2.3.0",
+      "nvidia-container-toolkit": "1.20.3",
+      "nvidia-open-595": "595.112.13",
+      "nvidia-open-620": "620.85.02",
+      podman: "6.2.1",
+      tailscale: "1.104.7",
+      zfs: "2.4.5",
+    },
+  }));
   const catalog = {
+    generatedAt: "2027-02-03T00:00:00.000Z",
     streams: [
       {
         id: "bluefin-server",
         name: "Bluefin Server",
         source: "sbom",
-        rowCount: 1,
-        latest: {
-          stream: "bluefin-server",
-          tag: "v26.10.1081",
-          imageRef: null,
-          publishedAt: "2026-10-10T02:49:23.000Z",
-          versions: {
-            kernel: "7.2.2",
-            systemd: "261.2",
-            nvidia: "595.104.02",
-            zfs: "2.4.4",
-            k0s: "1.36.4",
-          },
-        },
-        history: [
-          {
-            stream: "bluefin-server",
-            tag: "v26.10.1081",
-            imageRef: null,
-            publishedAt: "2026-10-10T02:49:23.000Z",
-            versions: {
-              kernel: "7.2.2",
-              systemd: "261.2",
-              nvidia: "595.104.02",
-              zfs: "2.4.4",
-              k0s: "1.36.4",
-            },
-          },
-        ],
+        rowCount: 7,
+        latest: history[0],
+        history,
       },
     ],
   };
@@ -562,24 +568,76 @@ test("DriverVersionsCatalog renders bluefin-server with systemd, sysexts, and sy
     streamId: "bluefin-server",
     catalogOverride: catalog,
   });
-  assert.ok(html.includes("Bluefin Server"), "stream label rendered");
-  assert.ok(html.includes("7.2.2"), "kernel rendered");
-  assert.ok(html.includes("261.2"), "systemd rendered");
-  assert.ok(html.includes("595.104.02"), "nvidia rendered");
-  assert.ok(html.includes("2.4.4"), "zfs rendered");
-  assert.ok(html.includes("1.36.4"), "k0s rendered");
+  assert.ok(html.includes("7 stable releases in Bluefin Server"));
+  assert.ok(html.includes("Latest stable"));
+  assert.ok(html.indexOf(">Kernel<") < html.indexOf(">systemd<"));
+  const sysExtStart = html.indexOf("System Extensions (12)");
+  assert.ok(html.indexOf(">systemd<") < sysExtStart);
   assert.ok(
-    !html.includes(">Mesa<"),
-    "mesa card should not be rendered for server",
+    html.indexOf(">kubeadm<", sysExtStart) > sysExtStart &&
+      html.indexOf(">kubeadm<", sysExtStart) <
+        html.indexOf(">k0s<", sysExtStart),
+    "kubeadm is first inside System Extensions",
   );
   assert.ok(
-    !html.includes(">GNOME<"),
-    "gnome card should not be rendered for server",
+    html.indexOf(">k0s<", sysExtStart) < html.indexOf(">OpenZFS<", sysExtStart),
   );
+  assert.ok(
+    html.indexOf("System Extensions (12)") < html.indexOf("GPU Extensions (3)"),
+  );
+  const gpuStart = html.indexOf("GPU Extensions (3)");
+  assert.ok(html.indexOf("NVIDIA 620") > gpuStart);
+  assert.ok(html.indexOf("NVIDIA 595") > gpuStart);
+  assert.ok(html.indexOf("NVIDIA CTK") > gpuStart);
+  assert.ok(html.includes("Podman"));
+  assert.ok(html.includes("6.2.1"));
+  assert.ok(html.includes("4.1.4"));
+  assert.ok(html.includes("0.0.67"));
+  assert.ok(html.includes("0.4.0"));
+  assert.ok(html.includes("26.12.5551"));
+  assert.ok(!html.includes(">included<"));
+  assert.ok(html.includes("Changed:"));
+  assert.ok(html.includes("<details"));
+  assert.ok(html.includes("All 15 extensions"));
+  assert.ok(!html.includes(">Mesa<"));
+  assert.ok(!html.includes(">GNOME<"));
   assert.ok(
     html.includes("systemd-sysupdate"),
     "sysupdate deployment note rendered instead of bootc switch",
   );
+  // Deterministic SSR output
+  assert.equal(
+    render(DriverVersionsCatalog, {
+      streamId: "bluefin-server",
+      catalogOverride: catalog,
+    }),
+    html,
+  );
+  // Unmapped future null extension renders N/A instead of "included".
+  const withNullExt = render(DriverVersionsCatalog, {
+    streamId: "bluefin-server",
+    catalogOverride: {
+      ...catalog,
+      streams: [
+        {
+          ...catalog.streams[0],
+          latest: {
+            ...history[0],
+            sysexts: { ...history[0].sysexts, "future-ext": null },
+          },
+          history: [
+            {
+              ...history[0],
+              sysexts: { ...history[0].sysexts, "future-ext": null },
+            },
+          ],
+        },
+      ],
+    },
+  });
+  assert.ok(withNullExt.includes("future-ext"));
+  assert.ok(withNullExt.includes(">N/A<"));
+  assert.ok(!withNullExt.includes(">included<"));
 });
 const mockServerReleases = Array.from({ length: 7 }, (_, i) => ({
   tag: `v26.10.${1282 - i * 10}`,

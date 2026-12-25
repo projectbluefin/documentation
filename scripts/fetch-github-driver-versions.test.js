@@ -617,22 +617,42 @@ test("buildStreamFromSbom handles utah-testing where all releases have null vers
   assert.deepEqual(stream.history, []);
 });
 
-test("buildStreamFromSbom builds bluefin-server stream with systemd and sysexts", () => {
+test("buildStreamFromSbom builds bluefin-server stream with systemd, kubeadm, and sysexts", () => {
   const cache = {
     streams: {
       "bluefin-server": {
         releases: {
-          "26.10.1081": {
-            tag: "v26.10.1081",
-            checkedAt: "2026-10-10T02:49:23.000Z",
+          "26.12.4951": {
+            tag: "v26.12.4951",
+            checkedAt: "2026-12-23T23:34:44Z",
             releaseUrl:
-              "https://github.com/projectbluefin/server/releases/tag/v26.10.1081",
+              "https://github.com/projectbluefin/server/releases/tag/v26.12.4951",
             packageVersions: {
-              kernel: "7.2.2",
-              systemd: "261.2",
-              nvidia: "595.104.02",
-              zfs: "2.4.4",
-              k0s: "1.36.4",
+              kernel: "7.3.9",
+              systemd: "261.5",
+              nvidia: "595.112.13",
+              zfs: "2.4.5",
+              k0s: "1.36.8",
+              kubeadm: "1.35.12",
+              sysexts: {
+                docker: "29.9.0",
+                homelab: null,
+                k0s: "1.36.8",
+                kubeadm: "1.35.12",
+                "nvidia-open-595": "595.112.13",
+                podman: null,
+                zfs: "2.4.5",
+              },
+            },
+          },
+          "26.12.4935": {
+            tag: "v26.12.4935",
+            checkedAt: "2026-12-23T23:11:21Z",
+            releaseUrl:
+              "https://github.com/projectbluefin/server/releases/tag/v26.12.4935",
+            packageVersions: {
+              kernel: "7.3.9",
+              systemd: "261.5",
             },
           },
         },
@@ -653,12 +673,73 @@ test("buildStreamFromSbom builds bluefin-server stream with systemd and sysexts"
   assert.equal(stream.command, null);
   assert.equal(stream.imageRef, null);
   assert.equal(stream.rowCount, 1);
-  assert.equal(stream.latest?.versions?.kernel, "7.2.2");
-  assert.equal(stream.latest?.versions?.systemd, "261.2");
-  assert.equal(stream.latest?.versions?.zfs, "2.4.4");
-  assert.equal(stream.latest?.versions?.k0s, "1.36.4");
-  assert.equal(stream.latest?.versions?.nvidia, "595.104.02");
-  assert.equal(stream.latest?.publishedAt, "2026-10-10T02:49:23.000Z");
+  assert.equal(stream.latest?.tag, "v26.12.4951");
+  assert.equal(stream.latest?.versions?.kernel, "7.3.9");
+  assert.equal(stream.latest?.versions?.systemd, "261.5");
+  assert.equal(stream.latest?.versions?.zfs, "2.4.5");
+  assert.equal(stream.latest?.versions?.k0s, "1.36.8");
+  assert.equal(stream.latest?.versions?.kubeadm, "1.35.12");
+  assert.equal(stream.latest?.versions?.nvidia, "595.112.13");
+  assert.deepEqual(stream.latest?.sysexts, {
+    docker: "29.9.0",
+    homelab: null,
+    k0s: "1.36.8",
+    kubeadm: "1.35.12",
+    "nvidia-open-595": "595.112.13",
+    podman: null,
+    zfs: "2.4.5",
+  });
+  assert.equal(stream.latest?.publishedAt, "2026-12-23T23:34:44Z");
+});
+
+test("buildStreamFromSbom caps bluefin-server to 7 newest post-cutover releases", () => {
+  const releases = {};
+  for (let i = 0; i < 9; i++) {
+    const day = String(24 + (i % 7)).padStart(2, "0");
+    const hour = String(10 + i).padStart(2, "0");
+    const key = `26.12.${5000 + i}`;
+    releases[key] = {
+      tag: `v${key}`,
+      checkedAt: `2026-12-${day}T${hour}:00:00Z`,
+      packageVersions: { kernel: "7.3.9", kubeadm: `1.35.${i}` },
+    };
+  }
+  const stream = buildStreamFromSbom(
+    "bluefin-server",
+    "Bluefin Server",
+    "FSDK-based DDI server image from projectbluefin/server.",
+    null,
+    { streams: { "bluefin-server": { releases } } },
+    {},
+  );
+  assert.equal(stream.rowCount, 7);
+  assert.equal(stream.history.length, 7);
+});
+
+test("isValidCachedOutput rejects bluefin-server cache exceeding 7 rows", () => {
+  const output = {
+    streams: [
+      {
+        id: "bluefin-stable",
+        source: "sbom",
+        imageRef: "ghcr.io/ublue-os/bluefin:stable",
+      },
+      {
+        id: "utah-testing",
+        source: "sbom",
+        imageRef: null,
+      },
+      {
+        id: "bluefin-server",
+        source: "sbom",
+        command: null,
+        imageRef: null,
+        rowCount: 8,
+        latest: { sysexts: { docker: "29.9.0" } },
+      },
+    ],
+  };
+  assert.equal(isValidCachedOutput(output, null), false);
 });
 
 test("rowFromSbomRelease emits digest-pinned imageRef for floating streams with full sha256 digest", () => {

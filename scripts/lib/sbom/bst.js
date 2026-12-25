@@ -112,8 +112,58 @@ const SERVER_SPDXID_MAP = [
     pattern: /^SPDXRef-bluefin-server-k0s-k0s-bin-0$/,
   },
   {
+    field: "kubeadm",
+    pattern: /^SPDXRef-bluefin-server-kubeadm-kubeadm-bin-1$/,
+  },
+  {
     field: "containerToolkit",
     pattern: /^SPDXRef-bluefin-server-nvidia-nvidia-container-toolkit-0$/,
+  },
+];
+
+// Matches every *-sysext-0 element (which carry content hashes, not semver).
+const SERVER_SYSEXT_PRESENCE_RE =
+  /^SPDXRef-bluefin-server-(?:oci|runtimes)-([a-z0-9-]+)-sysext-0$/;
+
+const SERVER_NVIDIA_OPEN_RE =
+  /^SPDXRef-bluefin-server-nvidia-(nvidia-open-\d+)-0$/;
+
+const SERVER_SYSEXT_VERSION_MAP = [
+  {
+    id: "kubeadm",
+    pattern: /^SPDXRef-bluefin-server-kubeadm-kubeadm-bin-1$/,
+  },
+  {
+    id: "k0s",
+    pattern: /^SPDXRef-bluefin-server-k0s-k0s-bin-0$/,
+  },
+  {
+    id: "zfs",
+    pattern: /^SPDXRef-bluefin-server-zfs-openzfs-0$/,
+  },
+  {
+    id: "nvidia-container-toolkit",
+    pattern: /^SPDXRef-bluefin-server-nvidia-nvidia-container-toolkit-0$/,
+  },
+  {
+    id: "docker",
+    pattern: /^SPDXRef-bluefin-server-runtimes-docker-bin-0$/,
+  },
+  {
+    id: "tailscale",
+    pattern: /^SPDXRef-bluefin-server-runtimes-tailscale-bin-0$/,
+  },
+  {
+    id: "netbird",
+    pattern: /^SPDXRef-bluefin-server-runtimes-netbird-bin-0$/,
+  },
+  {
+    id: "nspawn-org",
+    pattern: /^SPDXRef-bluefin-server-runtimes-nspawn-org-bin-0$/,
+  },
+  {
+    id: "podman",
+    pattern: /^SPDXRef-freedesktop-sdk-components-podman-0$/,
   },
 ];
 
@@ -151,12 +201,20 @@ function extractBstPackageVersions(sbom) {
     nvidia: null,
     zfs: null,
     k0s: null,
+    kubeadm: null,
     containerToolkit: null,
+    sysexts: /** @type {Record<string, string | null>} */ ({}),
     /** Flat name→version map for all BST components with semver versions. */
     allPackages: /** @type {Record<string, string>} */ ({}),
   };
 
   for (const pkg of pkgs) {
+    const spdxId = pkg?.SPDXID || "";
+    const presenceMatch = spdxId.match(SERVER_SYSEXT_PRESENCE_RE);
+    if (presenceMatch && !(presenceMatch[1] in result.sysexts)) {
+      result.sysexts[presenceMatch[1]] = null;
+    }
+
     const name = pkg?.name;
     const ver = pkg?.versionInfo;
     if (!name || !isSemverLike(ver)) continue;
@@ -164,7 +222,6 @@ function extractBstPackageVersions(sbom) {
     const bstRefs = (pkg?.externalRefs || []).filter(
       (r) => r?.referenceType === "bst-element",
     );
-    const spdxId = pkg?.SPDXID || "";
     const isServerSpdx = spdxId.startsWith("SPDXRef-");
 
     if (bstRefs.length === 0 && !isServerSpdx) continue;
@@ -197,8 +254,24 @@ function extractBstPackageVersions(sbom) {
           result[field] = ver;
         }
       }
+      const nvidiaMatch = spdxId.match(SERVER_NVIDIA_OPEN_RE);
+      if (nvidiaMatch && !result.sysexts[nvidiaMatch[1]]) {
+        result.sysexts[nvidiaMatch[1]] = ver;
+      }
+      for (const { id, pattern } of SERVER_SYSEXT_VERSION_MAP) {
+        if (result.sysexts[id]) continue;
+        if (pattern.test(spdxId)) {
+          result.sysexts[id] = ver;
+        }
+      }
     }
   }
+  const sortedSysexts = /** @type {Record<string, string | null>} */ ({});
+  for (const key of Object.keys(result.sysexts).sort()) {
+    sortedSysexts[key] = result.sysexts[key];
+  }
+  result.sysexts = sortedSysexts;
+
   const populated = Object.keys(result.allPackages).length;
   console.log(
     `    extractPackageVersions: BST SPDX format (${sbom.spdxVersion}), ` +
@@ -209,9 +282,54 @@ function extractBstPackageVersions(sbom) {
   return result;
 }
 
+/**
+ * Parse pinned upstream versions for Bluefin Server homelab add-on sysexts
+ * from scripts/render-homelab-manifests.py at a release tag.
+ */
+function parseServerAddonVersions(scriptText) {
+  if (typeof scriptText !== "string" || !scriptText) return {};
+  const versions = {};
+  const argo = scriptText.match(
+    /argoproj\/argo-workflows\/releases\/download\/v?(\d+\.\d+[^/"']*)/,
+  );
+  if (argo) versions["argo-workflows"] = argo[1];
+  const mcp = scriptText.match(
+    /"repository"\s*:\s*"containers\/kubernetes_mcp_server"[^}]*"version"\s*:\s*"v?(\d+\.\d+[^"]*)"/,
+  );
+  if (mcp) versions.mcp = mcp[1];
+  const kubestellar = scriptText.match(
+    /Chart\([^)]*"kubestellar-console"\s*,\s*"v?(\d+\.\d+[^"]*)"/,
+  );
+  if (kubestellar) versions.kubestellar = kubestellar[1];
+  return versions;
+}
+
+/**
+ * Extract the pinned Freedesktop SDK commit SHA from elements/freedesktop-sdk.bst.
+ */
+function parseFsdkJunctionSha(bstText) {
+  if (typeof bstText !== "string" || !bstText) return null;
+  const match = bstText.match(/^\s*ref:\s*[^\s]+-g([a-f0-9]{40})\s*$/m);
+  return match ? match[1] : null;
+}
+
+/**
+ * Extract the pinned Podman version from Freedesktop SDK's elements/components/podman.bst.
+ */
+function parseFsdkPodmanVersion(bstText) {
+  if (typeof bstText !== "string" || !bstText) return null;
+  const match = bstText.match(/^\s*ref:\s*v?(\d+\.\d+[^-\s]*)-/m);
+  return match ? match[1] : null;
+}
+
 module.exports = {
   isSemverLike,
   BST_PACKAGE_MAP,
   SERVER_SPDXID_MAP,
+  SERVER_SYSEXT_PRESENCE_RE,
+  SERVER_SYSEXT_VERSION_MAP,
   extractBstPackageVersions,
+  parseServerAddonVersions,
+  parseFsdkJunctionSha,
+  parseFsdkPodmanVersion,
 };

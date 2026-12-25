@@ -61,7 +61,13 @@ const {
   compareRpmVersions,
 } = require("./lib/sbom/parser");
 
-const { extractBstPackageVersions, isSemverLike } = require("./lib/sbom/bst");
+const {
+  extractBstPackageVersions,
+  isSemverLike,
+  parseServerAddonVersions,
+  parseFsdkJunctionSha,
+  parseFsdkPodmanVersion,
+} = require("./lib/sbom/bst");
 const { buildSlimFrontendStreams } = require("./lib/sbom/slim");
 const { atomicWriteJson } = require("./lib/sbom/writer");
 const { requireTrustForRepo } = require("./lib/signing-trust");
@@ -103,6 +109,12 @@ const LOOKBACK_DAYS = Number(process.env.SBOM_LOOKBACK_DAYS || 90);
 
 // Max releases per stream to record in output (most recent first).
 const MAX_RELEASES = Number(process.env.SBOM_MAX_RELEASES || 10);
+
+// Bluefin Server cutover: v26.12.4951 is the first stable release after
+// continuous main builds switched to prereleases. Cap to 7 weekly releases.
+const SERVER_STABLE_CUTOFF_PUBLISHED_AT = "2026-12-23T23:34:44Z";
+const SERVER_STABLE_CUTOFF_MS = Date.parse(SERVER_STABLE_CUTOFF_PUBLISHED_AT);
+const SERVER_MAX_STABLE_RELEASES = 7;
 
 const FORCE_REFRESH = process.argv.includes("--force");
 
@@ -302,6 +314,86 @@ function findMatchingReleaseEntry(releases, releaseUrl, releaseDigest) {
   return null;
 }
 
+const SERVER_RESOLVABLE_SYSEXTS = [
+  "podman",
+  "homelab",
+  "argo-workflows",
+  "mcp",
+  "kubestellar",
+];
+
+// Fill versions for Server sysexts that lack semver in the BuildStream SPDX.
+async function enrichServerSysextVersions(
+  tag,
+  packageVersions,
+  fetchFn,
+  fsdkPodmanCache,
+) {
+  const sysexts = packageVersions?.sysexts;
+  if (!sysexts || typeof sysexts !== "object") return;
+
+  if ("homelab" in sysexts && !sysexts.homelab) {
+    sysexts.homelab = tag.replace(/^v/, "");
+  }
+
+  const needsAddons = ["argo-workflows", "mcp", "kubestellar"].some(
+    (id) => id in sysexts && !sysexts[id],
+  );
+  if (needsAddons) {
+    try {
+      const res = await fetchFn(
+        `https://raw.githubusercontent.com/projectbluefin/server/${encodeURIComponent(tag)}/scripts/render-homelab-manifests.py`,
+        { signal: AbortSignal.timeout(15000) },
+      );
+      if (res.ok) {
+        const parsed = parseServerAddonVersions(await res.text());
+        for (const [id, ver] of Object.entries(parsed)) {
+          if (id in sysexts && !sysexts[id]) sysexts[id] = ver;
+        }
+      }
+    } catch (err) {
+      console.warn(
+        `    ${tag}: homelab addon versions unavailable — ${err.message}`,
+      );
+    }
+  }
+
+  if ("podman" in sysexts && !sysexts.podman) {
+    try {
+      const res = await fetchFn(
+        `https://raw.githubusercontent.com/projectbluefin/server/${encodeURIComponent(tag)}/elements/freedesktop-sdk.bst`,
+        { signal: AbortSignal.timeout(15000) },
+      );
+      if (res.ok) {
+        const sha = parseFsdkJunctionSha(await res.text());
+        if (sha) {
+          let podmanVer = fsdkPodmanCache.get(sha);
+          if (podmanVer === undefined) {
+            const podmanRes = await fetchFn(
+              `https://gitlab.com/freedesktop-sdk/freedesktop-sdk/-/raw/${sha}/elements/components/podman.bst`,
+              { signal: AbortSignal.timeout(15000) },
+            );
+            podmanVer = podmanRes.ok
+              ? parseFsdkPodmanVersion(await podmanRes.text())
+              : null;
+            fsdkPodmanCache.set(sha, podmanVer);
+          }
+          if (podmanVer) {
+            sysexts.podman = podmanVer;
+            if (!packageVersions.podman) packageVersions.podman = podmanVer;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn(`    ${tag}: podman version unavailable — ${err.message}`);
+    }
+  }
+
+  const sorted = {};
+  for (const key of Object.keys(sysexts).sort()) sorted[key] = sysexts[key];
+  packageVersions.sysexts = sorted;
+}
+
 // Release SBOMs recover history even when the registry only retains :stable.
 async function backfillReleaseSboms(spec, releases, deps = {}) {
   if (!spec.releaseSbomAsset) return;
@@ -316,15 +408,17 @@ async function backfillReleaseSboms(spec, releases, deps = {}) {
   );
   let candidates;
   if (spec.id === "bluefin-server") {
-    const lookbackDays = Number(process.env.SBOM_LOOKBACK_DAYS || 90);
-    const maxReleases = Number(process.env.SBOM_MAX_RELEASES || 10);
-    const cutoff = Date.now() - lookbackDays * 24 * 60 * 60 * 1000;
     candidates = rawReleases
       .filter((r) => {
         const pub = Date.parse(r.published_at || r.created_at || "");
-        return !isNaN(pub) && pub >= cutoff;
+        return !isNaN(pub) && pub >= SERVER_STABLE_CUTOFF_MS;
       })
-      .slice(0, maxReleases)
+      .sort(
+        (a, b) =>
+          Date.parse(b.published_at || b.created_at || "") -
+          Date.parse(a.published_at || a.created_at || ""),
+      )
+      .slice(0, SERVER_MAX_STABLE_RELEASES)
       .map((r) => ({
         tag: r.tag_name,
         cacheKey: r.tag_name.replace(/^v/, ""),
@@ -337,6 +431,14 @@ async function backfillReleaseSboms(spec, releases, deps = {}) {
       { ...spec, streamPrefix: spec.floatingTag },
     );
   }
+  const hasServerSysexts = (entry) => {
+    const sysexts = entry?.packageVersions?.sysexts;
+    if (!sysexts || Object.keys(sysexts).length === 0) return false;
+    return SERVER_RESOLVABLE_SYSEXTS.every(
+      (id) => !(id in sysexts) || sysexts[id] != null,
+    );
+  };
+  const fsdkPodmanCache = new Map();
   const entries = await mapWithConcurrency(
     candidates,
     async ({ tag, cacheKey }) => {
@@ -346,7 +448,10 @@ async function backfillReleaseSboms(spec, releases, deps = {}) {
         releaseDigest && /^sha256:[a-f0-9]{64}$/.test(releaseDigest),
       );
       const existingByKey = releases[cacheKey];
-      if (existingByKey?.packageVersions) {
+      const existingKeyFresh =
+        existingByKey?.packageVersions &&
+        (spec.id !== "bluefin-server" || hasServerSysexts(existingByKey));
+      if (existingKeyFresh) {
         if (
           isFullDigest &&
           (!existingByKey.digest ||
@@ -361,7 +466,10 @@ async function backfillReleaseSboms(spec, releases, deps = {}) {
         release?.html_url,
         releaseDigest,
       );
-      if (existingMatch) {
+      if (
+        existingMatch &&
+        (spec.id !== "bluefin-server" || hasServerSysexts(existingMatch))
+      ) {
         if (
           isFullDigest &&
           (!existingMatch.digest ||
@@ -394,6 +502,14 @@ async function backfillReleaseSboms(spec, releases, deps = {}) {
             !packageVersions.nvidia)
         ) {
           return null;
+        }
+        if (spec.id === "bluefin-server") {
+          await enrichServerSysextVersions(
+            tag,
+            packageVersions,
+            fetchFn,
+            fsdkPodmanCache,
+          );
         }
         return [
           cacheKey,
@@ -430,7 +546,15 @@ async function processFloatingTagStream(spec, existing) {
   const previous = currentCachedStream(existing, spec)
     ? existing.streams[spec.id].releases || {}
     : {};
-  const releases = { ...previous };
+  const releases =
+    spec.id === "bluefin-server"
+      ? Object.fromEntries(
+          Object.entries(previous).filter(([, entry]) => {
+            const pub = Date.parse(entry?.checkedAt || "");
+            return !Number.isNaN(pub) && pub >= SERVER_STABLE_CUTOFF_MS;
+          }),
+        )
+      : { ...previous };
   const imageRef = `ghcr.io/${spec.org}/${spec.package}:${spec.floatingTag}`;
   try {
     await backfillReleaseSboms(spec, releases);
