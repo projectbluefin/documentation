@@ -241,8 +241,11 @@ async function fetchSource(source) {
               ),
           );
           if (isBst) {
-            const { allPackages: _allPackages, ...parsed } =
-              extractBstPackageVersions(document);
+            const {
+              allPackages: _allPackages,
+              sysexts: _sysexts,
+              ...parsed
+            } = extractBstPackageVersions(document);
             const populated = Object.fromEntries(
               Object.entries(parsed).filter(([, value]) => value !== null),
             );

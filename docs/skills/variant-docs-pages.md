@@ -67,6 +67,17 @@ Model on `docs/server.mdx` (imports its upstream README) or `docs/dakota.mdx` (e
 5. **Known gaps**: Link to relevant upstream/downstream issue trackers.
 6. **Live versions**: Use `<DriverVersionsCatalog streamId="…" />` when the
    stream has a catalog (see `docs/driver-versions.mdx` for valid streamIds).
+   For `bluefin-server`, the pipeline keeps only post-cutover stable releases
+   (`>= 2026-12-23T23:34:44Z`, capped at 7 weekly releases). `extractBstPackageVersions`
+   discovers every `*-sysext-0` SPDX entry dynamically, and
+   `scripts/fetch-github-sbom.js` enriches sysexts that lack SPDX semver at the
+   release tag (`argo-workflows`/`mcp`/`kubestellar` from
+   `scripts/render-homelab-manifests.py`, `podman` from the pinned Freedesktop
+   SDK `elements/components/podman.bst`, and `homelab` from the release
+   version). `DriverVersionsCatalog` renders `Kernel` and `systemd` as Base OS,
+   `System Extensions` with `kubeadm` highlighted first, and `GPU Extensions`
+   (`nvidia-*`) in a green-tinted section; weeks 2–7 compact extensions behind
+   `<details>` with an inline `Changed:` summary.
 7. **Further reading**: Link out to repo `docs/` — deep technical content lives
    in the variant's repo, never copied here.
 

@@ -941,3 +941,233 @@
   );
   box-shadow: 0 0 10px 1px color-mix(in srgb, #7ec8ff 30%, transparent);
 }
+
+/* ── Bluefin Server: System + GPU (green-tinted) Extensions ────────────── */
+.latestBadge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid
+    color-mix(in srgb, var(--ifm-color-primary) 45%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 12%,
+    var(--ifm-background-color)
+  );
+  color: var(--ifm-color-primary);
+}
+
+[data-theme="dark"] .latestBadge {
+  color: var(--ifm-color-primary-lightest);
+}
+
+.serverExtSection {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: color-mix(
+    in srgb,
+    var(--ifm-color-emphasis-100) 65%,
+    var(--ifm-background-color)
+  );
+}
+
+.serverGpuSection {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid
+    color-mix(in srgb, #76b900 45%, var(--ifm-color-emphasis-300));
+  background: color-mix(in srgb, #76b900 10%, var(--ifm-background-color));
+}
+
+.serverExtHeader {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 0.45rem;
+}
+
+.serverGpuHeader {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #3d7a00;
+  margin-bottom: 0.45rem;
+}
+
+[data-theme="dark"] .serverGpuHeader {
+  color: #a4d946;
+}
+
+.serverExtSubSection + .serverExtSubSection {
+  margin-top: 0.5rem;
+}
+
+.extGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.extChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-background-color);
+  font-size: 0.76rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.extChipPrimary {
+  border-color: color-mix(in srgb, #3584e4 55%, var(--ifm-color-emphasis-300));
+  background: color-mix(in srgb, #3584e4 12%, var(--ifm-background-color));
+}
+
+.extChipGpu {
+  border-color: color-mix(in srgb, #76b900 45%, var(--ifm-color-emphasis-300));
+  background: color-mix(in srgb, #76b900 10%, var(--ifm-background-color));
+}
+
+.extChipBumped {
+  border-color: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 55%,
+    var(--ifm-color-emphasis-300)
+  );
+  background: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 12%,
+    var(--ifm-background-color)
+  );
+}
+
+.extName {
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.extVer {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ifm-font-color-base);
+}
+
+.extMissing {
+  font-size: 0.7rem;
+  font-style: italic;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.serverCompactNode {
+  padding: 0.45rem 0.2rem;
+}
+
+.serverCompactMain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.serverCompactPill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, #2f74b5 9%, var(--ifm-background-color));
+  border: 1px solid color-mix(in srgb, #2f74b5 20%, transparent);
+  font-size: 0.8rem;
+}
+
+.serverCompactPillPrimary {
+  background: color-mix(in srgb, #3584e4 14%, var(--ifm-background-color));
+  border-color: color-mix(in srgb, #3584e4 45%, transparent);
+}
+
+.serverCompactPillBumped {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 14%,
+    var(--ifm-background-color)
+  );
+}
+
+.serverCompactLabel {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.serverCompactVal {
+  font-family: var(--ifm-font-family-monospace);
+  font-weight: 700;
+  color: var(--ifm-font-color-base);
+}
+
+.serverExtBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+}
+
+.serverExtChanged {
+  color: var(--ifm-font-color-base);
+  font-weight: 600;
+}
+
+.serverExtUnchanged {
+  color: var(--ifm-color-emphasis-600);
+}
+
+.serverExtDetails {
+  display: inline;
+}
+
+.serverExtDetails[open] {
+  display: block;
+  width: 100%;
+}
+
+.serverExtSummary {
+  cursor: pointer;
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+  font-size: 0.75rem;
+  user-select: none;
+}
+
+[data-theme="dark"] .serverExtSummary {
+  color: var(--ifm-color-primary-lightest);
+}
+
+.serverExtDrawer {
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  background: color-mix(
+    in srgb,
+    var(--ifm-color-emphasis-100) 65%,
+    var(--ifm-background-color)
+  );
+}

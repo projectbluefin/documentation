@@ -5,6 +5,9 @@ const {
   isSemverLike,
   BST_PACKAGE_MAP,
   extractBstPackageVersions,
+  parseServerAddonVersions,
+  parseFsdkJunctionSha,
+  parseFsdkPodmanVersion,
 } = require("./lib/sbom/bst.js");
 const { buildSlimFrontendStreams } = require("./lib/sbom/slim.js");
 
@@ -190,7 +193,9 @@ test("extractBstPackageVersions returns the full chip shape with fedora null", (
     nvidia: null,
     zfs: null,
     k0s: null,
+    kubeadm: null,
     containerToolkit: null,
+    sysexts: {},
     allPackages: {},
   });
 });
@@ -215,6 +220,16 @@ test("extractBstPackageVersions maps Server components by SPDXID", () => {
         versionInfo: "595.104.02",
       },
       {
+        SPDXID: "SPDXRef-bluefin-server-nvidia-nvidia-open-620-0",
+        name: "NVIDIA-Linux-x86",
+        versionInfo: "620.85.02",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-nvidia-nvidia-container-toolkit-0",
+        name: "nvidia-container-toolkit",
+        versionInfo: "1.20.3",
+      },
+      {
         SPDXID: "SPDXRef-bluefin-server-zfs-openzfs-0",
         name: "zfs",
         versionInfo: "2.4.4",
@@ -224,6 +239,62 @@ test("extractBstPackageVersions maps Server components by SPDXID", () => {
         name: "k0s-v1.36.4%2Bk0s.0-amd64",
         versionInfo: "1.36.4",
       },
+      {
+        SPDXID: "SPDXRef-bluefin-server-kubeadm-kubeadm-bin-1",
+        name: "kubeadm",
+        versionInfo: "1.35.12",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-runtimes-docker-bin-0",
+        name: "docker",
+        versionInfo: "29.9.0",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-runtimes-tailscale-bin-0",
+        name: "tailscale",
+        versionInfo: "1.104.7",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-runtimes-netbird-bin-0",
+        name: "netbird",
+        versionInfo: "0.81.5",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-runtimes-nspawn-org-bin-0",
+        name: "nspawn",
+        versionInfo: "2.3.0",
+      },
+      // Non-semver *-sysext-0 packages record presence as null ("included").
+      {
+        SPDXID: "SPDXRef-bluefin-server-runtimes-podman-sysext-0",
+        name: "podman",
+        versionInfo: "4eef53d7134af6b746c2994cd5f480b5aed0fd50/1446",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-oci-homelab-sysext-0",
+        name: "sysext",
+        versionInfo: "74f4ece0ef572fd716f3585033464edd77a408a7/916",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-oci-argo-workflows-sysext-0",
+        name: "addon-sysexts",
+        versionInfo: "53c570c5c867e1ef19888c9430ef550f0ed80305/304",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-oci-mcp-sysext-0",
+        name: "addon-sysexts",
+        versionInfo: "53c570c5c867e1ef19888c9430ef550f0ed80305/304",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-oci-kubestellar-sysext-0",
+        name: "addon-sysexts",
+        versionInfo: "53c570c5c867e1ef19888c9430ef550f0ed80305/304",
+      },
+      {
+        SPDXID: "SPDXRef-bluefin-server-oci-future-tool-sysext-0",
+        name: "sysext",
+        versionInfo: "0123456789abcdef0123456789abcdef01234567/100",
+      },
     ],
   });
   assert.equal(got.kernel, "7.2.2");
@@ -231,6 +302,25 @@ test("extractBstPackageVersions maps Server components by SPDXID", () => {
   assert.equal(got.nvidia, "595.104.02");
   assert.equal(got.zfs, "2.4.4");
   assert.equal(got.k0s, "1.36.4");
+  assert.equal(got.kubeadm, "1.35.12");
+  assert.deepEqual(got.sysexts, {
+    "argo-workflows": null,
+    docker: "29.9.0",
+    "future-tool": null,
+    homelab: null,
+    k0s: "1.36.4",
+    kubeadm: "1.35.12",
+    kubestellar: null,
+    mcp: null,
+    netbird: "0.81.5",
+    "nspawn-org": "2.3.0",
+    "nvidia-container-toolkit": "1.20.3",
+    "nvidia-open-595": "595.104.02",
+    "nvidia-open-620": "620.85.02",
+    podman: null,
+    tailscale: "1.104.7",
+    zfs: "2.4.4",
+  });
 });
 test("extractBstPackageVersions tolerates an SBOM with no packages key", () => {
   assert.equal(extractBstPackageVersions({}).gnome, null);
@@ -291,4 +381,45 @@ test("buildSlimFrontendStreams handles streams with missing releases or versions
 
 test("buildSlimFrontendStreams returns an empty object for empty input", () => {
   assert.deepEqual(buildSlimFrontendStreams({}), {});
+});
+
+// ---------------------------------------------------------------------------
+// Server addon & Freedesktop SDK Podman parsers
+// ---------------------------------------------------------------------------
+
+test("parseServerAddonVersions extracts argo-workflows, mcp, and kubestellar pins", () => {
+  const script = `
+    Manifest("https://github.com/argoproj/argo-workflows/releases/download/v4.1.4/namespace-install.yaml")
+    Chart("oci://ghcr.io/containers/charts", "kubernetes-mcp-server", "0.1.0",
+      {"image": {"registry": "quay.io", "repository": "containers/kubernetes_mcp_server", "version": "v0.0.67"}})
+    Chart("oci://ghcr.io/kubestellar/charts", "kubestellar-console", "0.4.0",
+      {"image": {"tag": "v0.4.0"}})
+  `;
+  assert.deepEqual(parseServerAddonVersions(script), {
+    "argo-workflows": "4.1.4",
+    mcp: "0.0.67",
+    kubestellar: "0.4.0",
+  });
+  assert.deepEqual(parseServerAddonVersions(""), {});
+  assert.deepEqual(parseServerAddonVersions(null), {});
+});
+
+test("parseFsdkJunctionSha and parseFsdkPodmanVersion extract pinned versions", () => {
+  const fsdkBst = `
+sources:
+- kind: git_repo
+  ref: freedesktop-sdk-26.08.6-122-gf3747f83c180f2b47447afe314bba936aa6fa144
+`;
+  const podmanBst = `
+sources:
+- kind: git_repo
+  ref: v6.2.1-0-g3471162efb28760529d852706c493c29245def6d
+`;
+  assert.equal(
+    parseFsdkJunctionSha(fsdkBst),
+    "f3747f83c180f2b47447afe314bba936aa6fa144",
+  );
+  assert.equal(parseFsdkJunctionSha("no ref here"), null);
+  assert.equal(parseFsdkPodmanVersion(podmanBst), "6.2.1");
+  assert.equal(parseFsdkPodmanVersion("no ref here"), null);
 });
