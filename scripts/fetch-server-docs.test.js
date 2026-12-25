@@ -46,7 +46,9 @@ test("prepareServerDoc injects mdx.format: md frontmatter and rewrites relative 
   assert.doesNotMatch(result, /<script>/);
 });
 
-test("fetchServerDoc preserves committed seed on HTTP failure and supports localDir", async () => {
+test("fetchServerDoc preserves committed seed on HTTP failure and supports localDir", async (t) => {
+  // The stubbed 404 below would otherwise print a real CI annotation.
+  t.mock.method(console, "log", () => {});
   const dir = await mkdtemp(join(tmpdir(), "server-docs-"));
   const localDir = join(dir, "upstream");
   const outRoot = join(dir, "out");
@@ -90,6 +92,41 @@ test("fetchServerDoc preserves committed seed on HTTP failure and supports local
     assert.match(updated, /\[Hub\]\(\/server\/sysexts\/\)/);
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("fetchServerDoc raises a build annotation only for a permanently missing source", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  const warn = t.mock.method(console, "warn", () => {});
+  const annotations = () =>
+    log.mock.calls
+      .map((call) => call.arguments[0])
+      .filter((line) => line.startsWith("::warning::"));
+  const outRoot = await mkdtemp(join(tmpdir(), "server-docs-"));
+  const entry = SERVER_DOCS.find((d) => d.src === "updates.md");
+  const outFile = join(outRoot, entry.src);
+  const refresh = (status) =>
+    fetchServerDoc(entry, {
+      localDir: "",
+      outRoot,
+      fetchImpl: async () => new Response("unavailable", { status }),
+    });
+
+  try {
+    await writeFile(outFile, "# Seed\n");
+    await refresh(503);
+    assert.deepEqual(annotations(), []);
+    assert.equal(warn.mock.callCount(), 1);
+    await refresh(404);
+    await refresh(410);
+    assert.equal(annotations().length, 2);
+    for (const line of annotations()) {
+      assert.match(line, /projectbluefin\/server docs\/updates\.md/);
+    }
+    assert.equal(warn.mock.callCount(), 1);
+    assert.equal(await readFile(outFile, "utf8"), "# Seed\n");
+  } finally {
+    await rm(outRoot, { recursive: true, force: true });
   }
 });
 

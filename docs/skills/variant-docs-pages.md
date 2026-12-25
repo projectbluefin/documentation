@@ -94,9 +94,10 @@ upstream README needs another tag, extend the allowlist with a test rather
 than bypassing it.
 The `prestart`, `prebuild`, and `prebuild:ci` npm hooks refresh README seeds in
 each build checkout, including CI shards; a failed fetch preserves the
-committed seed. Set `custom_edit_url` to the upstream README on pages whose
-prose is that README; otherwise the global `editUrl` opens an imports-only MDX
-file.
+committed seed. An upstream `404` or `410` also prints a `::warning::` build
+annotation: the file moved or was deleted, so update its path. Set
+`custom_edit_url` to the upstream README on pages whose prose is that README;
+otherwise the global `editUrl` opens an imports-only MDX file.
 
 `static/data/image-releases.json` is different: it is gitignored with no seed.
 `fetch-image-releases` runs once in `fetch-data:independent` (authenticated)

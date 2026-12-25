@@ -5,7 +5,12 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
-import { isSafeUrl, sanitizeHtmlFragment } from "./fetch-readmes.mjs";
+import {
+  httpError,
+  isSafeUrl,
+  sanitizeHtmlFragment,
+  warnFetchFailure,
+} from "./fetch-readmes.mjs";
 
 const SERVER_REPO = "projectbluefin/server";
 const SERVER_REF = "main";
@@ -219,7 +224,7 @@ export async function fetchServerDoc(
       const response = await fetchImpl(url, {
         signal: AbortSignal.timeout(15000),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw httpError(response.status);
       markdown = await response.text();
     }
     if (!markdown.trim()) throw new Error("empty document");
@@ -230,9 +235,11 @@ export async function fetchServerDoc(
       `Server doc refreshed: ${entry.src} (${localDir ? "local" : `${SERVER_REPO}@${SERVER_REF}`})`,
     );
   } catch (error) {
-    console.warn(
-      `Server doc unavailable: ${entry.src}: ${error.message}; preserving the existing seed`,
-    );
+    warnFetchFailure(error, {
+      repo: SERVER_REPO,
+      path: `docs/${entry.src}`,
+      message: `Server doc unavailable: ${entry.src}: ${error.message}; preserving the existing seed`,
+    });
   }
 }
 
