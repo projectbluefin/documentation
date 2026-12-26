@@ -215,6 +215,9 @@ stops firing, or a cache entry that carries corrupt build state.
 - `npx --yes @action-validator/cli@0.6.0 .github/workflows/<file>.yml`.
 - `node --test scripts/pages-sbom-refresh.test.js` checks the `pages.yml`
   `dakota-release` SBOM refresh and cache-save gates.
+- `node --test scripts/pages-cache-prune.test.js` checks that the
+  `pages.yml` cache-prune job runs only on `main`, keeps `actions: write` out
+  of the `data` job, and starts with the same Harden Runner step as `data`.
 - `node --test scripts/pdf-workflow.test.js` checks that the PDF release job
   has no package commands, checkout, Node setup, or cache actions.
 - The first `pages.yml` run after merge: compare step timings with the

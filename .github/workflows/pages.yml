@@ -345,6 +345,10 @@ jobs:
       contents: read
       actions: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
       - name: Prune old node_modules caches
         env:
           GH_TOKEN: ${{ github.token }}

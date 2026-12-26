@@ -33,3 +33,10 @@ test("prune job is main-only, needs data, and holds actions: write", () => {
   assert.match(step.env.KEEP_KEY, /needs\.data\.outputs\.node-modules-key/);
   assert.equal(step.env.PREFIX, "node-modules-${{ runner.os }}-");
 });
+
+test("prune job starts with the same Harden Runner step as the data job", () => {
+  const job = workflow.jobs["prune-node-modules-cache"];
+  const harden = workflow.jobs.data.steps[0];
+  assert.equal(harden.name, "Harden Runner");
+  assert.deepEqual(job.steps[0], harden);
+});
