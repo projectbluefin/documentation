@@ -1190,6 +1190,7 @@ test("pings that are not a known Bluefin image are rejected without a write", as
     { image: "server/main:stable" },
     { image: "server/anything:latest" },
     { image: "dakota:stable" },
+    { image: `dakota-${"a".repeat(33)}/main:stable` },
     {},
     "not json",
   ]) {
