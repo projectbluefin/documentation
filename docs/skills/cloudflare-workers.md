@@ -190,7 +190,11 @@ workloads:
    as the upsert. No per-system rows, no IPs.
    - `image` must match `PING_IMAGE_FAMILIES` (`dakota`, `utah`, `server`,
      `ghostscript-printer-app`, `hplip-printer-app`, `gutenprint-printer-app`,
-     `ps-printer-app`). Bootc images and printer containers accept `stable`,
+     `ps-printer-app`). Each of up to three variant segments has its own
+     32-character limit. The flavor also has a 32-character limit. Test both
+     boundaries with the stub database in `scripts/countme-worker.test.js`
+     because the full image name becomes part of the stored key.
+     Bootc images and printer containers accept `stable`,
      `testing`, or `unknown`; `server` is exact-match and accepts `latest`
      (plus `unknown` when the baked tag is outside the known channel; a DDI
      has no variants or flavors). Anything else is a 400 with no write. This

@@ -5,7 +5,8 @@
 // one counter per UTC day and image: no per-system rows, no IPs.
 //
 // The image allowlist rejects anything that is not a known Bluefin image
-// shape. An anonymous endpoint cannot authenticate its callers.
+// shape. An anonymous endpoint cannot authenticate its callers, so every part
+// of the name has a length limit: one row costs a bounded number of bytes.
 
 // Bootc images and printer containers: variants and flavors, stream from
 // bootc status.
@@ -23,7 +24,7 @@ const SERVER_FAMILIES = ["server"];
 
 export const PING_IMAGE_FAMILIES = [...STANDARD_FAMILIES, ...SERVER_FAMILIES];
 const IMAGE_RE = new RegExp(
-  `^(?:${STANDARD_FAMILIES.join("|")})(?:-[a-z0-9]+){0,3}/[a-z0-9-]{1,32}:(?:stable|testing|unknown)$` +
+  `^(?:${STANDARD_FAMILIES.join("|")})(?:-[a-z0-9]{1,32}){0,3}/[a-z0-9-]{1,32}:(?:stable|testing|unknown)$` +
     `|^server/main:(?:latest|unknown)$`,
   "u",
 );
