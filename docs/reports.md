@@ -107,6 +107,7 @@ They now also include supply-chain-related highlights when present in release co
 
 ## Where to Find Reports
 
+- **Year in Review:** Explore the [Bluefin 2026 Year in Review](/2026) infographic
 - **Website:** Browse all reports on the [Bluefin Blog](/blog/tags/monthly-report/)
 - **RSS Feed:** Subscribe via the [Blog RSS Feed](pathname:///blog/rss.xml)
 - **Blog Tag:** Filter all monthly posts with [`#monthly-report`](/blog/tags/monthly-report/)

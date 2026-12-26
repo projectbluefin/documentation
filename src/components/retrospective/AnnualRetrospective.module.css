@@ -1,0 +1,962 @@
+.page {
+  width: 100%;
+  background: var(--fx-bg);
+  color: var(--fx-text);
+  overflow-x: clip;
+}
+
+/* ── Sticky chapter jump bar ─────────────────────────────────────────────── */
+.jumpBar {
+  position: sticky;
+  top: var(--ifm-navbar-height);
+  z-index: 10;
+  border-bottom: 1px solid var(--fx-border);
+  background: color-mix(in srgb, var(--fx-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.jumpInner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0.55rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.jumpLinks {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jumpLinks::-webkit-scrollbar {
+  display: none;
+}
+
+.jumpLink {
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--fx-text-muted);
+  text-decoration: none;
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--fx-radius-pill);
+  transition:
+    background var(--fx-transition),
+    color var(--fx-transition);
+}
+
+.jumpLink:hover,
+.jumpLink:focus-visible {
+  color: var(--fx-text-strong);
+  background: var(--fx-surface-2);
+  text-decoration: none;
+}
+
+.jumpLink:focus-visible,
+.copyButton:focus-visible,
+.monthReportLink:focus-visible,
+.milestoneLink:focus-visible {
+  outline: 2px solid var(--fx-cat-1);
+  outline-offset: 2px;
+}
+
+.copyButton {
+  flex-shrink: 0;
+  font-family: var(--fx-font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fx-text-strong);
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-pill);
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  transition:
+    border-color var(--fx-transition),
+    background var(--fx-transition);
+}
+
+.copyButton:hover {
+  background: var(--fx-surface-2);
+  border-color: var(--fx-cat-1);
+}
+
+/* ── Shared section frame ────────────────────────────────────────────────── */
+.section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  border-bottom: 1px solid var(--fx-border);
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 3.25rem);
+}
+
+.section:last-of-type {
+  border-bottom: none;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 2rem;
+  max-width: 72ch;
+}
+
+.sectionTitle {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.sectionLead {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--fx-text-muted);
+  line-height: 1.55;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.hero {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 4rem;
+  border-bottom: 1px solid var(--fx-border);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 3.25rem);
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.heroWordmark {
+  height: 2.4rem;
+  display: flex;
+  align-items: center;
+}
+
+.wordmarkLight {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+.wordmarkDark {
+  height: 100%;
+  width: auto;
+  display: none;
+}
+
+:global([data-theme="dark"]) .wordmarkLight {
+  display: none;
+}
+
+:global([data-theme="dark"]) .wordmarkDark {
+  display: block;
+}
+
+.heroYear {
+  font-family: var(--fx-font-heading);
+  font-size: clamp(4.25rem, 11vw, 8.25rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+  color: var(--fx-cat-1);
+}
+
+.heroTitle {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.coveragePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fx-text-strong);
+  background: var(--fx-surface-2);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-pill);
+  padding: 0.35rem 0.85rem;
+}
+
+.heroScope {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--fx-text-muted);
+  max-width: 52ch;
+  line-height: 1.55;
+}
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.bentoCard {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-lg);
+  padding: 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bentoCardFeatured {
+  border-color: var(--fx-cat-1);
+}
+
+.bentoBreakdown {
+  margin: 0.45rem 0 0;
+  padding: 0.55rem 0 0;
+  border-top: 1px solid var(--fx-border);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bentoBreakdownRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bentoBreakdownTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.bentoBreakdownName {
+  font-weight: 600;
+  color: var(--fx-text);
+}
+
+.bentoBreakdownVal {
+  font-family: var(--fx-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--fx-text-strong);
+}
+
+.bentoBreakdownMeta {
+  font-size: 0.76rem;
+  color: var(--fx-text-muted);
+}
+
+.bentoValue {
+  font-family: var(--fx-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--fx-text-strong);
+}
+
+.bentoLabel {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--fx-text);
+}
+
+.bentoMeta {
+  font-size: 0.82rem;
+  color: var(--fx-text-muted);
+}
+
+/* ── Stat strips & callout cards ─────────────────────────────────────────── */
+.statRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.statCard {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-md);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.statValue {
+  font-family: var(--fx-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--fx-text-strong);
+}
+
+.statLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--fx-text);
+}
+
+.statMeta {
+  font-size: 0.8rem;
+  color: var(--fx-text-muted);
+}
+
+/* ── Proportional split bar (Human vs Automation) ────────────────────────── */
+.splitBar {
+  display: flex;
+  height: 0.8rem;
+  border-radius: var(--fx-radius-pill);
+  overflow: hidden;
+  background: var(--fx-surface-3);
+  margin: 0.35rem 0 0.25rem;
+}
+
+.splitHuman {
+  background: var(--fx-cat-1);
+  height: 100%;
+}
+
+.splitAuto {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--fx-cat-6),
+    var(--fx-cat-6) 6px,
+    var(--fx-cat-3) 6px,
+    var(--fx-cat-3) 12px
+  );
+  height: 100%;
+}
+
+.splitLegend {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--fx-text-muted);
+  flex-wrap: wrap;
+}
+
+/* ── Chart frames ────────────────────────────────────────────────────────── */
+.chartGridTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.chartCard {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-lg);
+  padding: 1.25rem 1.35rem;
+  min-width: 0;
+}
+
+.chartCard + .chartCard {
+  margin-top: 0;
+}
+
+.chartStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.panelHeading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.panelSub {
+  font-size: 0.84rem;
+  color: var(--fx-text-muted);
+  margin: 0 0 1rem;
+}
+
+/* ── Contributor Spotlight ───────────────────────────────────────────────── */
+.spotlightWrap {
+  margin-top: 1.5rem;
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-lg);
+  padding: 1.4rem;
+}
+
+.spotlightHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.podiumGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.podiumCard {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--fx-radius-md);
+  border: 1px solid var(--fx-border);
+  background: var(--fx-surface-2);
+  color: var(--fx-text);
+  text-decoration: none;
+}
+
+.podiumCard:hover {
+  border-color: var(--fx-cat-1);
+  text-decoration: none;
+}
+
+.podiumFirst {
+  border-color: var(--fx-gold);
+}
+
+.podiumRank {
+  font-family: var(--fx-font-mono);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--fx-text-muted);
+  min-width: 1.75rem;
+}
+
+.podiumFirst .podiumRank {
+  color: var(--fx-gold-text);
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--fx-border);
+  flex-shrink: 0;
+  background: var(--fx-surface-3);
+}
+
+.heroInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.heroLogin {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--fx-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heroStat {
+  font-size: 0.8rem;
+  color: var(--fx-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rosterGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.rosterCard {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--fx-radius-sm);
+  border: 1px solid var(--fx-border);
+  background: var(--fx-bg);
+  color: var(--fx-text);
+  text-decoration: none;
+}
+
+.rosterCard:hover {
+  border-color: var(--fx-cat-1);
+  text-decoration: none;
+}
+
+.rosterAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--fx-surface-3);
+}
+
+.moreContributors {
+  margin-top: 1.15rem;
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-md);
+  background: var(--fx-bg);
+}
+
+.moreSummary {
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--fx-text-strong);
+  user-select: none;
+}
+
+.moreSummary:hover {
+  background: var(--fx-surface-2);
+}
+
+.moreSummary:focus-visible,
+.contributorPill:focus-visible {
+  outline: 2px solid var(--fx-cat-1);
+  outline-offset: 2px;
+}
+
+.moreContent {
+  padding: 0.85rem 1rem 1.1rem;
+  border-top: 1px solid var(--fx-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.moreSubheading {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fx-text-muted);
+}
+
+.contributorPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.contributorPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--fx-text);
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-pill);
+  padding: 0.22rem 0.65rem;
+  text-decoration: none;
+}
+
+.contributorPill:hover {
+  border-color: var(--fx-cat-1);
+  color: var(--fx-text-strong);
+  text-decoration: none;
+}
+
+.newTag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--fx-cat-1);
+}
+
+/* ── Publishing Lanes ────────────────────────────────────────────────────── */
+.laneGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.laneCard {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-md);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.laneTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.laneName {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--fx-text-strong);
+}
+
+.laneRate {
+  font-family: var(--fx-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--fx-text-strong);
+}
+
+.laneCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-size: 0.82rem;
+  color: var(--fx-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.glyphOk {
+  color: var(--fx-sev-ok);
+}
+
+.glyphWatch {
+  color: var(--fx-sev-watch);
+}
+
+.glyphUnknown {
+  color: var(--fx-sev-unknown);
+}
+
+/* ── Ecosystem cards ─────────────────────────────────────────────────────── */
+.ecosystemGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.ecoCard {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-lg);
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pkgList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pkgRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pkgMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.pkgName {
+  font-weight: 600;
+  color: var(--fx-text-strong);
+}
+
+.pkgCount {
+  font-family: var(--fx-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fx-text-muted);
+}
+
+.pkgTrack {
+  height: 0.45rem;
+  border-radius: var(--fx-radius-pill);
+  background: var(--fx-surface-3);
+  overflow: hidden;
+}
+
+.pkgFill {
+  height: 100%;
+  background: var(--fx-cat-1);
+  border-radius: var(--fx-radius-pill);
+}
+
+/* ── 12 Months of Dinosaurs grid ─────────────────────────────────────────── */
+.monthsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.monthCard {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.monthArtWrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--fx-surface-3);
+  overflow: hidden;
+}
+
+.monthArtDay {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.monthArtNight {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+:global([data-theme="dark"]) .monthArtDay {
+  display: none;
+}
+
+:global([data-theme="dark"]) .monthArtNight {
+  display: block;
+}
+
+.monthBadge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  font-family: var(--fx-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fx-text-strong);
+  background: color-mix(in srgb, var(--fx-bg) 88%, transparent);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-pill);
+  padding: 0.18rem 0.6rem;
+}
+
+.monthBody {
+  padding: 1rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+.monthHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.monthTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--fx-text-strong);
+}
+
+.pendingPill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fx-text-muted);
+  background: var(--fx-surface-2);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-pill);
+  padding: 0.15rem 0.55rem;
+  white-space: nowrap;
+}
+
+.monthStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--fx-border);
+  border-bottom: 1px solid var(--fx-border);
+}
+
+.monthStat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.monthStatValue {
+  font-family: var(--fx-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--fx-text-strong);
+}
+
+.monthStatLabel {
+  font-size: 0.74rem;
+  color: var(--fx-text-muted);
+}
+
+.milestoneList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.milestoneLink {
+  font-size: 0.83rem;
+  line-height: 1.35;
+  color: var(--fx-text);
+  text-decoration: none;
+}
+
+.milestoneLink:hover {
+  color: var(--fx-cat-1);
+  text-decoration: underline;
+}
+
+.monthFooter {
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.monthReportLink {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--fx-cat-1);
+  text-decoration: none;
+}
+
+.monthReportLink:hover {
+  text-decoration: underline;
+}
+
+/* ── Sources table ───────────────────────────────────────────────────────── */
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-lg);
+  background: var(--fx-surface);
+}
+
+.sourcesTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.sourcesTable th,
+.sourcesTable td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--fx-border);
+  vertical-align: top;
+}
+
+.sourcesTable tr:last-child td {
+  border-bottom: none;
+}
+
+.sourcesTable th {
+  font-weight: 600;
+  color: var(--fx-text-strong);
+  background: var(--fx-surface-2);
+}
+
+.statusCell {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* ── Responsive breakpoints ──────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 2.75rem 1.25rem 3rem;
+  }
+
+  .statRow,
+  .podiumGrid,
+  .rosterGrid,
+  .laneGrid,
+  .ecosystemGrid,
+  .monthsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chartGridTwo {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .section {
+    padding: 2.75rem 1.15rem;
+  }
+
+  .jumpInner {
+    padding: 0.5rem 1rem;
+  }
+
+  .bentoGrid,
+  .statRow,
+  .podiumGrid,
+  .rosterGrid,
+  .laneGrid,
+  .ecosystemGrid,
+  .monthsGrid {
+    grid-template-columns: 1fr;
+  }
+}
