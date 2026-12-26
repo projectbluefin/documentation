@@ -322,6 +322,30 @@ test("extractBstPackageVersions maps Server components by SPDXID", () => {
     zfs: "2.4.4",
   });
 });
+
+test("extractBstPackageVersions reports Server's default LTS kernel over opt-in mainline", () => {
+  const mainline = {
+    SPDXID: "SPDXRef-freedesktop-sdk-components-linux-0",
+    name: "linux",
+    versionInfo: "7.4.1",
+  };
+  const lts = {
+    SPDXID: "SPDXRef-bluefin-server-kernel-linux-lts-0",
+    name: "linux",
+    versionInfo: "7.3.11",
+  };
+  for (const packages of [
+    [mainline, lts],
+    [lts, mainline],
+  ]) {
+    const got = extractBstPackageVersions({
+      spdxVersion: "SPDX-2.3",
+      packages,
+    });
+    assert.equal(got.kernel, "7.3.11");
+  }
+});
+
 test("extractBstPackageVersions tolerates an SBOM with no packages key", () => {
   assert.equal(extractBstPackageVersions({}).gnome, null);
 });
