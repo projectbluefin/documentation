@@ -61,6 +61,40 @@ const ChangelogsFeed: React.FC = () => {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Map<number, HTMLDivElement | null>>(new Map());
   const lastKeyRef = useRef<{ key: string; time: number } | null>(null);
+  const urlSyncedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sourceParam = params.get("source");
+    const queryParam = params.get("q");
+    if (sourceParam) {
+      setSelectedSource(sourceParam);
+    }
+    if (queryParam) {
+      setSearchQuery(queryParam);
+    }
+    urlSyncedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!urlSyncedRef.current) return;
+    const url = new URL(window.location.href);
+    if (selectedSource && selectedSource !== "all") {
+      url.searchParams.set("source", selectedSource);
+    } else {
+      url.searchParams.delete("source");
+    }
+    if (searchQuery.trim()) {
+      url.searchParams.set("q", searchQuery.trim());
+    } else {
+      url.searchParams.delete("q");
+    }
+    const next = `${url.pathname}${url.search}${url.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== current) {
+      window.history.replaceState(null, "", next);
+    }
+  }, [selectedSource, searchQuery]);
 
   useEffect(() => {
     if (
@@ -200,7 +234,13 @@ const ChangelogsFeed: React.FC = () => {
     if (focusedIndex < 0) return;
     const el = itemRefs.current.get(focusedIndex);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const reduced = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      el.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "nearest",
+      });
     }
   }, [focusedIndex, visibleItems.length]);
 
@@ -320,7 +360,11 @@ const ChangelogsFeed: React.FC = () => {
             Current Version
           </Heading>
           {pinnedEvents.map((event) => (
-            <OsReleaseCard key={`pinned-${event.release.tag}`} event={event} />
+            <OsReleaseCard
+              key={`pinned-${event.release.tag}`}
+              event={event}
+              headingAs="h3"
+            />
           ))}
         </section>
       )}
@@ -351,7 +395,11 @@ const ChangelogsFeed: React.FC = () => {
               </a>
             </p>
           </div>
-          <span className={styles.countSummary}>
+          <span
+            className={styles.countSummary}
+            aria-live="polite"
+            aria-atomic="true"
+          >
             {filteredItems.length} of {totalItems} updates
           </span>
         </div>
@@ -392,8 +440,11 @@ const ChangelogsFeed: React.FC = () => {
             <input
               ref={searchInputRef}
               type="search"
+              name="q"
+              autoComplete="off"
+              spellCheck={false}
               className={styles.searchInput}
-              placeholder="Filter by repo, tag, week, title, or @contributor... (/)"
+              placeholder="Filter by repo, tag, week, title, or @contributor… (/)"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               aria-label="Search changelogs"
@@ -488,7 +539,7 @@ const ChangelogsFeed: React.FC = () => {
                   disabled={archiveLoading}
                 >
                   {archiveLoading
-                    ? "Loading full release archive..."
+                    ? "Loading full release archive…"
                     : `Show more updates (${remainingCount} remaining)`}
                 </button>
               </div>

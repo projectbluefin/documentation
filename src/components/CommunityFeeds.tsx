@@ -13,7 +13,9 @@ const CommunityFeeds: React.FC = () => {
         <div className={styles.hero}>
           <img
             src="/img/angry-dinosaur.webp"
-            alt="Bluefin angry dinosaur mascot"
+            alt=""
+            width={104}
+            height={104}
             className={styles.heroDino}
           />
           <div className={styles.heroText}>

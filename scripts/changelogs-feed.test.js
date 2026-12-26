@@ -176,3 +176,114 @@ test("ChangelogsFeed renders a visible unavailable notice with stateReason", () 
   assert.match(html, /GitHub release announcements are unavailable\./);
   assert.match(html, /GitHub API unavailable for test\./);
 });
+
+test("cleanReleaseBody helpers strip redundant headings, fold verification, drop GoReleaser footer, and shift headings", () => {
+  const { cleanReleaseBodyHtml, isBotAuthor, titleIncludesTag } = loadTsxModule(
+    path.join(__dirname, "../src/utils/cleanReleaseBody.ts"),
+  );
+
+  assert.equal(isBotAuthor("github-actions[bot]"), true);
+  assert.equal(isBotAuthor("Renovate"), true);
+  assert.equal(isBotAuthor("castrojo"), false);
+
+  assert.equal(titleIncludesTag("Bluefin Common 26.12.1", "26.12.1"), true);
+  assert.equal(
+    titleIncludesTag("Bluefin Server 26.12.3331", "v26.12.3331"),
+    true,
+  );
+  assert.equal(
+    titleIncludesTag("Bluefin ISOs 26.11.7 (stable)", "26.11.7-stable"),
+    false,
+  );
+
+  const raw = [
+    "<h2>Weekly Snapshot: 26.12.1</h2><hr />",
+    "<h2>Changelog</h2>",
+    "<h2>Verifying this release</h2>",
+    "<p>Run cosign verify-blob.</p>",
+    "<h2>Bug Fixes</h2>",
+    "<h3>Core</h3>",
+    "<ul><li>Fixed crash</li></ul>",
+    '<hr /><p><em>Released with <a href="https://goreleaser.com">GoReleaser</a>!</em></p>',
+  ].join("\n");
+
+  const cleaned = cleanReleaseBodyHtml(raw, {
+    repo: "common",
+    name: "Bluefin Common 26.12.1",
+    tagName: "26.12.1",
+  });
+
+  assert.doesNotMatch(cleaned, /Weekly Snapshot: 26\.12\.1/);
+  assert.doesNotMatch(cleaned, />Changelog</);
+  assert.doesNotMatch(cleaned, /Released with/);
+  assert.match(
+    cleaned,
+    /<details class="release-verify-details"><summary>Verifying this release \(cosign &amp; checksums\)<\/summary>/,
+  );
+  assert.match(cleaned, /<h4>Bug Fixes<\/h4>/);
+  assert.match(cleaned, /<h5>Core<\/h5>/);
+  assert.doesNotMatch(cleaned, /<h[123]\b/i);
+});
+
+test("GitHubReleaseCard hides bot authors, deduplicates tag chips, removes redundant footer, and keeps heading hierarchy", () => {
+  const dataset = {
+    generatedAt: "2026-12-24T06:00:00Z",
+    org: "projectbluefin",
+    unavailable: false,
+    totalReleases: 2,
+    repos: [
+      {
+        name: "common",
+        count: 1,
+        isArchived: false,
+        latestPublishedAt: "2026-12-18T12:00:00Z",
+      },
+      {
+        name: "iso",
+        count: 1,
+        isArchived: false,
+        latestPublishedAt: "2026-12-17T12:00:00Z",
+      },
+    ],
+    releases: [
+      makeRelease({
+        id: "common:26.12.1",
+        repo: "common",
+        name: "Bluefin Common 26.12.1",
+        tagName: "26.12.1",
+        publishedAt: "2026-12-18T12:00:00Z",
+        bodyHtml:
+          "<h2>Weekly Snapshot: 26.12.1</h2><hr /><h2>Bug Fixes</h2><ul><li>Fix</li></ul>",
+        author: {
+          login: "github-actions[bot]",
+          avatarUrl: "https://avatars.githubusercontent.com/in/15368?v=4",
+          url: "https://github.com/apps/github-actions",
+        },
+      }),
+      makeRelease({
+        id: "iso:26.11.7-stable",
+        repo: "iso",
+        name: "Bluefin ISOs 26.11.7 (stable)",
+        tagName: "26.11.7-stable",
+        publishedAt: "2026-12-17T12:00:00Z",
+        bodyHtml: "<p>ISO notes.</p>",
+        author: {
+          login: "castrojo",
+          avatarUrl: "https://avatars.githubusercontent.com/u/1264109?v=4",
+          url: "https://github.com/castrojo",
+        },
+      }),
+    ],
+  };
+
+  const html = renderChangelogsFeed(dataset);
+  assert.doesNotMatch(html, /@github-actions\[bot\]/);
+  assert.match(html, /@castrojo/);
+  assert.doesNotMatch(html, /<code[^>]*>26\.12\.1<\/code>/);
+  assert.match(html, /<code[^>]*>26\.11\.7-stable<\/code>/);
+  assert.doesNotMatch(html, /Weekly Snapshot: 26\.12\.1/);
+  assert.match(html, /<h4>Bug Fixes<\/h4>/);
+  assert.doesNotMatch(html, /<footer\b/);
+  assert.match(html, /aria-live="polite"/);
+  assert.equal(renderChangelogsFeed(dataset), html);
+});

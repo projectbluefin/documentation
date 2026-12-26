@@ -37,6 +37,7 @@
   border-radius: 999px;
   background: var(--ifm-color-emphasis-100);
   border: 1px solid var(--ifm-color-emphasis-300);
+  font-variant-numeric: tabular-nums;
 }
 
 .controls {
@@ -72,6 +73,7 @@
 
 .select,
 .searchInput {
+  min-height: 40px;
   padding: 0.45rem 0.65rem;
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 6px;
@@ -80,13 +82,12 @@
   font-size: 0.9rem;
 }
 
-.checkboxLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.88rem;
-  padding-bottom: 0.35rem;
-  cursor: pointer;
+.select:focus-visible,
+.searchInput:focus-visible,
+.shortcutsToggle:focus-visible,
+.actionButton:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .releasesList {
@@ -101,6 +102,7 @@
 }
 
 .actionButton {
+  min-height: 40px;
   padding: 0.55rem 1.25rem;
   border: 1px solid var(--ifm-color-primary);
   border-radius: 8px;
@@ -109,10 +111,22 @@
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+:global([data-theme="dark"]) .actionButton {
+  background: var(--ifm-color-primary-dark);
+  border-color: var(--ifm-color-primary-dark);
+  color: #ffffff;
 }
 
 .actionButton:hover {
   opacity: 0.92;
+}
+
+.actionButton:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .emptyState,
@@ -131,6 +145,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 40px;
   padding: 0.35rem 0.65rem;
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 6px;
@@ -139,6 +154,7 @@
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .shortcutsToggle:hover {
@@ -172,5 +188,13 @@
 .focusedItem > article {
   outline: 2px solid var(--ifm-color-primary);
   outline-offset: 2px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 600px) {
+  .select,
+  .searchInput,
+  .shortcutsToggle,
+  .actionButton {
+    min-height: 44px;
+  }
 }
