@@ -121,6 +121,11 @@ const SERVER_SPDXID_MAP = [
   },
 ];
 
+// Server boots its own LTS kernel by default and also ships the freedesktop-sdk
+// kernel as the opt-in mainline one, so the SBOM lists both. Releases from
+// before the LTS kernel list only the freedesktop-sdk entry.
+const SERVER_DEFAULT_KERNEL_RE = /^SPDXRef-bluefin-server-kernel-linux-lts-0$/;
+
 // Matches every *-sysext-0 element (which carry content hashes, not semver).
 const SERVER_SYSEXT_PRESENCE_RE =
   /^SPDXRef-bluefin-server-(?:oci|runtimes)-([a-z0-9-]+)-sysext-0$/;
@@ -208,6 +213,7 @@ function extractBstPackageVersions(sbom) {
     allPackages: /** @type {Record<string, string>} */ ({}),
   };
 
+  let serverDefaultKernel = null;
   for (const pkg of pkgs) {
     const spdxId = pkg?.SPDXID || "";
     const presenceMatch = spdxId.match(SERVER_SYSEXT_PRESENCE_RE);
@@ -248,6 +254,7 @@ function extractBstPackageVersions(sbom) {
 
     // Map to named version fields using SPDXID pattern when externalRefs absent.
     if (isServerSpdx) {
+      if (SERVER_DEFAULT_KERNEL_RE.test(spdxId)) serverDefaultKernel = ver;
       for (const { pattern, field } of SERVER_SPDXID_MAP) {
         if (result[field]) continue;
         if (pattern.test(spdxId)) {
@@ -266,6 +273,7 @@ function extractBstPackageVersions(sbom) {
       }
     }
   }
+  if (serverDefaultKernel) result.kernel = serverDefaultKernel;
   const sortedSysexts = /** @type {Record<string, string | null>} */ ({});
   for (const key of Object.keys(result.sysexts).sort()) {
     sortedSysexts[key] = result.sysexts[key];
