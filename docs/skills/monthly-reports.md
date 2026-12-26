@@ -237,6 +237,29 @@ and the hive reviews and merges it like the other workflow PRs, usually within
 an ordinary PR that edits the post, or converts the weekly PR to a draft before
 it merges (the hive skips drafts).
 
+## Annual retrospective reports
+
+Annual year-in-review infographics (such as `/2026`) are compiled from the
+year's monthly reports and public datasets into an immutable snapshot at
+`scripts/data/annual-report-<year>.json` by `scripts/generate-annual-report.mjs`
+and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
+`src/pages/2026.tsx`.
+
+- Run `npm run generate-annual-report -- --year=2026` to refresh the snapshot
+  (add `--offline` to skip fetching `countme.projectbluefin.io/v1/daily.json` and
+  live `ublue-os/countme` badge revisions).
+- Unpublished months stay `null` gaps; once December closes and its monthly
+  report merges, rerun the generator so `coverage.isFullYear` flips to `true`.
+- Classic countme median and single-week upstream spike outliers (`>= 1.25×`
+  both neighbors) are recorded directly on `classicCountme` so an isolated
+  spike is never presented without context. First-party Bluefin daily totals
+  exclude `:unknown` streams to match `/analytics`.
+- Annual retrospective surfaces use the product name **Bluefin** (never the
+  internal codename `Dakota`) and omit LTS lanes/repositories from display.
+- Keep all styling on `--fx-*` tokens inside `.fxRoot`, use `<Unavailable>` for
+  missing datasets, and never read Project Bluefin counts from the upstream
+  Fedora CSV (`static/data/countme-history.json`).
+
 ## Common Rationalizations
 
 - _"We should just put a live dashboard iframe in the post instead of static props."_
@@ -262,6 +285,13 @@ it merges (the hive skips drafts).
 ## Sources
 
 - `scripts/generate-report.mjs`
+- `scripts/generate-annual-report.mjs`
+- `scripts/lib/annual-report.mjs`
+- `scripts/data/annual-report-2026.json`
+- `scripts/annual-report.test.js`
+- `scripts/retrospective-components.test.js`
+- `src/components/retrospective/`
+- `src/pages/2026.tsx`
 - `scripts/fetch-projectbluefin-releases.mjs`
 - `scripts/lib/projectbluefin-releases.mjs`
 - `scripts/lib/factory-monthly-metrics.mjs`

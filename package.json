@@ -30,6 +30,7 @@
     "fetch-contributors": "node scripts/fetch-contributors.js",
     "fetch-gnome-extensions": "node scripts/fetch-gnome-extensions.js",
     "generate-report": "node scripts/generate-report.mjs",
+    "generate-annual-report": "node scripts/generate-annual-report.mjs",
     "generate-weekly-report": "node scripts/generate-weekly-report.mjs",
     "fetch-sbom": "node scripts/fetch-github-sbom.js",
     "fetch-hive-history": "node scripts/fetch-hive-history.js",

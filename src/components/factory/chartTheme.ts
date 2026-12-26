@@ -400,8 +400,10 @@ export function toTableRows(opt: MinimalOption): Array<string[]> {
   const heat = series.find((s) => s.type === "heatmap");
   if (heat) return heatmapRows(opt, heat);
 
-  const axis = Array.isArray(opt.xAxis) ? opt.xAxis[0] : opt.xAxis;
-  const categories = (axis?.data ?? []).map(String);
+  const xAxis = Array.isArray(opt.xAxis) ? opt.xAxis[0] : opt.xAxis;
+  const yAxis = Array.isArray(opt.yAxis) ? opt.yAxis[0] : opt.yAxis;
+  const categoryAxis = xAxis?.data?.length ? xAxis : yAxis;
+  const categories = (categoryAxis?.data ?? []).map(String);
   const header = ["", ...series.map((s, i) => s.name ?? `Series ${i + 1}`)];
   const rows = categories.map((c, r) => [
     c,
