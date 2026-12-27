@@ -237,6 +237,11 @@ and the hive reviews and merges it like the other workflow PRs, usually within
 an ordinary PR that edits the post, or converts the weekly PR to a draft before
 it merges (the hive skips drafts).
 
+The contributor table and the count of people who wrote pull requests skip
+GitHub App bots and any login `isBot` matches, such as `*-bot` user accounts,
+which GitHub reports as type `User`. Pull requests from those user accounts
+still count as written by contributors and their AI agents.
+
 ## Annual retrospective reports
 
 Annual year-in-review infographics (such as `/2026`) are compiled from the
@@ -250,6 +255,11 @@ and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
   live `ublue-os/countme` badge revisions).
 - Unpublished months stay `null` gaps; once December closes and its monthly
   report merges, rerun the generator so `coverage.isFullYear` flips to `true`.
+- Count who was active in a year with `wasActiveInYear`, which reads
+  `activeYears` in `static/data/contributor-metrics.json`. Never compare
+  `lastContributionAt` with the year: it moves on once someone contributes in
+  the next year. Before a January rerun, check that the committed dataset has
+  `activeYears`; older data undercounts.
 - Classic countme median and single-week upstream spike outliers (`>= 1.25×`
   both neighbors) are recorded directly on `classicCountme` so an isolated
   spike is never presented without context. First-party Bluefin daily totals

@@ -275,6 +275,41 @@ test("buildAnnualSnapshot is deterministic, excludes pending from pass rate, and
   ]);
 });
 
+test("a January contribution does not remove someone from the previous year", async () => {
+  const { buildAnnualSnapshot } = await import("./lib/annual-report.mjs");
+  const person = (login, first, last, activeYears) => ({
+    login,
+    firstContributionAt: `${first}T00:00:00.000Z`,
+    lastContributionAt: `${last}T00:00:00.000Z`,
+    ...(activeYears ? { activeYears } : {}),
+  });
+  const snap = buildAnnualSnapshot({
+    year: 2026,
+    generatedAt: "2027-01-04T00:00:00.000Z",
+    now: new Date("2027-01-04T00:00:00.000Z"),
+    reportHistory: { schemaVersion: 2, snapshots: [] },
+    v1Reports: [],
+    blogPosts: [],
+    contributorMetrics: {
+      contributors: [
+        person("returning", "2025-03-01", "2027-01-02", [2025, 2026, 2027]),
+        person("skipped-2026", "2025-03-01", "2027-01-02", [2025, 2027]),
+        // Without activeYears, a first or last date inside the year is proof.
+        person("old-data-first", "2026-05-01", "2027-01-02"),
+        person("old-data-last", "2025-05-01", "2026-12-31"),
+        person("old-data-unproven", "2025-05-01", "2027-01-02"),
+      ],
+    },
+  });
+  assert.equal(snap.headline.activeContributors, 3);
+  assert.equal(snap.community.activeInYear, 3);
+  assert.deepEqual(snap.community.otherContributors, [
+    { login: "old-data-first", isNew: true },
+    { login: "old-data-last", isNew: false },
+    { login: "returning", isNew: false },
+  ]);
+});
+
 test("generated annual-report-2026.json satisfies schema invariants", () => {
   const filePath = path.join(repoRoot, "scripts/data/annual-report-2026.json");
   assert.ok(fs.existsSync(filePath), "annual-report-2026.json must exist");

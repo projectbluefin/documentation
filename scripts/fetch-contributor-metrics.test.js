@@ -410,6 +410,7 @@ test("real collector exhausts repository, resource, nested comment/reply/review 
       login: "new-name",
       firstContributionAt: "2026-07-01T00:00:00.000Z",
       lastContributionAt: "2026-10-12T00:00:00.000Z",
+      activeYears: [2026],
     },
   );
   assert.equal(data.months.length, 11);
@@ -464,6 +465,31 @@ test("real collector exhausts repository, resource, nested comment/reply/review 
   assert.equal(stats.requests, fixture.calls.length);
   assert.equal(stats.requests, stats.graphqlRequests + stats.restRequests);
   assert.equal(stats.graphqlCost, stats.graphqlRequests);
+});
+
+test("activeYears records every contributing year once, sorted, and skips gap years", async () => {
+  const author = { __typename: "User", id: "U1", login: "alice" };
+  const data = await aggregateContributions({
+    repositories: [{ id: "R1", name: "main", fork: false, archived: false }],
+    events: [
+      "2027-01-02T00:00:00Z",
+      "2024-12-31T23:59:59Z",
+      "2026-06-01T00:00:00Z",
+      "2026-03-01T00:00:00Z",
+      "2028-01-01T00:00:00Z", // after asOf, so not counted
+    ].map((at) => ({ repositoryId: "R1", kind: "issues", at, author })),
+    asOf: "2027-01-03T00:00:00Z",
+    complete: true,
+  });
+  assert.deepEqual(data.contributors, [
+    {
+      id: "U1",
+      login: "alice",
+      firstContributionAt: "2024-12-31T23:59:59.000Z",
+      lastContributionAt: "2027-01-02T00:00:00.000Z",
+      activeYears: [2024, 2026, 2027],
+    },
+  ]);
 });
 
 test("same source and asOf produce identical bytes despite repository completion order", async () => {
