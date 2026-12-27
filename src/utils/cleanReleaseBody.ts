@@ -97,15 +97,20 @@ function stripTrailingGoReleaser(html: string): string {
   );
 }
 
+// The card title is an h3, so body headings start at h4. Each one goes at most
+// one level below the heading before it, so no level is skipped.
 function shiftHeadingLevels(html: string): string {
+  const used = [...html.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]));
+  const ranks = [...new Set(used)].sort((a, b) => a - b);
+  let current = 3;
   return html.replace(
     /<(\/?)h([1-6])\b([^>]*)>/gi,
     (_m, slash, level, rest) => {
-      const n = Number(level);
-      let next = 6;
-      if (n <= 2) next = 4;
-      else if (n === 3) next = 5;
-      return `<${slash}h${next}${rest}>`;
+      if (!slash) {
+        const wanted = Math.min(4 + ranks.indexOf(Number(level)), 6);
+        current = Math.min(wanted, current + 1);
+      }
+      return `<${slash}h${current}${rest}>`;
     },
   );
 }
