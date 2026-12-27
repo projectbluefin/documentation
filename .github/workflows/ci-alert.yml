@@ -5,7 +5,15 @@ on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows:
       - "Deploy to GitHub Pages"
-      - "Unit Tests"
+      - "Deploy CountMe Worker"
+      - "Generate Docs PDF"
+      - "Generate Monthly Report"
+      - "Generate Weekly Report"
+      - "Update Contributor Metrics Cache"
+      - "Update GHCR Packages Cache"
+      - "Update GitHub Profiles Cache"
+      - "Update Hive History Cache"
+      - "Update ISO Download History Cache"
     types: [completed]
 
 permissions: {}
