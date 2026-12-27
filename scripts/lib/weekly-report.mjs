@@ -654,7 +654,7 @@ export function renderWeeklyReport(
     "",
     "## Contributors",
     "",
-    "Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts, including ones people run for their AI agents, are not listed; their pull requests still count in the totals above.",
+    "Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Accounts that GitHub marks as bots, or whose names do (such as names ending in `-bot`), are not listed; their pull requests still count in the totals above. Work an AI agent did through someone's personal account is listed under that person.",
     "",
     contributors,
     "",
