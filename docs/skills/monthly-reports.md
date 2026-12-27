@@ -237,6 +237,11 @@ and the hive reviews and merges it like the other workflow PRs, usually within
 an ordinary PR that edits the post, or converts the weekly PR to a draft before
 it merges (the hive skips drafts).
 
+The contributor table and the count of people who wrote pull requests skip
+GitHub App bots and any login `isBot` matches, such as `*-bot` user accounts,
+which GitHub reports as type `User`. Pull requests from those user accounts
+still count as written by contributors and their AI agents.
+
 ## Annual retrospective reports
 
 Annual year-in-review infographics (such as `/2026`) are compiled from the

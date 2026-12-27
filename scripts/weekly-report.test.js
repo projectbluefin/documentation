@@ -296,6 +296,26 @@ test("summarizeWeek counts kinds, merges, repositories and contributors", () => 
   );
 });
 
+test("bot-run user accounts are not listed as people, but their work counts", () => {
+  // GitHub reports accounts like this one as a User, not a Bot.
+  const AGENT = { login: "arteeh-bot", type: "User" };
+  const s = summarizeWeek([
+    pr({ number: 1, author: AGENT, title: "feat: agent work" }),
+    pr({ number: 2, author: PERSON, mergedBy: AGENT, approvedBy: [AGENT] }),
+  ]);
+  assert.deepEqual(s.contributors, [
+    { login: "alice", wrote: 1, merged: 0, approved: 0 },
+  ]);
+  assert.equal(s.authors, 1);
+  assert.equal(s.kinds.people, 2);
+  assert.deepEqual(
+    s.repoSections[0].people.map((p) => p.number),
+    [1, 2],
+  );
+  const post = renderWeeklyReport(s, weekWindow("2026-11-22"));
+  assert.doesNotMatch(post, /github\.com\/arteeh-bot/);
+});
+
 test("repoSections carry the repository description and counts", () => {
   const s = summarizeWeek([
     pr({
