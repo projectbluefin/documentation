@@ -4,9 +4,25 @@ const assert = require("node:assert/strict");
 const {
   buildOsApp,
   buildOsInfo,
+  buildOutput,
   computePackageDiff,
   sanitizeRemoteApp,
 } = require("./fetch-firehose.js");
+
+test("buildOutput keeps the date the remote feed was built", () => {
+  const now = new Date("2026-12-27T18:00:00Z");
+  const output = buildOutput(
+    { generatedAt: "2026-07-14T00:44:17Z", stats: { appsTotal: 1 } },
+    [{ id: "app" }],
+    now,
+  );
+
+  assert.equal(output.generatedAt, "2026-12-27T18:00:00.000Z");
+  assert.equal(output.sourceGeneratedAt, "2026-07-14T00:44:17Z");
+  assert.deepEqual(output.stats, { appsTotal: 1 });
+  assert.deepEqual(output.apps, [{ id: "app" }]);
+  assert.equal(buildOutput({}, [], now).sourceGeneratedAt, null);
+});
 
 test("computePackageDiff sorts added changed and removed packages", () => {
   const diff = computePackageDiff(
