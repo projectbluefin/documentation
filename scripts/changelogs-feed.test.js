@@ -287,3 +287,38 @@ test("GitHubReleaseCard hides bot authors, deduplicates tag chips, removes redun
   assert.match(html, /aria-live="polite"/);
   assert.equal(renderChangelogsFeed(dataset), html);
 });
+
+test("cleanReleaseBodyHtml never skips a heading level under the h3 card title", () => {
+  const { cleanReleaseBodyHtml } = loadTsxModule(
+    path.join(__dirname, "../src/utils/cleanReleaseBody.ts"),
+  );
+  const release = { repo: "iso", name: "ISOs 1", tagName: "1" };
+  const levels = (html) =>
+    [...cleanReleaseBodyHtml(html, release).matchAll(/<h([1-6])\b/gi)].map(
+      (m) => Number(m[1]),
+    );
+
+  assert.deepEqual(
+    levels("<h3>Core</h3><p>a</p><h3>Docs</h3><p>b</p>"),
+    [4, 4],
+  );
+  assert.deepEqual(levels("<h2>Fixes</h2><h4>Core</h4><p>a</p>"), [4, 5]);
+  assert.deepEqual(
+    levels("<h2>A</h2><h3>B</h3><h4>C</h4><h2>D</h2>"),
+    [4, 5, 6, 4],
+  );
+  assert.match(
+    cleanReleaseBodyHtml('<h3 id="x">Core</h3><p>a</p>', release),
+    /<h4 id="x">Core<\/h4>/,
+  );
+});
+
+test("resolveSourceParam ignores a source that is not in the list", () => {
+  const { resolveSourceParam } = loadTsxModule(
+    path.join(__dirname, "../src/utils/changelogSource.ts"),
+  );
+  const known = ["common", "iso"];
+  assert.equal(resolveSourceParam("common", known), "common");
+  assert.equal(resolveSourceParam("nope", known), "all");
+  assert.equal(resolveSourceParam(null, known), "all");
+});
