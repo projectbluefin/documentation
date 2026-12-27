@@ -19,6 +19,8 @@
  * season and season week, computed the same way the leaderboards do.
  */
 
+import { isBot } from "./contributor-tracker.mjs";
+
 export const DEFAULT_ORG = "projectbluefin";
 /** Shown with the UTC week so readers in the Eastern US can place it. */
 export const DISPLAY_TIME_ZONE = "America/New_York";
@@ -176,6 +178,16 @@ function isBotActor(actor) {
 }
 
 /**
+ * Accounts left out of the contributor table and the count of people: GitHub
+ * App bots, plus ordinary user accounts that are run as bots (`*-bot`, the
+ * same rule the monthly report uses). Pull requests from the latter still
+ * count as `people` work, which includes what contributors' AI agents did.
+ */
+function isBotAccount(actor) {
+  return isBotActor(actor) || isBot(actor?.login ?? "");
+}
+
+/**
  * Sort one merged pull request into the report's kinds.
  *
  * - `hive`: written by the hive.
@@ -288,7 +300,9 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
 
   // What each person did this week: wrote, merged by hand, or approved.
   const activity = new Map();
-  const bump = (login, field) => {
+  const bump = (actor, field) => {
+    if (isBotAccount(actor)) return;
+    const login = actor?.login ?? "ghost";
     const row = activity.get(login) ?? {
       login,
       wrote: 0,
@@ -298,13 +312,11 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
     row[field] += 1;
     activity.set(login, row);
   };
-  for (const pr of people) bump(pr.author?.login ?? "ghost", "wrote");
+  for (const pr of people) bump(pr.author, "wrote");
   for (const pr of unique) {
     if (pr.merge === "person" && pr.mergedBy?.login)
-      bump(pr.mergedBy.login, "merged");
-    for (const approver of pr.approvedBy ?? []) {
-      if (!isBotActor(approver)) bump(approver.login, "approved");
-    }
+      bump(pr.mergedBy, "merged");
+    for (const approver of pr.approvedBy ?? []) bump(approver, "approved");
   }
 
   const repositories = groupByRepo(unique).map(({ repository, items }) => ({
@@ -349,9 +361,7 @@ export function summarizeWeek(prs, { hiveLogin = DEFAULT_HIVE_LOGIN } = {}) {
       peopleDocs: people.filter((pr) => DOCS_TYPE.test(pr.title)).length,
     },
     repositories,
-    authors: people.length
-      ? new Set(people.map((pr) => pr.author?.login ?? "ghost")).size
-      : 0,
+    authors: [...activity.values()].filter((row) => row.wrote > 0).length,
     contributors: [...activity.values()].sort(
       (a, b) =>
         b.wrote + b.merged + b.approved - (a.wrote + a.merged + a.approved) ||
@@ -644,7 +654,7 @@ export function renderWeeklyReport(
     "",
     "## Contributors",
     "",
-    "Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts are not listed.",
+    "Everyone who wrote, merged or approved a pull request that merged this week. *Wrote*: pull requests they authored. *Merged*: pull requests they merged themselves. *Approved*: pull requests they approved in review. Bot accounts, including ones people run for their AI agents, are not listed; their pull requests still count in the totals above.",
     "",
     contributors,
     "",
