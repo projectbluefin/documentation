@@ -163,6 +163,7 @@ async function aggregateContributions({
   const cutoff = now.getTime() - 90 * 86_400_000;
   const repos = new Map(repositories.map((repo) => [repo.id, repo]));
   const people = new Map();
+  const yearsById = new Map();
   const monthly = new Map();
   const active = new Set();
   const activeRepos = new Set();
@@ -207,6 +208,10 @@ async function aggregateContributions({
       }
       if (stamp > prior.lastContributionAt) prior.lastContributionAt = stamp;
     }
+    // First and last dates alone cannot say who was active in a past year.
+    const year = at.getUTCFullYear();
+    if (!yearsById.has(author.id)) yearsById.set(author.id, new Set());
+    yearsById.get(author.id).add(year);
     const month = stamp.slice(0, 7);
     if (!monthly.has(month)) monthly.set(month, new Set());
     monthly.get(month).add(author.id);
@@ -217,9 +222,12 @@ async function aggregateContributions({
     }
   }
 
-  const contributors = [...people.values()].sort((a, b) =>
-    a.id.localeCompare(b.id, "en"),
-  );
+  const contributors = [...people.values()]
+    .map((person) => ({
+      ...person,
+      activeYears: [...yearsById.get(person.id)].sort((a, b) => a - b),
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id, "en"));
   const firstMonth =
     [...monthly.keys()].sort()[0] || now.toISOString().slice(0, 7);
   const month = new Date(`${firstMonth}-01T00:00:00.000Z`);

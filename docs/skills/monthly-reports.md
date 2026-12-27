@@ -250,6 +250,11 @@ and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
   live `ublue-os/countme` badge revisions).
 - Unpublished months stay `null` gaps; once December closes and its monthly
   report merges, rerun the generator so `coverage.isFullYear` flips to `true`.
+- Count who was active in a year with `wasActiveInYear`, which reads
+  `activeYears` in `static/data/contributor-metrics.json`. Never compare
+  `lastContributionAt` with the year: it moves on once someone contributes in
+  the next year. Before a January rerun, check that the committed dataset has
+  `activeYears`; older data undercounts.
 - Classic countme median and single-week upstream spike outliers (`>= 1.25×`
   both neighbors) are recorded directly on `classicCountme` so an isolated
   spike is never presented without context. First-party Bluefin daily totals
