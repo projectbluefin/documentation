@@ -192,3 +192,38 @@ test("retrospective source files contain no hardcoded hex colors and never say t
     }
   }
 });
+
+test("AnnualRetrospective credits every monthly artwork author", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(AnnualRetrospective, { snapshot: snapshot2026 }),
+  );
+  const authors = [
+    ...new Set(
+      snapshot2026.months.map((m) => m.artwork.author).filter(Boolean),
+    ),
+  ];
+  assert.ok(authors.length > 1);
+  for (const author of authors) {
+    assert.ok(html.includes(author), `missing artwork credit: ${author}`);
+  }
+});
+
+test("AnnualRetrospective says when publishing-lane data is missing", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(AnnualRetrospective, {
+      snapshot: {
+        ...snapshot2026,
+        shipping: { ...snapshot2026.shipping, lanes: [] },
+      },
+    }),
+  );
+  assert.ok(html.includes('data-unavailable="Publishing-lane outcomes"'));
+});
+
+test("AnnualRetrospective names the source of each pull request count", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(AnnualRetrospective, { snapshot: snapshot2026 }),
+  );
+  assert.ok(html.includes("Source: monthly reports"));
+  assert.ok(html.includes("Source: weekly contributor metrics"));
+});
