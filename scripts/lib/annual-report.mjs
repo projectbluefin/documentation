@@ -454,6 +454,22 @@ function formatMonthRange(months) {
 /**
  * Compile an immutable annual retrospective snapshot from monthly reports and static datasets.
  */
+/**
+ * Whether a contributor-metrics person contributed during `year`. The last
+ * contribution date moves on once they contribute in a later year, so prefer
+ * the recorded `activeYears`. Data written before that field existed can only
+ * prove activity when the first or last contribution falls inside the year.
+ */
+export function wasActiveInYear(contributor, year) {
+  if (Array.isArray(contributor?.activeYears)) {
+    return contributor.activeYears.includes(Number(year));
+  }
+  return [
+    contributor?.firstContributionAt,
+    contributor?.lastContributionAt,
+  ].some((at) => typeof at === "string" && at.startsWith(`${year}-`));
+}
+
 export function buildAnnualSnapshot({
   year = 2026,
   generatedAt = new Date().toISOString(),
@@ -529,12 +545,7 @@ export function buildAnnualSnapshot({
   }
   const activeInYear = Array.isArray(contributorMetrics?.contributors)
     ? contributorMetrics.contributors.filter(
-        (c) =>
-          c?.login &&
-          !isBot(c.login) &&
-          typeof c.lastContributionAt === "string" &&
-          c.lastContributionAt >= `${year}-01-01` &&
-          c.lastContributionAt <= `${year}-12-31T23:59:59.999Z`,
+        (c) => c?.login && !isBot(c.login) && wasActiveInYear(c, year),
       ).length
     : null;
   const newInYear = Array.isArray(contributorMetrics?.contributors)
@@ -809,11 +820,7 @@ export function buildAnnualSnapshot({
           if (heroLoginsLower.has(lower) || seenOtherLower.has(lower)) {
             return false;
           }
-          const active =
-            typeof c.lastContributionAt === "string" &&
-            c.lastContributionAt >= `${year}-01-01` &&
-            c.lastContributionAt <= `${year}-12-31T23:59:59.999Z`;
-          if (!active) return false;
+          if (!wasActiveInYear(c, year)) return false;
           seenOtherLower.add(lower);
           return true;
         })
