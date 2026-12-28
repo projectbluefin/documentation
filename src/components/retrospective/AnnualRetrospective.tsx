@@ -69,6 +69,9 @@ export default function AnnualRetrospective({
     }
   };
 
+  const artworkAuthors = [
+    ...new Set(months.map((m) => m.artwork.author).filter(Boolean)),
+  ].join(" and ");
   const humanPct =
     headline.mergedPRs && headline.humanPRs !== null
       ? Math.round((headline.humanPRs / headline.mergedPRs) * 100)
@@ -577,6 +580,7 @@ export default function AnnualRetrospective({
               <span>Human: {fmt(headline.humanPRs)}</span>
               <span>Automation: {fmt(headline.automationPRs)}</span>
             </div>
+            <span className={styles.statMeta}>Source: monthly reports</span>
           </div>
 
           <div className={styles.statCard}>
@@ -588,7 +592,8 @@ export default function AnnualRetrospective({
             <span className={styles.statLabel}>Median PR cycle time</span>
             <span className={styles.statMeta}>
               {fmt(velocity.weeklyNonBotPRs.totalMergedPRs)} non-bot PRs across{" "}
-              {velocity.weeklyNonBotPRs.weeks} weeks
+              {velocity.weeklyNonBotPRs.weeks} weeks. Source: weekly contributor
+              metrics
             </span>
           </div>
         </div>
@@ -850,7 +855,7 @@ export default function AnnualRetrospective({
           </p>
         </div>
 
-        {shipping.lanes.length > 0 && (
+        {shipping.lanes.length > 0 ? (
           <div className={styles.laneGrid}>
             {shipping.lanes.map((lane) => (
               <div key={lane.id} className={styles.laneCard}>
@@ -881,6 +886,11 @@ export default function AnnualRetrospective({
               </div>
             ))}
           </div>
+        ) : (
+          <Unavailable
+            what="Publishing-lane outcomes"
+            reason="Structured monthly reports have no lane data."
+          />
         )}
 
         <div className={styles.chartGridTwo}>
@@ -1098,7 +1108,7 @@ export default function AnnualRetrospective({
             12 Months of Dinosaurs
           </Heading>
           <p className={styles.sectionLead}>
-            Monthly reports, artwork by Jacob Schnurr, and published blog
+            Monthly reports, artwork by {artworkAuthors}, and published blog
             milestones across {year}.
           </p>
         </div>

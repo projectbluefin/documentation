@@ -266,6 +266,8 @@ and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
   exclude `:unknown` streams to match `/analytics`.
 - Annual retrospective surfaces use the product name **Bluefin** (never the
   internal codename `Dakota`) and omit LTS lanes/repositories from display.
+- Take artwork credits from the snapshot's `months[].artwork.author`, never a
+  name typed into the page, and give each pull request total a `Source:` label.
 - Keep all styling on `--fx-*` tokens inside `.fxRoot`, use `<Unavailable>` for
   missing datasets, and never read Project Bluefin counts from the upstream
   Fedora CSV (`static/data/countme-history.json`).
