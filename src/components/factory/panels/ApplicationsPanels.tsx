@@ -32,6 +32,8 @@ interface FirehoseApp {
 }
 
 interface FirehoseData {
+  /** When the app feed itself was built; absent from the committed seed. */
+  sourceGeneratedAt?: string | null;
   stats: {
     appsTotal: number;
     appsWithGitHubRepo: number;
@@ -168,6 +170,10 @@ export default function ApplicationsPanels(): React.JSX.Element {
         .sort((a, b) => b.downloads - a.downloads)
     : [];
 
+  const catalogDate = fhReady
+    ? formatDate(firehose.sourceGeneratedAt ?? null)
+    : "";
+
   /* App table sorted by most recent release */
   const sortedApps = fhReady
     ? [...firehose.apps].sort((a, b) => {
@@ -185,6 +191,12 @@ export default function ApplicationsPanels(): React.JSX.Element {
         and Homebrew packages. Cluster and GitOps internals are not measured
         here; those live on the lab site.
       </p>
+      {catalogDate ? (
+        <p className={styles.framing}>
+          Flatpak and Homebrew versions and release dates were last collected
+          on {catalogDate}. Newer releases are not listed.
+        </p>
+      ) : null}
 
       {/* 2. KPI strip */}
       {fhReady ? (

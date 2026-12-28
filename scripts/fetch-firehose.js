@@ -390,6 +390,24 @@ function sanitizeRemoteApp(app) {
   return sanitized;
 }
 
+/**
+ * Assemble the file written to disk. `generatedAt` is when this script ran;
+ * `sourceGeneratedAt` is when the remote feed was built, so a feed that has
+ * stopped updating is not presented as current.
+ */
+function buildOutput(remoteMetadata, apps, now = new Date()) {
+  const sourceGeneratedAt = remoteMetadata.generatedAt;
+  return {
+    ...remoteMetadata,
+    generatedAt: now.toISOString(),
+    sourceGeneratedAt:
+      typeof sourceGeneratedAt === "string"
+        ? sourceGeneratedAt.slice(0, 30)
+        : null,
+    apps,
+  };
+}
+
 async function fetchFirehoseData() {
   // Check if existing cache is fresh enough.
   // Always fetch if: cache is expired, --force is set, CACHE_MAX_AGE_HOURS=0,
@@ -515,11 +533,7 @@ async function fetchFirehoseData() {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   }
 
-  const output = {
-    ...remoteMetadata,
-    generatedAt: new Date().toISOString(),
-    apps: allApps,
-  };
+  const output = buildOutput(remoteMetadata, allApps);
 
   // Atomic write: write to temp file, then rename to prevent corruption on interruption
   const tmpFile = OUTPUT_FILE + ".tmp";
@@ -542,6 +556,7 @@ module.exports = {
   OS_STREAM_SPECS,
   buildOsApp,
   buildOsInfo,
+  buildOutput,
   computePackageDiff,
   sanitizeRemoteApp,
 };
