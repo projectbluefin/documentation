@@ -164,13 +164,13 @@ function loadAssets(root, product) {
     fonts: [
       {
         name: "Inter",
-        data: readFileSync(join(fontDirectory, "inter-latin-400-normal.woff")),
+        data: readFileSync(join(fontDirectory, "inter-latin-400-normal.woff2")),
         weight: 400,
         style: "normal",
       },
       {
         name: "Inter",
-        data: readFileSync(join(fontDirectory, "inter-latin-700-normal.woff")),
+        data: readFileSync(join(fontDirectory, "inter-latin-700-normal.woff2")),
         weight: 700,
         style: "normal",
       },

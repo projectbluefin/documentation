@@ -211,7 +211,7 @@ export async function generateSocialCard({
   const dataUrl = `data:image/png;base64,${pngBuf.toString("base64")}`;
   const rawWordmark = readFileSync(WORDMARK_PATH, "utf8");
   const fontBoldBuffer = readFileSync(
-    join(FONTSOURCE_DIR, "inter-latin-700-normal.woff"),
+    join(FONTSOURCE_DIR, "inter-latin-700-normal.woff2"),
   );
 
   const {

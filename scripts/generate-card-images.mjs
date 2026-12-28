@@ -32,9 +32,9 @@ const ROOT = join(__dirname, "..");
 // ── Font loading ────────────────────────────────────────────────────────────
 const FONTSOURCE = join(ROOT, "node_modules/@fontsource/inter/files");
 const fontRegular = readFileSync(
-  join(FONTSOURCE, "inter-latin-400-normal.woff"),
+  join(FONTSOURCE, "inter-latin-400-normal.woff2"),
 );
-const fontBold = readFileSync(join(FONTSOURCE, "inter-latin-700-normal.woff"));
+const fontBold = readFileSync(join(FONTSOURCE, "inter-latin-700-normal.woff2"));
 
 const fonts = [
   { name: "Inter", data: fontRegular, weight: 400, style: "normal" },
