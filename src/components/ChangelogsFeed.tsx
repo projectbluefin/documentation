@@ -11,6 +11,7 @@ import {
   type WeeklyReportEntry,
 } from "../generated/weeklyReports";
 import { PINNED_OS_EVENTS } from "../utils/dakotaRelease";
+import { resolveSourceParam } from "../utils/changelogSource";
 import { formatRepoDisplayName } from "../utils/releaseTitles";
 import OsReleaseCard from "./OsReleaseCard";
 import GitHubReleaseCard from "./GitHubReleaseCard";
@@ -67,9 +68,12 @@ const ChangelogsFeed: React.FC = () => {
     const params = new URLSearchParams(window.location.search);
     const sourceParam = params.get("source");
     const queryParam = params.get("q");
-    if (sourceParam) {
-      setSelectedSource(sourceParam);
-    }
+    setSelectedSource(
+      resolveSourceParam(sourceParam, [
+        WEEKLY_FILTER,
+        ...initialReleasesData.repos.map((repo) => repo.name),
+      ]),
+    );
     if (queryParam) {
       setSearchQuery(queryParam);
     }
