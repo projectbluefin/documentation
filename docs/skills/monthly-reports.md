@@ -255,10 +255,12 @@ and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
   `GITHUB_TOKEN` or `GH_TOKEN`) and `npm run fetch-flathub-stats` first.
 - Run `npm run generate-annual-report -- --year=2026` to refresh the snapshot
   (add `--offline` to skip fetching `countme.projectbluefin.io/v1/daily.json` and
-  live `ublue-os/countme` badge revisions). Before overwriting an existing
-  snapshot, the generator checks `sources` and exits `1` without touching the
-  file if any previously `available` or `partial` source becomes `unavailable`;
-  pass `--allow-missing` only when intentionally dropping a source.
+  live `ublue-os/countme` badge revisions; the first-party source is then always
+  `unavailable`, so a snapshot that already has it needs an online run). Before
+  overwriting an existing snapshot, the generator checks `sources` and exits `1`
+  without touching the file if any previously `available` or `partial` source
+  becomes `unavailable`; pass `--allow-missing` only when intentionally dropping
+  a source.
 - Unpublished months stay `null` gaps; once December closes and its monthly
   report merges, rerun the generator so `coverage.isFullYear` flips to `true`.
 - Count who was active in a year with `wasActiveInYear`, which reads

@@ -303,6 +303,7 @@ test("refuses to overwrite when an offline rerun drops live first-party countme"
   const offline = tree.run(["--year=2026", "--offline"]);
   assert.equal(offline.status, 1);
   assert.match(offline.stderr, /first-party-countme/);
+  assert.match(offline.stderr, /rerun without --offline/);
   assert.equal(fs.readFileSync(path.join(tree.root, OUT_2026), "utf8"), before);
 });
 

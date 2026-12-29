@@ -201,8 +201,9 @@ async function main() {
         .join(", ");
       throw new Error(
         `Refusing to overwrite ${out}: source(s) dropped to unavailable: ${names}. ` +
-          `Fetch the missing datasets first (e.g. npm run fetch-projectbluefin-releases, npm run fetch-flathub-stats), ` +
-          `or pass --allow-missing to overwrite anyway.`,
+          `Fetch the missing datasets first (e.g. npm run fetch-projectbluefin-releases, npm run fetch-flathub-stats); ` +
+          `first-party-countme is only read live, so rerun without --offline, or later if the endpoint is down. ` +
+          `Pass --allow-missing only to drop the source(s) on purpose.`,
       );
     }
   }
