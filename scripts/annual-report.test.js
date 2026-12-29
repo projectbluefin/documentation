@@ -310,6 +310,91 @@ test("a January contribution does not remove someone from the previous year", as
   ]);
 });
 
+test("findDroppedSources flags sources that regress from available or partial to unavailable", async () => {
+  const { findDroppedSources } = await import("./lib/annual-report.mjs");
+
+  const existing = {
+    sources: [
+      {
+        id: "projectbluefin-releases",
+        label: "GitHub Releases",
+        status: "available",
+      },
+      { id: "flathub", label: "Flathub statistics", status: "available" },
+      {
+        id: "github-monthly-reports",
+        label: "Monthly report archives",
+        status: "partial",
+      },
+      { id: "classic-countme", label: "Classic countme", status: "available" },
+      { id: "iso-downloads", label: "ISO downloads", status: "unavailable" },
+      { id: "removed-source", label: "Removed source", status: "available" },
+    ],
+  };
+
+  const next = {
+    sources: [
+      {
+        id: "projectbluefin-releases",
+        label: "GitHub Releases",
+        status: "unavailable",
+        stateReason: "missing",
+      },
+      {
+        id: "flathub",
+        label: "Flathub statistics",
+        status: "available",
+        stateReason: null,
+      },
+      {
+        id: "github-monthly-reports",
+        label: "Monthly report archives",
+        status: "unavailable",
+        stateReason: "0 reports",
+      },
+      {
+        id: "classic-countme",
+        label: "Classic countme",
+        status: "partial",
+        stateReason: null,
+      },
+      {
+        id: "iso-downloads",
+        label: "ISO downloads",
+        status: "unavailable",
+        stateReason: "still pending",
+      },
+    ],
+  };
+
+  assert.deepEqual(findDroppedSources(null, next), []);
+  assert.deepEqual(findDroppedSources({}, next), []);
+  assert.deepEqual(
+    findDroppedSources(existing, next).map((s) => ({
+      id: s.id,
+      previousStatus: s.previousStatus,
+      nextStatus: s.nextStatus,
+    })),
+    [
+      {
+        id: "projectbluefin-releases",
+        previousStatus: "available",
+        nextStatus: "unavailable",
+      },
+      {
+        id: "github-monthly-reports",
+        previousStatus: "partial",
+        nextStatus: "unavailable",
+      },
+      {
+        id: "removed-source",
+        previousStatus: "available",
+        nextStatus: "unavailable",
+      },
+    ],
+  );
+});
+
 test("generated annual-report-2026.json satisfies schema invariants", () => {
   const filePath = path.join(repoRoot, "scripts/data/annual-report-2026.json");
   assert.ok(fs.existsSync(filePath), "annual-report-2026.json must exist");
