@@ -3,7 +3,7 @@
  * Generate an immutable annual retrospective snapshot from monthly reports and static datasets.
  *
  * Usage:
- *   node scripts/generate-annual-report.mjs [--year=2026] [--offline] [--out=scripts/data/annual-report-2026.json]
+ *   node scripts/generate-annual-report.mjs [--year=2026] [--offline] [--allow-missing] [--out=scripts/data/annual-report-2026.json]
  */
 
 import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
@@ -19,6 +19,7 @@ import {
 } from "./fetch-classic-countme-history.mjs";
 import {
   buildAnnualSnapshot,
+  findDroppedSources,
   parseBlogFrontmatter,
   parseV1MonthlyReport,
 } from "./lib/annual-report.mjs";
@@ -29,6 +30,7 @@ const REPO_ROOT = resolve(__dirname, "..");
 function parseArgs(argv) {
   let year = 2026;
   let offline = false;
+  let allowMissing = false;
   let out = null;
 
   for (const arg of argv) {
@@ -41,6 +43,8 @@ function parseArgs(argv) {
       }
     } else if (arg === "--offline") {
       offline = true;
+    } else if (arg === "--allow-missing") {
+      allowMissing = true;
     } else if (arg.startsWith("--out=")) {
       out = arg.slice("--out=".length);
     }
@@ -49,19 +53,24 @@ function parseArgs(argv) {
   return {
     year,
     offline,
+    allowMissing,
     out: out
       ? resolve(REPO_ROOT, out)
       : join(REPO_ROOT, "scripts", "data", `annual-report-${year}.json`),
   };
 }
 
-async function readJsonOptional(relPath) {
+async function readJsonFileOptional(filePath) {
   try {
-    const raw = await readFile(join(REPO_ROOT, relPath), "utf8");
+    const raw = await readFile(filePath, "utf8");
     return JSON.parse(raw);
   } catch {
     return null;
   }
+}
+
+async function readJsonOptional(relPath) {
+  return readJsonFileOptional(join(REPO_ROOT, relPath));
 }
 
 async function readBlogPosts(year) {
@@ -139,7 +148,7 @@ async function fetchFirstPartyCountme(offline) {
 }
 
 async function main() {
-  const { year, offline, out } = parseArgs(process.argv.slice(2));
+  const { year, offline, allowMissing, out } = parseArgs(process.argv.slice(2));
   const now = new Date();
 
   const [
@@ -182,6 +191,21 @@ async function main() {
     artwork,
     now,
   });
+
+  if (!allowMissing) {
+    const existing = await readJsonFileOptional(out);
+    const dropped = findDroppedSources(existing, snapshot);
+    if (dropped.length > 0) {
+      const names = dropped
+        .map((s) => `${s.id} (was ${s.previousStatus}, now ${s.nextStatus})`)
+        .join(", ");
+      throw new Error(
+        `Refusing to overwrite ${out}: source(s) dropped to unavailable: ${names}. ` +
+          `Fetch the missing datasets first (e.g. npm run fetch-projectbluefin-releases, npm run fetch-flathub-stats), ` +
+          `or pass --allow-missing to overwrite anyway.`,
+      );
+    }
+  }
 
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");

@@ -254,3 +254,92 @@ test("a failed or malformed daily count response is reported as unavailable", ()
     assert.equal(daily.stateReason, FIRST_PARTY_PENDING_REASON);
   }
 });
+
+test("refuses to overwrite when available sources become unavailable", () => {
+  const tree = makeTree();
+  assert.equal(tree.run(["--year=2026", "--offline"]).status, 0);
+  const before = fs.readFileSync(path.join(tree.root, OUT_2026), "utf8");
+
+  fs.rmSync(path.join(tree.root, "static/data/projectbluefin-releases.json"));
+  fs.rmSync(path.join(tree.root, "static/data/flathub-stats.json"));
+
+  const res = tree.run(["--year=2026", "--offline"]);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /projectbluefin-releases/);
+  assert.match(res.stderr, /flathub/);
+  assert.match(res.stderr, /--allow-missing/);
+  assert.equal(fs.readFileSync(path.join(tree.root, OUT_2026), "utf8"), before);
+});
+
+test("refuses to overwrite when a partial source becomes unavailable", () => {
+  const tree = makeTree();
+  assert.equal(tree.run(["--year=2026", "--offline"]).status, 0);
+  const before = fs.readFileSync(path.join(tree.root, OUT_2026), "utf8");
+  const initialSource = tree
+    .read(OUT_2026)
+    .sources.find((s) => s.id === "github-monthly-reports");
+  assert.equal(initialSource.status, "partial");
+
+  fs.rmSync(path.join(tree.root, "blog/2026-01-31-january.mdx"));
+
+  const res = tree.run(["--year=2026", "--offline"]);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /github-monthly-reports/);
+  assert.equal(fs.readFileSync(path.join(tree.root, OUT_2026), "utf8"), before);
+});
+
+test("refuses to overwrite when an offline rerun drops live first-party countme", () => {
+  const tree = makeTree();
+  const online = tree.run(["--year=2026"], {
+    [DAILY_URL]: {
+      body: {
+        days: [{ day: "2026-10-12", image: "dakota/main:stable", n: 42 }],
+      },
+    },
+  });
+  assert.equal(online.status, 0, online.stderr);
+  const before = fs.readFileSync(path.join(tree.root, OUT_2026), "utf8");
+
+  const offline = tree.run(["--year=2026", "--offline"]);
+  assert.equal(offline.status, 1);
+  assert.match(offline.stderr, /first-party-countme/);
+  assert.equal(fs.readFileSync(path.join(tree.root, OUT_2026), "utf8"), before);
+});
+
+test("--allow-missing permits overwriting when sources become unavailable", () => {
+  const tree = makeTree();
+  assert.equal(tree.run(["--year=2026", "--offline"]).status, 0);
+
+  fs.rmSync(path.join(tree.root, "static/data/projectbluefin-releases.json"));
+  fs.rmSync(path.join(tree.root, "static/data/flathub-stats.json"));
+
+  const res = tree.run(["--year=2026", "--offline", "--allow-missing"]);
+  assert.equal(res.status, 0, res.stderr);
+
+  const snap = tree.read(OUT_2026);
+  assert.equal(snap.headline.totalReleases, null);
+  assert.equal(snap.fleetAndEcosystem.flathub.bluefinDownloads, null);
+  assert.equal(
+    snap.sources.find((s) => s.id === "projectbluefin-releases").status,
+    "unavailable",
+  );
+  assert.equal(
+    snap.sources.find((s) => s.id === "flathub").status,
+    "unavailable",
+  );
+});
+
+test("does not refuse when a source that was already unavailable stays unavailable", () => {
+  const tree = makeTree();
+  fs.rmSync(path.join(tree.root, "static/data/iso-downloads.json"));
+  assert.equal(tree.run(["--year=2026", "--offline"]).status, 0);
+  assert.equal(
+    tree.read(OUT_2026).sources.find((s) => s.id === "iso-downloads").status,
+    "unavailable",
+  );
+
+  tree.write("blog/2026-02-28-february.mdx", report("2026-02-28", V1_BODY));
+  const res = tree.run(["--year=2026", "--offline"]);
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(tree.read(OUT_2026).coverage.completedReportMonths, 2);
+});

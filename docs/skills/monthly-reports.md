@@ -250,9 +250,15 @@ year's monthly reports and public datasets into an immutable snapshot at
 and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
 `src/pages/2026.tsx`.
 
+- Before refreshing the snapshot on a fresh checkout, fetch the gitignored
+  datasets it reads: run `npm run fetch-projectbluefin-releases` (needs
+  `GITHUB_TOKEN` or `GH_TOKEN`) and `npm run fetch-flathub-stats` first.
 - Run `npm run generate-annual-report -- --year=2026` to refresh the snapshot
   (add `--offline` to skip fetching `countme.projectbluefin.io/v1/daily.json` and
-  live `ublue-os/countme` badge revisions).
+  live `ublue-os/countme` badge revisions). Before overwriting an existing
+  snapshot, the generator checks `sources` and exits `1` without touching the
+  file if any previously `available` or `partial` source becomes `unavailable`;
+  pass `--allow-missing` only when intentionally dropping a source.
 - Unpublished months stay `null` gaps; once December closes and its monthly
   report merges, rerun the generator so `coverage.isFullYear` flips to `true`.
 - Count who was active in a year with `wasActiveInYear`, which reads
@@ -301,6 +307,7 @@ and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
 - `scripts/lib/annual-report.mjs`
 - `scripts/data/annual-report-2026.json`
 - `scripts/annual-report.test.js`
+- `scripts/generate-annual-report-run.test.js`
 - `scripts/retrospective-components.test.js`
 - `src/components/retrospective/`
 - `src/pages/2026.tsx`

@@ -470,6 +470,38 @@ export function wasActiveInYear(contributor, year) {
   ].some((at) => typeof at === "string" && at.startsWith(`${year}-`));
 }
 
+/**
+ * Return sources that were `available` or `partial` in `existingSnapshot`
+ * and became `unavailable` (or disappeared) in `nextSnapshot`.
+ */
+export function findDroppedSources(existingSnapshot, nextSnapshot) {
+  if (!Array.isArray(existingSnapshot?.sources)) {
+    return [];
+  }
+  const nextById = new Map(
+    (Array.isArray(nextSnapshot?.sources) ? nextSnapshot.sources : [])
+      .filter((s) => s && typeof s.id === "string")
+      .map((s) => [s.id, s]),
+  );
+
+  const dropped = [];
+  for (const prev of existingSnapshot.sources) {
+    if (!prev || typeof prev.id !== "string") continue;
+    if (prev.status !== "available" && prev.status !== "partial") continue;
+    const next = nextById.get(prev.id);
+    if (!next || next.status === "unavailable") {
+      dropped.push({
+        id: prev.id,
+        label: prev.label ?? next?.label ?? prev.id,
+        previousStatus: prev.status,
+        nextStatus: next?.status ?? "unavailable",
+        stateReason: next?.stateReason ?? null,
+      });
+    }
+  }
+  return dropped;
+}
+
 export function buildAnnualSnapshot({
   year = 2026,
   generatedAt = new Date().toISOString(),
