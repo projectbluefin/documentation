@@ -81,47 +81,22 @@ Pro tip, keep your own tasks and aliases in `~/.Justfile`, and they are also han
 
 :::
 
-### Curated Tool Bundles
-
-Bluefin includes curated CLI tool collections. These commands install curated collections of tools via Homebrew:
-
-| Command             | Description                                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `ujust bluefin-cli` | Modern CLI tools: bat, chezmoi, direnv, dysk, eza, fd, gh, mise, podman-tui, ripgrep, starship, tealdeer, trash-cli, yq, and zoxide |
-
 ### System Commands
 
-| Command                           | Description                                                                                        |
-| --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `ujust update`                    | Manually update the system, Flatpaks, and Homebrew packages (alias: `ujust upgrade`)               |
-| `ujust changelogs`                | Show the release changelog for your image                                                          |
-| `ujust report`                    | Open the Report a Problem app (`bluefin-report`) to collect diagnostics and file an issue          |
-| `ujust bios`                      | Reboot the PC and enter the BIOS/UEFI. Useful for running dual boot systems from independent disks |
-| `ujust bios-info`                 | Display BIOS/UEFI information (manufacturer, product name, version, release date)                  |
-| `ujust logs-this-boot`            | Show all system log messages from the current boot                                                 |
-| `ujust logs-last-boot`            | Show all system log messages from the previous boot                                                |
-| `ujust enroll-secure-boot-key`    | Set up Secure Boot and enroll the Bluefin signing key                                              |
-| `ujust secure-boot-status`        | Show Secure Boot setup: shim, boot entry, signing key, and lockdown                                |
-| `ujust check-sb-key`              | Check Secure Boot status and key enrollment                                                        |
-| `ujust reseal-tpm-unlock`         | Reseal TPM disk unlock to the current boot state after firmware or Secure Boot changes             |
-| `ujust toggle-tpm2`               | Toggle automatic LUKS disk unlock via TPM2                                                         |
-| `ujust toggle-user-motd`          | Toggle display of the welcome banner in the terminal                                               |
-| `ujust rebase-helper`             | Interactive assistant to switch streams or variants, or roll back to the previous deployment       |
-| `ujust clean-system`              | Clean up unused Podman/Docker images and volumes, unused Flatpak runtimes, and Homebrew packages   |
-| `ujust devmode`                   | Manage Bluefin developer tools (alias for `ujust toggle-devmode`)                                  |
-| `ujust install-system-flatpaks`   | Install the default system Flatpaks (alias: `ujust bluefin-apps`)                                  |
-| `ujust setup-vms`                 | Install the `virt-manager` Flatpak and QEMU extension                                              |
-| `ujust toggle-vms`                | Toggle the `virt-manager` Flatpak and QEMU extension on or off                                     |
-| `ujust manage-virtualization`     | Set up or manage Virtual Machine Manager and local libvirt                                         |
-| `ujust check-idle-power-draw`     | Measure your system's idle power consumption using `powerstat`                                     |
-| `ujust check-local-overrides`     | Show files that differ between `/usr/etc` and `/etc` to identify local customizations              |
-| `ujust check-anticheat`           | Check whether this system meets Easy Anti-Cheat for Linux v2 requirements                          |
-| `ujust toggle-network-monitoring` | Allow per-process network statistics (`nethogs` / Mission Center) for all users                    |
-| `ujust kargs`                     | Show current kernel parameters and how to add persistent ones                                      |
-| `ujust mount-drive`               | Mount a drive persistently using a `systemd.mount` unit                                            |
-| `ujust benchmark`                 | Run a one-minute system benchmark using `stress-ng`                                                |
-| `ujust confirm <issue>`           | Confirm you hit an existing issue                                                                  |
-| `ujust verify <issue>`            | Verify that a fix works on your hardware after upgrading                                           |
+Most day-to-day setup and management tasks are handled in [Control Center](/control-center). The commands below cover common terminal tasks:
+
+| Command                | Description                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| `ujust update`         | Manually update the system, Flatpaks, and Homebrew packages (alias: `ujust upgrade`)             |
+| `ujust changelogs`     | Show the release changelog for your image (alias: `ujust changelog`)                             |
+| `ujust report`         | Open the Report a Problem app (`bluefin-report`) to collect diagnostics and file an issue        |
+| `ujust bios`           | Reboot into the BIOS/UEFI firmware setup screen                                                  |
+| `ujust logs-this-boot` | Show system log messages from the current boot                                                   |
+| `ujust logs-last-boot` | Show system log messages from the previous boot                                                  |
+| `ujust rebase-helper`  | Interactive assistant to switch streams or variants, or roll back to the previous deployment     |
+| `ujust clean-system`   | Clean up unused Podman/Docker images and volumes, unused Flatpak runtimes, and Homebrew packages |
+
+Other commands may be available depending on your image — run `ujust --choose` to browse everything installed on your system.
 
 Note that generally speaking Bluefin tries to keep the system Justfiles finely scoped, most of these are workarounds and not full-fledged commands. They may get removed or changed depending on the problem they were initially meant to solve.
 
