@@ -87,12 +87,19 @@ instead of restating a token read or a header object.
 9. **Use bounded concurrency and deterministic output for bulk fetches.**
    Never serialize dozens of calls or add fixed sleeps between them; fan out
    with `mapWithConcurrency` from `lib/request-queue.js` (named import works
-   from ESM). Current widths are 4–10 per call site (dora caps total in flight
-   at 12; GHCR lanes stay at 4 because a throttled `list-tags` drops the lane).
+   from ESM). Current widths are 4–10 per call site (dora runs 10 workflow
+   queries plus 2 release paginators; GHCR lanes stay at 4 because a throttled `list-tags` drops the lane).
    Collect results by input index, never push in completion order, so
    generated JSON stays byte-stable between builds. `lib/gh.js` has no retry,
    and fetchers catch-and-continue, so an unbounded `Promise.all` that trips a
    secondary rate limit silently drops data.
+
+   **A capped page count is not a time window.** GitHub lists at most 1,000
+   runs per dated query, newest first, so a fixed number of pages silently drops
+   the start of a window. `fetch-dora.js` queries each publishing workflow and
+   splits by date. Deleted workflows are missing from the workflow list while
+   their runs remain: add the file name to `RETIRED_WORKFLOWS` when a
+   publishing workflow is removed or renamed.
 
 10. **`fetch-data` is one parallel phase; declare real ordering explicitly.**
     Every fetcher runs concurrently via `scripts/run-parallel.mjs`. The one
