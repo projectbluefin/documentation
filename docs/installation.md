@@ -228,33 +228,89 @@ And one more piece of advice: The more you invest into day 0, the smoother your 
 
 ## Secure Boot
 
-Secure Boot is supported by default providing an additional layer of security.
+Secure Boot is supported by default on Bluefin. Bluefin chains Fedora's Microsoft-signed shim (`shimx64.efi`) to Bluefin's signed `systemd-boot` bootloader, signed kernel, and signed kernel modules.
 
-Universal Blue supports secure boot with [our custom key](https://github.com/ublue-os/akmods/raw/main/certs/public_key.der).
+The public signing certificate is available in the [Bluefin repository](https://github.com/projectbluefin/dakota/blob/testing/files/boot-keys/modules/linux-module-cert.crt) (`linux-module-cert.crt`, PEM format). Signed Bluefin images also ship it in DER format at `/usr/lib/dakota/secure-boot/dakota-secure-boot.der`, and the live ISO places a copy on its EFI System Partition as `Enroll Dakota Secure Boot key.cer`.
 
-After installation completes, during first boot you will be prompted to enroll the secure boot key using the [mokutil UEFI menu UI](https://docs.fedoraproject.org/en-US/quick-docs/mok-enrollment/#_enrolling_self_signing_key_after_reboot) (_QWERTY_ keyboard input and navigation).
+:::note
+Signed Bluefin images boot with `lockdown=integrity`, which blocks hibernation and unsigned or locally built kernel modules whether or not Secure Boot is enabled in firmware.
+:::
 
-Select **Enroll MOK**, and input `universalblue` as the password.
+### During installation
 
-If this step is not completed during the initial setup, you can manually enroll the key by running the following command in the terminal:
+The Bluefin live ISO installer enables Secure Boot setup by default and queues Bluefin's signing key for enrollment automatically if it is not already enrolled.
+
+1. On the first reboot after installation, the blue [MokManager UEFI menu](https://docs.fedoraproject.org/en-US/quick-docs/mok-enrollment/#_enrolling_self_signing_key_after_reboot) waits for a keypress (_QWERTY_ keyboard input and navigation).
+2. Choose **Enroll MOK** → **Continue** → **Yes**, enter **`dakota`** as the password, and choose **Reboot**.
+3. If Secure Boot was disabled during installation, enable it in your UEFI firmware settings after enrolling the key (`ujust bios` reboots directly into UEFI setup).
+
+If Secure Boot is already enabled before booting the live ISO, firmware may launch MokManager on first boot of the USB media. You can enroll `Enroll Dakota Secure Boot key.cer` from the ISO's EFI System Partition (**Enroll key from disk**) or temporarily disable Secure Boot until enrollment completes.
+
+### After installation
+
+If Secure Boot setup was skipped during installation, run:
 
 ```sh
 ujust enroll-secure-boot-key
 ```
 
-If you'd like to enroll this key prior to installation or rebase, download the key and run the following:
+This command runs `/usr/libexec/dakota-secure-boot enroll`, which:
+
+- Installs Fedora's Microsoft-signed shim, MokManager (`mmx64.efi`), and Bluefin's signed `systemd-boot` onto the EFI System Partition and puts the `Dakota` boot entry first (`dakota-secure-boot-update.service` refreshes these copies automatically on updates).
+- Queues `/usr/lib/dakota/secure-boot/dakota-secure-boot.der` for MOK enrollment with the password **`dakota`** and sets `mokutil --timeout -1` so MokManager waits for a keypress.
+- If your disk uses TPM2 auto-unlock, temporarily suspends PCR 7 binding across the switchover and reseals it on the first boot with Secure Boot enabled. Make sure you have your disk recovery key or passphrase available before continuing.
+
+After running the command, reboot, finish enrollment in MokManager using the password **`dakota`**, and enable Secure Boot in your UEFI firmware settings.
+
+### Pre-enrolling from another Linux system
+
+To queue Bluefin's signing key from another Linux installation before installing Bluefin, download the certificate, convert it from PEM to DER, and import it with `mokutil`:
 
 ```sh
+curl -fsSLO https://raw.githubusercontent.com/projectbluefin/dakota/testing/files/boot-keys/modules/linux-module-cert.crt
+openssl x509 -in linux-module-cert.crt -outform DER -out dakota-secure-boot.der
 sudo mokutil --timeout -1
-sudo mokutil --import path/to/public_key.der
+sudo mokutil --import dakota-secure-boot.der
 ```
 
-You can use `mokutil --list-enrolled` to confirm that the "ublue kernel" key is listed:
-
-![image](/img/user-attachments/259a9bb2-2198-4744-924d-df457e26c7f4.webp)
-
 :::note
-If you see `ublue akmods` listed, it is a former key that is soon to be removed. `ublue kernel` is the current key.
+On a booted Bluefin system, use `ujust enroll-secure-boot-key` instead of bare `mokutil --import`. Bluefin's key is built into the kernel keyring, so `mokutil` skips it without `--ignore-keyring`, and bare `mokutil` does not install the shim chain or UEFI boot entry on the EFI System Partition.
 :::
 
-Lenovo ThinkPad users (P, T, X series): Before enabling Secure Boot, go to BIOS (F1) → Security → Secure Boot and enable "Allow Microsoft 3rd party UEFI CA". This setting is required for Fedora's signed shim bootloader to be recognized by the firmware. Without it, Secure Boot will fail with a violation error.
+### Verifying Secure Boot status
+
+Check the complete Secure Boot setup (Secure Boot state, shim on the ESP, UEFI boot entry, signing key enrollment, and kernel lockdown mode):
+
+```sh
+ujust secure-boot-status
+```
+
+To inspect enrolled MOK keys directly with `mokutil`:
+
+```sh
+mokutil --list-enrolled
+```
+
+Look for `CN=Dakota Secure Boot Signing Key` (`O=Project Bluefin, OU=Dakota`). To test directly against the shipped certificate:
+
+```sh
+mokutil --ignore-keyring --test-key /usr/lib/dakota/secure-boot/dakota-secure-boot.der
+```
+
+To check Easy Anti-Cheat for Linux v2 readiness:
+
+```sh
+ujust check-anticheat
+```
+
+### TPM disk unlock
+
+If a firmware update or Secure Boot change causes TPM2 disk unlock to stop working automatically, unlock the disk with your recovery key or passphrase and run:
+
+```sh
+ujust reseal-tpm-unlock
+```
+
+### Lenovo ThinkPad firmware note
+
+Lenovo ThinkPad users (P, T, X series): Before enabling Secure Boot, go to BIOS (`F1`) → **Security** → **Secure Boot** and enable **"Allow Microsoft 3rd party UEFI CA"**. This setting is required for Fedora's Microsoft-signed shim bootloader used by Bluefin to be recognized by the firmware. Without it, Secure Boot will fail with a violation error.
