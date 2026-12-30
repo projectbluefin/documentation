@@ -166,48 +166,105 @@ async function fetchAllReleases(token) {
   return perRepo.flat();
 }
 
-const RUN_PAGES = 6;
 const PER_PAGE = 100;
+// GitHub lists at most 1,000 runs for a query filtered by `created`.
+const MAX_LISTED_RUNS = 1000;
 
 /**
- * Publish runs for every repo, in REPOS order. All pages are requested up
- * front (RUN_PAGES per repo, at most 10 in flight so the 2 concurrent release
- * paginators keep the total at 12), then each repo is truncated at its first
- * short or empty page — the same result ghPaginate's early stop produces. A
- * failed page throws only when ghPaginate would have reached it.
+ * Publishing workflows that were deleted upstream but still have runs inside
+ * the window. GitHub leaves deleted workflows out of the workflow list, so add
+ * a publishing workflow's file name here when it is removed or renamed.
  */
-async function fetchAllPublishRuns(token, fromISO) {
-  const created = encodeURIComponent(`>=${fromISO.slice(0, 10)}`);
-  const jobs = REPOS.flatMap((repo) =>
-    Array.from({ length: RUN_PAGES }, (_, i) => ({ repo, page: i + 1 })),
-  );
-  const pages = await mapWithConcurrency(
-    jobs,
-    async ({ repo, page }) => {
-      try {
-        const body = await ghFetch(
-          `/repos/${repo}/actions/runs?created=${created}&per_page=${PER_PAGE}&page=${page}`,
-          { token },
+const RETIRED_WORKFLOWS = {
+  "projectbluefin/bluefin": [
+    "build-image-latest-main.yml",
+    "build-image-stable.yml",
+    "build-images.yml",
+  ],
+  "projectbluefin/dakota": ["publish-local.yml"],
+};
+
+/** The YYYY-MM-DD that is `days` after `day`. */
+function addDays(day, days) {
+  return new Date(Date.parse(day) + days * 86400000).toISOString().slice(0, 10);
+}
+
+/**
+ * Every run one workflow started from `from` to `to` (YYYY-MM-DD, inclusive).
+ * A window holding more runs than one query lists is split by date until each
+ * part fits.
+ */
+async function fetchWorkflowRuns({ repo, workflow, from, to, token }) {
+  const runs = [];
+  for (let page = 1; page <= MAX_LISTED_RUNS / PER_PAGE; page += 1) {
+    const body = await ghFetch(
+      `/repos/${repo}/actions/workflows/${workflow}/runs?created=${from}..${to}&per_page=${PER_PAGE}&page=${page}`,
+      { token },
+    );
+    if (body.total_count > MAX_LISTED_RUNS) {
+      if (from === to) {
+        throw new Error(
+          `${repo} ${workflow} started ${body.total_count} runs on ${from}, more than the ${MAX_LISTED_RUNS} GitHub lists`,
         );
-        return { items: body.workflow_runs };
+      }
+      const span = (Date.parse(to) - Date.parse(from)) / 86400000;
+      const middle = addDays(from, Math.floor(span / 2));
+      const range = { repo, workflow, token };
+      return [
+        ...(await fetchWorkflowRuns({ ...range, from, to: middle })),
+        ...(await fetchWorkflowRuns({
+          ...range,
+          from: addDays(middle, 1),
+          to,
+        })),
+      ];
+    }
+    runs.push(...body.workflow_runs);
+    if (body.workflow_runs.length < PER_PAGE) break;
+  }
+  return runs;
+}
+
+/**
+ * Publish runs for every repo between two ISO timestamps. Runs are queried per
+ * publishing workflow: most runs in these repositories are not publishing runs,
+ * and listing them all would cost far more requests than a docs build has.
+ * Any failed request throws, so a partial history is never published.
+ */
+export async function fetchAllPublishRuns(token, fromISO, toISO) {
+  const from = fromISO.slice(0, 10);
+  const to = toISO.slice(0, 10);
+
+  const perRepo = await Promise.all(
+    REPOS.map(async (repo) => {
+      const listed = await ghPaginate(`/repos/${repo}/actions/workflows`, {
+        token,
+        select: (body) => body.workflows,
+      });
+      const current = listed
+        .filter((w) => isPublishRun({ path: w.path }))
+        .map((w) => ({ repo, workflow: w.path.split("/").pop() }));
+      const retired = (RETIRED_WORKFLOWS[repo] ?? [])
+        .filter((name) => !current.some((c) => c.workflow === name))
+        .map((workflow) => ({ repo, workflow, retired: true }));
+      return [...current, ...retired];
+    }),
+  );
+
+  const runs = await mapWithConcurrency(
+    perRepo.flat(),
+    async ({ repo, workflow, retired }) => {
+      try {
+        return await fetchWorkflowRuns({ repo, workflow, from, to, token });
       } catch (error) {
-        return { error };
+        // GitHub drops a deleted workflow once its last run has expired.
+        if (retired && error.message.endsWith("-> 404")) return [];
+        throw error;
       }
     },
     { concurrency: 10 },
   );
-
-  const all = [];
-  REPOS.forEach((_, r) => {
-    for (let p = 0; p < RUN_PAGES; p += 1) {
-      const { items, error } = pages[r * RUN_PAGES + p];
-      if (error) throw error;
-      if (!Array.isArray(items) || items.length === 0) break;
-      all.push(...items.filter(isPublishRun));
-      if (items.length < PER_PAGE) break;
-    }
-  });
-  return all;
+  return runs.flat().filter(isPublishRun);
 }
 
 async function main() {
@@ -253,7 +310,7 @@ async function main() {
 
   const [releases, runs] = await Promise.all([
     fetchAllReleases(token),
-    fetchAllPublishRuns(token, fromISO),
+    fetchAllPublishRuns(token, fromISO, to.toISOString()),
   ]);
 
   // Filter releases within window
