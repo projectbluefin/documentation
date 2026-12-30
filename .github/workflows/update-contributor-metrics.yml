@@ -87,6 +87,8 @@ jobs:
         with:
           app-id: ${{ secrets.MERGERAPTOR_APP_ID }}
           private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Create or update contributor metrics PR
         if: steps.check-changes.outputs.changed == 'true' && github.ref == 'refs/heads/main'
