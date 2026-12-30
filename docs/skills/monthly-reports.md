@@ -193,6 +193,9 @@ rules:
   an immutable report snapshot.
 - Every configured publishing lane remains in the result. A failed lane keeps
   its identity and reason while its measurements are `null`, not zero.
+- GitHub lists at most 1,000 workflow runs per dated query, newest first. The
+  lane fetch splits a busier month by date; do not cap its pages instead, or the
+  start of the month reads as zero.
 - Delivery cadence is a date-based trend with one series per configured lane;
   lane totals are not used as a substitute for a time axis.
 - Workflow runs without a terminal verdict are `pending`, not failed, and are
