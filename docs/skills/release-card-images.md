@@ -1,7 +1,7 @@
 ---
 name: release-card-images
-version: "1.1"
-last_updated: "2026-12-09"
+version: "1.2"
+last_updated: "2026-12-16"
 id: release-card-images
 one_line_purpose: Generate and debug embeddable release card PNG images.
 entry_point: docs/skills/release-card-images.md
@@ -98,10 +98,15 @@ both `satori` (which creates the drawing) and `@resvg/resvg-js` (which turns it
 into a PNG). Upgrading either renderer therefore redraws cached cards. Delete an
 entry if you need to force a re-render.
 
+The `pages.yml` Actions cache key also includes `package-lock.json`, so a
+renderer dependency update saves a fresh cache entry after the cards are
+redrawn. Keep that cache input in sync with the renderers that affect the PNG.
+
 ### Tests
 
-Parsing lives in `scripts/lib/card-feed-parser.mjs` as pure exported functions
-so `scripts/generate-card-images.test.js` can exercise it offline:
+Parsing and card hashing live in pure exported functions under `scripts/lib/`,
+so `scripts/generate-card-images.test.js` can exercise parsing and renderer
+version invalidation offline:
 
 ```bash
 node --test scripts/generate-card-images.test.js

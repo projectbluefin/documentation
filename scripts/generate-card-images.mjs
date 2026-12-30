@@ -12,7 +12,6 @@
  */
 
 import { readFileSync, mkdirSync, writeFileSync, existsSync } from "fs";
-import { createHash } from "crypto";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
@@ -25,6 +24,7 @@ import {
   buildDakotaRelease,
 } from "./lib/card-feed-parser.mjs";
 import { pruneStaleCards } from "./lib/card-cleanup.mjs";
+import { computeCardHash } from "./lib/card-hash.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -114,29 +114,13 @@ function getRendererVersion(packageName) {
 const SATORI_VERSION = getRendererVersion("satori");
 const RESVG_VERSION = getRendererVersion("@resvg/resvg-js");
 
-/**
- * Compute a SHA-256 hash of the release data, card-template source and
- * renderer versions that determine the visual output of a card.
- * If this hash hasn't changed, the cached PNG is expected to match what a
- * fresh render would produce, so regeneration is skipped.
- */
-function computeCardHash(release, stream) {
-  const h = createHash("sha256");
-  // Include the enriched release data (determines card content)
-  h.update(JSON.stringify(release));
-  // Include stream (affects theme colors / mascot selection)
-  h.update(stream);
-  // Include both rendering stages (an upgrade can change the PNG output)
-  h.update(`satori@${SATORI_VERSION}`);
-  h.update(`resvg@${RESVG_VERSION}`);
-  // Include the card-template source (layout/style changes invalidate cache)
+function loadCardTemplateSource() {
   try {
-    h.update(readFileSync(join(__dirname, "lib/card-template.mjs"), "utf8"));
+    return readFileSync(join(__dirname, "lib/card-template.mjs"), "utf8");
   } catch {
     // If template can't be read, always regenerate
-    h.update(Date.now().toString());
+    return Date.now().toString();
   }
-  return h.digest("hex");
 }
 
 function loadHashManifest() {
@@ -213,7 +197,12 @@ async function main() {
       continue;
     }
 
-    const contentHash = computeCardHash(release, stream);
+    const contentHash = computeCardHash(
+      release,
+      stream,
+      { satori: SATORI_VERSION, resvg: RESVG_VERSION },
+      loadCardTemplateSource(),
+    );
     nextManifest[slug] = contentHash;
 
     // Cache hit: hash matches AND output files already exist on disk

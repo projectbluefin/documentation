@@ -272,16 +272,33 @@ test("pruneStaleCards ignores non-card files and a missing outDir", async () => 
   }
 });
 
-test("card hash includes the installed satori version", () => {
-  const src = readFileSync(join(__dirname, "generate-card-images.mjs"), "utf8");
-  assert.match(src, /getRendererVersion\("satori"\)/);
-  assert.match(src, /SATORI_VERSION = getRendererVersion\("satori"\)/);
-  assert.match(src, /h\.update\(`satori@\$\{SATORI_VERSION\}`\)/);
-});
+test("card hash changes when either renderer version changes", async () => {
+  const { computeCardHash } = await import("./lib/card-hash.mjs");
+  const release = { tag: "stable-20261216", majorPackages: [] };
+  const templateSource = "card template";
+  const versions = { satori: "1.0.0", resvg: "2.0.0" };
+  const hash = computeCardHash(release, "stable", versions, templateSource);
 
-test("card hash includes the installed resvg version", () => {
-  const src = readFileSync(join(__dirname, "generate-card-images.mjs"), "utf8");
-  assert.match(src, /getRendererVersion\("@resvg\/resvg-js"\)/);
-  assert.match(src, /RESVG_VERSION = getRendererVersion\("@resvg\/resvg-js"\)/);
-  assert.match(src, /h\.update\(`resvg@\$\{RESVG_VERSION\}`\)/);
+  assert.equal(
+    computeCardHash(release, "stable", versions, templateSource),
+    hash,
+  );
+  assert.notEqual(
+    computeCardHash(
+      release,
+      "stable",
+      { ...versions, satori: "1.0.1" },
+      templateSource,
+    ),
+    hash,
+  );
+  assert.notEqual(
+    computeCardHash(
+      release,
+      "stable",
+      { ...versions, resvg: "2.0.1" },
+      templateSource,
+    ),
+    hash,
+  );
 });
