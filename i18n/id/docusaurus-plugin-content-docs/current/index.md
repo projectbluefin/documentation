@@ -45,7 +45,7 @@ Bluefin adalah "Sebuah tafsir dari semangat Ubuntu yang dibangun atas teknologi 
 :::
 
 - **Tata letak GNOME mirip Ubuntu** yang mengintegrasikan ekstensi terkurasi:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - untuk dock yang familiar
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - untuk dock yang familiar
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - untuk ikon mirip tray di pojok kanan atas
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - integrasikan perangkat mobile Anda dengan desktop
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Donasi](https://github.com/sponsors/aunetx)) - untuk kilauan

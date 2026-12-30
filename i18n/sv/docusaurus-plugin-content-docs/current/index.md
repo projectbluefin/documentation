@@ -45,7 +45,7 @@ Bluefin är "En tolkning av Ubuntu-andan byggd på Fedora-teknik"—en återkopp
 :::
 
 - **Ubuntu-liknande GNOME-layout** som integrerar kuraterade tillägg:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - för en bekant dock
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - för en bekant dock
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - för ikoner i systemfältet i övre högra hörnet
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - integrera din mobila enhet med din dator
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Donera](https://github.com/sponsors/aunetx)) - för den där glitset

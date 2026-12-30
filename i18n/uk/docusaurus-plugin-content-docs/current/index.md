@@ -45,7 +45,7 @@ Bluefin — це "інтерпретація духу Ubuntu на техноло
 :::
 
 - **GNOME-подібний макет** з куратованими розширеннями:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) — для знайомого доку
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) — для знайомого доку
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) — для іконок у правом верхньому кутку
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) — інтегрує ваш мобільний пристрій із робочим столом
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Допомогти](https://github.com/sponsors/aunetx)) — для того самого блиску

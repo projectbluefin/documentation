@@ -45,7 +45,7 @@ Bluefin je "interpretace duše Ubuntu postavená na technologii Fedory" — odka
 :::
 
 - **Ubuntu-like rozložení GNOME** integrující rozšíření vybíraná kurátorem:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - pro známý dock
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - pro známý dock
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator/) - pro ikony podobné trayi v pravém horním rohu
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - integrujte mobilní zařízení s vaší pracovní stanicí
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Přispět](https://github.com/sponsors/aunetx)) - pro tenhle šmrnc

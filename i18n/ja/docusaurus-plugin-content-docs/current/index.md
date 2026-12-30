@@ -45,7 +45,7 @@ Bluefinは「Fedoraの技術で築かれたUbuntuスピリットの再解釈」 
 :::
 
 - **Ubuntu風GNOMEレイアウト** に厳選された拡張機能を統合:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) — おなじみのドック
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) — おなじみのドック
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) — 右上角のトレイ風アイコン
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) — モバイル端末とデスクトップを連携
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([寄付](https://github.com/sponsors/aunetx)) — 装飾効果

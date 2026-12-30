@@ -45,7 +45,7 @@ Bluefin is "een interpretatie van de geest van Ubuntu, gebouwd op Fedora-technol
 :::
 
 - **Ubuntu-achtige GNOME-lay-out** met gecureerde extensies:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - voor een vertrouwde dock
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - voor een vertrouwde dock
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - voor tray-achtige pictogrammen in de rechterbovenhoek
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - jouw mobiele apparaat integreren met je desktop
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Donatie](https://github.com/sponsors/aunetx)) - voor een beetje glans

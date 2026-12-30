@@ -56,7 +56,7 @@ Die folgenden KI-fokussierten Befehlszeilen-Tools sind via Homebrew verfügbar (
 | [opencode](https://formulae.brew.sh/formula/opencode)               | KI-Coding-Agent für das Terminal                                   |
 | [qwen-code](https://formulae.brew.sh/formula/qwen-code)             | CLI für Qwen3-Coder-Modelle                                        |
 | [llmman](https://github.com/llmmanorg/llmman)                       | KI-Modelle lokal mit Containern verwalten und ausführen            |
-| [whisper-cpp](https://formulae.brew.sh/formula/whisper-cpp)         | Hochleistungs-Inferenz von OpenAIs Whisper-Modell                  |
+| [whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)         | Hochleistungs-Inferenz von OpenAIs Whisper-Modell                  |
 
 ## llmman
 
