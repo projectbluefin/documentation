@@ -58,7 +58,6 @@ Bluefin, "Fedora teknolojisi üzerine kurulu Ubuntu ruhunun bir yorumu"dur — b
 - **[Bazaar Uygulama Mağazası](https://github.com/kolunmi/bazaar)** [Flathub](https://flathub.org) özellikli:
   - Grafik uygulamaları kurmak için tanıdık bir yazılım merkezi arayüzü
   - Terk edilmiş uygulamalar ve eski çalışma zamanları listelenmez
-  - Flatpak yönetimi için [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Bağış Yapın](https://ko-fi.com/heliguy)) dahil
 - **Yaşam Kalitesi Özellikleri**:
   - [Starship](https://starship.rs) terminal istemi varsayılan olarak etkin
   - Logitech fareler için [Solaar](https://github.com/pwr-Solaar/Solaar) ve `libratbagd` ile birlikte

@@ -58,7 +58,6 @@ Bluefin là "Sự diễn giải của tinh thần Ubuntu được xây dựng tr
 - **[Cửa hàng Ứng dụng Bazaar](https://github.com/kolunmi/bazaar)** với [Flathub](https://flathub.org):
   - Trung tâm phần mềm quen thuộc để cài ứng dụng đồ họa
   - Ứng dụng bị bỏ rơi và runtime lỗi thời bị ẩn
-  - [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Quyên góp](https://ko-fi.com/heliguy)) tích hợp để quản lý Flatpak
 - **Tính năng nâng cao chất lượng**:
   - [Starship](https://starship.rs) prompt terminal bật theo mặc định
   - [Solaar](https://github.com/pwr-Solaar/Solaar) cho chuột Logitech cùng `libratbagd`

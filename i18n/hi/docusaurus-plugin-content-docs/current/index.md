@@ -58,7 +58,6 @@ Bluefin है "Fedora तकनीक पर बना Ubuntu स्पirit क
 - **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** जिसमें [Flathub](https://flathub.org) है:
   - ग्राफिकल एप्लिकेशन इंस्टॉल करने के लिए परिचित सॉफ्टवेयर सेंटर UI
   - परित्यक्त एप्लिकेशन और पुराने रनटाइम अनलिस्टेड हैं
-  - Flatpak प्रबंधन के लिए [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([दान करें](https://ko-fi.com/heliguy)) शामिल
 - **जीवन की गुणवत्ता संबंधी फीचर्स**:
   - [Starship](https://starship.rs) टर्मिनल प्रॉम्प्ट डिफ़ॉल्ट रूप से सक्षम
   - Logitech माउस के लिए `libratbagd` के साथ [Solaar](https://github.com/pwr-Solaar/Solaar)

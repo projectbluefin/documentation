@@ -216,7 +216,7 @@ Bluefin bemüht sich, die Wartung so einfach wie möglich zu machen, viele autom
   - `ujust changelogs` zeigt kommende Änderungen und Updates aus Fedora an
   - `ujust bios` startet die Maschine neu und öffnet das BIOS/UEFI-Menü. Das ist nützlich, um ein Windows-Laufwerk zu starten
 - Abonniere den [Blog](/blog)
-- Verwende die [Warehouse-Anwendung](https://github.com/flattool/warehouse), um den Flatpak-Lebenszyklus zu verwalten:
+- Installiere die [Warehouse-Anwendung](https://flathub.org/apps/io.github.flattool.Warehouse) (nicht standardmäßig installiert), um den Flatpak-Lebenszyklus zu verwalten:
   - Auf eine alte Version pinnen oder zurücksetzen
   - Anwendungen mit einem Schlag einfach entfernen
 - `ujust clean-system`, um alte Container und nicht verwendete Flatpak-Runtimes zu bereinigen

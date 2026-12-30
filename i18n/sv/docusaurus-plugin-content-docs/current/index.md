@@ -58,7 +58,6 @@ Bluefin är "En tolkning av Ubuntu-andan byggd på Fedora-teknik"—en återkopp
 - **[Bazaar Appbutik](https://github.com/kolunmi/bazaar)** med [Flathub](https://flathub.org):
   - Bekant programcentergränssnitt för att installera grafiska appar
   - Övergivna appar och utdaterade runtime är olistade
-  - [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Donera](https://ko-fi.com/heliguy)) inkluderat för Flatpakhantering
 - **Bekvämlighetsfunktioner**:
   - [Starship](https://starship.rs) terminalprompt aktiverad som standard
   - [Solaar](https://github.com/pwr-Solaar/Solaar) för Logitech-möss tillsammans med `libratbagd`

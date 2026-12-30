@@ -21,10 +21,7 @@ Bluefin은 재설치 없이 하드웨어의 수명까지 설치하도록 설계�
 
 ## 애플리케이션 설치
 
-[Flathub](https://flathub.org/)에서 [애플리케이션을 설치](https://flathub.org/)하려면 [Bazaar](https://github.com/kolunmi/bazaar)를 사용하세요. 시스템 업데이트와 업그레이드는 이 애플리케이션으로 처리되지 않으며, 그 범위는 Flathub에서 Flatpak만 설치하도록 축소되었습니다. 두 개의 flatpak 관리 도구가 포함되어 있습니다:
-
-- [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse)는 애플리케이션 관리를 제공합니다.
-- [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal)도 권한 관리를 위해 포함되어 있습니다.
+[Flathub](https://flathub.org/)에서 [애플리케이션을 설치](https://flathub.org/)하려면 [Bazaar](https://github.com/kolunmi/bazaar)를 사용하세요. 시스템 업데이트와 업그레이드는 이 애플리케이션으로 처리되지 않으며, 그 범위는 Flathub에서 Flatpak만 설치하도록 축소되었습니다.
 
 ## 시스템 업데이트
 
