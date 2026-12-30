@@ -35,7 +35,7 @@ The agentic factory is operational and shipping daily.
 - `nightly.yml` — nightly `smoke,common,vanilla-gnome` baseline run against `:latest`
 - `promote-testing-to-main.yml` — daily automated promotion PR into merge queue; `execute-release.yml` publishes `:stable` on push to `main`
 - `projectbluefin/actions` shared CI library consumed by `bluefin` and `dakota`
-- `bonedigger` issue lifecycle bot
+- `ujust report`, which opens the Report a Problem app to file issues from a user's machine
 - AI Moderator (`moderator.yml`) — spam detection and moderation on issues and PR comments
 
 **Still in progress:**
@@ -59,14 +59,14 @@ flowchart TB
         acmm["AI-native Continuous Maturity Model\nAI agents run at increasing autonomy levels"]
     end
 
-    hive --> bonedigger
+    hive -->|triages issues| image_repos
     hive --> kubestellar_bot
 
-    subgraph bonedigger["bonedigger (projectbluefin/bonedigger)"]
+    subgraph reporting["Report a Problem (projectbluefin/bluefin-report)"]
         direction TB
         ujust["ujust report\n(user runs on their machine)"]
-        bot["GitHub Actions lifecycle bot"]
-        ujust --> bot
+        review["user reviews the scrubbed report"]
+        ujust --> review
     end
 
     subgraph kubestellar_bot["kubestellar-bot (repo automation)"]
@@ -77,7 +77,7 @@ flowchart TB
         picks --> dispatches --> ships
     end
 
-    bonedigger -->|files issues| image_repos
+    reporting -->|files issues| image_repos
     kubestellar_bot -->|opens PRs| image_repos
 
     subgraph image_repos["Image Repositories"]
@@ -87,11 +87,11 @@ flowchart TB
         dakota["projectbluefin/dakota\n(BuildStream / distroless)"]
     end
 
-    image_repos -->|ships| loop["Better OS\n↓\nBetter bonedigger\n↓\nLoop"]
-    loop -->|more reports| bonedigger
+    image_repos -->|ships| loop["Better OS\n↓\nBetter reports\n↓\nLoop"]
+    loop -->|more reports| reporting
 
     style hive fill:#2d3a5a
-    style bonedigger fill:#3a4a2a
+    style reporting fill:#3a4a2a
     style kubestellar_bot fill:#4a3a2a
     style image_repos fill:#2a3a4a
 ```
@@ -100,7 +100,7 @@ flowchart TB
 
 **[KubeStellar Hive](https://hive.projectbluefin.io/)** is the orchestration layer. It manages 7 repositories in the `projectbluefin` org (`bluefin`, `common`, `dakota`, `actions`, `renovate-config`, `bonedigger`, `knuckle`). You can watch it work in real time at [hive.projectbluefin.io](https://hive.projectbluefin.io).
 
-**[bonedigger](https://github.com/projectbluefin/bonedigger)** is the client + lifecycle bot. On Bluefin systems, users run `ujust report` — the agent collects system diagnostics that are hard for humans to gather manually, scrubs PII on-device, and files an issue to the relevant image repository. The GitHub Actions lifecycle bot then manages the pipeline: `filed → approved → queued → claimed → done`.
+**[Report a Problem](https://github.com/projectbluefin/bluefin-report)** is the reporting app. On Bluefin systems, `ujust report` opens it. The app collects system diagnostics that are hard for humans to gather manually, scrubs them on-device, shows you the result, and files an issue in the relevant repository once you agree. Hive then triages the issue. [bonedigger](https://github.com/projectbluefin/bonedigger) holds the reporting specifications and privacy requirements the app follows; it does not run a bot.
 
 **kubestellar-bot** is the repo automation layer. It picks up queued issues, dispatches agents to implement fixes and improvements, and ships them back as PRs against the `testing` branch.
 
@@ -280,7 +280,8 @@ A PR that touches CI, build, or packaging without a skill file update is a yello
 | [projectbluefin/aurorafin-shared](https://github.com/projectbluefin/aurorafin-shared) | Shared system files for Aurora and Bluefin                     | Cross-project shared configuration                  |
 | [projectbluefin/dakota](https://github.com/projectbluefin/dakota)                     | Distroless prototype (Dakotaraptor, BuildStream)               | Experimental; actions library wired in              |
 | [projectbluefin/actions](https://github.com/projectbluefin/actions)                   | Shared CI library — 10 composite actions, canonical skills hub | CI/actions improvements; skill file propagation     |
-| [projectbluefin/bonedigger](https://github.com/projectbluefin/bonedigger)             | Client reporting + issue lifecycle bot                         | Client UX, lifecycle bot behavior                   |
+| [projectbluefin/bluefin-report](https://github.com/projectbluefin/bluefin-report)     | Report a Problem, the app `ujust report` opens                 | App UX, diagnostics, scrubbing rules                |
+| [projectbluefin/bonedigger](https://github.com/projectbluefin/bonedigger)             | Reporting specifications and privacy requirements              | Specification and privacy review                    |
 
 ```mermaid
 flowchart TB
@@ -413,32 +414,33 @@ ujust confirm <issue-number>
 ujust verify <issue-number>
 ```
 
-`ujust report` runs an agent that collects system diagnostics — logs, hardware info, package versions — that a human would struggle to gather manually. It scrubs PII on-device before filing. The result is a GitHub issue in the relevant image repo with a `bonedigger` label and a diagnostic gist attached.
+`ujust report` opens the Report a Problem app. It collects system diagnostics (logs, hardware info, package versions) that a human would struggle to gather manually, scrubs them on-device, and shows you the result before anything is sent. Scrubbing is best-effort, so read the review page. The result is a public GitHub issue in the relevant repo. When **Attach System Report** is on, the full scrubbed report is posted as a public gist linked from a comment on the issue.
 
-`ujust confirm` and `ujust verify` are how you record additional real-world hits on an issue. The bonedigger bot uses confirm count as a priority signal. `ujust verify` closes the loop after a fix ships.
+`ujust confirm` and `ujust verify` add a comment with your image and hardware details to an existing issue. `ujust confirm` records another real-world hit. `ujust verify` closes the loop after a fix ships.
 
-**Agent rule when reading issues:** if an issue has `report: attached`, read the gist first. Treat confirm count as a priority signal. Do not bypass the verification loop.
+**Agent rule when reading issues:** if a comment links a system report gist, read the gist first. Treat the number of confirmations as a priority signal. Do not bypass the verification loop.
 
 ### Issue lifecycle
 
 ```mermaid
 stateDiagram-v2
     [*] --> filed : ujust report\nor manual issue
-    filed --> approved : maintainer comments /approve
-    approved --> queued : bonedigger schedules
-    queued --> claimed : agent or human comments /claim
+    filed --> accepted : triager comments /triage accepted
+    accepted --> claimed : agent or human comments /claim
     claimed --> done : PR merged, ujust verify confirms fix
-    claimed --> queued : comment /unclaim
+    claimed --> accepted : comment /unclaim
     done --> [*]
 ```
 
-### Lifecycle bot commands
+### Issue commands
 
-| Command    | Who              | Effect                                                      |
-| ---------- | ---------------- | ----------------------------------------------------------- |
-| `/approve` | Maintainers only | Moves issue from `filed` → `queued`                         |
-| `/claim`   | Anyone           | Moves issue from `queued` → `claimed`; assigns to commenter |
-| `/unclaim` | Assignee         | Returns issue from `claimed` → `queued`                     |
+| Command            | Who                      | Effect                                                        |
+| ------------------ | ------------------------ | ------------------------------------------------------------- |
+| `/triage accepted` | Triagers and maintainers | Accepts the issue and marks it ready for work                 |
+| `/claim`           | Contributors             | Claims the issue in Hive so others do not start the same work |
+| `/unclaim`         | Claim holder             | Releases the claim                                            |
+
+`/approve` is a pull request command and does not accept an issue. See [Triage & Prow Commands](/contributing#triage--prow-commands) for the full list.
 
 ---
 
@@ -848,7 +850,7 @@ All contributors follow the [Bluefin Code of Conduct](/code-of-conduct).
 
 **Beads** — KubeStellar Hive's system for cross-agent memory continuity (arXiv:2604.09388).
 
-**bonedigger** — The Bluefin client + lifecycle bot. Client side: `ujust report/confirm/verify`. Bot side: GitHub Actions that manage the `filed → approved → queued → claimed → done` pipeline.
+**bonedigger**: The repository that holds the bug-reporting specifications and privacy requirements. The app itself is Report a Problem (`projectbluefin/bluefin-report`), and Hive manages issue triage.
 
 **@quarantine** — Test scenario tag meaning the scenario is written and committed but excluded from promotion gates because its pass rate is not yet reliable enough.
 
@@ -868,4 +870,4 @@ All contributors follow the [Bluefin Code of Conduct](/code-of-conduct).
 
 **promotion gate** — The automated `promote-testing-to-main.yml` daily workflow that verifies passing e2e runs on `testing`, opens a squash PR to `main`, and auto-merges via the merge queue.
 
-**ujust report / confirm / verify** — The three data-donation commands. `report` files a new issue with diagnostics. `confirm` records another real-world reproduction. `verify` closes the loop after a fix ships.
+**ujust report / confirm / verify**: The three data-donation commands. `report` opens Report a Problem to file a new issue with diagnostics. `confirm` records another real-world reproduction. `verify` closes the loop after a fix ships.
