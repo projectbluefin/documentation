@@ -67,6 +67,11 @@ misleads readers into thinking there is a gap.
 
 ### Hosted Hive flows stay hosted
 
+Only the signed-in queue supplies the urgent issue count. When it fails,
+clear the last count and pass `null` to `computeVerdict`. Show that urgent
+issues are unknown even alongside a registry warning or failure. A successful
+response with an empty P0 list supplies zero.
+
 The standalone `/leaderboards` page presents contribution statistics; do not
 duplicate hosted Hive setup controls there. Link individual contributor rows to
 their hosted dossiers rather than building another profile surface.

@@ -247,15 +247,7 @@ flowchart LR
 
 ### 在哪里找到需要审查的内容
 
-**[queue.projectbluefin.io](https://queue.projectbluefin.io/)**——Clanker 控制面板——是组织中所有等待人类决策的事物的实时视图。它按审查状态对 PR 进行分桶并显示审批计数，并在优先级列中显示 hive P0/P1 问题。
-
-机器可读的审查简报位于：
-
-**https://queue.projectbluefin.io/review-guide.md**
-
-该文档涵盖：各仓库的合并规则、在 PR 中要检查的内容、四大人类关卡（设计/安全/用户影响/提升）、hive 标签分类法、跟踪的仓库，以及快速参考 shell 命令。智能体和人类都可以 `curl` 该 URL 来获得结构化、可解析的简报，而无需抓取 HTML。
-
-仪表板背后的原始数据也在 `https://queue.projectbluefin.io/data.json`（每 10 分钟更新）上机器可访问。
+[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io) — 等待审查的 PR；只读审查也很有价值
 
 ### 人类在审查中检查什么
 

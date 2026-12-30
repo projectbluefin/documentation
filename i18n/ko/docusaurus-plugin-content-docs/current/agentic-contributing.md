@@ -248,15 +248,7 @@ flowchart LR
 
 ### 검토가 필요한 것을 찾는 곳
 
-**[queue.projectbluefin.io](https://queue.projectbluefin.io/)** — Clanker Control Panel — 는 org 전반에 걸친 인간의 결정을 기다리는 모든 것에 대한 실시간 뷰입니다. 이것은 승인 카운트와 함께 검토 상태로 분류된 열린 PR과 우선순위 열의 hive P0/P1 이슈를 보여줍니다.
-
-**기계 읽기 가능한 검토 브리핑**이 여기서 사용 가능합니다:
-
-**https://queue.projectbluefin.io/review-guide.md**
-
-이 문서는 레포지토리별 병합 규칙, PR에서 확인할 것, 네 가지 인간 가드 (Design / Security / User Impact / Promotion), hive 라벨 체계, 추적된 레포지토리, 그리고 빠른 참조 스크립트 명령을 다룹니다. 에이전트와 인간 모두 `curl`로 HTML을 스크래핑하지 않고 구조화된 읽기 가능한 브리핑을 얻을 수 있습니다.
-
-대시보드 뒤의 원시 데이터도 `https://queue.projectbluefin.io/data.json`에서 기계 접근 가능합니다 (10분마다 업데이트).
+[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io) — 검토가 필요한 PR — 읽기 전용 검토조차 가치 있습니다
 
 ### 인간이 검토에서 확인할 것
 
