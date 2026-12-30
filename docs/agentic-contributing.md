@@ -772,7 +772,7 @@ See [github.com/orgs/projectbluefin/people](https://github.com/orgs/projectbluef
 | [GitHub Issues](https://github.com/projectbluefin/bluefin/issues)               | Bug reports, feature requests, permanent record of decisions                             |
 | [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions) | Long-form discussion, support questions                                                  |
 | [Discord](https://discord.gg/XUC8cANVHy)                                        | Quick questions, real-time debugging — join our [Discord](https://discord.gg/XUC8cANVHy) |
-| [pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io)        | PRs that need review — even read-only review is valuable                                 |
+| [pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29)        | PRs that need review — even read-only review is valuable                                 |
 
 ### Issue capture discipline
 

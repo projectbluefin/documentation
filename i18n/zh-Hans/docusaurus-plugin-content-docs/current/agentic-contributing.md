@@ -770,7 +770,7 @@ git push origin your-branch --force-with-lease
 | [GitHub Issues](https://github.com/projectbluefin/bluefin/issues)               | Bug 报告、功能请求和永久保存的决策记录                                  |
 | [GitHub Discussions](https://github.com/projectbluefin/discussions/discussions) | 长篇讨论和支持问题                                                      |
 | [Discord](https://discord.gg/XUC8cANVHy)                                        | 快速提问和实时调试——加入我们的 [Discord](https://discord.gg/XUC8cANVHy) |
-| [pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io)        | 等待审查的 PR；只读审查也很有价值                                       |
+| [pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29)        | 等待审查的 PR；只读审查也很有价值                                       |
 
 ### 记录问题的规范
 
