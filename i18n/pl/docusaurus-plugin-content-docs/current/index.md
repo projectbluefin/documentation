@@ -45,7 +45,7 @@ Bluefin to "interpretacja ducha Ubuntu zbudowana na technologii Fedora" — powr
 :::
 
 - **Ubuntu-like układ GNOME** z kuratorowanymi rozszerzeniami:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - dla znajomego docka
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - dla znajomego docka
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - dla ikon typu tray w prawym górnym rogu
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - zintegruj swój telefon z komputerem
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Donate](https://github.com/sponsors/aunetx)) - dla tego blingu

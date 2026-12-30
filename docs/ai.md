@@ -56,7 +56,7 @@ The following AI-focused command-line tools are available via Homebrew (`brew in
 | [opencode](https://formulae.brew.sh/formula/opencode)               | AI coding agent for the terminal                                 |
 | [qwen-code](https://formulae.brew.sh/formula/qwen-code)             | CLI for Qwen3-Coder models                                       |
 | [llmman](https://github.com/llmmanorg/llmman)                       | Manage and run AI models locally with containers                 |
-| [whisper-cpp](https://formulae.brew.sh/formula/whisper-cpp)         | High-performance inference of OpenAI's Whisper model             |
+| [whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)         | High-performance inference of OpenAI's Whisper model             |
 
 ## llmman
 

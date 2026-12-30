@@ -45,7 +45,7 @@ Bluefin là "Sự diễn giải của tinh thần Ubuntu được xây dựng tr
 :::
 
 - **Bố cục GNOME giống Ubuntu** tích hợp các extension được tuyển chọn:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - để có một dock quen thuộc
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - để có một dock quen thuộc
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - cho các biểu tượng kiểu khay ở góc trên bên phải
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - kết nối thiết bị di động với desktop
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Quyên góp](https://github.com/sponsors/aunetx)) - cho chút lấp lánh

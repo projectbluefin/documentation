@@ -45,7 +45,7 @@ Bluefin 是「建立在 Fedora 技術上的 Ubuntu 精神的詮釋」——這�
 :::
 
 - **類 Ubuntu 的 GNOME 版面**，整合經過篩選的擴充功能：
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - 提供熟悉的 Dock
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - 提供熟悉的 Dock
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - 在右上角顯示系統匣圖示
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - 將你的行動裝置整合進桌面
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([捐款](https://github.com/sponsors/aunetx)) - 打造華麗效果

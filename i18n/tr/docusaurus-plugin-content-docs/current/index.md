@@ -45,7 +45,7 @@ Bluefin, "Fedora teknolojisi üzerine kurulu Ubuntu ruhunun bir yorumu"dur — b
 :::
 
 - **Ubuntu benzeri GNOME düzeni** özenle seçilmiş eklentilerle bütünleşir:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - tanıdık bir dock için
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - tanıdık bir dock için
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - sağ üst köşede tepsi benzeri simgeler için
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - mobil cihazınızı masaüstünüzle bütünleştirin
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Bağış Yapın](https://github.com/sponsors/aunetx)) - o şıklık katıyor

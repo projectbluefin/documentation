@@ -45,7 +45,7 @@ Bluefin es "una interpretación del espíritu de Ubuntu construida sobre la tecn
 :::
 
 - **Diseño de GNOME similar a Ubuntu** que integrando extensiones curadas:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - para un dock familiar
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - para un dock familiar
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - para íconos tipo bandeja en la esquina superior derecha
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - integra tu dispositivo móvil con tu escritorio
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Donate](https://github.com/sponsors/aunetx)) - para ese brillo

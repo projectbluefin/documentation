@@ -56,7 +56,7 @@ Reproducible 홈랩 및 멀티 노드 AI/관측 인프라를 배포하려면 [Bl
 | [opencode](https://formulae.brew.sh/formula/opencode)               | 터미널용 AI 코딩 에이전트                                |
 | [qwen-code](https://formulae.brew.sh/formula/qwen-code)             | Qwen3-Coder 모델용 CLI                                   |
 | [llmman](https://github.com/llmmanorg/llmman)                       | 컨테이너로 로컬 AI 모델을 관리하고 실행                  |
-| [whisper-cpp](https://formulae.brew.sh/formula/whisper-cpp)         | OpenAI의 Whisper 모델의 고성능 추론                      |
+| [whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)         | OpenAI의 Whisper 모델의 고성능 추론                      |
 
 ## llmman
 

@@ -56,7 +56,7 @@ Bluefin 为操作系统的 AI 工作流提供开放、用户可控的 API 端点
 | [opencode](https://formulae.brew.sh/formula/opencode)               | 面向终端的 AI 编码 agent                                 |
 | [qwen-code](https://formulae.brew.sh/formula/qwen-code)             | Qwen3-Coder 模型的 CLI                                       |
 | [llmman](https://github.com/llmmanorg/llmman)                       | 用容器管理和运行本地 AI 模型                 |
-| [whisper-cpp](https://formulae.brew.sh/formula/whisper-cpp)         | 高性能运行 OpenAI Whisper 模型             |
+| [whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)         | 高性能运行 OpenAI Whisper 模型             |
 
 ## llmman
 

@@ -45,7 +45,7 @@ Bluefin है "Fedora तकनीक पर बना Ubuntu स्पirit क
 :::
 
 - **Ubuntu जैसा GNOME लेआउट** क्यूरेटेड एक्सटेंशन्स को एकीकृत करता है:
-  - [Dash to Dock](https://micheleg.github.io/dash-to-dock/) - परिचित डॉक के लिए
+  - [Dash to Dock](https://github.com/micheleg/dash-to-dock) - परिचित डॉक के लिए
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - ऊपरी दाएं कोने में ट्रे जैसे आइकन के लिए
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - अपने मोबाइल डिवाइस को अपने डेस्कटॉप के साथ एकीकृत करें
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([दान करें](https://github.com/sponsors/aunetx)) - उस ब्लिंग के लिए

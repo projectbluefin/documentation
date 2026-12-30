@@ -56,7 +56,7 @@ De volgende AI-gerichte commandoregeltools zijn beschikbaar via Homebrew (`brew 
 | [opencode](https://formulae.brew.sh/formula/opencode)               | AI coding agent voor de terminal                                 |
 | [qwen-code](https://formulae.brew.sh/formula/qwen-code)             | CLI voor Qwen3-Coder-modellen                                    |
 | [llmman](https://github.com/llmmanorg/llmman)                       | Beheer en draai AI-modellen lokaal met containers                |
-| [whisper-cpp](https://formulae.brew.sh/formula/whisper-cpp)         | Prestatiegericht infereren van OpenAI's Whisper-model            |
+| [whisper.cpp](https://formulae.brew.sh/formula/whisper.cpp)         | Prestatiegericht infereren van OpenAI's Whisper-model            |
 
 ## llmman
 
