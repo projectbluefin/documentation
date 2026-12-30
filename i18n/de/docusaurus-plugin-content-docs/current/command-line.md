@@ -13,8 +13,6 @@ Bluefin ist dafür gemacht, von normalen Menschen benutzt zu werden, aber die Be
 Bluefin verfolgt einen **Flatpak-first**-Ansatz für Desktop-Software. Anwendungen laufen isoliert vom Host-Betriebssystem und werden aus [Flathub](https://flathub.org) bezogen.
 
 - **[Bazaar](https://github.com/kolunmi/bazaar)** — der Standard-Anwendungsstore. Er filtert verlassene Anwendungen und solche, die auf veralteten Flatpak-Runtimes basieren.
-- **[Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse)** — Flatpak-Lebenszyklen verwalten, installierte Runtimes inspizieren, Reste aufräumen und Versionen pinnen oder downgraden.
-- **[Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal)** — grafischer Berechtigungsmanager für feingranulare Steuerung von Flatpak-Dateisystem-, Netzwerk- und Gerätezugriff.
 
 ## Befehlszeilen-Anwendungen & Homebrew
 

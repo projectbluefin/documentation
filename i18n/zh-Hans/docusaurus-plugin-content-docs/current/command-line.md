@@ -13,8 +13,6 @@ Bluefin 的设计面向普通人，但命令行是我们的 _**热爱**_。因�
 Bluefin 对桌面软件采取 **Flatpak 优先** 的 Approach。应用与宿主操作系统隔离运行，来源为 [Flathub](https://flathub.org)。
 
 - **[Bazaar](https://github.com/kolunmi/bazaar)** —— 默认应用商店。它会过滤已被弃用的应用以及那些依赖过时 Flatpak 运行时的应用。
-- **[Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse)** —— 管理 Flatpak 生命周期、检查已安装的运行时、清理残留物，并对版本进行固定或降级。
-- **[Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal)** —— 用于细粒度 Flatpak 文件系统、网络和设备访问控制的图形化权限管理器。
 
 ## 命令行应用与 Homebrew
 

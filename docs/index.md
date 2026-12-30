@@ -58,7 +58,6 @@ Bluefin is "An interpretation of the Ubuntu spirit built on Fedora technology"â€
 - **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** featuring [Flathub](https://flathub.org):
   - Familiar software center UI to install graphical applications
   - Abandoned applications and out-of-date runtimes are unlisted
-  - [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Donate](https://ko-fi.com/heliguy)) included for Flatpak management
 - **Quality of Life Features**:
   - [Starship](https://starship.rs) terminal prompt enabled by default
   - [Solaar](https://github.com/pwr-Solaar/Solaar) for Logitech mice along with `libratbagd`

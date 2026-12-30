@@ -13,8 +13,6 @@ Bluefin je navržen pro běžné lidi, ale příkazová řádka je naše _**vá�
 Bluefin u desktopového softwaru uplatňuje přístup **Flatpak jako první**. Aplikace běží izolovaně od hostitelského operačního systému a pocházejí z [Flathubu](https://flathub.org).
 
 - **[Bazaar](https://github.com/kolunmi/bazaar)** — výchozí obchod s aplikacemi. Odfiltrovává opuštěné aplikace a ty, které závisejí na zastaralých běhových prostředích Flatpaku.
-- **[Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse)** — spravujte životní cyklus Flatpaků, prohlížejte nainstalovaná běhová prostředí, uklízejte pozůstatky a připínejte nebo vracejte verze.
-- **[Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal)** — grafický správce oprávnění pro jemné řízení přístupu Flatpaků k souborovému systému, síti a zařízením.
 
 ## Aplikace příkazové řádky a Homebrew
 

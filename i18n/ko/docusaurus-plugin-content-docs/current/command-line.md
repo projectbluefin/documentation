@@ -13,8 +13,6 @@ Bluefin은 일반인이 사용하도록 설계되었지만, 명령줄은 우리�
 Bluefin은 데스크톱 소프트웨어에 **Flatpak 우선** 접근 방식을 따릅니다. 애플리케이션은 호스트 운영체제와 격리되어 실행되며 [Flathub](https://flathub.org)에서 가져옵니다.
 
 - **[Bazaar](https://github.com/kolunmi/bazaar)** — 기본 애플리케이션 스토어. 버려진 애플리케이션과 구식 Flatpak 런타임에 의존하는 애플리케이션을 걸러냅니다.
-- **[Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse)** — Flatpak 수명 주기를 관리하고, 설치된 런타임을 검사하고, 남은 파일을 정리하고, 버전을 고정하거나 다운그레이드합니다.
-- **[Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal)** — 세밀한 Flatpak 파일 시스템, 네트워크, 장치 접근 제어를 위한 그래픽 권한 관리자.
 
 ## 명령줄 애플리케이션과 Homebrew
 
