@@ -34,19 +34,53 @@ export const FACTORY_LANES = REPORT_PORTFOLIO.filter((entry) =>
   repo: entry.repository,
 }));
 
+// GitHub lists at most 1,000 runs for a query filtered by `created`.
+const RUNS_PER_PAGE = 100;
+const MAX_LISTED_RUNS = 1000;
+
+/**
+ * Every run a lane's repository started in the window. A busy month holds more
+ * runs than one query can list, and the oldest are the ones left out, so such a
+ * window is split by date until each part fits.
+ */
 async function fetchLaneRuns(lane, startISO, endISO, fetchImpl, headers) {
   const runs = [];
-  for (let page = 1; page <= 5; page += 1) {
-    const url = `${GH_API}/repos/${lane.repo}/actions/runs?per_page=100&page=${page}&created=${encodeURIComponent(`${startISO}..${endISO}`)}`;
+  for (let page = 1; page <= MAX_LISTED_RUNS / RUNS_PER_PAGE; page += 1) {
+    const url = `${GH_API}/repos/${lane.repo}/actions/runs?per_page=${RUNS_PER_PAGE}&page=${page}&created=${encodeURIComponent(`${startISO}..${endISO}`)}`;
     const res = await githubFetch(url, {
       headers,
       signal: AbortSignal.timeout(15000),
       fetchImpl,
     });
     const data = await res.json();
+    if (data.total_count > MAX_LISTED_RUNS) {
+      const dates = datesInclusive(startISO, endISO);
+      if (dates.length === 1) {
+        throw new Error(
+          `${lane.repo} started ${data.total_count} runs on ${startISO}, more than the ${MAX_LISTED_RUNS} GitHub lists`,
+        );
+      }
+      const middle = Math.floor(dates.length / 2);
+      return [
+        ...(await fetchLaneRuns(
+          lane,
+          startISO,
+          dates[middle - 1],
+          fetchImpl,
+          headers,
+        )),
+        ...(await fetchLaneRuns(
+          lane,
+          dates[middle],
+          endISO,
+          fetchImpl,
+          headers,
+        )),
+      ];
+    }
     const batch = data.workflow_runs ?? [];
     runs.push(...batch);
-    if (batch.length < 100) break;
+    if (batch.length < RUNS_PER_PAGE) break;
   }
   return runs;
 }

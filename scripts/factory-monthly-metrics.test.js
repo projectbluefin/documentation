@@ -310,3 +310,70 @@ test("publishing lanes expose a date-based delivery trend", async () => {
     values: [1, 0, 1],
   });
 });
+
+/** Answers like the Actions API: newest first, at most 1,000 runs per query. */
+function actionsApi(runs) {
+  return async (url) => {
+    const params = new URL(url).searchParams;
+    const [from, to] = params.get("created").split("..");
+    const perPage = Number(params.get("per_page"));
+    const offset = (Number(params.get("page")) - 1) * perPage;
+    const matching = runs
+      .filter((run) => {
+        const day = run.created_at.slice(0, 10);
+        return day >= from && day <= to;
+      })
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return {
+      ok: true,
+      async json() {
+        return {
+          total_count: matching.length,
+          workflow_runs: matching
+            .slice(0, 1000)
+            .slice(offset, offset + perPage),
+        };
+      },
+    };
+  };
+}
+
+function runsOn(day, count, overrides = {}) {
+  const at = `2026-10-${String(day).padStart(2, "0")}T10:00:00Z`;
+  return Array.from({ length: count }, () =>
+    apiRun({ run_started_at: at, created_at: at, ...overrides }),
+  );
+}
+
+test("a busy month counts publishing runs from its first day to its last", async () => {
+  const days = Array.from({ length: 31 }, (_, index) => index + 1);
+  const runs = days.flatMap((day) => [
+    ...runsOn(day, 1),
+    ...runsOn(day, 70, { path: ".github/workflows/prow.yml" }),
+  ]);
+  const result = await fetchFactoryMonthlyStats(
+    new Date("2026-10-01T00:00:00Z"),
+    new Date("2026-10-31T23:59:59Z"),
+    actionsApi(runs),
+  );
+
+  const lane = result.lanes[0];
+  assert.equal(lane.unavailableReason, null);
+  assert.equal(lane.total, 31);
+  assert.deepEqual(
+    lane.trend.values,
+    days.map(() => 1),
+  );
+});
+
+test("a day with more runs than GitHub lists makes the lane unavailable", async () => {
+  const result = await fetchFactoryMonthlyStats(
+    new Date("2026-10-01T00:00:00Z"),
+    new Date("2026-10-31T23:59:59Z"),
+    actionsApi(runsOn(5, 1001)),
+  );
+
+  const lane = result.lanes[0];
+  assert.equal(lane.total, null);
+  assert.match(lane.unavailableReason, /1001 runs on 2026-10-05/);
+});
