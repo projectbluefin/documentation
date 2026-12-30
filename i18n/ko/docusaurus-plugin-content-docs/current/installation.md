@@ -217,7 +217,7 @@ Bluefin은 유지보수를 최대한 간단하게 만들고자 노력하지만, 
   - `ujust changelogs`는 Fedora에서 들어오는 변경 사항과 업데이트를 보여줍니다
   - `ujust bios`는 머신을 재부팅하고 BIOS/UEFI 메뉴로 들어갑니다. Windows 드라이브로 부팅할 때 유용합니다
 - [블로그](/blog) 구독
-- [Warehouse 애플리케이션](https://github.com/flattool/warehouse)을 사용해 Flatpak 수명 주기 관리:
+- [Warehouse 애플리케이션](https://flathub.org/apps/io.github.flattool.Warehouse)(기본 설치되지 않음)을 설치해 Flatpak 수명 주기 관리:
   - 이전 버전으로 고정하거나 롤백
   - 애플리케이션을 한 번에 쉽게 제거
 - `ujust clean-system`으로 오래된 컨테이너와 사용하지 않는 flatpak 런타임 정리

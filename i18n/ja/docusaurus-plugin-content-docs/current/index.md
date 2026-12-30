@@ -58,7 +58,6 @@ Bluefinは「Fedoraの技術で築かれたUbuntuスピリットの再解釈」 
 - **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** が[Flathub](https://flathub.org)と連携:
   - グラフィカルアプリケーションをインストールするための使い慣れたソフトウェアセンターUI
   - 放置されたアプリケーションや古いランタイムは一覧から除外
-  - Flatpak管理のための[Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([寄付](https://ko-fi.com/heliguy)) を同梱
 - **生活の質を上げる機能**:
   - [Starship](https://starship.rs) のターミナルプロンプトをデフォルトで有効化
   - Logitechマウス向けの[Solaar](https://github.com/pwr-Solaar/Solaar) と `libratbagd`

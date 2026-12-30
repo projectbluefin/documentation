@@ -58,7 +58,6 @@ Bluefin è "Un'interpretazione dello spirito Ubuntu costruita sulla tecnologia F
 - **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** con [Flathub](https://flathub.org):
   - Un'interfaccia familiare, stile software center, per installare applicazioni grafiche
   - Le applicazioni abbandonate e i runtime obsoleti non vengono elencati
-  - [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Dona](https://ko-fi.com/heliguy)) incluso per la gestione dei Flatpak
 - **Funzionalità per la qualità della vita:**
   - Prompt del terminale [Starship](https://starship.rs) attivo per impostazione predefinita
   - [Solaar](https://github.com/pwr-Solaar/Solaar) per mouse Logitech insieme a `libratbagd`

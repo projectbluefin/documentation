@@ -21,10 +21,7 @@ I want that "defaults lifestyle".
 
 ## Anwendungen installieren
 
-Verwende [Bazaar](https://github.com/kolunmi/bazaar), um [Anwendungen aus Flathub zu installieren](https://flathub.org/). System-Updates und Upgrades werden nicht von dieser Anwendung verwaltet; ihr Umfang wurde auf die Installation von Flatpaks aus Flathub reduziert. Zwei Flatpak-Verwaltungswerkzeuge sind enthalten:
-
-- [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) bietet Anwendungsverwaltung.
-- [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal) ist ebenfalls für die Berechtigungsverwaltung enthalten.
+Verwende [Bazaar](https://github.com/kolunmi/bazaar), um [Anwendungen aus Flathub zu installieren](https://flathub.org/). System-Updates und Upgrades werden nicht von dieser Anwendung verwaltet; ihr Umfang wurde auf die Installation von Flatpaks aus Flathub reduziert.
 
 ## System-Updates
 

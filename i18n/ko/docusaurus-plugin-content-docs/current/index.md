@@ -58,7 +58,6 @@ Bluefin은 "Fedora 기술 위에 구축된 Ubuntu 정신의 해석"입니다 —
 - [Flathub](https://flathub.org)를 기반으로 제공되는 **[Bazaar 애플리케이션 스토어](https://github.com/kolunmi/bazaar)**:
   - 그래픽 애플리케이션을 설치하기 위한 익숙한 소프트웨어 센터 UI
   - 관리가 중단된 애플리케이션과 오래된 런타임은 목록에서 제외
-  - Flatpak 관리를 위해 [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([후원](https://ko-fi.com/heliguy)) 포함
 - **편의성 기능**:
   - 기본 활성화된 [Starship](https://starship.rs) 터미널 프롬프트
   - `libratbagd`와 함께 Logitech 마우스를 위한 [Solaar](https://github.com/pwr-Solaar/Solaar)

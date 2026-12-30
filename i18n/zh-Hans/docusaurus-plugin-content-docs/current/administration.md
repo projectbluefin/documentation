@@ -21,10 +21,7 @@ Bluefin 设计为在硬件的整个生命周期中安装而无需重新安装。
 
 ## 安装应用
 
-使用 [Bazaar](https://github.com/kolunmi/bazaar) [从 Flathub 安装应用](https://flathub.org/)。系统更新和升级不由这个应用处理，它的范围已缩减为只从 Flathub 安装 Flatpak。包含两个 Flatpak 管理工具：
-
-- [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) 提供应用管理。
-- [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal) 也包含在内用于权限管理。
+使用 [Bazaar](https://github.com/kolunmi/bazaar) [从 Flathub 安装应用](https://flathub.org/)。系统更新和升级不由这个应用处理，它的范围已缩减为只从 Flathub 安装 Flatpak。
 
 ## 系统更新
 

@@ -58,7 +58,6 @@ Bluefin 是"建立在 Fedora 技术之上的对 Ubuntu 精神的演绎"——这
 - **[Bazaar 应用商店](https://github.com/kolunmi/bazaar)**，支持 [Flathub](https://flathub.org)：
   - 熟悉的应用中心 UI 用于安装图形应用
   - 被遗弃的应用和过时的运行时会被隐藏
-  - [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Donate](https://ko-fi.com/heliguy)) 随附，用于 Flatpak 管理
 - **生活质量功能**：
   - [Starship](https://starship.rs) 终端提示符默认启用
   - [Solaar](https://github.com/pwr-Solaar/Solaar) 用于罗技鼠标，并附带 `libratbagd`

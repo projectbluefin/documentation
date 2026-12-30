@@ -21,10 +21,7 @@ Ik wil dat “defaults-lifestyle”.
 
 ## Apps installeren
 
-Gebruik [Bazaar](https://github.com/kolunmi/bazaar) om [toepassingen te installeren uit Flathub](https://flathub.org/). Systeemupdates en -upgrades worden niet door deze applicatie afgehandeld; het scala is beperkt tot het installeren van Flatpaks uit Flathub. Twee Flatpak-beheertools zijn meegeleverd:
-
-- [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) biedt toepassingsbeheer.
-- [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal) is ook meegeleverd voor rechtenbeheer.
+Gebruik [Bazaar](https://github.com/kolunmi/bazaar) om [toepassingen te installeren uit Flathub](https://flathub.org/). Systeemupdates en -upgrades worden niet door deze applicatie afgehandeld; het scala is beperkt tot het installeren van Flatpaks uit Flathub.
 
 ## Systeemupdates
 

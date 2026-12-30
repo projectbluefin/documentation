@@ -58,7 +58,6 @@ Bluefin adalah "Sebuah tafsir dari semangat Ubuntu yang dibangun atas teknologi 
 - **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** yang menghadirkan [Flathub](https://flathub.org):
   - UI pusat software familiar untuk menginstal aplikasi grafis
   - Aplikasi yang ditinggalkan dan runtime kedaluwarsa dihilangkan
-  - [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Donasi](https://ko-fi.com/heliguy)) disertakan untuk manajemen Flatpak
 - **Fitur Kualitas Hidup**:
   - [Starship](https://starship.rs) prompt terminal diaktifkan secara default
   - [Solaar](https://github.com/pwr-Solaar/Solaar) untuk mouse Logitech beserta `libratbagd`

@@ -58,7 +58,6 @@ Bluefin je "interpretace duše Ubuntu postavená na technologii Fedory" — odka
 - **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** s [Flathubem](https://flathub.org):
   - Známé rozhraní pro instalaci grafických aplikací
   - Zanechané aplikace a zastaralé runtime jsou nevyhledávané
-  - [Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse) ([Přispět](https://ko-fi.com/heliguy)) zahrnuté pro správu Flatpaků
 - **Funkce zlepšující kvalitu života**:
   - [Starship](https://starship.rs) příkazový řádek povolený ve výchozím nastavení
   - [Solaar](https://github.com/pwr-Solaar/Solaar) pro myši Logitech spolu s `libratbagd`
