@@ -220,7 +220,7 @@ If you are contributing as part of the core agentic factory team on `projectblue
 
 ### Finding Work
 
-- **[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io)** - Pull Request reviews are always appreciated, even if you don't have permissions to merge you can help out by validating that the PR works and is tested.
+- **[pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29)** - Pull Request reviews are always appreciated, even if you don't have permissions to merge you can help out by validating that the PR works and is tested.
 - **[issues.projectbluefin.io](https://issues.projectbluefin.io)** - Participation and triage of issues is always appreciated!
 
 ### Triage & Prow Commands

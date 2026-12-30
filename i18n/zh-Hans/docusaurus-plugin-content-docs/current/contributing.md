@@ -220,7 +220,7 @@ Bluefin 镜像使用以下工具构建：
 
 ### 寻找工作
 
-- **[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io)** - 拉取请求审查总是被感谢的，即使你没有合并权限，你也能够通过验证 PR 是否工作和测试来提供帮助。
+- **[pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29)** - 拉取请求审查总是被感谢的，即使你没有合并权限，你也能够通过验证 PR 是否工作和测试来提供帮助。
 - **[issues.projectbluefin.io](https://issues.projectbluefin.io)** - 参与和分类 issue 总是被感谢的！
 
 #### 常见贡献领域

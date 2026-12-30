@@ -220,7 +220,7 @@ Bluefin 이미지는 다음을 사용하여 빌드됩니다:
 
 ### 작업 찾기
 
-- **[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io)** - Pull Request 검토는 항상 감사합니다. 병합 권한이 없어도 PR이 작동하고 테스트되었는지 검증하여 도울 수 있습니다.
+- **[pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29)** - Pull Request 검토는 항상 감사합니다. 병합 권한이 없어도 PR이 작동하고 테스트되었는지 검증하여 도울 수 있습니다.
 - **[issues.projectbluefin.io](https://issues.projectbluefin.io)** - 이슈 참여와 트리어지는 항상 감사합니다!
 
 #### 공통 기여 영역
