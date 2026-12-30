@@ -13,8 +13,6 @@ Bluefin is designed to be used by normal people, but the command line is our _**
 Bluefin follows a **Flatpak-first** approach for desktop software. Applications run isolated from the host operating system and are sourced from [Flathub](https://flathub.org).
 
 - **[Bazaar](https://github.com/kolunmi/bazaar)** — the default application store. It filters abandoned applications and those depending on obsolete Flatpak runtimes.
-- **[Warehouse](https://flathub.org/apps/io.github.flattool.Warehouse)** — manage Flatpak lifecycles, inspect installed runtimes, clean up leftovers, and pin or downgrade versions.
-- **[Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal)** — graphical permissions manager for fine-grained Flatpak filesystem, network, and device access control.
 
 ## Command Line Applications & Homebrew
 
