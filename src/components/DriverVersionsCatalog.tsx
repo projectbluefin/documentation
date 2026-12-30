@@ -14,6 +14,8 @@ interface VersionSet {
   systemd?: string | null;
   zfs?: string | null;
   k0s?: string | null;
+  kubeadm?: string | null;
+  containerToolkit?: string | null;
 }
 
 interface DriverRow {
@@ -24,6 +26,7 @@ interface DriverRow {
   publishedAt: string | null;
   imageRef?: string | null;
   versions: VersionSet;
+  sysexts?: Record<string, string | null>;
 }
 
 interface DriverStream {
@@ -410,13 +413,411 @@ function ReleaseNode({
   );
 }
 
+const SERVER_SYSEXT_LABELS: Record<string, string> = {
+  kubeadm: "kubeadm",
+  k0s: "k0s",
+  zfs: "OpenZFS",
+  "nvidia-open-620": "NVIDIA 620",
+  "nvidia-open-595": "NVIDIA 595",
+  "nvidia-container-toolkit": "NVIDIA CTK",
+  docker: "Docker",
+  podman: "Podman",
+  "nspawn-org": "nspawn.org",
+  tailscale: "Tailscale",
+  netbird: "NetBird",
+  homelab: "Homelab",
+  "argo-workflows": "Argo Workflows",
+  mcp: "Kubernetes MCP",
+  kubestellar: "KubeStellar",
+};
+
+const SERVER_SYSEXT_ORDER = [
+  "kubeadm",
+  "k0s",
+  "zfs",
+  "docker",
+  "podman",
+  "nspawn-org",
+  "tailscale",
+  "netbird",
+  "homelab",
+  "argo-workflows",
+  "mcp",
+  "kubestellar",
+];
+
+function formatSysextLabel(id: string): string {
+  return SERVER_SYSEXT_LABELS[id] || id;
+}
+
+function isGpuExtension(id: string): boolean {
+  return id === "nvidia" || id.startsWith("nvidia-");
+}
+
+function serverSysextRank(id: string): number {
+  if (/^nvidia-open-\d+$/.test(id)) return 0;
+  if (id === "nvidia-container-toolkit") return 1;
+  const idx = SERVER_SYSEXT_ORDER.indexOf(id);
+  return idx === -1 ? SERVER_SYSEXT_ORDER.length + 1 : idx + 1;
+}
+
+interface ServerExtension {
+  id: string;
+  label: string;
+  version: string | null;
+}
+
+function getAllServerExtensions(row: DriverRow): ServerExtension[] {
+  const map: Record<string, string | null> = {};
+  if (row.sysexts && Object.keys(row.sysexts).length > 0) {
+    for (const [id, version] of Object.entries(row.sysexts)) {
+      map[id] = version ?? null;
+    }
+  } else {
+    // Fallback for older cached rows without a sysexts map.
+    if (row.versions.kubeadm) map.kubeadm = row.versions.kubeadm;
+    if (row.versions.k0s) map.k0s = row.versions.k0s;
+    if (row.versions.zfs) map.zfs = row.versions.zfs;
+    if (row.versions.nvidia) map.nvidia = row.versions.nvidia;
+    if (row.versions.containerToolkit) {
+      map["nvidia-container-toolkit"] = row.versions.containerToolkit;
+    }
+  }
+
+  return Object.entries(map)
+    .sort(([aId, aVer], [bId, bVer]) => {
+      const aHasVer = aVer !== null;
+      const bHasVer = bVer !== null;
+      if (aHasVer !== bHasVer) return aHasVer ? -1 : 1;
+      const aRank = serverSysextRank(aId);
+      const bRank = serverSysextRank(bId);
+      if (aRank !== bRank) return aRank - bRank;
+      if (aRank === 0 && bRank === 0) return bId.localeCompare(aId);
+      return aId.localeCompare(bId);
+    })
+    .map(([id, version]) => ({
+      id,
+      label: formatSysextLabel(id),
+      version,
+    }));
+}
+
+function splitServerExtensions(extensions: ServerExtension[]): {
+  systemExts: ServerExtension[];
+  gpuExts: ServerExtension[];
+} {
+  const systemExts: ServerExtension[] = [];
+  const gpuExts: ServerExtension[] = [];
+  for (const ext of extensions) {
+    if (isGpuExtension(ext.id)) {
+      gpuExts.push(ext);
+    } else {
+      systemExts.push(ext);
+    }
+  }
+  return { systemExts, gpuExts };
+}
+
+function detectVersionBump(
+  current: string | null | undefined,
+  previous: string | null | undefined,
+): "major" | "minor" | null {
+  const curMajor = majorNumber(current);
+  const prevMajor = majorNumber(previous);
+  if (curMajor === null || prevMajor === null) return null;
+  if (curMajor !== prevMajor) return "major";
+  if (current && previous && cleanVersion(current) !== cleanVersion(previous)) {
+    return "minor";
+  }
+  return null;
+}
+
+function getChangedExtensions(
+  current: ServerExtension[],
+  previousRow?: DriverRow,
+): ServerExtension[] {
+  if (!previousRow) return [];
+  const prevMap = new Map(
+    getAllServerExtensions(previousRow).map((ext) => [ext.id, ext.version]),
+  );
+  return current.filter((ext) => {
+    if (!prevMap.has(ext.id)) return true;
+    const prevVer = prevMap.get(ext.id) ?? null;
+    return (
+      ext.version !== null &&
+      (prevVer === null || cleanVersion(ext.version) !== cleanVersion(prevVer))
+    );
+  });
+}
+
+function ExtensionChips({
+  extensions,
+  changedIds,
+  variant = "default",
+  featuredId,
+}: {
+  extensions: ServerExtension[];
+  changedIds: Set<string>;
+  variant?: "default" | "gpu";
+  featuredId?: string;
+}) {
+  return (
+    <div className={styles.extGrid}>
+      {extensions.map((ext) => {
+        const bumped = changedIds.has(ext.id);
+        const chipClasses = [styles.extChip];
+        if (variant === "gpu") chipClasses.push(styles.extChipGpu);
+        if (ext.id === featuredId) chipClasses.push(styles.extChipPrimary);
+        if (bumped) chipClasses.push(styles.extChipBumped);
+        return (
+          <span key={ext.id} className={chipClasses.join(" ")}>
+            <span className={styles.extName}>{ext.label}</span>
+            {ext.version ? (
+              <span className={styles.extVer}>
+                {bumped ? "↑ " : ""}
+                {cleanVersion(ext.version)}
+              </span>
+            ) : (
+              <span className={styles.extMissing}>N/A</span>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function ServerReleaseNode({
+  row,
+  previousRow,
+  emphasize,
+}: {
+  row: DriverRow;
+  previousRow?: DriverRow;
+  emphasize: boolean;
+}) {
+  const allExts = getAllServerExtensions(row);
+  const { systemExts, gpuExts } = splitServerExtensions(allExts);
+  const changed = getChangedExtensions(allExts, previousRow);
+  const changedIds = new Set(changed.map((ext) => ext.id));
+
+  const mainItems: Array<{
+    key: string;
+    label: string;
+    value: string | null | undefined;
+    bump: "major" | "minor" | null;
+  }> = [
+    {
+      key: "kernel",
+      label: "Kernel",
+      value: row.versions.kernel,
+      bump: detectVersionBump(
+        row.versions.kernel,
+        previousRow?.versions.kernel,
+      ),
+    },
+    {
+      key: "systemd",
+      label: "systemd",
+      value: row.versions.systemd,
+      bump: detectVersionBump(
+        row.versions.systemd,
+        previousRow?.versions.systemd,
+      ),
+    },
+  ];
+
+  const kubeadmBump = detectVersionBump(
+    row.versions.kubeadm,
+    previousRow?.versions.kubeadm,
+  );
+
+  const header = (
+    <header className={styles.nodeHeader}>
+      {row.releaseUrl ? (
+        <Link
+          to={row.releaseUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.releaseTagLink}
+        >
+          <strong className={styles.releaseTag}>{row.tag}</strong>
+        </Link>
+      ) : (
+        <strong className={styles.releaseTag}>{row.tag}</strong>
+      )}
+      <span className={styles.releaseDate}>{formatDate(row.publishedAt)}</span>
+      {emphasize && <span className={styles.latestBadge}>Latest stable</span>}
+    </header>
+  );
+
+  if (emphasize) {
+    return (
+      <article className={styles.timelineNode}>
+        <div className={`${styles.nodeBody} ${styles.nodeBodyLatest}`}>
+          {header}
+
+          <div className={styles.majorVersions}>
+            {mainItems.map((item) => {
+              const cardClasses = [styles.majorVersionCard];
+              if (item.bump === "major") cardClasses.push(styles.majorBump);
+              if (item.bump === "minor") cardClasses.push(styles.minorBump);
+              return (
+                <div key={item.key} className={cardClasses.join(" ")}>
+                  <span className={styles.majorVersionLabel}>{item.label}</span>
+                  <VersionValue value={item.value} />
+                  {item.bump === "major" && (
+                    <span className={styles.bumpTag}>↑ Major bump</span>
+                  )}
+                  {item.bump === "minor" && (
+                    <span className={styles.minorTag}>↑ Minor bump</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {systemExts.length > 0 && (
+            <div className={styles.serverExtSection}>
+              <div className={styles.serverExtHeader}>
+                System Extensions ({systemExts.length})
+              </div>
+              <ExtensionChips
+                extensions={systemExts}
+                changedIds={changedIds}
+                featuredId="kubeadm"
+              />
+            </div>
+          )}
+
+          {gpuExts.length > 0 && (
+            <div className={styles.serverGpuSection}>
+              <div className={styles.serverGpuHeader}>
+                GPU Extensions ({gpuExts.length})
+              </div>
+              <ExtensionChips
+                extensions={gpuExts}
+                changedIds={changedIds}
+                variant="gpu"
+              />
+            </div>
+          )}
+
+          <p className={styles.rebaseInline}>
+            Bluefin Server deploys and updates as an OS DDI via{" "}
+            <code>systemd-sysupdate</code>.
+          </p>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className={styles.timelineNode}>
+      <div className={`${styles.nodeBody} ${styles.serverCompactNode}`}>
+        {header}
+
+        <div className={styles.serverCompactMain}>
+          {mainItems.map((item) => {
+            const pillClasses = [styles.serverCompactPill];
+            if (item.bump) pillClasses.push(styles.serverCompactPillBumped);
+            return (
+              <span key={item.key} className={pillClasses.join(" ")}>
+                <span className={styles.serverCompactLabel}>{item.label}</span>
+                <span className={styles.serverCompactVal}>
+                  {item.bump ? "↑ " : ""}
+                  {item.value ? cleanVersion(item.value) : "N/A"}
+                </span>
+              </span>
+            );
+          })}
+          {row.versions.kubeadm && (
+            <span
+              className={[
+                styles.serverCompactPill,
+                styles.serverCompactPillPrimary,
+                kubeadmBump ? styles.serverCompactPillBumped : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <span className={styles.serverCompactLabel}>kubeadm</span>
+              <span className={styles.serverCompactVal}>
+                {kubeadmBump ? "↑ " : ""}
+                {cleanVersion(row.versions.kubeadm)}
+              </span>
+            </span>
+          )}
+        </div>
+
+        {allExts.length > 0 && (
+          <div className={styles.serverExtBar}>
+            {changed.length > 0 ? (
+              <span className={styles.serverExtChanged}>
+                Changed:{" "}
+                {changed
+                  .map((ext) =>
+                    ext.version
+                      ? `↑ ${ext.label} ${cleanVersion(ext.version)}`
+                      : `↑ ${ext.label}`,
+                  )
+                  .join(" · ")}
+              </span>
+            ) : (
+              <span className={styles.serverExtUnchanged}>
+                {previousRow ? "No extension changes" : "Extensions"}
+              </span>
+            )}
+            <details className={styles.serverExtDetails}>
+              <summary className={styles.serverExtSummary}>
+                All {allExts.length} extensions
+              </summary>
+              <div className={styles.serverExtDrawer}>
+                {systemExts.length > 0 && (
+                  <div className={styles.serverExtSubSection}>
+                    <div className={styles.serverExtHeader}>
+                      System Extensions ({systemExts.length})
+                    </div>
+                    <ExtensionChips
+                      extensions={systemExts}
+                      changedIds={changedIds}
+                      featuredId="kubeadm"
+                    />
+                  </div>
+                )}
+                {gpuExts.length > 0 && (
+                  <div
+                    className={`${styles.serverGpuSection} ${styles.serverExtSubSection}`}
+                  >
+                    <div className={styles.serverGpuHeader}>
+                      GPU Extensions ({gpuExts.length})
+                    </div>
+                    <ExtensionChips
+                      extensions={gpuExts}
+                      changedIds={changedIds}
+                      variant="gpu"
+                    />
+                  </div>
+                )}
+              </div>
+            </details>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
 function hasValidVersions(row: DriverRow | null | undefined): boolean {
   if (!row?.versions) return false;
   return Boolean(
     row.versions.kernel ||
     row.versions.nvidia ||
     row.versions.mesa ||
-    row.versions.gnome,
+    row.versions.gnome ||
+    row.versions.kubeadm ||
+    row.versions.systemd ||
+    row.versions.zfs,
   );
 }
 
@@ -497,12 +898,19 @@ export default function DriverVersionsCatalog({
       !(row.tag === latest.tag && row.publishedAt === latest.publishedAt),
   );
 
-  const currentUserspace = extractUserspace(latest);
+  const isServer = streamId === "bluefin-server";
+  const currentUserspace = isServer ? null : extractUserspace(latest);
+  const kubeadmSpark = isServer
+    ? versionSparkData(validHistory, "kubeadm")
+    : [];
   const kernelSpark = versionSparkData(stream.history, "kernel");
-  const mesaSpark = versionSparkData(stream.history, "mesa");
-  const gnomeSpark = versionSparkData(stream.history, "gnome");
+  const mesaSpark = isServer ? [] : versionSparkData(stream.history, "mesa");
+  const gnomeSpark = isServer ? [] : versionSparkData(stream.history, "gnome");
   const showTrends =
-    kernelSpark.length >= 2 || mesaSpark.length >= 2 || gnomeSpark.length >= 2;
+    kubeadmSpark.length >= 2 ||
+    kernelSpark.length >= 2 ||
+    mesaSpark.length >= 2 ||
+    gnomeSpark.length >= 2;
 
   return (
     <div className={styles.timelinePage}>
@@ -515,14 +923,31 @@ export default function DriverVersionsCatalog({
         <header className={styles.streamHeader}>
           <span className={styles.streamMeta}>
             SBOM{stream.source !== "sbom" ? ` (${stream.source})` : ""} ·{" "}
-            {stream.rowCount} snapshots in {streamLabel} · updated{" "}
-            {formatDate(activeCatalog.generatedAt)}
+            {isServer
+              ? `${stream.rowCount} stable ${stream.rowCount === 1 ? "release" : "releases"} in ${streamLabel}`
+              : `${stream.rowCount} snapshots in ${streamLabel}`}{" "}
+            · updated {formatDate(activeCatalog.generatedAt)}
           </span>
           {currentUserspace && (
             <span className={styles.fedoraPill}>{currentUserspace.label}</span>
           )}
           {showTrends && (
             <div className={styles.versionTrends}>
+              {kubeadmSpark.length >= 2 && (
+                <span
+                  className={styles.trendChip}
+                  title="kubeadm version trend across last releases"
+                >
+                  <span className={styles.trendLabel}>kubeadm</span>
+                  <Sparkline
+                    data={kubeadmSpark}
+                    width={72}
+                    height={20}
+                    color="#3584e4"
+                    areaColor="rgba(53,132,228,0.10)"
+                  />
+                </span>
+              )}
               {kernelSpark.length >= 2 && (
                 <span
                   className={styles.trendChip}
@@ -573,20 +998,25 @@ export default function DriverVersionsCatalog({
         </header>
 
         <div className={styles.timeline}>
-          <ReleaseNode
-            stream={stream}
-            row={latest}
-            previousRow={older[0]}
-            emphasize
-          />
+          {isServer ? (
+            <ServerReleaseNode row={latest} previousRow={older[0]} emphasize />
+          ) : (
+            <ReleaseNode
+              stream={stream}
+              row={latest}
+              previousRow={older[0]}
+              emphasize
+            />
+          )}
         </div>
 
         {older.length > 0 && (
           <div className={styles.archiveTimeline}>
             {older.map((row, index) => {
               const prevRow = index === 0 ? latest : older[index - 1];
-              const prevUs = prevRow ? extractUserspace(prevRow) : null;
-              const rowUs = extractUserspace(row);
+              const prevUs =
+                !isServer && prevRow ? extractUserspace(prevRow) : null;
+              const rowUs = isServer ? null : extractUserspace(row);
               const showMarker =
                 prevUs !== null && rowUs !== null && prevUs.key !== rowUs.key;
               return (
@@ -601,12 +1031,20 @@ export default function DriverVersionsCatalog({
                   ) : (
                     <div className={styles.releaseDivider} />
                   )}
-                  <ReleaseNode
-                    stream={stream}
-                    row={row}
-                    previousRow={older[index + 1]}
-                    emphasize={false}
-                  />
+                  {isServer ? (
+                    <ServerReleaseNode
+                      row={row}
+                      previousRow={older[index + 1]}
+                      emphasize={false}
+                    />
+                  ) : (
+                    <ReleaseNode
+                      stream={stream}
+                      row={row}
+                      previousRow={older[index + 1]}
+                      emphasize={false}
+                    />
+                  )}
                 </React.Fragment>
               );
             })}

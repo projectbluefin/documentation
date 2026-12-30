@@ -4,6 +4,7 @@ import EChart from "../EChart";
 import { useDataset } from "../FactoryDataContext";
 import { gapSafe, seriesColor, seriesDash } from "../chartTheme";
 import { formatISO } from "date-fns";
+import { readGnomeExtensions } from "../../../utils/gnomeExtensions";
 import styles from "./ApplicationsPanels.module.css";
 import panelStyles from "./panels.module.css";
 
@@ -31,6 +32,8 @@ interface FirehoseApp {
 }
 
 interface FirehoseData {
+  /** When the app feed itself was built; absent from the committed seed. */
+  sourceGeneratedAt?: string | null;
   stats: {
     appsTotal: number;
     appsWithGitHubRepo: number;
@@ -56,19 +59,6 @@ interface FlathubData {
   flatpakVersionsOnBluefin: Array<{ version: string; installs: number }>;
   unavailable: boolean;
   stateReason: string | null;
-}
-
-interface GnomeExtension {
-  id: number;
-  uuid: string;
-  name: string;
-  creator: string;
-  creatorUrl: string;
-  description: string;
-  url: string;
-  icon: string | null;
-  screenshot: string | null;
-  donateUrl: string | null;
 }
 
 /* ---------- Helpers ---------- */
@@ -154,14 +144,16 @@ export default function ApplicationsPanels(): React.JSX.Element {
     reason: flReason,
   } = useDataset<FlathubData>("flathub");
   const {
-    data: extensions,
+    data: extData,
     loading: extLoading,
-    reason: extReason,
-  } = useDataset<GnomeExtension[]>("gnomeExtensions");
+    reason: extLoadReason,
+  } = useDataset<unknown>("gnomeExtensions");
 
   const fhReady = firehose && !fhLoading;
   const flReady = flathub && !flLoading && !flathub.unavailable;
-  const extReady = extensions && !extLoading;
+  const extReady = extData && !extLoading;
+  const { extensions, reason: extDataReason } = readGnomeExtensions(extData);
+  const extReason = extLoadReason ?? (extReady ? extDataReason : null);
 
   /* Derived data */
   const cadence = fhReady ? releaseCadence(firehose.apps) : null;
@@ -177,6 +169,10 @@ export default function ApplicationsPanels(): React.JSX.Element {
         )
         .sort((a, b) => b.downloads - a.downloads)
     : [];
+
+  const catalogDate = fhReady
+    ? formatDate(firehose.sourceGeneratedAt ?? null)
+    : "";
 
   /* App table sorted by most recent release */
   const sortedApps = fhReady
@@ -195,6 +191,12 @@ export default function ApplicationsPanels(): React.JSX.Element {
         and Homebrew packages. Cluster and GitOps internals are not measured
         here; those live on the lab site.
       </p>
+      {catalogDate ? (
+        <p className={styles.framing}>
+          Flatpak and Homebrew versions and release dates were last collected
+          on {catalogDate}. Newer releases are not listed.
+        </p>
+      ) : null}
 
       {/* 2. KPI strip */}
       {fhReady ? (

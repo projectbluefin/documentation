@@ -11,6 +11,7 @@ import {
   type WeeklyReportEntry,
 } from "../generated/weeklyReports";
 import { PINNED_OS_EVENTS } from "../utils/dakotaRelease";
+import { resolveSourceParam } from "../utils/changelogSource";
 import { formatRepoDisplayName } from "../utils/releaseTitles";
 import OsReleaseCard from "./OsReleaseCard";
 import GitHubReleaseCard from "./GitHubReleaseCard";
@@ -23,6 +24,23 @@ const WEEKLY_FILTER = "__weekly__";
 const ACTIVE_REPO_WINDOW_DAYS = 90;
 const ACTIVE_REPO_WINDOW_MS = ACTIVE_REPO_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 const ALWAYS_INCLUDED_CHANGELOG_REPOS = new Set(["website"]);
+// Mirrors SERVER_STABLE_CUTOFF_PUBLISHED_AT in scripts/lib/projectbluefin-releases.mjs:
+// latest pre-cutover Bluefin Server release (v26.12.4951).
+const SERVER_STABLE_CUTOFF_MS = Date.parse("2026-12-23T23:34:44Z");
+
+function isIncludedRelease(release: GitHubReleaseItem): boolean {
+  if (release.isPrerelease) return false;
+  if (release.repo === "server") {
+    const publishedMs = Date.parse(release.publishedAt);
+    if (
+      !Number.isFinite(publishedMs) ||
+      publishedMs < SERVER_STABLE_CUTOFF_MS
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
 
 type ChangelogStreamItem =
   | { kind: "weekly"; report: WeeklyReportEntry; publishedMs: number }
@@ -44,6 +62,43 @@ const ChangelogsFeed: React.FC = () => {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Map<number, HTMLDivElement | null>>(new Map());
   const lastKeyRef = useRef<{ key: string; time: number } | null>(null);
+  const urlSyncedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sourceParam = params.get("source");
+    const queryParam = params.get("q");
+    setSelectedSource(
+      resolveSourceParam(sourceParam, [
+        WEEKLY_FILTER,
+        ...initialReleasesData.repos.map((repo) => repo.name),
+      ]),
+    );
+    if (queryParam) {
+      setSearchQuery(queryParam);
+    }
+    urlSyncedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!urlSyncedRef.current) return;
+    const url = new URL(window.location.href);
+    if (selectedSource && selectedSource !== "all") {
+      url.searchParams.set("source", selectedSource);
+    } else {
+      url.searchParams.delete("source");
+    }
+    if (searchQuery.trim()) {
+      url.searchParams.set("q", searchQuery.trim());
+    } else {
+      url.searchParams.delete("q");
+    }
+    const next = `${url.pathname}${url.search}${url.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== current) {
+      window.history.replaceState(null, "", next);
+    }
+  }, [selectedSource, searchQuery]);
 
   useEffect(() => {
     if (
@@ -71,14 +126,33 @@ const ChangelogsFeed: React.FC = () => {
   }, [fullArchiveUrl]);
 
   const pinnedEvents = PINNED_OS_EVENTS;
+  const visibleReleases = useMemo(
+    () =>
+      releasesData.unavailable
+        ? []
+        : releasesData.releases.filter(isIncludedRelease),
+    [releasesData],
+  );
+  const droppedServerReleases = releasesData.unavailable
+    ? 0
+    : releasesData.releases.length - visibleReleases.length;
   const totalItems =
-    (releasesData.unavailable ? 0 : releasesData.totalReleases) +
-    WEEKLY_REPORTS.length;
+    (releasesData.unavailable
+      ? 0
+      : Math.max(
+          visibleReleases.length,
+          releasesData.totalReleases - droppedServerReleases,
+        )) + WEEKLY_REPORTS.length;
 
   const sourceRepos = useMemo(() => {
     if (releasesData.unavailable) return [];
     const latestByRepo = new Map<string, string>();
-    for (const release of releasesData.releases) {
+    const visibleCountByRepo = new Map<string, number>();
+    for (const release of visibleReleases) {
+      visibleCountByRepo.set(
+        release.repo,
+        (visibleCountByRepo.get(release.repo) ?? 0) + 1,
+      );
       const existing = latestByRepo.get(release.repo);
       if (!existing || Date.parse(release.publishedAt) > Date.parse(existing)) {
         latestByRepo.set(release.repo, release.publishedAt);
@@ -86,16 +160,28 @@ const ChangelogsFeed: React.FC = () => {
     }
     const referenceMs = Date.parse(releasesData.generatedAt) || Date.now();
     const cutoffMs = referenceMs - ACTIVE_REPO_WINDOW_MS;
-    return releasesData.repos.filter((repo) => {
-      if (repo.isArchived) return false;
-      if (ALWAYS_INCLUDED_CHANGELOG_REPOS.has(repo.name)) return true;
-      const latestPublishedAt =
-        repo.latestPublishedAt ?? latestByRepo.get(repo.name);
-      if (!latestPublishedAt) return true;
-      const publishedMs = Date.parse(latestPublishedAt);
-      return Number.isFinite(publishedMs) && publishedMs >= cutoffMs;
-    });
-  }, [releasesData]);
+    return releasesData.repos
+      .filter((repo) => {
+        if (repo.isArchived) return false;
+        if (repo.name === "server" && !visibleCountByRepo.has("server")) {
+          return false;
+        }
+        if (ALWAYS_INCLUDED_CHANGELOG_REPOS.has(repo.name)) return true;
+        const latestPublishedAt =
+          repo.latestPublishedAt ?? latestByRepo.get(repo.name);
+        if (!latestPublishedAt) return true;
+        const publishedMs = Date.parse(latestPublishedAt);
+        return Number.isFinite(publishedMs) && publishedMs >= cutoffMs;
+      })
+      .map((repo) =>
+        repo.name === "server"
+          ? {
+              ...repo,
+              count: visibleCountByRepo.get("server") ?? 0,
+            }
+          : repo,
+      );
+  }, [releasesData, visibleReleases]);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -118,10 +204,7 @@ const ChangelogsFeed: React.FC = () => {
     }
 
     if (!releasesData.unavailable && selectedSource !== WEEKLY_FILTER) {
-      for (const release of releasesData.releases) {
-        if (release.isPrerelease) {
-          continue;
-        }
+      for (const release of visibleReleases) {
         if (selectedSource !== "all" && release.repo !== selectedSource) {
           continue;
         }
@@ -146,7 +229,7 @@ const ChangelogsFeed: React.FC = () => {
 
     items.sort((a, b) => b.publishedMs - a.publishedMs);
     return items;
-  }, [releasesData, selectedSource, searchQuery]);
+  }, [releasesData.unavailable, visibleReleases, selectedSource, searchQuery]);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const remainingCount = Math.max(0, filteredItems.length - visibleCount);
@@ -155,7 +238,13 @@ const ChangelogsFeed: React.FC = () => {
     if (focusedIndex < 0) return;
     const el = itemRefs.current.get(focusedIndex);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const reduced = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      el.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "nearest",
+      });
     }
   }, [focusedIndex, visibleItems.length]);
 
@@ -275,7 +364,11 @@ const ChangelogsFeed: React.FC = () => {
             Current Version
           </Heading>
           {pinnedEvents.map((event) => (
-            <OsReleaseCard key={`pinned-${event.release.tag}`} event={event} />
+            <OsReleaseCard
+              key={`pinned-${event.release.tag}`}
+              event={event}
+              headingAs="h3"
+            />
           ))}
         </section>
       )}
@@ -306,7 +399,11 @@ const ChangelogsFeed: React.FC = () => {
               </a>
             </p>
           </div>
-          <span className={styles.countSummary}>
+          <span
+            className={styles.countSummary}
+            aria-live="polite"
+            aria-atomic="true"
+          >
             {filteredItems.length} of {totalItems} updates
           </span>
         </div>
@@ -347,8 +444,11 @@ const ChangelogsFeed: React.FC = () => {
             <input
               ref={searchInputRef}
               type="search"
+              name="q"
+              autoComplete="off"
+              spellCheck={false}
               className={styles.searchInput}
-              placeholder="Filter by repo, tag, week, title, or @contributor... (/)"
+              placeholder="Filter by repo, tag, week, title, or @contributor… (/)"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               aria-label="Search changelogs"
@@ -443,7 +543,7 @@ const ChangelogsFeed: React.FC = () => {
                   disabled={archiveLoading}
                 >
                   {archiveLoading
-                    ? "Loading full release archive..."
+                    ? "Loading full release archive…"
                     : `Show more updates (${remainingCount} remaining)`}
                 </button>
               </div>

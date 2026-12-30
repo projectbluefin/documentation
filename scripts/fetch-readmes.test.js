@@ -52,12 +52,20 @@ test("server indexed docs resolve to local documentation routes", async () => {
     readmePath: "README.md",
   };
   const input =
-    "[DDI Installer](docs/skills/ddi-installer.md#boot)\n\n" +
-    "[USB Installer](docs/skills/usb-installer.md)\n\n" +
+    "[Boot and Install](docs/boot-and-install.md#diskless-boot)\n\n" +
+    "[Sysexts](docs/sysexts/index.md)\n\n" +
+    "[Brand New Guide](docs/brand-new-guide.md#intro)\n\n" +
     "[Architecture Roadmap](docs/skills/architecture-roadmap.md)\n";
   const result = await prepareReadme(input, serverSource);
-  assert.match(result, /\[DDI Installer\]\(\/server\/ddi-installer\/#boot\)/);
-  assert.match(result, /\[USB Installer\]\(\/server\/usb-installer\/\)/);
+  assert.match(
+    result,
+    /\[Boot and Install\]\(\/server\/boot-and-install\/#diskless-boot\)/,
+  );
+  assert.match(result, /\[Sysexts\]\(\/server\/sysexts\/\)/);
+  assert.match(
+    result,
+    /\[Brand New Guide\]\(\/server\/brand-new-guide\/#intro\)/,
+  );
   assert.match(
     result,
     /\[Architecture Roadmap\]\(https:\/\/github.com\/projectbluefin\/server\/blob\/main\/docs\/skills\/architecture-roadmap.md\)/,
@@ -140,6 +148,38 @@ test("a failed refresh preserves the offline seed rather than publishing an empt
       refreshed,
       /https:\/\/github.com\/projectbluefin\/server\/blob\/main\/docs\/guide.md/,
     );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("only a permanently missing README raises a build annotation", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  const warn = t.mock.method(console, "warn", () => {});
+  const annotations = () =>
+    log.mock.calls
+      .map((call) => call.arguments[0])
+      .filter((line) => line.startsWith("::warning::"));
+  const directory = await mkdtemp(join(tmpdir(), "readme-import-"));
+  const output = join(directory, "server-readme.md");
+  const refresh = (status) =>
+    fetchReadme(
+      { ...source, output },
+      async () => new Response("unavailable", { status }),
+    );
+  try {
+    await writeFile(output, "# Last successful README\n");
+    await refresh(503);
+    assert.deepEqual(annotations(), []);
+    assert.equal(warn.mock.callCount(), 1);
+    await refresh(404);
+    await refresh(410);
+    assert.equal(annotations().length, 2);
+    for (const line of annotations()) {
+      assert.match(line, /projectbluefin\/server README\.md/);
+    }
+    assert.equal(warn.mock.callCount(), 1);
+    assert.equal(await readFile(output, "utf8"), "# Last successful README\n");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

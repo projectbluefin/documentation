@@ -105,6 +105,19 @@ test("toTableRows tolerates an axis array and a chart with no series", () => {
   assert.deepEqual(theme.toTableRows({}), [[""]]);
 });
 
+test("toTableRows reads categories from yAxis for horizontal bar charts", () => {
+  const rows = theme.toTableRows({
+    xAxis: { type: "value" },
+    yAxis: { type: "category", data: ["repo-a", "repo-b"] },
+    series: [{ name: "Merged PRs", type: "bar", data: [42, 17] }],
+  });
+  assert.deepEqual(rows, [
+    ["", "Merged PRs"],
+    ["repo-a", "42"],
+    ["repo-b", "17"],
+  ]);
+});
+
 test("toTableRows pivots a heatmap back into the grid a sighted reader sees", () => {
   const rows = theme.toTableRows({
     xAxis: { data: [":testing", ":stable"] },

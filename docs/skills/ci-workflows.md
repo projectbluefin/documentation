@@ -124,13 +124,17 @@ stops firing, or a cache entry that carries corrupt build state.
    `review-runtime` (Node 24) has no `sh` or `npm`, so it cannot host `run:`
    steps.
 
-9. **Exercise alert shell steps offline.** Run the checked-in shell with a
-   strict `gh` stub on `PATH` and a temporary `GITHUB_OUTPUT`. Reject unknown
-   flags and require an explicit GET method for requests using `-f` query
-   fields; otherwise the CLI defaults to POST. Include paginated newer eligible
-   runs, PR/merge-queue-only results, and no newer run. Verify both the output
-   and continuation into alert handling without cancelling a live deployment.
-   `node --test scripts/ci-alert.test.js` covers this pattern.
+9. **Exercise alert shell steps offline and keep watched workflows in sync.**
+   Run the checked-in shell with a strict `gh` stub on `PATH` and a temporary
+   `GITHUB_OUTPUT`. Reject unknown flags and require an explicit GET method for
+   requests using `-f` query fields; otherwise the CLI defaults to POST. Include
+   paginated newer eligible runs, PR/merge-queue-only results, and no newer run.
+   Verify both the output and continuation into alert handling without
+   cancelling a live deployment. Whenever you add, rename, or remove a scheduled
+   or production-deploy workflow, update `on.workflow_run.workflows` in
+   `.github/workflows/ci-alert.yml` in the same PR —
+   `node --test scripts/ci-alert.test.js` checks that every scheduled workflow
+   is watched and no removed workflow name remains.
 
 10. **Match automated PR metadata to the dataset's availability state.**
     Scheduled data-refresh workflows that still open or update a PR on failure
@@ -186,6 +190,10 @@ stops firing, or a cache entry that carries corrupt build state.
     `unavailable` before saving `github-data-sbom-v2-${{ github.run_id }}`, so
     subsequent builds keep the fresh SBOMs (`update-sbom-cache.yml` has no
     cron schedule and is manual-only).
+    In `data`, `pages.yml` sparse-checkouts `projectbluefin/server` (`docs/`),
+    runs `scripts/fetch-server-docs.mjs` once into `docs/server/`, and uploads
+    it as the `server-docs` artifact so build shards set
+    `SKIP_FETCH_SERVER_DOCS=1`.
 
 ## Common Rationalizations
 
@@ -214,6 +222,7 @@ stops firing, or a cache entry that carries corrupt build state.
 - `node --test scripts/pages-cache-prune.test.js` checks that the
   `pages.yml` cache-prune job runs only on `main`, keeps `actions: write` out
   of the `data` job, and starts with the same Harden Runner step as `data`.
+  After merging `main`, copy the full step from `data` if its pinned SHA changed.
 - `node --test scripts/pdf-workflow.test.js` checks that the PDF release job
   has no package commands, checkout, Node setup, or cache actions.
 - The first `pages.yml` run after merge: compare step timings with the

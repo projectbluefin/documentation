@@ -241,9 +241,13 @@ function EmbedButton({ snippet }: { snippet: string }) {
 
 interface OsReleaseCardProps {
   event: OsReleaseEvent;
+  headingAs?: "h2" | "h3";
 }
 
-const OsReleaseCard: React.FC<OsReleaseCardProps> = ({ event }) => {
+const OsReleaseCard: React.FC<OsReleaseCardProps> = ({
+  event,
+  headingAs = "h2",
+}) => {
   const { release, dateMs, stream } = event;
   const isDaily = stream === "stable-daily";
   const isDakota = stream === "dakota";
@@ -318,7 +322,7 @@ const OsReleaseCard: React.FC<OsReleaseCardProps> = ({ event }) => {
       {/* ── Header ── */}
       <div className={styles.cardHeader}>
         <div className={styles.titleRow}>
-          <Heading as="h2" className={styles.cardTitle}>
+          <Heading as={headingAs} className={styles.cardTitle}>
             {cardTitle}
           </Heading>
         </div>

@@ -166,6 +166,49 @@ const config: Config = {
                   from: "/knuckle",
                 },
                 {
+                  to: "/server/boot-and-install",
+                  from: "/server/ddi-installer",
+                },
+                {
+                  to: "/server/network-boot",
+                  from: "/server/booty-integration",
+                },
+                {
+                  to: "/server/troubleshooting",
+                  from: "/server/diskless-troubleshooting",
+                },
+                {
+                  to: "/server/sysexts",
+                  from: [
+                    "/server/systemd-sysext-extensions",
+                    "/server/enabling-extensions",
+                  ],
+                },
+                {
+                  to: "/server/sysexts/kubeadm",
+                  from: "/server/kubeadm-sysext",
+                },
+                {
+                  to: "/server/sysexts/k0s",
+                  from: "/server/k0s-sysext-ops",
+                },
+                {
+                  to: "/server/sysexts/homelab",
+                  from: "/server/homelab-profile",
+                },
+                {
+                  to: "/server/sysexts/nvidia",
+                  from: "/server/nvidia-sysext",
+                },
+                {
+                  to: "/server/updates",
+                  from: "/server/systemd-sysupdate-verification",
+                },
+                {
+                  to: "/server/secure-boot",
+                  from: "/server/secure-boot-keys",
+                },
+                {
                   // People who guess docs.projectbluefin.io/mcp want the MCP
                   // endpoint itself; it shows a setup page to browsers.
                   to: "https://mcp.projectbluefin.io/mcp",
@@ -281,9 +324,9 @@ const config: Config = {
 
   themeConfig: {
     announcementBar: {
-      id: "welcome_all_new_bluefin_dec_2026",
+      id: "bluefin_2026_year_in_review",
       content:
-        'Check out the <a href="/blog/welcome-to-the-all-new-bluefin">latest news</a> on the future of Bluefin!',
+        'Thanks for a wonderful 2026, <a href="/2026">check out the stats</a>!',
       backgroundColor: "#2c4075",
       textColor: "#ffffff",
       isCloseable: true,

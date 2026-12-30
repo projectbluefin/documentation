@@ -20,6 +20,12 @@ const SBOM_UNAVAILABLE_REASON =
 
 const FULL_DIGEST_RE = /^sha256:[a-f0-9]{64}$/i;
 
+// Bluefin Server cutover: v26.12.4951 is the first stable release after
+// continuous main builds switched to prereleases. Cap to 7 weekly releases.
+const SERVER_STABLE_CUTOFF_PUBLISHED_AT = "2026-12-23T23:34:44Z";
+const SERVER_STABLE_CUTOFF_MS = Date.parse(SERVER_STABLE_CUTOFF_PUBLISHED_AT);
+const SERVER_MAX_STABLE_RELEASES = 7;
+
 const RELEASE_URL_BY_STREAM = {
   "bluefin-stable": "https://github.com/ublue-os/bluefin/releases",
   "dakota-stable": "https://github.com/projectbluefin/dakota/releases",
@@ -105,10 +111,19 @@ function isValidCachedOutput(output, sbomCache) {
   return (
     output.streams.every((stream) => {
       if (stream.id === "bluefin-server") {
+        const sbomServerHasSysexts = Object.values(
+          sbomCache?.streams?.["bluefin-server"]?.releases || {},
+        ).some(
+          (entry) =>
+            entry?.packageVersions?.sysexts &&
+            Object.keys(entry.packageVersions.sysexts).length > 0,
+        );
         return (
           RELEASE_URL_BY_STREAM[stream.id] &&
           stream.command === null &&
-          stream.imageRef === null
+          stream.imageRef === null &&
+          stream.rowCount <= SERVER_MAX_STABLE_RELEASES &&
+          (!sbomServerHasSysexts || stream.latest?.sysexts != null)
         );
       }
       const expectedRef = `ghcr.io/${RELEASE_REPO_BY_STREAM[stream.id]}:${stream.id === "utah-testing" ? "testing" : "stable"}`;
@@ -197,8 +212,20 @@ function rowFromSbomRelease(streamId, cacheKey, releaseEntry, nvidiaVersion) {
       pipewire: pkg.pipewire || null,
       zfs: pkg.zfs || null,
       k0s: pkg.k0s || null,
+      kubeadm: pkg.kubeadm || null,
       containerToolkit: pkg.containerToolkit || null,
     },
+    ...(pkg.sysexts &&
+    typeof pkg.sysexts === "object" &&
+    Object.keys(pkg.sysexts).length > 0
+      ? {
+          sysexts: Object.fromEntries(
+            Object.keys(pkg.sysexts)
+              .sort()
+              .map((key) => [key, pkg.sysexts[key] ?? null]),
+          ),
+        }
+      : {}),
   };
 }
 
@@ -290,7 +317,14 @@ function buildStreamFromSbom(
   const validItems = allItems.filter(({ row }) => {
     const v = row.versions || {};
     return Boolean(
-      v.kernel || v.mesa || v.nvidia || v.gnome || v.systemd || v.zfs || v.k0s,
+      v.kernel ||
+      v.mesa ||
+      v.nvidia ||
+      v.gnome ||
+      v.systemd ||
+      v.zfs ||
+      v.k0s ||
+      v.kubeadm,
     );
   });
 
@@ -300,11 +334,17 @@ function buildStreamFromSbom(
 
   const dedupedRows = deduplicateFloatingRows(validItems).map(({ row }) => row);
 
-  const withinCutoff = dedupedRows.filter(
-    (row) => Date.parse(row.publishedAt) >= cutoff,
-  );
-  const history =
-    withinCutoff.length < 5 ? dedupedRows.slice(0, 5) : withinCutoff;
+  let history;
+  if (streamId === "bluefin-server") {
+    history = dedupedRows
+      .filter((row) => Date.parse(row.publishedAt) >= SERVER_STABLE_CUTOFF_MS)
+      .slice(0, SERVER_MAX_STABLE_RELEASES);
+  } else {
+    const withinCutoff = dedupedRows.filter(
+      (row) => Date.parse(row.publishedAt) >= cutoff,
+    );
+    history = withinCutoff.length < 5 ? dedupedRows.slice(0, 5) : withinCutoff;
+  }
 
   return {
     id: streamId,
@@ -483,6 +523,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  SERVER_STABLE_CUTOFF_PUBLISHED_AT,
+  SERVER_MAX_STABLE_RELEASES,
   buildUnavailableOutput,
   lookupSbomVersionsForTag,
   rowFromSbomRelease,

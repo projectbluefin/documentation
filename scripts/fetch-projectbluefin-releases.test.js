@@ -237,3 +237,96 @@ test("buildReleasesDataset records latestPublishedAt and isActiveChangelogRepo f
     false,
   );
 });
+
+test("Bluefin Server prereleases and pre-cutover releases are excluded by normalizeRelease and buildReleasesDataset", async () => {
+  const { normalizeRelease, buildReleasesDataset } = await import(LIB_URL);
+
+  const serverRepo = {
+    name: "server",
+    url: "https://github.com/projectbluefin/server",
+    description: "Bluefin Server",
+    isArchived: false,
+  };
+
+  assert.equal(
+    normalizeRelease(serverRepo, {
+      name: "Bluefin Server 26.12.4984",
+      tagName: "v26.12.4984",
+      url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4984",
+      publishedAt: "2026-12-24T05:41:08Z",
+      isDraft: false,
+      isPrerelease: true,
+    }),
+    null,
+  );
+
+  // Pre-cutover continuous build (older than v26.12.4951) is truncated
+  assert.equal(
+    normalizeRelease(serverRepo, {
+      name: "Bluefin Server 26.12.4935",
+      tagName: "v26.12.4935",
+      url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4935",
+      publishedAt: "2026-12-23T23:11:21Z",
+      isDraft: false,
+      isPrerelease: false,
+    }),
+    null,
+  );
+
+  const stable = normalizeRelease(serverRepo, {
+    name: "Bluefin Server 26.12.4951",
+    tagName: "v26.12.4951",
+    url: "https://github.com/projectbluefin/server/releases/tag/v26.12.4951",
+    publishedAt: "2026-12-23T23:34:44Z",
+    isDraft: false,
+    isPrerelease: false,
+    descriptionHTML: "<p>Promoted stable release.</p>",
+  });
+  assert.ok(stable);
+
+  const dataset = buildReleasesDataset(
+    [
+      {
+        id: "server:v26.12.4984",
+        repo: "server",
+        tagName: "v26.12.4984",
+        publishedAt: "2026-12-24T05:41:08Z",
+        isPrerelease: true,
+        isArchived: false,
+      },
+      {
+        id: "server:v26.12.4999",
+        repo: "server",
+        tagName: "v26.12.4999",
+        publishedAt: "2026-12-24T06:00:00Z",
+        isDraft: true,
+        isPrerelease: false,
+        isArchived: false,
+      },
+      {
+        id: "server:v26.12.4935",
+        repo: "server",
+        tagName: "v26.12.4935",
+        publishedAt: "2026-12-23T23:11:21Z",
+        isPrerelease: false,
+        isArchived: false,
+      },
+      stable,
+    ],
+    { generatedAt: "2026-12-24T06:15:00Z" },
+  );
+
+  assert.equal(dataset.totalReleases, 1);
+  assert.deepEqual(
+    dataset.releases.map((r) => r.id),
+    ["server:v26.12.4951"],
+  );
+  assert.deepEqual(dataset.repos, [
+    {
+      name: "server",
+      count: 1,
+      isArchived: false,
+      latestPublishedAt: "2026-12-23T23:34:44Z",
+    },
+  ]);
+});

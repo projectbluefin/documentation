@@ -1,0 +1,3402 @@
+{
+  "schemaVersion": 1,
+  "year": 2026,
+  "generatedAt": "2026-12-26T16:13:11.714Z",
+  "coverage": {
+    "startDate": "2026-01-01",
+    "endDate": "2026-12-26",
+    "completedReportMonths": 11,
+    "totalMonths": 12,
+    "isFullYear": false
+  },
+  "sources": [
+    {
+      "id": "github-monthly-reports",
+      "label": "Monthly report archives",
+      "url": "https://docs.projectbluefin.io/blog/tags/monthly-report",
+      "window": "2026 (11 of 12 monthly reports)",
+      "status": "partial",
+      "stateReason": "1 month(s) not yet published."
+    },
+    {
+      "id": "contributor-metrics",
+      "label": "Contributor & development metrics",
+      "url": "https://api.github.com/graphql",
+      "window": "2026-01-01 to 2026-12-20",
+      "status": "available",
+      "stateReason": null
+    },
+    {
+      "id": "projectbluefin-releases",
+      "label": "GitHub Releases",
+      "url": "https://api.github.com/orgs/projectbluefin/repos",
+      "window": "2026-01-01 to 2026-12-26",
+      "status": "available",
+      "stateReason": null
+    },
+    {
+      "id": "classic-countme",
+      "label": "Bluefin Classic countme (ublue-os/countme)",
+      "url": "https://raw.githubusercontent.com/ublue-os/countme/main/badge-endpoints/bluefin.json",
+      "window": "2026-04-02 to 2026-12-26",
+      "status": "available",
+      "stateReason": null
+    },
+    {
+      "id": "first-party-countme",
+      "label": "First-party daily countme",
+      "url": "https://countme.projectbluefin.io/v1/daily.json",
+      "window": "2026-10-08 to 2026-12-25",
+      "status": "available",
+      "stateReason": null
+    },
+    {
+      "id": "homebrew-tap",
+      "label": "Homebrew tap analytics (projectbluefin/tap)",
+      "url": "https://formulae.brew.sh/analytics/cask-install/365d/",
+      "window": "2025-12-11 to 2026-12-11",
+      "status": "available",
+      "stateReason": null
+    },
+    {
+      "id": "flathub",
+      "label": "Flathub statistics",
+      "url": "https://flathub.org/api/v2/stats",
+      "window": "Snapshot 2026-12-26",
+      "status": "available",
+      "stateReason": null
+    },
+    {
+      "id": "iso-downloads",
+      "label": "ISO downloads",
+      "url": "https://docs.projectbluefin.io/analytics",
+      "window": "2026",
+      "status": "unavailable",
+      "stateReason": "Awaiting first Cloudflare R2 Data Access Logs collection"
+    }
+  ],
+  "headline": {
+    "mergedPRs": 8971,
+    "humanPRs": 4445,
+    "automationPRs": 4526,
+    "prReportMonthsCount": 11,
+    "activeContributors": 449,
+    "newContributors": 367,
+    "cumulativeContributorsStart": 311,
+    "cumulativeContributorsEnd": 643,
+    "totalReleases": 287,
+    "releaseReposCount": 21,
+    "classicLatestCount": 4000,
+    "classicMedianCount": 4000,
+    "classicGrowthPct": 18,
+    "bluefinLatestCount": 392,
+    "bluefinLatestDay": "2026-12-25",
+    "bluefinPeakCount": 560,
+    "combinedBluefinSystems": 4392,
+    "blogPostsCount": 45,
+    "monthlyReportsCount": 11
+  },
+  "velocity": {
+    "monthlyPRs": [
+      {
+        "month": "2026-01",
+        "shortLabel": "Jan",
+        "total": 280,
+        "human": 129,
+        "automation": 151,
+        "source": "v1"
+      },
+      {
+        "month": "2026-02",
+        "shortLabel": "Feb",
+        "total": 238,
+        "human": 71,
+        "automation": 167,
+        "source": "v1"
+      },
+      {
+        "month": "2026-03",
+        "shortLabel": "Mar",
+        "total": 376,
+        "human": 118,
+        "automation": 258,
+        "source": "v1"
+      },
+      {
+        "month": "2026-04",
+        "shortLabel": "Apr",
+        "total": 494,
+        "human": 186,
+        "automation": 308,
+        "source": "v1"
+      },
+      {
+        "month": "2026-05",
+        "shortLabel": "May",
+        "total": 622,
+        "human": 290,
+        "automation": 332,
+        "source": "v1"
+      },
+      {
+        "month": "2026-06",
+        "shortLabel": "Jun",
+        "total": 1400,
+        "human": 849,
+        "automation": 551,
+        "source": "v1"
+      },
+      {
+        "month": "2026-07",
+        "shortLabel": "Jul",
+        "total": 553,
+        "human": 126,
+        "automation": 427,
+        "source": "v2"
+      },
+      {
+        "month": "2026-08",
+        "shortLabel": "Aug",
+        "total": 541,
+        "human": 258,
+        "automation": 283,
+        "source": "v2"
+      },
+      {
+        "month": "2026-09",
+        "shortLabel": "Sep",
+        "total": 1200,
+        "human": 780,
+        "automation": 420,
+        "source": "v2"
+      },
+      {
+        "month": "2026-10",
+        "shortLabel": "Oct",
+        "total": 1542,
+        "human": 865,
+        "automation": 677,
+        "source": "v2"
+      },
+      {
+        "month": "2026-11",
+        "shortLabel": "Nov",
+        "total": 1725,
+        "human": 773,
+        "automation": 952,
+        "source": "v2"
+      },
+      {
+        "month": "2026-12",
+        "shortLabel": "Dec",
+        "total": null,
+        "human": null,
+        "automation": null,
+        "source": null
+      }
+    ],
+    "peakMonth": {
+      "month": "2026-11",
+      "label": "November",
+      "total": 1725
+    },
+    "firstToPeakMultiplier": 6.2,
+    "weeklyNonBotPRs": {
+      "weeks": 51,
+      "totalMergedPRs": 7556,
+      "medianCycleHours": 0.6,
+      "series": [
+        {
+          "weekStart": "2025-12-28",
+          "mergedPRs": 43,
+          "medianDurationHours": 0.8
+        },
+        {
+          "weekStart": "2026-01-04",
+          "mergedPRs": 20,
+          "medianDurationHours": 1.7
+        },
+        {
+          "weekStart": "2026-01-11",
+          "mergedPRs": 19,
+          "medianDurationHours": 4.5
+        },
+        {
+          "weekStart": "2026-01-18",
+          "mergedPRs": 17,
+          "medianDurationHours": 2.7
+        },
+        {
+          "weekStart": "2026-01-25",
+          "mergedPRs": 29,
+          "medianDurationHours": 0.3
+        },
+        {
+          "weekStart": "2026-02-01",
+          "mergedPRs": 17,
+          "medianDurationHours": 0.6
+        },
+        {
+          "weekStart": "2026-02-08",
+          "mergedPRs": 4,
+          "medianDurationHours": 5.3
+        },
+        {
+          "weekStart": "2026-02-15",
+          "mergedPRs": 18,
+          "medianDurationHours": 0.1
+        },
+        {
+          "weekStart": "2026-02-22",
+          "mergedPRs": 8,
+          "medianDurationHours": 0.4
+        },
+        {
+          "weekStart": "2026-03-01",
+          "mergedPRs": 8,
+          "medianDurationHours": 3.2
+        },
+        {
+          "weekStart": "2026-03-08",
+          "mergedPRs": 33,
+          "medianDurationHours": 0.2
+        },
+        {
+          "weekStart": "2026-03-15",
+          "mergedPRs": 4,
+          "medianDurationHours": 0
+        },
+        {
+          "weekStart": "2026-03-22",
+          "mergedPRs": 12,
+          "medianDurationHours": 74.3
+        },
+        {
+          "weekStart": "2026-03-29",
+          "mergedPRs": 51,
+          "medianDurationHours": 0
+        },
+        {
+          "weekStart": "2026-04-05",
+          "mergedPRs": 34,
+          "medianDurationHours": 0.3
+        },
+        {
+          "weekStart": "2026-04-12",
+          "mergedPRs": 65,
+          "medianDurationHours": 0.1
+        },
+        {
+          "weekStart": "2026-04-19",
+          "mergedPRs": 35,
+          "medianDurationHours": 0.1
+        },
+        {
+          "weekStart": "2026-04-26",
+          "mergedPRs": 48,
+          "medianDurationHours": 0.3
+        },
+        {
+          "weekStart": "2026-05-03",
+          "mergedPRs": 51,
+          "medianDurationHours": 0.3
+        },
+        {
+          "weekStart": "2026-05-10",
+          "mergedPRs": 58,
+          "medianDurationHours": 0
+        },
+        {
+          "weekStart": "2026-05-17",
+          "mergedPRs": 96,
+          "medianDurationHours": 1.4
+        },
+        {
+          "weekStart": "2026-05-24",
+          "mergedPRs": 211,
+          "medianDurationHours": 0.2
+        },
+        {
+          "weekStart": "2026-05-31",
+          "mergedPRs": 622,
+          "medianDurationHours": 0.1
+        },
+        {
+          "weekStart": "2026-06-07",
+          "mergedPRs": 322,
+          "medianDurationHours": 0.1
+        },
+        {
+          "weekStart": "2026-06-14",
+          "mergedPRs": 109,
+          "medianDurationHours": 0.3
+        },
+        {
+          "weekStart": "2026-06-21",
+          "mergedPRs": 311,
+          "medianDurationHours": 0.1
+        },
+        {
+          "weekStart": "2026-06-28",
+          "mergedPRs": 24,
+          "medianDurationHours": 0.1
+        },
+        {
+          "weekStart": "2026-07-05",
+          "mergedPRs": 3,
+          "medianDurationHours": 0.3
+        },
+        {
+          "weekStart": "2026-07-12",
+          "mergedPRs": 4,
+          "medianDurationHours": 0.4
+        },
+        {
+          "weekStart": "2026-07-19",
+          "mergedPRs": 134,
+          "medianDurationHours": 0
+        },
+        {
+          "weekStart": "2026-07-26",
+          "mergedPRs": 284,
+          "medianDurationHours": 0
+        },
+        {
+          "weekStart": "2026-08-02",
+          "mergedPRs": 209,
+          "medianDurationHours": 0.4
+        },
+        {
+          "weekStart": "2026-08-09",
+          "mergedPRs": 93,
+          "medianDurationHours": 1.1
+        },
+        {
+          "weekStart": "2026-08-16",
+          "mergedPRs": 96,
+          "medianDurationHours": 0.4
+        },
+        {
+          "weekStart": "2026-08-23",
+          "mergedPRs": 64,
+          "medianDurationHours": 41.4
+        },
+        {
+          "weekStart": "2026-08-30",
+          "mergedPRs": 35,
+          "medianDurationHours": 0.4
+        },
+        {
+          "weekStart": "2026-09-06",
+          "mergedPRs": 255,
+          "medianDurationHours": 1.9
+        },
+        {
+          "weekStart": "2026-09-13",
+          "mergedPRs": 258,
+          "medianDurationHours": 3.6
+        },
+        {
+          "weekStart": "2026-09-20",
+          "mergedPRs": 608,
+          "medianDurationHours": 11.2
+        },
+        {
+          "weekStart": "2026-09-27",
+          "mergedPRs": 439,
+          "medianDurationHours": 5.2
+        },
+        {
+          "weekStart": "2026-10-04",
+          "mergedPRs": 308,
+          "medianDurationHours": 3.7
+        },
+        {
+          "weekStart": "2026-10-11",
+          "mergedPRs": 170,
+          "medianDurationHours": 9.7
+        },
+        {
+          "weekStart": "2026-10-18",
+          "mergedPRs": 169,
+          "medianDurationHours": 3.4
+        },
+        {
+          "weekStart": "2026-10-25",
+          "mergedPRs": 315,
+          "medianDurationHours": 3.7
+        },
+        {
+          "weekStart": "2026-11-01",
+          "mergedPRs": 218,
+          "medianDurationHours": 2.4
+        },
+        {
+          "weekStart": "2026-11-08",
+          "mergedPRs": 248,
+          "medianDurationHours": 1.9
+        },
+        {
+          "weekStart": "2026-11-15",
+          "mergedPRs": 351,
+          "medianDurationHours": 3
+        },
+        {
+          "weekStart": "2026-11-22",
+          "mergedPRs": 234,
+          "medianDurationHours": 2.4
+        },
+        {
+          "weekStart": "2026-11-29",
+          "mergedPRs": 330,
+          "medianDurationHours": 1.5
+        },
+        {
+          "weekStart": "2026-12-06",
+          "mergedPRs": 303,
+          "medianDurationHours": 3.7
+        },
+        {
+          "weekStart": "2026-12-13",
+          "mergedPRs": 159,
+          "medianDurationHours": 2.2
+        }
+      ]
+    },
+    "topRepositories": [
+      {
+        "repo": "projectbluefin/utah",
+        "mergedPRs": 1104
+      },
+      {
+        "repo": "projectbluefin/utah-packages",
+        "mergedPRs": 712
+      },
+      {
+        "repo": "projectbluefin/testsuite",
+        "mergedPRs": 587
+      },
+      {
+        "repo": "projectbluefin/documentation",
+        "mergedPRs": 575
+      },
+      {
+        "repo": "projectbluefin/finpilot",
+        "mergedPRs": 527
+      },
+      {
+        "repo": "projectbluefin/common",
+        "mergedPRs": 488
+      },
+      {
+        "repo": "projectbluefin/server",
+        "mergedPRs": 427
+      },
+      {
+        "repo": "Bluefin",
+        "mergedPRs": 406
+      },
+      {
+        "repo": "Bluefin (legacy)",
+        "mergedPRs": 321
+      },
+      {
+        "repo": "projectbluefin/actions",
+        "mergedPRs": 284
+      },
+      {
+        "repo": "projectbluefin/bonedigger",
+        "mergedPRs": 32
+      },
+      {
+        "repo": "projectbluefin/iso",
+        "mergedPRs": 8
+      }
+    ],
+    "repositoriesWindow": "Jul–Nov 2026 structured reports"
+  },
+  "community": {
+    "monthlyContributors": [
+      {
+        "month": "2026-01",
+        "shortLabel": "Jan",
+        "active": 62,
+        "cumulative": 311
+      },
+      {
+        "month": "2026-02",
+        "shortLabel": "Feb",
+        "active": 43,
+        "cumulative": 329
+      },
+      {
+        "month": "2026-03",
+        "shortLabel": "Mar",
+        "active": 40,
+        "cumulative": 341
+      },
+      {
+        "month": "2026-04",
+        "shortLabel": "Apr",
+        "active": 44,
+        "cumulative": 360
+      },
+      {
+        "month": "2026-05",
+        "shortLabel": "May",
+        "active": 70,
+        "cumulative": 396
+      },
+      {
+        "month": "2026-06",
+        "shortLabel": "Jun",
+        "active": 61,
+        "cumulative": 426
+      },
+      {
+        "month": "2026-07",
+        "shortLabel": "Jul",
+        "active": 45,
+        "cumulative": 437
+      },
+      {
+        "month": "2026-08",
+        "shortLabel": "Aug",
+        "active": 66,
+        "cumulative": 472
+      },
+      {
+        "month": "2026-09",
+        "shortLabel": "Sep",
+        "active": 112,
+        "cumulative": 524
+      },
+      {
+        "month": "2026-10",
+        "shortLabel": "Oct",
+        "active": 110,
+        "cumulative": 566
+      },
+      {
+        "month": "2026-11",
+        "shortLabel": "Nov",
+        "active": 105,
+        "cumulative": 601
+      },
+      {
+        "month": "2026-12",
+        "shortLabel": "Dec",
+        "active": 110,
+        "cumulative": 643
+      }
+    ],
+    "activeInYear": 449,
+    "newInYear": 367,
+    "cumulativeStart": 311,
+    "cumulativeEnd": 643,
+    "byType90d": {
+      "changes": 58,
+      "issues": 139,
+      "comments": 153,
+      "reviews": 21,
+      "discussions": 93
+    },
+    "topHeroes": [
+      {
+        "login": "castrojo",
+        "avatarUrl": "https://github.com/castrojo.png?size=64",
+        "contributions": 725,
+        "monthsFeatured": 5,
+        "repoCount": 13
+      },
+      {
+        "login": "hanthor",
+        "avatarUrl": "https://github.com/hanthor.png?size=64",
+        "contributions": 590,
+        "monthsFeatured": 5,
+        "repoCount": 12
+      },
+      {
+        "login": "kylerankin",
+        "avatarUrl": "https://github.com/kylerankin.png?size=64",
+        "contributions": 243,
+        "monthsFeatured": 4,
+        "repoCount": 10
+      },
+      {
+        "login": "Danathar",
+        "avatarUrl": "https://github.com/Danathar.png?size=64",
+        "contributions": 224,
+        "monthsFeatured": 4,
+        "repoCount": 12
+      },
+      {
+        "login": "Karibhou",
+        "avatarUrl": "https://github.com/Karibhou.png?size=64",
+        "contributions": 158,
+        "monthsFeatured": 2,
+        "repoCount": 9
+      },
+      {
+        "login": "ahmedadan",
+        "avatarUrl": "https://github.com/ahmedadan.png?size=64",
+        "contributions": 132,
+        "monthsFeatured": 5,
+        "repoCount": 6
+      },
+      {
+        "login": "dtg01100",
+        "avatarUrl": "https://github.com/dtg01100.png?size=64",
+        "contributions": 126,
+        "monthsFeatured": 3,
+        "repoCount": 9
+      },
+      {
+        "login": "mrbobbytables",
+        "avatarUrl": "https://github.com/mrbobbytables.png?size=64",
+        "contributions": 112,
+        "monthsFeatured": 4,
+        "repoCount": 9
+      },
+      {
+        "login": "jeefy",
+        "avatarUrl": "https://github.com/jeefy.png?size=64",
+        "contributions": 105,
+        "monthsFeatured": 3,
+        "repoCount": 1
+      },
+      {
+        "login": "mendezr",
+        "avatarUrl": "https://github.com/mendezr.png?size=64",
+        "contributions": 75,
+        "monthsFeatured": 3,
+        "repoCount": 8
+      },
+      {
+        "login": "marczuverink",
+        "avatarUrl": "https://github.com/marczuverink.png?size=64",
+        "contributions": 36,
+        "monthsFeatured": 1,
+        "repoCount": 8
+      },
+      {
+        "login": "arteeh",
+        "avatarUrl": "https://github.com/arteeh.png?size=64",
+        "contributions": 32,
+        "monthsFeatured": 3,
+        "repoCount": 6
+      },
+      {
+        "login": "Siddhj2206",
+        "avatarUrl": "https://github.com/Siddhj2206.png?size=64",
+        "contributions": 23,
+        "monthsFeatured": 3,
+        "repoCount": 3
+      },
+      {
+        "login": "thatguywob",
+        "avatarUrl": "https://github.com/thatguywob.png?size=64",
+        "contributions": 22,
+        "monthsFeatured": 2,
+        "repoCount": 6
+      },
+      {
+        "login": "j1mc",
+        "avatarUrl": "https://github.com/j1mc.png?size=64",
+        "contributions": 20,
+        "monthsFeatured": 2,
+        "repoCount": 7
+      },
+      {
+        "login": "buggtb",
+        "avatarUrl": "https://github.com/buggtb.png?size=64",
+        "contributions": 17,
+        "monthsFeatured": 2,
+        "repoCount": 5
+      },
+      {
+        "login": "codebymarshall",
+        "avatarUrl": "https://github.com/codebymarshall.png?size=64",
+        "contributions": 17,
+        "monthsFeatured": 2,
+        "repoCount": 6
+      },
+      {
+        "login": "repires",
+        "avatarUrl": "https://github.com/repires.png?size=64",
+        "contributions": 17,
+        "monthsFeatured": 2,
+        "repoCount": 6
+      },
+      {
+        "login": "bketelsen",
+        "avatarUrl": "https://github.com/bketelsen.png?size=64",
+        "contributions": 12,
+        "monthsFeatured": 2,
+        "repoCount": 5
+      },
+      {
+        "login": "sramkrishna",
+        "avatarUrl": "https://github.com/sramkrishna.png?size=64",
+        "contributions": 12,
+        "monthsFeatured": 1,
+        "repoCount": 5
+      },
+      {
+        "login": "HuntedRaven7",
+        "avatarUrl": "https://github.com/HuntedRaven7.png?size=64",
+        "contributions": 11,
+        "monthsFeatured": 4,
+        "repoCount": 5
+      },
+      {
+        "login": "theMimolet",
+        "avatarUrl": "https://github.com/theMimolet.png?size=64",
+        "contributions": 10,
+        "monthsFeatured": 5,
+        "repoCount": 3
+      },
+      {
+        "login": "juanresendiz813",
+        "avatarUrl": "https://github.com/juanresendiz813.png?size=64",
+        "contributions": 9,
+        "monthsFeatured": 2,
+        "repoCount": 5
+      },
+      {
+        "login": "KiKaraage",
+        "avatarUrl": "https://github.com/KiKaraage.png?size=64",
+        "contributions": 7,
+        "monthsFeatured": 3,
+        "repoCount": 3
+      },
+      {
+        "login": "clubanderson",
+        "avatarUrl": "https://github.com/clubanderson.png?size=64",
+        "contributions": 4,
+        "monthsFeatured": 2,
+        "repoCount": 3
+      },
+      {
+        "login": "joshyorko",
+        "avatarUrl": "https://github.com/joshyorko.png?size=64",
+        "contributions": 4,
+        "monthsFeatured": 1,
+        "repoCount": 4
+      },
+      {
+        "login": "eltorrero",
+        "avatarUrl": "https://github.com/eltorrero.png?size=64",
+        "contributions": 3,
+        "monthsFeatured": 1,
+        "repoCount": 2
+      },
+      {
+        "login": "TB516",
+        "avatarUrl": "https://github.com/TB516.png?size=64",
+        "contributions": 3,
+        "monthsFeatured": 2,
+        "repoCount": 2
+      },
+      {
+        "login": "colindean",
+        "avatarUrl": "https://github.com/colindean.png?size=64",
+        "contributions": 2,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "rapenne-s",
+        "avatarUrl": "https://github.com/rapenne-s.png?size=64",
+        "contributions": 2,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "sebjag",
+        "avatarUrl": "https://github.com/sebjag.png?size=64",
+        "contributions": 2,
+        "monthsFeatured": 2,
+        "repoCount": 2
+      },
+      {
+        "login": "tunix",
+        "avatarUrl": "https://github.com/tunix.png?size=64",
+        "contributions": 2,
+        "monthsFeatured": 2,
+        "repoCount": 2
+      },
+      {
+        "login": "bronson",
+        "avatarUrl": "https://github.com/bronson.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "cheese",
+        "avatarUrl": "https://github.com/cheese.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "daegalus",
+        "avatarUrl": "https://github.com/daegalus.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "delphicmelody",
+        "avatarUrl": "https://github.com/delphicmelody.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "elephantum",
+        "avatarUrl": "https://github.com/elephantum.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "ericcurtin",
+        "avatarUrl": "https://github.com/ericcurtin.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "Giklab",
+        "avatarUrl": "https://github.com/Giklab.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "KOTONEX",
+        "avatarUrl": "https://github.com/KOTONEX.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "KristofersJurevics",
+        "avatarUrl": "https://github.com/KristofersJurevics.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "kronikpillow",
+        "avatarUrl": "https://github.com/kronikpillow.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "md1qamar",
+        "avatarUrl": "https://github.com/md1qamar.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "onlydole",
+        "avatarUrl": "https://github.com/onlydole.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "pedrohqb",
+        "avatarUrl": "https://github.com/pedrohqb.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "treyburn",
+        "avatarUrl": "https://github.com/treyburn.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "Xarianne",
+        "avatarUrl": "https://github.com/Xarianne.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "xHope-tech",
+        "avatarUrl": "https://github.com/xHope-tech.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "xordspar0",
+        "avatarUrl": "https://github.com/xordspar0.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      },
+      {
+        "login": "znmeb",
+        "avatarUrl": "https://github.com/znmeb.png?size=64",
+        "contributions": 1,
+        "monthsFeatured": 1,
+        "repoCount": 1
+      }
+    ],
+    "otherContributors": [
+      {
+        "login": "a0xz",
+        "isNew": true
+      },
+      {
+        "login": "aalexandersson",
+        "isNew": true
+      },
+      {
+        "login": "abhirajadhikary06",
+        "isNew": true
+      },
+      {
+        "login": "aboe76",
+        "isNew": true
+      },
+      {
+        "login": "AdeshDeshmukh",
+        "isNew": true
+      },
+      {
+        "login": "AdrianVovk",
+        "isNew": true
+      },
+      {
+        "login": "agriffis",
+        "isNew": false
+      },
+      {
+        "login": "ahmedadan-youi",
+        "isNew": true
+      },
+      {
+        "login": "akeeton",
+        "isNew": true
+      },
+      {
+        "login": "al1ull",
+        "isNew": true
+      },
+      {
+        "login": "alatiera",
+        "isNew": false
+      },
+      {
+        "login": "alebcay",
+        "isNew": true
+      },
+      {
+        "login": "Alexander14210",
+        "isNew": false
+      },
+      {
+        "login": "AlexanderVanhee",
+        "isNew": true
+      },
+      {
+        "login": "AlexFullmoon",
+        "isNew": false
+      },
+      {
+        "login": "alexhaydock",
+        "isNew": true
+      },
+      {
+        "login": "alexliluz",
+        "isNew": true
+      },
+      {
+        "login": "AlexNPavel",
+        "isNew": true
+      },
+      {
+        "login": "alexreid",
+        "isNew": true
+      },
+      {
+        "login": "alvaroburns",
+        "isNew": true
+      },
+      {
+        "login": "AmmarBasha2011",
+        "isNew": true
+      },
+      {
+        "login": "AN0099",
+        "isNew": true
+      },
+      {
+        "login": "anacierdem",
+        "isNew": true
+      },
+      {
+        "login": "anders322github",
+        "isNew": true
+      },
+      {
+        "login": "andrew-pyle",
+        "isNew": true
+      },
+      {
+        "login": "andreysey",
+        "isNew": true
+      },
+      {
+        "login": "andrfisch",
+        "isNew": true
+      },
+      {
+        "login": "andrzejroskowicz",
+        "isNew": true
+      },
+      {
+        "login": "antidoid",
+        "isNew": true
+      },
+      {
+        "login": "apwiggins",
+        "isNew": true
+      },
+      {
+        "login": "ArchyCosmic",
+        "isNew": true
+      },
+      {
+        "login": "arisgrout",
+        "isNew": true
+      },
+      {
+        "login": "arisjulio",
+        "isNew": true
+      },
+      {
+        "login": "arturasb",
+        "isNew": true
+      },
+      {
+        "login": "ArturDorochowicz",
+        "isNew": true
+      },
+      {
+        "login": "arvindautar",
+        "isNew": true
+      },
+      {
+        "login": "AsciiWolf",
+        "isNew": true
+      },
+      {
+        "login": "ash0x1b",
+        "isNew": true
+      },
+      {
+        "login": "asormanni",
+        "isNew": true
+      },
+      {
+        "login": "AtiusAmy",
+        "isNew": false
+      },
+      {
+        "login": "AtomHare",
+        "isNew": false
+      },
+      {
+        "login": "AugustDeer",
+        "isNew": true
+      },
+      {
+        "login": "aweterings",
+        "isNew": true
+      },
+      {
+        "login": "axel-kaliff",
+        "isNew": true
+      },
+      {
+        "login": "ayla-at-zerda",
+        "isNew": true
+      },
+      {
+        "login": "badnetmask",
+        "isNew": true
+      },
+      {
+        "login": "bashfuldragon",
+        "isNew": true
+      },
+      {
+        "login": "bcachet",
+        "isNew": true
+      },
+      {
+        "login": "beanscg",
+        "isNew": true
+      },
+      {
+        "login": "Beehtrix",
+        "isNew": true
+      },
+      {
+        "login": "befanyt",
+        "isNew": false
+      },
+      {
+        "login": "blfpd",
+        "isNew": false
+      },
+      {
+        "login": "blu-sea",
+        "isNew": true
+      },
+      {
+        "login": "blue42u",
+        "isNew": true
+      },
+      {
+        "login": "bmacphail",
+        "isNew": true
+      },
+      {
+        "login": "boustanihani",
+        "isNew": true
+      },
+      {
+        "login": "braginini",
+        "isNew": true
+      },
+      {
+        "login": "BreadMakesYouFull",
+        "isNew": true
+      },
+      {
+        "login": "bryce-harrison",
+        "isNew": true
+      },
+      {
+        "login": "bsherman",
+        "isNew": false
+      },
+      {
+        "login": "btegs",
+        "isNew": true
+      },
+      {
+        "login": "calebleedy",
+        "isNew": true
+      },
+      {
+        "login": "catdodger",
+        "isNew": true
+      },
+      {
+        "login": "cedricparent",
+        "isNew": true
+      },
+      {
+        "login": "certifiedfoolio",
+        "isNew": true
+      },
+      {
+        "login": "cgwalters",
+        "isNew": true
+      },
+      {
+        "login": "CHarrod283",
+        "isNew": true
+      },
+      {
+        "login": "chhanz",
+        "isNew": true
+      },
+      {
+        "login": "cjgibbons",
+        "isNew": true
+      },
+      {
+        "login": "claude",
+        "isNew": true
+      },
+      {
+        "login": "ClientSiderz",
+        "isNew": true
+      },
+      {
+        "login": "clintmayer",
+        "isNew": true
+      },
+      {
+        "login": "ClixTW",
+        "isNew": true
+      },
+      {
+        "login": "cmhobbs",
+        "isNew": true
+      },
+      {
+        "login": "CodaBool",
+        "isNew": true
+      },
+      {
+        "login": "codegod100",
+        "isNew": true
+      },
+      {
+        "login": "CodingKoalaGeneral",
+        "isNew": false
+      },
+      {
+        "login": "commodiousvicus",
+        "isNew": true
+      },
+      {
+        "login": "cosmicstasia",
+        "isNew": true
+      },
+      {
+        "login": "coxde",
+        "isNew": false
+      },
+      {
+        "login": "coyotebutt69",
+        "isNew": true
+      },
+      {
+        "login": "Cr4tes",
+        "isNew": true
+      },
+      {
+        "login": "cvsickle",
+        "isNew": true
+      },
+      {
+        "login": "cyril279",
+        "isNew": true
+      },
+      {
+        "login": "d0s1s",
+        "isNew": true
+      },
+      {
+        "login": "da0ist",
+        "isNew": true
+      },
+      {
+        "login": "DarkGhostHunter",
+        "isNew": true
+      },
+      {
+        "login": "davestgermain",
+        "isNew": true
+      },
+      {
+        "login": "davicbtoliveira",
+        "isNew": true
+      },
+      {
+        "login": "dayitbiswas",
+        "isNew": true
+      },
+      {
+        "login": "dbrassard",
+        "isNew": true
+      },
+      {
+        "login": "deepdowntraumahound",
+        "isNew": false
+      },
+      {
+        "login": "defeated",
+        "isNew": false
+      },
+      {
+        "login": "DeliriousR",
+        "isNew": true
+      },
+      {
+        "login": "demoulin",
+        "isNew": true
+      },
+      {
+        "login": "devhead67",
+        "isNew": true
+      },
+      {
+        "login": "dhodyn",
+        "isNew": true
+      },
+      {
+        "login": "Dioknos",
+        "isNew": true
+      },
+      {
+        "login": "dnoesgaard",
+        "isNew": true
+      },
+      {
+        "login": "doctorkotik187",
+        "isNew": true
+      },
+      {
+        "login": "domenicocortez",
+        "isNew": true
+      },
+      {
+        "login": "drewlander",
+        "isNew": true
+      },
+      {
+        "login": "dustymabe",
+        "isNew": true
+      },
+      {
+        "login": "Dy1pG5M",
+        "isNew": true
+      },
+      {
+        "login": "dylanmtaylor",
+        "isNew": false
+      },
+      {
+        "login": "dylanvdmerwe",
+        "isNew": false
+      },
+      {
+        "login": "e10withadot",
+        "isNew": true
+      },
+      {
+        "login": "ebcarty",
+        "isNew": true
+      },
+      {
+        "login": "edgarfloresguerra2011-a11y",
+        "isNew": true
+      },
+      {
+        "login": "ehsanullahjan",
+        "isNew": false
+      },
+      {
+        "login": "eklavya",
+        "isNew": true
+      },
+      {
+        "login": "Elliot-32",
+        "isNew": true
+      },
+      {
+        "login": "elwoodos",
+        "isNew": true
+      },
+      {
+        "login": "Enricobadalamento",
+        "isNew": true
+      },
+      {
+        "login": "ericrocha97",
+        "isNew": true
+      },
+      {
+        "login": "errant253",
+        "isNew": true
+      },
+      {
+        "login": "EsmeAioli",
+        "isNew": true
+      },
+      {
+        "login": "ewonchang",
+        "isNew": true
+      },
+      {
+        "login": "ExistingPerson08",
+        "isNew": false
+      },
+      {
+        "login": "expendeducated",
+        "isNew": true
+      },
+      {
+        "login": "f1ori",
+        "isNew": false
+      },
+      {
+        "login": "Faizan-Haque",
+        "isNew": true
+      },
+      {
+        "login": "fardragon",
+        "isNew": true
+      },
+      {
+        "login": "fernandomff123",
+        "isNew": true
+      },
+      {
+        "login": "Ffffnord",
+        "isNew": true
+      },
+      {
+        "login": "FlammLex",
+        "isNew": true
+      },
+      {
+        "login": "florensie",
+        "isNew": true
+      },
+      {
+        "login": "fonnesbeck",
+        "isNew": false
+      },
+      {
+        "login": "francoism90",
+        "isNew": false
+      },
+      {
+        "login": "freewill1361",
+        "isNew": true
+      },
+      {
+        "login": "fumosus",
+        "isNew": true
+      },
+      {
+        "login": "func0der",
+        "isNew": true
+      },
+      {
+        "login": "fwadd-x",
+        "isNew": true
+      },
+      {
+        "login": "gabenavarro",
+        "isNew": true
+      },
+      {
+        "login": "galiliya",
+        "isNew": true
+      },
+      {
+        "login": "Gankarloo",
+        "isNew": true
+      },
+      {
+        "login": "Geekhat",
+        "isNew": true
+      },
+      {
+        "login": "ghorn79",
+        "isNew": true
+      },
+      {
+        "login": "GHX5T-SOL",
+        "isNew": true
+      },
+      {
+        "login": "gichiba",
+        "isNew": true
+      },
+      {
+        "login": "giocasalini",
+        "isNew": true
+      },
+      {
+        "login": "glenernstrom",
+        "isNew": true
+      },
+      {
+        "login": "GloverChris",
+        "isNew": true
+      },
+      {
+        "login": "GooseRooster",
+        "isNew": true
+      },
+      {
+        "login": "goozkan",
+        "isNew": true
+      },
+      {
+        "login": "hamedrabah",
+        "isNew": true
+      },
+      {
+        "login": "haywirephoenix",
+        "isNew": true
+      },
+      {
+        "login": "hcaginlenk",
+        "isNew": true
+      },
+      {
+        "login": "hecknt",
+        "isNew": true
+      },
+      {
+        "login": "hellpe",
+        "isNew": false
+      },
+      {
+        "login": "hesaratha",
+        "isNew": true
+      },
+      {
+        "login": "heyakyra",
+        "isNew": true
+      },
+      {
+        "login": "hirnidrin",
+        "isNew": false
+      },
+      {
+        "login": "hiyatoo",
+        "isNew": true
+      },
+      {
+        "login": "hunger",
+        "isNew": true
+      },
+      {
+        "login": "iamwoz",
+        "isNew": true
+      },
+      {
+        "login": "idvoretskyi",
+        "isNew": true
+      },
+      {
+        "login": "iegorch86",
+        "isNew": true
+      },
+      {
+        "login": "Ilan-Sperber",
+        "isNew": true
+      },
+      {
+        "login": "inffy",
+        "isNew": false
+      },
+      {
+        "login": "invalid-email-address",
+        "isNew": true
+      },
+      {
+        "login": "ispanos",
+        "isNew": false
+      },
+      {
+        "login": "istvan-derda",
+        "isNew": false
+      },
+      {
+        "login": "IvanVeloz",
+        "isNew": true
+      },
+      {
+        "login": "izacarias",
+        "isNew": true
+      },
+      {
+        "login": "jacob-steward",
+        "isNew": true
+      },
+      {
+        "login": "JacobTheEldest",
+        "isNew": true
+      },
+      {
+        "login": "Jagdish-Deshmukh",
+        "isNew": true
+      },
+      {
+        "login": "JanStrama",
+        "isNew": true
+      },
+      {
+        "login": "JaviLib",
+        "isNew": true
+      },
+      {
+        "login": "jessemacdonough-adot",
+        "isNew": true
+      },
+      {
+        "login": "jfmongrain",
+        "isNew": false
+      },
+      {
+        "login": "jiesou",
+        "isNew": false
+      },
+      {
+        "login": "jjlorenzo",
+        "isNew": true
+      },
+      {
+        "login": "jlbauss",
+        "isNew": true
+      },
+      {
+        "login": "jmmabanta",
+        "isNew": true
+      },
+      {
+        "login": "jobusch",
+        "isNew": true
+      },
+      {
+        "login": "joffaMac",
+        "isNew": true
+      },
+      {
+        "login": "jokokucing",
+        "isNew": true
+      },
+      {
+        "login": "jordanreger",
+        "isNew": true
+      },
+      {
+        "login": "jordosoft",
+        "isNew": true
+      },
+      {
+        "login": "jorge1604",
+        "isNew": true
+      },
+      {
+        "login": "jorgeocastro",
+        "isNew": true
+      },
+      {
+        "login": "jorti",
+        "isNew": true
+      },
+      {
+        "login": "jslstr",
+        "isNew": true
+      },
+      {
+        "login": "jspurrier",
+        "isNew": true
+      },
+      {
+        "login": "jstephenr",
+        "isNew": true
+      },
+      {
+        "login": "julienp17",
+        "isNew": true
+      },
+      {
+        "login": "juliuszaesar",
+        "isNew": true
+      },
+      {
+        "login": "jumpyvi",
+        "isNew": false
+      },
+      {
+        "login": "jwilsie",
+        "isNew": true
+      },
+      {
+        "login": "k3nsh0",
+        "isNew": true
+      },
+      {
+        "login": "Karce",
+        "isNew": true
+      },
+      {
+        "login": "karypid",
+        "isNew": false
+      },
+      {
+        "login": "KingJordan152",
+        "isNew": true
+      },
+      {
+        "login": "Kirdann",
+        "isNew": false
+      },
+      {
+        "login": "kitten-lily",
+        "isNew": true
+      },
+      {
+        "login": "klmcwhirter",
+        "isNew": false
+      },
+      {
+        "login": "kriszentner",
+        "isNew": true
+      },
+      {
+        "login": "KueckiEben",
+        "isNew": true
+      },
+      {
+        "login": "KyleGospo",
+        "isNew": false
+      },
+      {
+        "login": "L0g0ff",
+        "isNew": true
+      },
+      {
+        "login": "lago-ebano",
+        "isNew": true
+      },
+      {
+        "login": "Lazarus000s",
+        "isNew": true
+      },
+      {
+        "login": "lazypower",
+        "isNew": false
+      },
+      {
+        "login": "lbssousa",
+        "isNew": true
+      },
+      {
+        "login": "lbussell",
+        "isNew": true
+      },
+      {
+        "login": "leafyoung",
+        "isNew": false
+      },
+      {
+        "login": "ledif",
+        "isNew": false
+      },
+      {
+        "login": "LevitatingBusinessMan",
+        "isNew": true
+      },
+      {
+        "login": "liachra",
+        "isNew": true
+      },
+      {
+        "login": "lichen-gh",
+        "isNew": true
+      },
+      {
+        "login": "lodgnewt",
+        "isNew": true
+      },
+      {
+        "login": "LorbusChris",
+        "isNew": false
+      },
+      {
+        "login": "louhitar",
+        "isNew": true
+      },
+      {
+        "login": "lparolari",
+        "isNew": true
+      },
+      {
+        "login": "Lumaeris",
+        "isNew": true
+      },
+      {
+        "login": "luohoa97",
+        "isNew": true
+      },
+      {
+        "login": "m-obeid",
+        "isNew": true
+      },
+      {
+        "login": "m2Giles",
+        "isNew": false
+      },
+      {
+        "login": "macinsight",
+        "isNew": true
+      },
+      {
+        "login": "mairin",
+        "isNew": true
+      },
+      {
+        "login": "malgam",
+        "isNew": false
+      },
+      {
+        "login": "manfredlotz",
+        "isNew": true
+      },
+      {
+        "login": "marcoceppi",
+        "isNew": false
+      },
+      {
+        "login": "marksvc",
+        "isNew": true
+      },
+      {
+        "login": "masakk1",
+        "isNew": true
+      },
+      {
+        "login": "mateusabelli",
+        "isNew": true
+      },
+      {
+        "login": "matildepark",
+        "isNew": true
+      },
+      {
+        "login": "MD-Mushfiqur123",
+        "isNew": true
+      },
+      {
+        "login": "meowtypes",
+        "isNew": true
+      },
+      {
+        "login": "Messaiga",
+        "isNew": true
+      },
+      {
+        "login": "mhasanmuammar",
+        "isNew": true
+      },
+      {
+        "login": "mheuvel-dev",
+        "isNew": false
+      },
+      {
+        "login": "Micro856",
+        "isNew": true
+      },
+      {
+        "login": "miggs597",
+        "isNew": true
+      },
+      {
+        "login": "mikedett",
+        "isNew": true
+      },
+      {
+        "login": "MiMillieuh",
+        "isNew": true
+      },
+      {
+        "login": "MineGene",
+        "isNew": false
+      },
+      {
+        "login": "MisterPerson42",
+        "isNew": true
+      },
+      {
+        "login": "mjdescy",
+        "isNew": true
+      },
+      {
+        "login": "MLuc24",
+        "isNew": true
+      },
+      {
+        "login": "mmartinortiz",
+        "isNew": false
+      },
+      {
+        "login": "montymalik",
+        "isNew": true
+      },
+      {
+        "login": "moosingin3space",
+        "isNew": true
+      },
+      {
+        "login": "MrMayo1980",
+        "isNew": true
+      },
+      {
+        "login": "murdzheff",
+        "isNew": true
+      },
+      {
+        "login": "murphym18",
+        "isNew": true
+      },
+      {
+        "login": "myz96",
+        "isNew": true
+      },
+      {
+        "login": "naheller",
+        "isNew": true
+      },
+      {
+        "login": "NahsiN",
+        "isNew": true
+      },
+      {
+        "login": "nchrtd22",
+        "isNew": true
+      },
+      {
+        "login": "NiHaiden",
+        "isNew": false
+      },
+      {
+        "login": "nikhil00shinde",
+        "isNew": false
+      },
+      {
+        "login": "nikodunk",
+        "isNew": false
+      },
+      {
+        "login": "nimbinatus",
+        "isNew": true
+      },
+      {
+        "login": "nneto",
+        "isNew": true
+      },
+      {
+        "login": "nokernel",
+        "isNew": true
+      },
+      {
+        "login": "notaf0e",
+        "isNew": true
+      },
+      {
+        "login": "oameye",
+        "isNew": true
+      },
+      {
+        "login": "olleman42",
+        "isNew": true
+      },
+      {
+        "login": "omid-1985",
+        "isNew": true
+      },
+      {
+        "login": "orangesunny",
+        "isNew": true
+      },
+      {
+        "login": "oreanmos",
+        "isNew": true
+      },
+      {
+        "login": "p-bo",
+        "isNew": true
+      },
+      {
+        "login": "p5",
+        "isNew": false
+      },
+      {
+        "login": "pachecocordovamoiseseduardo-byte",
+        "isNew": true
+      },
+      {
+        "login": "ParaplegicRacehorse",
+        "isNew": true
+      },
+      {
+        "login": "Partysepe131",
+        "isNew": true
+      },
+      {
+        "login": "passthejoe",
+        "isNew": false
+      },
+      {
+        "login": "pauldoo",
+        "isNew": false
+      },
+      {
+        "login": "paulhey",
+        "isNew": true
+      },
+      {
+        "login": "pauljamesharper",
+        "isNew": true
+      },
+      {
+        "login": "pcarlip",
+        "isNew": true
+      },
+      {
+        "login": "peebs",
+        "isNew": true
+      },
+      {
+        "login": "petestmarie",
+        "isNew": true
+      },
+      {
+        "login": "pewinski",
+        "isNew": true
+      },
+      {
+        "login": "pfalkingham",
+        "isNew": true
+      },
+      {
+        "login": "pfanzola",
+        "isNew": false
+      },
+      {
+        "login": "pieterv-icloud-com",
+        "isNew": true
+      },
+      {
+        "login": "Pinhead-cs",
+        "isNew": true
+      },
+      {
+        "login": "Piotre0000",
+        "isNew": true
+      },
+      {
+        "login": "PizzaLovingNerd",
+        "isNew": true
+      },
+      {
+        "login": "PlainTofu",
+        "isNew": true
+      },
+      {
+        "login": "portfolio-2026br",
+        "isNew": true
+      },
+      {
+        "login": "prabhjot-vi",
+        "isNew": true
+      },
+      {
+        "login": "proteanvoid",
+        "isNew": true
+      },
+      {
+        "login": "prototact",
+        "isNew": false
+      },
+      {
+        "login": "PunkPangolin",
+        "isNew": true
+      },
+      {
+        "login": "pyrignis",
+        "isNew": true
+      },
+      {
+        "login": "pysj",
+        "isNew": true
+      },
+      {
+        "login": "quality",
+        "isNew": true
+      },
+      {
+        "login": "r0x0d",
+        "isNew": true
+      },
+      {
+        "login": "RaduAvramescu",
+        "isNew": true
+      },
+      {
+        "login": "rafi-gh",
+        "isNew": true
+      },
+      {
+        "login": "Raindrac",
+        "isNew": false
+      },
+      {
+        "login": "Ramonspe",
+        "isNew": true
+      },
+      {
+        "login": "redcodeworks",
+        "isNew": true
+      },
+      {
+        "login": "Redmage913",
+        "isNew": true
+      },
+      {
+        "login": "reece0306",
+        "isNew": true
+      },
+      {
+        "login": "remkolems",
+        "isNew": true
+      },
+      {
+        "login": "renner0e",
+        "isNew": false
+      },
+      {
+        "login": "rgaiacs",
+        "isNew": false
+      },
+      {
+        "login": "rgnldo",
+        "isNew": true
+      },
+      {
+        "login": "rjallais",
+        "isNew": true
+      },
+      {
+        "login": "roberthaver",
+        "isNew": true
+      },
+      {
+        "login": "robtalee-dev",
+        "isNew": true
+      },
+      {
+        "login": "Rosty5",
+        "isNew": true
+      },
+      {
+        "login": "rowie324",
+        "isNew": true
+      },
+      {
+        "login": "rpassmore",
+        "isNew": true
+      },
+      {
+        "login": "rrenomeron",
+        "isNew": true
+      },
+      {
+        "login": "rsc3",
+        "isNew": true
+      },
+      {
+        "login": "RSE-1967",
+        "isNew": true
+      },
+      {
+        "login": "rwaltr",
+        "isNew": true
+      },
+      {
+        "login": "ryanhellyer",
+        "isNew": true
+      },
+      {
+        "login": "ryanpham-dev",
+        "isNew": true
+      },
+      {
+        "login": "s835773",
+        "isNew": true
+      },
+      {
+        "login": "SaifMSheikh",
+        "isNew": true
+      },
+      {
+        "login": "salim-b",
+        "isNew": false
+      },
+      {
+        "login": "Sals1994",
+        "isNew": true
+      },
+      {
+        "login": "samuller",
+        "isNew": true
+      },
+      {
+        "login": "sanmue",
+        "isNew": true
+      },
+      {
+        "login": "scanner",
+        "isNew": true
+      },
+      {
+        "login": "ScarletPachydermDev",
+        "isNew": true
+      },
+      {
+        "login": "scrocquesel",
+        "isNew": true
+      },
+      {
+        "login": "scrocquesel-ml150",
+        "isNew": true
+      },
+      {
+        "login": "serandel",
+        "isNew": true
+      },
+      {
+        "login": "sheikhlimon",
+        "isNew": true
+      },
+      {
+        "login": "shishimaru90",
+        "isNew": true
+      },
+      {
+        "login": "ShockaKhan",
+        "isNew": true
+      },
+      {
+        "login": "sideeffffect",
+        "isNew": false
+      },
+      {
+        "login": "sillybilly10",
+        "isNew": true
+      },
+      {
+        "login": "Sir-Mudkip",
+        "isNew": true
+      },
+      {
+        "login": "Sirico",
+        "isNew": true
+      },
+      {
+        "login": "skyblaster",
+        "isNew": true
+      },
+      {
+        "login": "smarkwell",
+        "isNew": true
+      },
+      {
+        "login": "snotrauk",
+        "isNew": true
+      },
+      {
+        "login": "SNThrailkill",
+        "isNew": false
+      },
+      {
+        "login": "soofreaky",
+        "isNew": true
+      },
+      {
+        "login": "sprintcowboy",
+        "isNew": true
+      },
+      {
+        "login": "starbearnine",
+        "isNew": true
+      },
+      {
+        "login": "starfreck",
+        "isNew": true
+      },
+      {
+        "login": "stephan-klein",
+        "isNew": true
+      },
+      {
+        "login": "stevehipwell",
+        "isNew": true
+      },
+      {
+        "login": "stevenfre",
+        "isNew": true
+      },
+      {
+        "login": "StorageB",
+        "isNew": true
+      },
+      {
+        "login": "tdb11235",
+        "isNew": true
+      },
+      {
+        "login": "TeamLinux01",
+        "isNew": false
+      },
+      {
+        "login": "tepene",
+        "isNew": true
+      },
+      {
+        "login": "terryw00",
+        "isNew": true
+      },
+      {
+        "login": "TheDreamer123",
+        "isNew": true
+      },
+      {
+        "login": "themadcodger",
+        "isNew": true
+      },
+      {
+        "login": "therealknewman",
+        "isNew": true
+      },
+      {
+        "login": "therivernix",
+        "isNew": true
+      },
+      {
+        "login": "thewave1408",
+        "isNew": true
+      },
+      {
+        "login": "thomasbrugman",
+        "isNew": false
+      },
+      {
+        "login": "thomaserlang",
+        "isNew": true
+      },
+      {
+        "login": "tino376dev",
+        "isNew": true
+      },
+      {
+        "login": "tobehn",
+        "isNew": true
+      },
+      {
+        "login": "tomaszn",
+        "isNew": true
+      },
+      {
+        "login": "TomBous",
+        "isNew": true
+      },
+      {
+        "login": "TotAnon",
+        "isNew": true
+      },
+      {
+        "login": "ToughDBlue",
+        "isNew": true
+      },
+      {
+        "login": "tranthequang",
+        "isNew": true
+      },
+      {
+        "login": "treb0r",
+        "isNew": true
+      },
+      {
+        "login": "tretkowski",
+        "isNew": true
+      },
+      {
+        "login": "TrikksSS",
+        "isNew": true
+      },
+      {
+        "login": "tulilirockz",
+        "isNew": false
+      },
+      {
+        "login": "TvT82",
+        "isNew": true
+      },
+      {
+        "login": "twassman",
+        "isNew": true
+      },
+      {
+        "login": "two-jays",
+        "isNew": true
+      },
+      {
+        "login": "umibozu83",
+        "isNew": true
+      },
+      {
+        "login": "urman0-git",
+        "isNew": true
+      },
+      {
+        "login": "uxshie",
+        "isNew": true
+      },
+      {
+        "login": "valentindavid",
+        "isNew": true
+      },
+      {
+        "login": "Venefilyn",
+        "isNew": false
+      },
+      {
+        "login": "vhforbes",
+        "isNew": true
+      },
+      {
+        "login": "victoitor",
+        "isNew": false
+      },
+      {
+        "login": "vincentkoc",
+        "isNew": true
+      },
+      {
+        "login": "VlastimilHudecek",
+        "isNew": true
+      },
+      {
+        "login": "voluxus",
+        "isNew": true
+      },
+      {
+        "login": "WayneSherman",
+        "isNew": true
+      },
+      {
+        "login": "wbalves2952",
+        "isNew": true
+      },
+      {
+        "login": "web-flow",
+        "isNew": true
+      },
+      {
+        "login": "wired8989",
+        "isNew": false
+      },
+      {
+        "login": "wiulinu",
+        "isNew": true
+      },
+      {
+        "login": "woodsb02",
+        "isNew": true
+      },
+      {
+        "login": "workpush",
+        "isNew": true
+      },
+      {
+        "login": "wshanks",
+        "isNew": true
+      },
+      {
+        "login": "XakV",
+        "isNew": true
+      },
+      {
+        "login": "ximian",
+        "isNew": true
+      },
+      {
+        "login": "xlionjuan",
+        "isNew": false
+      },
+      {
+        "login": "YoavRheims",
+        "isNew": true
+      },
+      {
+        "login": "yudin-s",
+        "isNew": true
+      },
+      {
+        "login": "zacharybutler",
+        "isNew": false
+      },
+      {
+        "login": "ZeroXMK",
+        "isNew": true
+      },
+      {
+        "login": "zilexa",
+        "isNew": true
+      },
+      {
+        "login": "zoeleu",
+        "isNew": true
+      },
+      {
+        "login": "zoeruda",
+        "isNew": false
+      }
+    ],
+    "heroesWindow": "Jul–Nov 2026 structured reports"
+  },
+  "shipping": {
+    "totalReleases": 287,
+    "reposCount": 21,
+    "releasesByMonth": [
+      {
+        "month": "2026-01",
+        "shortLabel": "Jan",
+        "count": 1
+      },
+      {
+        "month": "2026-02",
+        "shortLabel": "Feb",
+        "count": 2
+      },
+      {
+        "month": "2026-03",
+        "shortLabel": "Mar",
+        "count": 4
+      },
+      {
+        "month": "2026-04",
+        "shortLabel": "Apr",
+        "count": 1
+      },
+      {
+        "month": "2026-05",
+        "shortLabel": "May",
+        "count": 44
+      },
+      {
+        "month": "2026-06",
+        "shortLabel": "Jun",
+        "count": 41
+      },
+      {
+        "month": "2026-07",
+        "shortLabel": "Jul",
+        "count": 33
+      },
+      {
+        "month": "2026-08",
+        "shortLabel": "Aug",
+        "count": 13
+      },
+      {
+        "month": "2026-09",
+        "shortLabel": "Sep",
+        "count": 18
+      },
+      {
+        "month": "2026-10",
+        "shortLabel": "Oct",
+        "count": 31
+      },
+      {
+        "month": "2026-11",
+        "shortLabel": "Nov",
+        "count": 51
+      },
+      {
+        "month": "2026-12",
+        "shortLabel": "Dec",
+        "count": 48
+      }
+    ],
+    "releasesByRepo": [
+      {
+        "repo": "Bluefin",
+        "count": 55
+      },
+      {
+        "repo": "finpilot",
+        "count": 35
+      },
+      {
+        "repo": "chairlift",
+        "count": 32
+      },
+      {
+        "repo": "Bluefin (legacy)",
+        "count": 28
+      },
+      {
+        "repo": "bootc-installer",
+        "count": 22
+      },
+      {
+        "repo": "bluefin-report",
+        "count": 20
+      },
+      {
+        "repo": "knuckle",
+        "count": 14
+      },
+      {
+        "repo": "fsdk-containers",
+        "count": 12
+      },
+      {
+        "repo": "uwelcome",
+        "count": 12
+      },
+      {
+        "repo": "common",
+        "count": 11
+      },
+      {
+        "repo": "umotd",
+        "count": 11
+      },
+      {
+        "repo": "documentation",
+        "count": 8
+      }
+    ],
+    "lanes": [
+      {
+        "id": "dakota",
+        "label": "Bluefin",
+        "repo": "projectbluefin/dakota",
+        "total": 235,
+        "passed": 165,
+        "failed": 20,
+        "pending": 50,
+        "successRate": 89,
+        "medianDurationMin": 38,
+        "window": "Jul–Nov 2026 structured reports"
+      },
+      {
+        "id": "bluefin-testing",
+        "label": "Bluefin Testing",
+        "repo": "projectbluefin/bluefin",
+        "total": 27,
+        "passed": 13,
+        "failed": 5,
+        "pending": 9,
+        "successRate": 72,
+        "medianDurationMin": 54.5,
+        "window": "Jul–Nov 2026 structured reports"
+      }
+    ]
+  },
+  "fleetAndEcosystem": {
+    "classicCountme": {
+      "unavailable": false,
+      "stateReason": null,
+      "source": "https://raw.githubusercontent.com/ublue-os/countme/main/badge-endpoints/bluefin.json",
+      "startDate": "2026-04-02",
+      "endDate": "2026-12-26",
+      "startCount": 3400,
+      "latestCount": 4000,
+      "medianCount": 4000,
+      "outliers": [
+        {
+          "date": "2026-08-20",
+          "count": 6000
+        },
+        {
+          "date": "2026-11-26",
+          "count": 6000
+        }
+      ],
+      "growthPct": 18,
+      "observations": [
+        {
+          "date": "2026-04-02",
+          "count": 3400
+        },
+        {
+          "date": "2026-04-09",
+          "count": 3500
+        },
+        {
+          "date": "2026-04-23",
+          "count": 3400
+        },
+        {
+          "date": "2026-04-30",
+          "count": 3500
+        },
+        {
+          "date": "2026-05-27",
+          "count": 3300
+        },
+        {
+          "date": "2026-06-04",
+          "count": 3500
+        },
+        {
+          "date": "2026-06-11",
+          "count": 3600
+        },
+        {
+          "date": "2026-06-18",
+          "count": 3500
+        },
+        {
+          "date": "2026-06-25",
+          "count": 3600
+        },
+        {
+          "date": "2026-07-16",
+          "count": 3500
+        },
+        {
+          "date": "2026-07-23",
+          "count": 3600
+        },
+        {
+          "date": "2026-07-30",
+          "count": 4100
+        },
+        {
+          "date": "2026-08-06",
+          "count": 3800
+        },
+        {
+          "date": "2026-08-13",
+          "count": 4300
+        },
+        {
+          "date": "2026-08-20",
+          "count": 6000
+        },
+        {
+          "date": "2026-08-28",
+          "count": 3900
+        },
+        {
+          "date": "2026-09-03",
+          "count": 4000
+        },
+        {
+          "date": "2026-09-10",
+          "count": 4800
+        },
+        {
+          "date": "2026-09-17",
+          "count": 4600
+        },
+        {
+          "date": "2026-09-24",
+          "count": 4100
+        },
+        {
+          "date": "2026-10-01",
+          "count": 4000
+        },
+        {
+          "date": "2026-10-08",
+          "count": 4500
+        },
+        {
+          "date": "2026-10-15",
+          "count": 4100
+        },
+        {
+          "date": "2026-10-22",
+          "count": 4600
+        },
+        {
+          "date": "2026-10-29",
+          "count": 3900
+        },
+        {
+          "date": "2026-11-05",
+          "count": 5100
+        },
+        {
+          "date": "2026-11-12",
+          "count": 4300
+        },
+        {
+          "date": "2026-11-19",
+          "count": 4600
+        },
+        {
+          "date": "2026-11-26",
+          "count": 6000
+        },
+        {
+          "date": "2026-12-03",
+          "count": 4400
+        },
+        {
+          "date": "2026-12-10",
+          "count": 4600
+        },
+        {
+          "date": "2026-12-17",
+          "count": 4400
+        },
+        {
+          "date": "2026-12-24",
+          "count": 4000
+        },
+        {
+          "date": "2026-12-26",
+          "count": 4000
+        }
+      ]
+    },
+    "firstPartyCountme": {
+      "unavailable": false,
+      "stateReason": null,
+      "source": "https://countme.projectbluefin.io/v1/daily.json",
+      "window": {
+        "start": "2026-10-08",
+        "end": "2026-12-25"
+      },
+      "bluefin": {
+        "days": [
+          "2026-10-08",
+          "2026-10-09",
+          "2026-10-10",
+          "2026-10-11",
+          "2026-10-12",
+          "2026-10-13",
+          "2026-10-14",
+          "2026-10-15",
+          "2026-10-16",
+          "2026-10-17",
+          "2026-10-18",
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-21",
+          "2026-10-22",
+          "2026-10-23",
+          "2026-10-24",
+          "2026-10-25",
+          "2026-10-26",
+          "2026-10-27",
+          "2026-10-28",
+          "2026-10-29",
+          "2026-10-30",
+          "2026-10-31",
+          "2026-11-01",
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06",
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-18",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25"
+        ],
+        "values": [
+          3, 8, 8, 23, 54, 25, 34, 43, 34, 32, 31, 32, 34, 40, 44, 121, 194,
+          144, 135, 168, 140, 134, 158, 141, 140, 142, 146, 158, 153, 165, 148,
+          154, 183, 182, 154, 175, 209, 184, 175, 172, 176, 188, 219, 179, 205,
+          200, 196, 184, 215, 205, 219, 227, 195, 185, 214, 222, 247, 236, 195,
+          191, 303, 434, 426, 534, 542, 443, 377, 447, 411, 417, 408, 408, 389,
+          398, 428, 560, 432, 397, 392
+        ],
+        "latest": {
+          "day": "2026-12-25",
+          "value": 392
+        },
+        "peak": {
+          "day": "2026-12-22",
+          "value": 560
+        }
+      },
+      "server": {
+        "days": [
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25"
+        ],
+        "values": [
+          103, 85, 73, 98, 238, 59, 161, 115, 63, 115, 78, 81, 126, 14, 31, 38,
+          33, 17, 24, 38, 47, 401, 110, 171, 135, 236, 164, 50, 162, 115, 139,
+          608, 993, 670
+        ],
+        "latest": {
+          "day": "2026-12-25",
+          "value": 670
+        },
+        "peak": {
+          "day": "2026-12-24",
+          "value": 993
+        }
+      },
+      "printerApps": null
+    },
+    "homebrew": {
+      "unavailable": false,
+      "stateReason": null,
+      "window365d": "2025-12-11 to 2026-12-11",
+      "totalInstalls365d": 16993,
+      "totalReleaseDownloads": 36593,
+      "packages": [
+        {
+          "cask": "chairlift",
+          "repo": "projectbluefin/chairlift",
+          "latestVersion": "26.12.6",
+          "totalDownloads": 31379,
+          "installs365d": 13114
+        },
+        {
+          "cask": "bluefin-report",
+          "repo": "projectbluefin/bluefin-report",
+          "latestVersion": "26.12.3",
+          "totalDownloads": 4762,
+          "installs365d": 3719
+        },
+        {
+          "cask": "bluefin-wallpapers-extra",
+          "repo": "projectbluefin/artwork",
+          "latestVersion": "2026-11-04",
+          "totalDownloads": 452,
+          "installs365d": 160
+        }
+      ]
+    },
+    "flathub": {
+      "unavailable": false,
+      "stateReason": null,
+      "bluefinDownloads": 460920,
+      "platformDownloads": 5249296244,
+      "platformApps": 3873,
+      "verifiedApps": 2333,
+      "byVersion": {
+        "42": 622,
+        "43": 5834,
+        "44": 131668,
+        "45": 322796
+      }
+    },
+    "isoDownloads": {
+      "unavailable": true,
+      "stateReason": "Awaiting first Cloudflare R2 Data Access Logs collection",
+      "totalDownloads": null
+    }
+  },
+  "months": [
+    {
+      "month": "2026-01",
+      "monthNumber": "01",
+      "monthName": "January",
+      "shortName": "Jan",
+      "dinosaurTitle": "Jurassic January",
+      "reportPublished": true,
+      "reportUrl": "/blog/jurassic-january-2026",
+      "mergedPRs": 280,
+      "activeContributors": 62,
+      "releases": 1,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-01-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-01-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-01-03",
+          "title": "Modernizing custom images based on Bluefin",
+          "url": "/blog/modernizing-custom-images"
+        }
+      ]
+    },
+    {
+      "month": "2026-02",
+      "monthNumber": "02",
+      "monthName": "February",
+      "shortName": "Feb",
+      "dinosaurTitle": "Fossil February",
+      "reportPublished": true,
+      "reportUrl": "/blog/fossil-february-2026",
+      "mergedPRs": 238,
+      "activeContributors": 43,
+      "releases": 2,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-02-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-02-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-02-01",
+          "title": "Automated reports and changelogs",
+          "url": "/blog/automated-reports-changelogs"
+        }
+      ]
+    },
+    {
+      "month": "2026-03",
+      "monthNumber": "03",
+      "monthName": "March",
+      "shortName": "Mar",
+      "dinosaurTitle": "Mesozoic March",
+      "reportPublished": true,
+      "reportUrl": "/blog/mesozoic-march-2026",
+      "mergedPRs": 376,
+      "activeContributors": 40,
+      "releases": 4,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-03-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-03-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-03-13",
+          "title": "Bluefin CLI for Mac and Windows",
+          "url": "/blog/bluefin-cli-mac-wsl"
+        }
+      ]
+    },
+    {
+      "month": "2026-04",
+      "monthNumber": "04",
+      "monthName": "April",
+      "shortName": "Apr",
+      "dinosaurTitle": "Allosaurus April",
+      "reportPublished": true,
+      "reportUrl": "/blog/allosaurus-april-2026",
+      "mergedPRs": 494,
+      "activeContributors": 44,
+      "releases": 1,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-04-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-04-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-04-02",
+          "title": "State of the Ecosystem",
+          "url": "/blog/state-ecosystem-2026"
+        }
+      ]
+    },
+    {
+      "month": "2026-05",
+      "monthNumber": "05",
+      "monthName": "May",
+      "shortName": "May",
+      "dinosaurTitle": "Megalosaurus May",
+      "reportPublished": true,
+      "reportUrl": "/blog/megalosaurus-may-2026",
+      "mergedPRs": 622,
+      "activeContributors": 70,
+      "releases": 44,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-05-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-05-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-05-11",
+          "title": "Bluefin Spring 2026: Fedora 44",
+          "url": "/blog/bluefin-spring-2026"
+        },
+        {
+          "date": "2026-05-12",
+          "title": "Bluefin Spring 2026: Part of a Growing Ecosystem",
+          "url": "/blog/bluefin-spring-2026-2"
+        },
+        {
+          "date": "2026-05-12",
+          "title": "The Dinosaur and the Hummingbird",
+          "url": "/blog/the-dinosaur-and-the-hummingbird"
+        }
+      ]
+    },
+    {
+      "month": "2026-06",
+      "monthNumber": "06",
+      "monthName": "June",
+      "shortName": "Jun",
+      "dinosaurTitle": "Juravenator June",
+      "reportPublished": true,
+      "reportUrl": "/blog/juravenator-june-2026",
+      "mergedPRs": 1400,
+      "activeContributors": 61,
+      "releases": 41,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-06-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-06-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": []
+    },
+    {
+      "month": "2026-07",
+      "monthNumber": "07",
+      "monthName": "July",
+      "shortName": "Jul",
+      "dinosaurTitle": "Jovial July",
+      "reportPublished": true,
+      "reportUrl": "/blog/jovial-july-2026",
+      "mergedPRs": 553,
+      "activeContributors": 45,
+      "releases": 33,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-07-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-07-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-07-21",
+          "title": "Five Years of Bluefin",
+          "url": "/blog/five-years-of-bluefin"
+        },
+        {
+          "date": "2026-07-23",
+          "title": "Why Bluefin is all in on agentic development",
+          "url": "/blog/bluefin-agentic-development"
+        },
+        {
+          "date": "2026-07-27",
+          "title": "Bluefin's Sausage Factory",
+          "url": "/blog/bluefins-sausage-factory"
+        }
+      ]
+    },
+    {
+      "month": "2026-08",
+      "monthNumber": "08",
+      "monthName": "August",
+      "shortName": "Aug",
+      "dinosaurTitle": "Archaeopteryx August",
+      "reportPublished": true,
+      "reportUrl": "/blog/archaeopteryx-august-2026",
+      "mergedPRs": 541,
+      "activeContributors": 66,
+      "releases": 13,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-08-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-08-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-08-16",
+          "title": "The Wolves Are Coming",
+          "url": "/blog/the-wolves-are-coming"
+        },
+        {
+          "date": "2026-08-20",
+          "title": "Reaffirming our Commitment to Upstream Kernel Development",
+          "url": "/blog/killing-the-gamer-kernel"
+        },
+        {
+          "date": "2026-08-27",
+          "title": "The Future of Bluefin - Time to be Honest",
+          "url": "/blog/the-future-of-bluefin-time-to-be-honest"
+        }
+      ]
+    },
+    {
+      "month": "2026-09",
+      "monthNumber": "09",
+      "monthName": "September",
+      "shortName": "Sep",
+      "dinosaurTitle": "Stegosaurus September",
+      "reportPublished": true,
+      "reportUrl": "/blog/stegosaurus-september-2026",
+      "mergedPRs": 1200,
+      "activeContributors": 112,
+      "releases": 18,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-09-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-09-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-09-07",
+          "title": "Bluefin Server Alpha 2",
+          "url": "/blog/bluefin-server"
+        },
+        {
+          "date": "2026-09-07",
+          "title": "Announcing mcp.projectbluefin.io",
+          "url": "/blog/mcp-projectbluefin-io"
+        },
+        {
+          "date": "2026-09-08",
+          "title": "I Dreamed of Linux Laptops for My Family",
+          "url": "/blog/i-dreamed-of-linux-laptops-for-my-family"
+        }
+      ]
+    },
+    {
+      "month": "2026-10",
+      "monthNumber": "10",
+      "monthName": "October",
+      "shortName": "Oct",
+      "dinosaurTitle": "Ornithopod October",
+      "reportPublished": true,
+      "reportUrl": "/blog/ornithopod-october-2026",
+      "mergedPRs": 1542,
+      "activeContributors": 110,
+      "releases": 31,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-10-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-10-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-10-15",
+          "title": "What is Fedora Hummingbird Linux?",
+          "url": "/blog/what-is-fedora-hummingbird-linux"
+        },
+        {
+          "date": "2026-10-30",
+          "title": "GitHub Universe 2026 Trip Report",
+          "url": "/blog/github-universe-2026-trip-report"
+        }
+      ]
+    },
+    {
+      "month": "2026-11",
+      "monthNumber": "11",
+      "monthName": "November",
+      "shortName": "Nov",
+      "dinosaurTitle": "Nodosaurus November",
+      "reportPublished": true,
+      "reportUrl": "/blog/nodosaurus-november-2026",
+      "mergedPRs": 1725,
+      "activeContributors": 105,
+      "releases": 51,
+      "artwork": {
+        "dayUrl": "https://raw.githubusercontent.com/ublue-os/artwork/main/wallpapers/collapse/collapse-day.svg",
+        "nightUrl": "https://raw.githubusercontent.com/ublue-os/artwork/main/wallpapers/collapse/collapse-night.svg",
+        "author": "Dr. Natalia Jagielska"
+      },
+      "milestones": [
+        {
+          "date": "2026-11-03",
+          "title": "Bluefin Server 26.11 (Beta)",
+          "url": "/blog/bluefin-server-beta"
+        },
+        {
+          "date": "2026-11-20",
+          "title": "Now Roaring on 45",
+          "url": "/blog/now-roaring-on-45"
+        }
+      ]
+    },
+    {
+      "month": "2026-12",
+      "monthNumber": "12",
+      "monthName": "December",
+      "shortName": "Dec",
+      "dinosaurTitle": "Deinonychus December",
+      "reportPublished": false,
+      "reportUrl": null,
+      "mergedPRs": null,
+      "activeContributors": 110,
+      "releases": 48,
+      "artwork": {
+        "dayUrl": "/img/artwork/thumbnails/bluefin-12-day.webp",
+        "nightUrl": "/img/artwork/thumbnails/bluefin-12-night.webp",
+        "author": "Jacob Schnurr"
+      },
+      "milestones": [
+        {
+          "date": "2026-12-07",
+          "title": "Welcome to the all new Bluefin",
+          "url": "/blog/welcome-to-the-all-new-bluefin"
+        }
+      ]
+    }
+  ]
+}

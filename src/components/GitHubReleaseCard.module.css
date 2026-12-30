@@ -4,25 +4,43 @@
   background: var(--ifm-background-color);
   padding: 1.25rem 1.5rem;
   margin-bottom: 1.25rem;
-  transition: box-shadow 0.2s;
+  scroll-margin-top: calc(var(--ifm-navbar-height, 60px) + 1rem);
+  transition: border-color 0.15s ease;
 }
 
 .card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--ifm-color-emphasis-400);
 }
 
 .header {
   border-bottom: 1px solid var(--ifm-color-emphasis-200);
-  padding-bottom: 0.75rem;
-  margin-bottom: 1rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.9rem;
 }
 
 .titleRow {
   display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.titleGroup {
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.45rem;
+  min-width: 0;
+}
+
+.headerAside {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  font-size: 0.84rem;
 }
 
 .repoMetaLink {
@@ -42,6 +60,7 @@
   font-weight: 700;
   margin: 0;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
 .title a {
@@ -81,14 +100,14 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.65rem;
   font-size: 0.84rem;
   color: var(--ifm-color-emphasis-700);
 }
 
 .tagChip {
   font-family: var(--ifm-font-family-monospace);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   padding: 0.1rem 0.45rem;
   border-radius: 6px;
   background: var(--ifm-color-emphasis-100);
@@ -97,6 +116,8 @@
 
 .date {
   color: var(--ifm-color-emphasis-700);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .authorLink {
@@ -117,48 +138,88 @@
   object-fit: cover;
 }
 
+.githubLink {
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.githubLink:hover {
+  text-decoration: underline;
+}
+
+.title a:focus-visible,
+.repoMetaLink:focus-visible,
+.githubLink:focus-visible,
+.authorLink:focus-visible,
+.contributorChip:focus-visible,
+.releaseBody summary:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 /* ── GitHub-authentic release body styling ──────────────────────────────────── */
 
 .releaseBody {
   font-size: 0.94rem;
-  line-height: 1.6;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
-.releaseBody h1,
-.releaseBody h2,
-.releaseBody h3,
-.releaseBody h4 {
-  margin-top: 1.25rem;
-  margin-bottom: 0.6rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+.releaseBody h4,
+.releaseBody h5,
+.releaseBody h6 {
+  margin-top: 1.1rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.3;
+  border-bottom: none;
 }
 
-.releaseBody h1 {
-  font-size: 1.25rem;
-}
-
-.releaseBody h2 {
-  font-size: 1.12rem;
-}
-
-.releaseBody h3,
 .releaseBody h4 {
   font-size: 1rem;
-  border-bottom: none;
+  font-weight: 700;
+}
+
+.releaseBody h5 {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.releaseBody h6 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.releaseBody > :first-child {
+  margin-top: 0;
 }
 
 .releaseBody p,
 .releaseBody ul,
 .releaseBody ol,
 .releaseBody blockquote {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
 }
 
 .releaseBody ul,
 .releaseBody ol {
-  padding-left: 1.5rem;
+  padding-left: 1.4rem;
+}
+
+.releaseBody li {
+  margin-bottom: 0.3rem;
+}
+
+.releaseBody li > a tt,
+.releaseBody li > a code {
+  font-size: 0.82em;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: var(--ifm-code-background);
 }
 
 .releaseBody blockquote {
@@ -191,6 +252,7 @@
   border-collapse: collapse;
   margin-bottom: 0.9rem;
   font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .releaseBody th,
@@ -216,6 +278,7 @@
 .releaseBody summary {
   cursor: pointer;
   font-weight: 600;
+  touch-action: manipulation;
 }
 
 .releaseBody details[open] summary {
@@ -262,6 +325,7 @@
   border-radius: 999px;
   background: var(--ifm-color-emphasis-200);
   color: var(--ifm-color-emphasis-800);
+  font-variant-numeric: tabular-nums;
 }
 
 .contributorsList {
@@ -282,8 +346,8 @@
   font-size: 0.82rem;
   text-decoration: none;
   transition:
-    border-color 0.15s,
-    background-color 0.15s;
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .contributorChip:hover {
@@ -302,22 +366,9 @@
   font-weight: 500;
 }
 
-/* ── Footer ─────────────────────────────────────────────────────────────────── */
-
-.footer {
-  margin-top: 0.9rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--ifm-color-emphasis-200);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.githubLink {
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.githubLink:hover {
-  text-decoration: underline;
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .contributorChip {
+    transition: none;
+  }
 }

@@ -193,6 +193,9 @@ rules:
   an immutable report snapshot.
 - Every configured publishing lane remains in the result. A failed lane keeps
   its identity and reason while its measurements are `null`, not zero.
+- GitHub lists at most 1,000 workflow runs per dated query, newest first. The
+  lane fetch splits a busier month by date; do not cap its pages instead, or the
+  start of the month reads as zero.
 - Delivery cadence is a date-based trend with one series per configured lane;
   lane totals are not used as a substitute for a time axis.
 - Workflow runs without a terminal verdict are `pending`, not failed, and are
@@ -224,13 +227,61 @@ are integrated directly into `/changelogs` via `scripts/build-weekly-index.mjs`
 (`src/generated/weeklyReports.ts`) and rendered inline alongside `projectbluefin`
 GitHub release announcements by `src/components/ChangelogsFeed.tsx` and
 `src/components/WeeklyReportCard.tsx`. Legacy `/weekly` URLs redirect to
-`/changelogs`.
+`/changelogs`. Draft and pre-release GitHub releases are filtered out in the
+dataset builder, `ChangelogsFeed`, and RSS/Atom feeds so repositories with a
+testing-to-stable promotion flow (such as `projectbluefin/server`) only appear
+once promoted to stable. Pre-cutover `projectbluefin/server` builds published
+before `v26.12.4951` (`2026-12-23T23:34:44Z`, the latest non-prerelease before
+weekly promotion cutover) are truncated via `SERVER_STABLE_CUTOFF_PUBLISHED_AT`.
 
 The workflow opens each weekly post as a ready (non-draft) PR from mergeraptor,
 and the hive reviews and merges it like the other workflow PRs, usually within
 15 minutes. The intro stays an MDX comment. A maintainer adds one any time with
 an ordinary PR that edits the post, or converts the weekly PR to a draft before
 it merges (the hive skips drafts).
+
+The contributor table and the count of people who wrote pull requests skip
+GitHub App bots and any login `isBot` matches, such as `*-bot` user accounts,
+which GitHub reports as type `User`. Pull requests from those user accounts
+still count as written by contributors and their AI agents.
+
+## Annual retrospective reports
+
+Annual year-in-review infographics (such as `/2026`) are compiled from the
+year's monthly reports and public datasets into an immutable snapshot at
+`scripts/data/annual-report-<year>.json` by `scripts/generate-annual-report.mjs`
+and rendered by `src/components/retrospective/AnnualRetrospective.tsx` via
+`src/pages/2026.tsx`.
+
+- Before refreshing the snapshot on a fresh checkout, fetch the gitignored
+  datasets it reads: run `npm run fetch-projectbluefin-releases` (needs
+  `GITHUB_TOKEN` or `GH_TOKEN`) and `npm run fetch-flathub-stats` first.
+- Run `npm run generate-annual-report -- --year=2026` to refresh the snapshot
+  (add `--offline` to skip fetching `countme.projectbluefin.io/v1/daily.json` and
+  live `ublue-os/countme` badge revisions; the first-party source is then always
+  `unavailable`, so a snapshot that already has it needs an online run). Before
+  overwriting an existing snapshot, the generator checks `sources` and exits `1`
+  without touching the file if any previously `available` or `partial` source
+  becomes `unavailable`; pass `--allow-missing` only when intentionally dropping
+  a source.
+- Unpublished months stay `null` gaps; once December closes and its monthly
+  report merges, rerun the generator so `coverage.isFullYear` flips to `true`.
+- Count who was active in a year with `wasActiveInYear`, which reads
+  `activeYears` in `static/data/contributor-metrics.json`. Never compare
+  `lastContributionAt` with the year: it moves on once someone contributes in
+  the next year. Before a January rerun, check that the committed dataset has
+  `activeYears`; older data undercounts.
+- Classic countme median and single-week upstream spike outliers (`>= 1.25×`
+  both neighbors) are recorded directly on `classicCountme` so an isolated
+  spike is never presented without context. First-party Bluefin daily totals
+  exclude `:unknown` streams to match `/analytics`.
+- Annual retrospective surfaces use the product name **Bluefin** (never the
+  internal codename `Dakota`) and omit LTS lanes/repositories from display.
+- Take artwork credits from the snapshot's `months[].artwork.author`, never a
+  name typed into the page, and give each pull request total a `Source:` label.
+- Keep all styling on `--fx-*` tokens inside `.fxRoot`, use `<Unavailable>` for
+  missing datasets, and never read Project Bluefin counts from the upstream
+  Fedora CSV (`static/data/countme-history.json`).
 
 ## Common Rationalizations
 
@@ -257,6 +308,14 @@ it merges (the hive skips drafts).
 ## Sources
 
 - `scripts/generate-report.mjs`
+- `scripts/generate-annual-report.mjs`
+- `scripts/lib/annual-report.mjs`
+- `scripts/data/annual-report-2026.json`
+- `scripts/annual-report.test.js`
+- `scripts/generate-annual-report-run.test.js`
+- `scripts/retrospective-components.test.js`
+- `src/components/retrospective/`
+- `src/pages/2026.tsx`
 - `scripts/fetch-projectbluefin-releases.mjs`
 - `scripts/lib/projectbluefin-releases.mjs`
 - `scripts/lib/factory-monthly-metrics.mjs`

@@ -203,6 +203,10 @@
   line-height: 1;
 }
 
+:global([data-theme="dark"]) .chipUpdated {
+  color: #fbbf24;
+}
+
 /* ── Collapsible toggle ──────────────────────────────────────────────────────── */
 
 .collapsible {
@@ -223,10 +227,18 @@
   font-size: 0.82rem;
   color: var(--ifm-color-emphasis-700);
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background 0.15s,
     border-color 0.15s,
     color 0.15s;
+}
+
+.collapsibleToggle:focus-visible,
+.viewLink:focus-visible,
+.embedButton:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .collapsibleToggle:hover {
@@ -344,6 +356,11 @@
   padding: 0 0.3rem;
 }
 
+:global([data-theme="dark"]) .newVersion {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+}
+
 /* ── Commits ─────────────────────────────────────────────────────────────────── */
 
 .commitsSection {
@@ -428,6 +445,7 @@
   color: var(--ifm-color-primary);
   background: none;
   cursor: pointer;
+  touch-action: manipulation;
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--ifm-color-primary-lightest, rgba(0, 0, 0, 0.15));
   border-radius: 4px;

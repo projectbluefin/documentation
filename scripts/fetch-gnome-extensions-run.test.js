@@ -75,6 +75,11 @@ function makeTree() {
   fs.mkdirSync(path.join(root, "static", "data"), { recursive: true });
   const script = path.join(root, "scripts", "fetch-gnome-extensions.js");
   fs.copyFileSync(SCRIPT, script);
+  fs.mkdirSync(path.join(root, "scripts", "lib"));
+  fs.copyFileSync(
+    path.join(__dirname, "lib", "seed-cache.js"),
+    path.join(root, "scripts", "lib", "seed-cache.js"),
+  );
   const preload = path.join(root, "scripts", "stub-https.cjs");
   fs.writeFileSync(preload, PRELOAD);
   return {
@@ -135,8 +140,25 @@ function run(tree, { routes = {}, fallback, args = [], env = {} } = {}) {
   return { ...result, requested };
 }
 
-const readOut = (tree) => JSON.parse(fs.readFileSync(tree.out, "utf8"));
+const readPayload = (tree) => JSON.parse(fs.readFileSync(tree.out, "utf8"));
+const readOut = (tree) => readPayload(tree).extensions;
 const byId = (records, pk) => records.find((r) => r.id === pk);
+
+const hoursAgo = (h) => new Date(Date.now() - h * 3_600_000).toISOString();
+const seedRecord = (pk, extra = {}) => ({
+  id: pk,
+  uuid: `ext-${pk}@example.com`,
+  name: `Seeded ${pk}`,
+  screenshot: `/img/extensions/${pk}.png`,
+  ...extra,
+});
+const seedPayload = (generatedAt, overrides = {}) => ({
+  generatedAt,
+  extensions: EXTENSION_IDS.map((pk) => seedRecord(pk, overrides[pk])),
+});
+// Written now, so its mtime is always current — what a git checkout produces.
+const writeSeed = (tree, payload) =>
+  fs.writeFileSync(tree.out, JSON.stringify(payload, null, 2) + "\n");
 
 test("EXTENSION_IDS literal is parsed from the script", () => {
   assert.ok(EXTENSION_IDS.length > 4);
@@ -149,7 +171,7 @@ test("writes one record per extension and downloads each screenshot", () => {
   assert.equal(r.status, 0, r.stderr);
 
   const records = readOut(tree);
-  assert.ok(Array.isArray(records));
+  assert.ok(Date.now() - Date.parse(readPayload(tree).generatedAt) < 60_000);
   assert.deepEqual(
     records.map((x) => x.id),
     EXTENSION_IDS,
@@ -298,7 +320,7 @@ test("an extension without a screenshot is published without any download", () =
   assert.equal(rec.creatorUrl, null);
 });
 
-test("drops extensions whose metadata fetch fails and warns about the shortfall", () => {
+test("without a seed, drops extensions whose metadata fetch fails and warns about the shortfall", () => {
   const tree = makeTree();
   const [httpPk, jsonPk, netPk, notFoundPk] = EXTENSION_IDS;
   const routes = happyRoutes();
@@ -335,54 +357,151 @@ test("drops extensions whose metadata fetch fails and warns about the shortfall"
     new RegExp(`only ${expected}/${EXTENSION_IDS.length} extensions fetched`),
   );
 
-  const records = readOut(tree);
-  assert.ok(Array.isArray(records));
   assert.deepEqual(
-    records.map((x) => x.id),
+    readOut(tree).map((x) => x.id),
     EXTENSION_IDS.slice(4),
   );
 });
 
-test("writes the unavailable payload the Tips page understands when every fetch fails", () => {
-  const tree = makeTree();
-  const r = run(tree, { fallback: { status: 503, body: "" } });
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /All extension fetches failed/);
+test("writes the unavailable payload when every fetch fails and no seed is usable", () => {
+  const unusable = [
+    undefined,
+    "not json",
+    '{"extensions":{}}',
+    JSON.stringify({
+      generatedAt: hoursAgo(1),
+      unavailable: true,
+      extensions: [],
+    }),
+  ];
+  for (const content of unusable) {
+    const tree = makeTree();
+    if (content !== undefined) fs.writeFileSync(tree.out, content);
+    const r = run(tree, { fallback: { status: 503, body: "" } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /All extension fetches failed/);
 
-  const payload = readOut(tree);
-  assert.ok(!Array.isArray(payload));
-  assert.equal(payload.unavailable, true);
-  assert.equal(payload.stateReason, "GNOME extensions API unavailable");
-  assert.deepEqual(payload.extensions, []);
-  assert.ok(!Number.isNaN(Date.parse(payload.generatedAt)));
+    const payload = readPayload(tree);
+    assert.equal(payload.unavailable, true);
+    assert.equal(payload.stateReason, "GNOME extensions API unavailable");
+    assert.deepEqual(payload.extensions, []);
+    assert.ok(!Number.isNaN(Date.parse(payload.generatedAt)));
+  }
 });
 
-test("skips every request while the cached output is fresh", () => {
+test("a full outage leaves the seed byte-identical, dated or not", () => {
+  const dated = seedPayload(hoursAgo(48));
+  for (const seed of [dated, dated.extensions]) {
+    const tree = makeTree();
+    writeSeed(tree, seed);
+    const before = fs.readFileSync(tree.out, "utf8");
+
+    const r = run(tree, { fallback: { status: 503, body: "" } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.requested.length >= EXTENSION_IDS.length);
+    assert.equal(fs.readFileSync(tree.out, "utf8"), before);
+  }
+});
+
+test("a partial outage keeps the failed records, in order, and retries on the next run", () => {
   const tree = makeTree();
-  fs.writeFileSync(tree.out, '["cached"]');
+  const [failedPk, keptTwicePk] = EXTENSION_IDS;
+  const seededAt = hoursAgo(48);
+  const olderDate = hoursAgo(96);
+  writeSeed(
+    tree,
+    seedPayload(seededAt, { [keptTwicePk]: { keptFrom: olderDate } }),
+  );
+  const routes = happyRoutes();
+  routes[infoUrl(failedPk)] = { status: 500, body: "" };
+  routes[infoUrl(keptTwicePk)] = { error: "ECONNRESET" };
+
+  const r1 = run(tree, { routes });
+  assert.equal(r1.status, 0, r1.stderr);
+  const total = EXTENSION_IDS.length;
+  assert.match(r1.stderr, new RegExp(`only ${total - 2}/${total} extensions`));
+  const records = readOut(tree);
+  assert.deepEqual(
+    records.map((x) => x.id),
+    EXTENSION_IDS,
+  );
+  assert.deepEqual(
+    byId(records, failedPk),
+    seedRecord(failedPk, { keptFrom: seededAt }),
+  );
+  assert.equal(byId(records, keptTwicePk).keptFrom, olderDate);
+  assert.equal(
+    byId(records, EXTENSION_IDS[2]).name,
+    `Extension ${EXTENSION_IDS[2]}`,
+  );
+
+  // The file is minutes old, but a kept record means it is not fresh.
+  const r2 = run(tree, { routes: happyRoutes() });
+  assert.equal(r2.status, 0, r2.stderr);
+  assert.doesNotMatch(r2.stdout, /Skipping fetch/);
+  for (const rec of readOut(tree)) {
+    assert.equal(rec.name, `Extension ${rec.id}`);
+    assert.ok(!("keptFrom" in rec));
+  }
+});
+
+test("without the image directory, keeps the seed's screenshot path and downloads nothing", () => {
+  const tree = makeTree();
+  const [pk, removedPk] = EXTENSION_IDS;
+  writeSeed(tree, seedPayload(hoursAgo(48)));
+  const routes = happyRoutes();
+  // A new file type upstream would otherwise name an image the site lacks.
+  routes[infoUrl(pk)] = info(pk, { screenshot: "/shots/new.webp" });
+  routes[infoUrl(removedPk)] = info(removedPk, { screenshot: null });
+
+  const r = run(tree, { routes });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.requested, EXTENSION_IDS.map(infoUrl));
+  const rec = byId(readOut(tree), pk);
+  assert.equal(rec.name, `Extension ${pk}`);
+  assert.equal(rec.screenshot, `/img/extensions/${pk}.png`);
+  assert.equal(rec.remoteScreenshot, `${BASE}/shots/new.webp`);
+  assert.equal(byId(readOut(tree), removedPk).screenshot, null);
+});
+
+test("skips every request while generatedAt is fresh, whatever the mtime says", () => {
+  const tree = makeTree();
+  const seed = seedPayload(hoursAgo(1));
+  writeSeed(tree, seed);
+  const old = new Date(Date.now() - 48 * 3_600_000);
+  fs.utimesSync(tree.out, old, old);
 
   const r = run(tree, { routes: happyRoutes() });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Skipping fetch/);
   assert.deepEqual(r.requested, []);
-  assert.deepEqual(readOut(tree), ["cached"]);
+  assert.deepEqual(readPayload(tree), seed);
 });
 
-test("refetches a fresh cache with --force or when it is older than GNOME_EXT_CACHE_HOURS", () => {
-  const forced = makeTree();
-  fs.writeFileSync(forced.out, '["cached"]');
-  const r1 = run(forced, { routes: happyRoutes(), args: ["--force"] });
-  assert.equal(r1.status, 0, r1.stderr);
-  assert.equal(readOut(forced).length, EXTENSION_IDS.length);
-
-  const aged = makeTree();
-  fs.writeFileSync(aged.out, '["cached"]');
-  const twoHoursAgo = new Date(Date.now() - 2 * 3_600_000);
-  fs.utimesSync(aged.out, twoHoursAgo, twoHoursAgo);
-  const r2 = run(aged, {
-    routes: happyRoutes(),
-    env: { GNOME_EXT_CACHE_HOURS: "1" },
-  });
-  assert.equal(r2.status, 0, r2.stderr);
-  assert.equal(readOut(aged).length, EXTENSION_IDS.length);
+test("refetches despite a current mtime when the seed is old, undated, incomplete or forced", () => {
+  const fresh = seedPayload(hoursAgo(1));
+  const cases = {
+    "old generatedAt": { seed: seedPayload(hoursAgo(25)) },
+    "shorter TTL": {
+      seed: seedPayload(hoursAgo(2)),
+      env: { GNOME_EXT_CACHE_HOURS: "1" },
+    },
+    "bare array": { seed: fresh.extensions },
+    "missing record": {
+      seed: { ...fresh, extensions: fresh.extensions.slice(1) },
+    },
+    unavailable: { seed: { ...fresh, unavailable: true, extensions: [] } },
+    "--force": { seed: fresh, args: ["--force"] },
+  };
+  for (const [name, { seed, ...opts }] of Object.entries(cases)) {
+    const tree = makeTree();
+    writeSeed(tree, seed);
+    const r = run(tree, { routes: happyRoutes(), ...opts });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(
+      readOut(tree).map((x) => x.name),
+      EXTENSION_IDS.map((pk) => `Extension ${pk}`),
+      name,
+    );
+  }
 });

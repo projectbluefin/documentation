@@ -1151,7 +1151,10 @@ function put(body, env) {
 
 test("a Bluefin image ping is counted per day and acknowledged", async () => {
   const db = stubDb([]);
+  const maxVariant = "a".repeat(32);
+  const threeVariants = `dakota-${maxVariant}-${maxVariant}-${maxVariant}/main:stable`;
   for (const image of [
+    threeVariants,
     "dakota-nvidia/nvidia:testing",
     "utah/main:unknown",
     "ghostscript-printer-app/main:unknown",
@@ -1169,6 +1172,7 @@ test("a Bluefin image ping is counted per day and acknowledged", async () => {
   assert.deepEqual(
     upserts.map((s) => s.args[1]),
     [
+      threeVariants,
       "dakota-nvidia/nvidia:testing",
       "utah/main:unknown",
       "ghostscript-printer-app/main:unknown",
@@ -1190,6 +1194,8 @@ test("pings that are not a known Bluefin image are rejected without a write", as
     { image: "server/main:stable" },
     { image: "server/anything:latest" },
     { image: "dakota:stable" },
+    { image: `dakota-${"a".repeat(33)}/main:stable` },
+    { image: `dakota-nvidia-${"a".repeat(33)}/main:stable` },
     {},
     "not json",
   ]) {

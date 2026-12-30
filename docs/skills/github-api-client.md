@@ -87,12 +87,19 @@ instead of restating a token read or a header object.
 9. **Use bounded concurrency and deterministic output for bulk fetches.**
    Never serialize dozens of calls or add fixed sleeps between them; fan out
    with `mapWithConcurrency` from `lib/request-queue.js` (named import works
-   from ESM). Current widths are 4–10 per call site (dora caps total in flight
-   at 12; GHCR lanes stay at 4 because a throttled `list-tags` drops the lane).
+   from ESM). Current widths are 4–10 per call site (dora runs 10 workflow
+   queries plus 2 release paginators; GHCR lanes stay at 4 because a throttled `list-tags` drops the lane).
    Collect results by input index, never push in completion order, so
    generated JSON stays byte-stable between builds. `lib/gh.js` has no retry,
    and fetchers catch-and-continue, so an unbounded `Promise.all` that trips a
    secondary rate limit silently drops data.
+
+   **A capped page count is not a time window.** GitHub lists at most 1,000
+   runs per dated query, newest first, so a fixed number of pages silently drops
+   the start of a window. `fetch-dora.js` queries each publishing workflow and
+   splits by date. Deleted workflows are missing from the workflow list while
+   their runs remain: add the file name to `RETIRED_WORKFLOWS` when a
+   publishing workflow is removed or renamed.
 
 10. **`fetch-data` is one parallel phase; declare real ordering explicitly.**
     Every fetcher runs concurrently via `scripts/run-parallel.mjs`. The one
@@ -115,6 +122,12 @@ instead of restating a token read or a header object.
     `generatedAt` when nothing new arrived, and never skip a refetch on a seed
     with an unavailable or kept part. `fetch-homebrew-tap-downloads.js` and its
     `-run.test.js` black-box tests are the reference.
+
+    The Pages data job checks out without `static/img` and uploads only JSON.
+    A fetcher that also downloads images must not record a path to a file it
+    downloaded there: the site never receives it. Keep the image path from the
+    tracked seed when the image directory is absent, as
+    `fetch-gnome-extensions.js` does.
 
 12. **`.mjs` files are not linted.** `eslint.config.mjs` matches
     `**/*.{js,jsx,ts,tsx}`, so `npm run lint` says nothing about

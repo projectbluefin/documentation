@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { dirname, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
@@ -141,6 +141,17 @@ const decodeEntities = (value) => {
   return unknown ? null : decoded;
 };
 
+export function serverDocRelToSlug(relPath) {
+  let clean = posix.normalize(relPath.replace(/\\/g, "/")).replace(/^\/+/, "");
+  if (clean.startsWith("docs/")) clean = clean.slice("docs/".length);
+  if (clean.endsWith(".md")) clean = clean.slice(0, -".md".length);
+  if (clean === "" || clean === "index") return "/server";
+  if (clean.endsWith("/index")) {
+    return `/server/${clean.slice(0, -"/index".length)}`;
+  }
+  return `/server/${clean}`;
+}
+
 export function isSafeUrl(value) {
   const decoded = decodeEntities(value);
   if (decoded === null) return false;
@@ -226,29 +237,13 @@ export async function prepareReadme(
   walk(tree, (node) => {
     if (node.type === "definition") definitions.set(node.identifier, node.url);
   });
-  const serverIndexedDocs = new Set([
-    "ddi-installer.md",
-    "usb-installer.md",
-    "booty-integration.md",
-    "diskless-troubleshooting.md",
-    "systemd-sysext-extensions.md",
-    "kubeadm-sysext.md",
-    "k0s-sysext-ops.md",
-    "homelab-profile.md",
-    "nvidia-sysext.md",
-    "systemd-sysupdate-verification.md",
-    "secure-boot-keys.md",
-    "enabling-extensions.md",
-  ]);
   const resolve = (value, image) => {
     if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return value;
     if (product === "server" && !image) {
-      const match = value.match(
-        /^(?:docs\/skills\/)?([^/#?]+?\.md)(?:#(.+))?$/,
-      );
-      if (match && serverIndexedDocs.has(match[1])) {
-        const slug = match[1].slice(0, -3);
-        return match[2] ? `/server/${slug}/#${match[2]}` : `/server/${slug}/`;
+      const match = value.match(/^docs\/(?!skills\/)([^#?]+?\.md)(?:#(.+))?$/);
+      if (match) {
+        const slug = serverDocRelToSlug(match[1]);
+        return match[2] ? `${slug}/#${match[2]}` : `${slug}/`;
       }
     }
     const base = image
@@ -394,13 +389,29 @@ export async function prepareReadme(
   return `---\nmdx:\n  format: md\n---\n\n${processor.stringify(tree)}`;
 }
 
+export function httpError(status) {
+  return Object.assign(new Error(`HTTP ${status}`), { status });
+}
+
+// A 404 or 410 will not fix itself: the upstream file moved or was deleted, so
+// the kept copy goes stale until someone updates the path. Annotate the build.
+export function warnFetchFailure(error, { repo, path, message }) {
+  if (error.status === 404 || error.status === 410) {
+    console.log(
+      `::warning::Upstream source missing: ${repo} ${path} (HTTP ${error.status}); preserving the existing seed`,
+    );
+  } else {
+    console.warn(message);
+  }
+}
+
 export async function fetchReadme(source, fetchImpl = fetch) {
   try {
     const response = await fetchImpl(
       `https://raw.githubusercontent.com/${source.repo}/${source.ref}/${source.readmePath}`,
       { signal: AbortSignal.timeout(15000) },
     );
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) throw httpError(response.status);
     const markdown = await response.text();
     if (!markdown.trim()) throw new Error("empty README");
     const content = await prepareReadme(markdown, source);
@@ -408,9 +419,11 @@ export async function fetchReadme(source, fetchImpl = fetch) {
     await writeFile(source.output, content);
     console.log(`README refreshed: ${source.repo}@${source.ref}`);
   } catch (error) {
-    console.warn(
-      `README unavailable: ${source.repo}: ${error.message}; preserving the existing seed`,
-    );
+    warnFetchFailure(error, {
+      repo: source.repo,
+      path: source.readmePath,
+      message: `README unavailable: ${source.repo}: ${error.message}; preserving the existing seed`,
+    });
   }
 }
 

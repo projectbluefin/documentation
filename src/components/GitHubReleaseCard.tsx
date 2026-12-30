@@ -1,6 +1,11 @@
 import React from "react";
 import Heading from "@theme/Heading";
 import type { GitHubReleaseItem } from "../types/github-releases";
+import {
+  cleanReleaseBodyHtml,
+  isBotAuthor,
+  titleIncludesTag,
+} from "../utils/cleanReleaseBody";
 import { formatReleaseTitle } from "../utils/releaseTitles";
 import styles from "./GitHubReleaseCard.module.css";
 
@@ -25,6 +30,11 @@ export interface GitHubReleaseCardProps {
 
 const GitHubReleaseCard: React.FC<GitHubReleaseCardProps> = ({ release }) => {
   const publishedLabel = formatPublishedDate(release.publishedAt);
+  const title = formatReleaseTitle(release.repo, release.name, release.tagName);
+  const showTagChip = !titleIncludesTag(title, release.tagName);
+  const showAuthor =
+    Boolean(release.author) && !isBotAuthor(release.author!.login);
+  const cleanedBodyHtml = cleanReleaseBodyHtml(release.bodyHtml, release);
   const anchorId = `${release.repo}-${release.tagName}`.replace(
     /[^a-zA-Z0-9_-]/g,
     "-",
@@ -38,17 +48,36 @@ const GitHubReleaseCard: React.FC<GitHubReleaseCardProps> = ({ release }) => {
     >
       <header className={styles.header}>
         <div className={styles.titleRow}>
-          <Heading as="h3" className={styles.title}>
-            <a href={release.url} target="_blank" rel="noopener noreferrer">
-              {formatReleaseTitle(release.repo, release.name, release.tagName)}
+          <div className={styles.titleGroup}>
+            <Heading as="h3" className={styles.title}>
+              <a href={release.url} target="_blank" rel="noopener noreferrer">
+                {title}
+              </a>
+            </Heading>
+            {release.isPrerelease && (
+              <span className={styles.prereleaseBadge}>Pre-release</span>
+            )}
+            {release.isArchived && (
+              <span className={styles.archivedBadge}>Archived</span>
+            )}
+          </div>
+
+          <div className={styles.headerAside}>
+            {publishedLabel && (
+              <time dateTime={release.publishedAt} className={styles.date}>
+                {publishedLabel}
+              </time>
+            )}
+            <a
+              href={release.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.githubLink}
+              aria-label={`View ${title} on GitHub`}
+            >
+              GitHub <span aria-hidden="true">↗</span>
             </a>
-          </Heading>
-          {release.isPrerelease && (
-            <span className={styles.prereleaseBadge}>Pre-release</span>
-          )}
-          {release.isArchived && (
-            <span className={styles.archivedBadge}>Archived</span>
-          )}
+          </div>
         </div>
 
         <div className={styles.metaRow}>
@@ -60,13 +89,10 @@ const GitHubReleaseCard: React.FC<GitHubReleaseCardProps> = ({ release }) => {
           >
             projectbluefin/{release.repo}
           </a>
-          <span className={styles.tagChip}>{release.tagName}</span>
-          {publishedLabel && (
-            <time dateTime={release.publishedAt} className={styles.date}>
-              {publishedLabel}
-            </time>
+          {showTagChip && (
+            <code className={styles.tagChip}>{release.tagName}</code>
           )}
-          {release.author && (
+          {showAuthor && release.author && (
             <a
               href={release.author.url}
               target="_blank"
@@ -75,7 +101,7 @@ const GitHubReleaseCard: React.FC<GitHubReleaseCardProps> = ({ release }) => {
             >
               <img
                 src={avatarWithSize(release.author.avatarUrl, 40)}
-                alt={release.author.login}
+                alt=""
                 className={styles.authorAvatar}
                 width={20}
                 height={20}
@@ -87,10 +113,10 @@ const GitHubReleaseCard: React.FC<GitHubReleaseCardProps> = ({ release }) => {
         </div>
       </header>
 
-      {release.bodyHtml ? (
+      {cleanedBodyHtml ? (
         <div
           className={styles.releaseBody}
-          dangerouslySetInnerHTML={{ __html: release.bodyHtml }}
+          dangerouslySetInnerHTML={{ __html: cleanedBodyHtml }}
         />
       ) : (
         <p className={styles.emptyBody}>No release notes provided.</p>
@@ -123,7 +149,7 @@ const GitHubReleaseCard: React.FC<GitHubReleaseCardProps> = ({ release }) => {
               >
                 <img
                   src={avatarWithSize(contributor.avatarUrl, 64)}
-                  alt={`${contributor.login} avatar`}
+                  alt=""
                   className={styles.contributorAvatar}
                   width={32}
                   height={32}
@@ -137,17 +163,6 @@ const GitHubReleaseCard: React.FC<GitHubReleaseCardProps> = ({ release }) => {
           </div>
         </section>
       )}
-
-      <footer className={styles.footer}>
-        <a
-          href={release.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={styles.githubLink}
-        >
-          View on GitHub →
-        </a>
-      </footer>
     </article>
   );
 };

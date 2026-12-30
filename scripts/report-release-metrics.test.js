@@ -213,3 +213,52 @@ test("fetchReleaseEvents follows GitHub release pagination", async () => {
     [201, 202],
   );
 });
+
+test("fetchReleaseEvents excludes draft and prerelease entries for projectbluefin/server", async () => {
+  const serverEntry = {
+    repository: "projectbluefin/server",
+    signals: ["activity", "releases"],
+  };
+  const result = await fetchReleaseEvents([serverEntry], PERIOD, async () => ({
+    ok: true,
+    async json() {
+      return [
+        {
+          id: 301,
+          name: "Bluefin Server 26.10.4984",
+          tag_name: "v26.10.4984",
+          published_at: "2026-10-24T05:41:08Z",
+          draft: false,
+          prerelease: true,
+          html_url:
+            "https://github.com/projectbluefin/server/releases/tag/v26.10.4984",
+        },
+        {
+          id: 302,
+          name: "Bluefin Server 26.10.4999",
+          tag_name: "v26.10.4999",
+          published_at: "2026-10-24T06:00:00Z",
+          draft: true,
+          prerelease: false,
+          html_url:
+            "https://github.com/projectbluefin/server/releases/tag/v26.10.4999",
+        },
+        {
+          id: 303,
+          name: "Bluefin Server 26.10.4951",
+          tag_name: "v26.10.4951",
+          published_at: "2026-10-23T23:34:44Z",
+          draft: false,
+          prerelease: false,
+          html_url:
+            "https://github.com/projectbluefin/server/releases/tag/v26.10.4951",
+        },
+      ];
+    },
+  }));
+
+  assert.deepEqual(
+    result.events.map((event) => event.tagName),
+    ["v26.10.4951"],
+  );
+});

@@ -166,3 +166,24 @@ test("an unreplaced main cancellation reaches alert creation offline", (t) => {
   assert.equal(calls.length, 3);
   assert.deepEqual(calls[2].slice(0, 2), ["issue", "create"]);
 });
+
+test("ci-alert watches every scheduled workflow and no missing one", () => {
+  const dir = path.join(__dirname, "../.github/workflows");
+  const all = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(".yml"))
+    .map((f) => fs.readFileSync(path.join(dir, f), "utf8"));
+  const name = (s) => s.match(/^name:\s*"?(.*?)"?\s*$/m)[1];
+  const watched = [
+    ...workflow.match(/workflows:\n((?:\s+- .*\n)+)/)[1].matchAll(/- "(.*)"/g),
+  ].map((m) => m[1]);
+  const scheduled = all.filter((s) => /^  schedule:/m.test(s)).map(name);
+  assert.deepEqual(
+    scheduled.filter((n) => !watched.includes(n)),
+    [],
+  );
+  assert.deepEqual(
+    watched.filter((n) => !all.map(name).includes(n)),
+    [],
+  );
+});

@@ -90,7 +90,12 @@ function nextReleasePage(response) {
 
 function normalizeRelease(repository, release, period) {
   const publishedAt = release?.published_at;
-  if (!repository || !inReportWindow(publishedAt, period)) {
+  if (
+    !repository ||
+    release?.draft ||
+    release?.prerelease ||
+    !inReportWindow(publishedAt, period)
+  ) {
     return null;
   }
 

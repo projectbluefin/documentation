@@ -268,6 +268,27 @@ test("states what the page measures", () => {
   assert.match(html, /applications Bluefin ships/i);
 });
 
+test("says when the app catalog was last collected", () => {
+  const html = render({
+    firehoseApps: {
+      ...FIREHOSE_FIXTURE,
+      sourceGeneratedAt: "2026-07-14T12:00:00Z",
+    },
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: GNOME_EXTENSIONS_FIXTURE,
+  });
+  assert.match(html, /last collected on 2026-07-14/);
+});
+
+test("omits the collection date when the feed does not give one", () => {
+  const html = render({
+    firehoseApps: FIREHOSE_FIXTURE,
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: GNOME_EXTENSIONS_FIXTURE,
+  });
+  assert.doesNotMatch(html, /last collected on/);
+});
+
 test("log scale is labelled", () => {
   const html = render({
     firehoseApps: FIREHOSE_FIXTURE,
@@ -343,4 +364,32 @@ test("GNOME extensions render", () => {
   });
   assert.ok(html.includes("Battery Health Charging"));
   assert.ok(html.includes("Tiling Shell"));
+});
+
+test("GNOME extensions render from the dated payload too", () => {
+  const html = render({
+    firehoseApps: FIREHOSE_FIXTURE,
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: {
+      generatedAt: "2026-12-24T00:00:00.000Z",
+      extensions: GNOME_EXTENSIONS_FIXTURE,
+    },
+  });
+  assert.ok(html.includes("Battery Health Charging"));
+  assert.ok(html.includes("Tiling Shell"));
+});
+
+test("unavailable GNOME extensions show the reason, not a loading message", () => {
+  const html = render({
+    firehoseApps: FIREHOSE_FIXTURE,
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: {
+      generatedAt: "2026-12-24T00:00:00.000Z",
+      unavailable: true,
+      stateReason: "GNOME extensions API unavailable",
+      extensions: [],
+    },
+  });
+  assert.ok(html.includes("GNOME extensions API unavailable"));
+  assert.ok(!html.includes("Loading the extension inventory"));
 });
