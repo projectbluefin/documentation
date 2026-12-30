@@ -203,6 +203,11 @@ draft, prerelease, and pre-cutover GitHub releases (older than `v26.12.4951`,
 `2026-12-23T23:34:44Z`, via `SERVER_STABLE_CUTOFF_PUBLISHED_AT`) and paginates
 past testing prereleases so `/server` tracks only weekly promoted stable releases.
 
+When describing image signing across variants, check the signing repository’s
+`keyless` flag in `scripts/lib/signing-trust.js` against the [verification guide](/supply-chain).
+Check image signatures and provenance separately. Classic uses a signing key
+for the image and keyless signing for its provenance.
+
 ## Sidebar
 
 Add the doc id to the `Images` category in `sidebars.ts`. The doc id
