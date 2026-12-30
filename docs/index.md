@@ -40,7 +40,7 @@ System updates are image-based and automatic. Applications are logically separat
 
 :::tip
 
-Bluefin is "An interpretation of the Ubuntu spirit built on Fedora technology"—a callback to an era of Ubuntu's history that many open source enthusiasts grew up with, much like the Classic X-Men. We aim to bring that same vibe here; think of us as the reboot. Chill vibes.
+Bluefin is "An interpretation of the Ubuntu spirit built on GNOME OS"—a callback to an era of Ubuntu's history that many open source enthusiasts grew up with, much like the Classic X-Men. We aim to bring that same vibe here; think of us as the reboot. Chill vibes.
 
 :::
 
@@ -49,25 +49,23 @@ Bluefin is "An interpretation of the Ubuntu spirit built on Fedora technology"�
   - [Appindicator](https://github.com/ubuntu/gnome-shell-extension-appindicator) - for tray-like icons in the top right corner
   - [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) - integrate your mobile device with your desktop
   - [Blur my Shell](https://github.com/aunetx/blur-my-shell) ([Donate](https://github.com/sponsors/aunetx)) - for that bling
-  - [Search Light](https://github.com/icedman/search-light) - provides search functionality and a macOS Spotlight-like workflow bound to <kbd>Super</kbd>-<kbd>Space</kbd> by default
+  - [Caffeine](https://github.com/eonpatapon/gnome-shell-extension-caffeine) - keep the system awake when needed
+- **[Control Center](/control-center)** - graphical system management for updates, apps, developer mode, and customization
 - **[Developer Mode](/bluefin-dx)** - dedicated developer tooling that transforms Bluefin into a powerful cloud-native workstation
-- **[Ptyxis terminal](https://devsuite.app/ptyxis/)** for container-focused workflows
+- **[Ghostty](https://ghostty.org/)** as the default terminal
   - [Distroshelf](https://flathub.org/apps/com.ranfdev.DistroShelf) ([Donate](https://github.com/sponsors/ranfdev)) for container management
-- **[Tailscale](https://tailscale.com)** included for VPN along with `wireguard-tools` and systray support
+- **[Tailscale](https://tailscale.com)** included for VPN, with an optional GNOME Quick Settings toggle in [Control Center](/control-center)
 - **[GNOME Extensions Manager](https://flathub.org/apps/com.mattjakeman.ExtensionManager)** ([Donate](https://github.com/sponsors/mjakeman)) included
-- **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** featuring [Flathub](https://flathub.org):
+- **[Bazaar Application Store](https://github.com/kolunmi/bazaar)** featuring [Flathub](https://flathub.org) and [FlatPark](https://flatpark.org):
   - Familiar software center UI to install graphical applications
   - Abandoned applications and out-of-date runtimes are unlisted
 - **Quality of Life Features**:
-  - [Starship](https://starship.rs) terminal prompt enabled by default
-  - [Solaar](https://github.com/pwr-Solaar/Solaar) for Logitech mice along with `libratbagd`
+  - [Starship](https://starship.rs) terminal prompt preinstalled and toggled via [Control Center](/control-center#features)
   - [rclone](https://rclone.org/overview/) and [restic](https://restic.net/) for cloud storage mounts and modern file backups
-  - `zsh` and `fish` included as optional shells
-  - [Switcheroo support](https://man.archlinux.org/man/switcherooctl.1.en?ref=news.itsfoss.com) for laptops with dual GPUs
-- **Universal Blue foundation**:
-  - Extra udev rules for game controllers and other hardware out of the box
-  - All multimedia codecs included
-  - Staged automatic updates: use your computer normally and shut it off when you're done
+- **Built on GNOME OS & Freedesktop SDK**:
+  - Built from source on [GNOME OS](https://os.gnome.org/) and the [Freedesktop SDK](https://freedesktop-sdk.gitlab.io/) (`x86-64-v3`, `systemd-boot` with Secure Boot, `uutils` coreutils)
+  - Extra udev rules for game controllers and hardware out of the box, plus all multimedia codecs
+  - Staged automatic updates (`bootc`) and optional **Game Mode** with the Open Gaming Collective kernel and Steam Gamescope
 
 ## Distroless Focus
 
@@ -84,6 +82,7 @@ The workflows in Bluefin are purposely upstream focused -- we believe in a consi
 - **[Downloads](/downloads)** — grab an official Bluefin ISO or torrent
 - **[Installation Runbook](/installation)** — hardware planning and setup steps
 - **[Desktop Guide](/administration)** — day-to-day administration, updates, and apps
+- **[Control Center](/control-center)** — graphical system management, updates, developer mode, and customization
 - **[Developer Guide](/bluefin-dx)** — containers, devcontainers, and AI tooling
 - **[Server Guide](/server)** — image-based, DDI-first Linux server operating system
 
