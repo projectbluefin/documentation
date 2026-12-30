@@ -324,9 +324,9 @@ const config: Config = {
 
   themeConfig: {
     announcementBar: {
-      id: "welcome_all_new_bluefin_dec_2026",
+      id: "bluefin_2026_year_in_review",
       content:
-        'Check out the <a href="/blog/welcome-to-the-all-new-bluefin">latest news</a> on the future of Bluefin!',
+        'Thanks for a wonderful 2026, <a href="/2026">check out the stats</a>!',
       backgroundColor: "#2c4075",
       textColor: "#ffffff",
       isCloseable: true,
