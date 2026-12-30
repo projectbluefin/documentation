@@ -133,42 +133,23 @@ Bluefin also includes Virt Manager and Incus:
 - [virt-manager](https://virt-manager.org/) and associated tooling (KVM, qemu)
 - [Incus](https://linuxcontainers.org/incus/) provides system containers
 
-### Kubernetes
+## Video Tutorials
 
-Install a common set of tools used by Kubernetes administrators via Homebrew (`brew install <name>`):
+LearnOnLinux TV has good video tutorials on the tools included in Bluefin:
 
-| Name                                                     | Description                                                                                                     |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [cdk8s](https://formulae.brew.sh/formula/cdk8s)          | Defines Kubernetes applications and reusable abstractions using familiar programming languages                  |
-| [dagger](https://formulae.brew.sh/formula/dagger)        | A portable devkit for CI/CD pipelines                                                                           |
-| [grype](https://formulae.brew.sh/formula/grype)          | A vulnerability scanner for container images and filesystems                                                    |
-| [helm](https://formulae.brew.sh/formula/helm)            | The package manager for Kubernetes                                                                              |
-| [k0sctl](https://k0sproject.io/)                         | A command-line tool for bootstrapping and managing k0s Kubernetes clusters                                      |
-| [k3sup](https://formulae.brew.sh/formula/k3sup)          | A light-weight utility to install k3s on any local or remote VM                                                 |
-| [k9s](https://formulae.brew.sh/formula/k9s)              | Provides a terminal UI to interact with your Kubernetes clusters                                                |
-| [kind](https://formulae.brew.sh/formula/kind)            | A tool for running local Kubernetes clusters using Docker container "nodes"                                     |
-| [kubectl](https://kubernetes.io/docs/reference/kubectl/) | The Kubernetes command-line tool, allows you to run commands against Kubernetes clusters                        |
-| [kubectx](https://formulae.brew.sh/formula/kubectx)      | A tool to switch between contexts (clusters) on kubectl faster                                                  |
-| [pack](https://buildpacks.io/)                           | A CLI tool to build apps using Cloud Native Buildpacks                                                          |
-| [syft](https://formulae.brew.sh/formula/syft)            | A CLI tool and library for generating a Software Bill of Materials (SBOM) from container images and filesystems |
+### Containers
 
-#### CNCF Tools
+- [Podman Tutorial for Beginners: Linux Containers Made Easy](https://www.youtube.com/watch?v=MP2HyN7Bark) (21:40)
+- [New to DistroBox? Start Here: Full Beginner's Tutorial!](https://www.youtube.com/watch?v=eiDt4O6UPRw) (18:07)
 
-For access to the full suite of [Cloud Native Computing Foundation](https://l.cncf.io) tools, use `ujust cncf` to browse and install from an extensive collection of 89 CNCF projects including graduated, incubating, and sandbox tools. This includes Argo, Cilium, Envoy, Flux, Istio, Linkerd, Prometheus, and many more.
+ ### Systemd & Logging
+ - [Systemd Explained: How to Manage Linux Services Easily](https://www.youtube.com/watch?v=Kzpm-rGAXos) (47:41)
+ - [Linux Crash Course - systemd: Using the systemctl command](https://www.youtube.com/watch?v=5JVBpXiYMKo) (26:32)
+ - [Automate Your Tasks with systemd Timers: A Step-by-Step Guide](https://www.youtube.com/watch?v=n6BuUgkZ5T0) (33:01)
+ - [journalctl Basics: How to Easily Check Your Linux Logs](https://www.youtube.com/watch?v=0dG3vUYt7Uk) (19:34)
+ - [Linux Crash Course - Understanding Logging](https://www.youtube.com/watch?v=6uP_f_z3CbM) (29:10)
 
-### Fonts
-
-Install curated developer fonts via Homebrew (`brew install --cask <font-name>`), or use the included [Embellish](https://flathub.org/en/apps/io.github.getnf.embellish) tool:
-
-| Name                                                                                          |
-| --------------------------------------------------------------------------------------------- |
-| [CaskaydiaMono Nerd Font](https://formulae.brew.sh/cask/font-caskaydia-mono-nerd-font)        |
-| [Comic Shanns Mono Nerd Font](https://formulae.brew.sh/cask/font-comic-shanns-mono-nerd-font) |
-| [Droid Sans Mono Nerd Font](https://formulae.brew.sh/cask/font-droid-sans-mono-nerd-font)     |
-| [Go Mono Nerd Font](https://formulae.brew.sh/cask/font-go-mono-nerd-font)                     |
-| [Blex Mono Nerd Font](https://formulae.brew.sh/cask/font-blex-mono-nerd-font)                 |
-| [Sauce Code Pro Nerd Font](https://formulae.brew.sh/cask/font-sauce-code-pro-nerd-font)       |
-| [Source Code Pro](https://formulae.brew.sh/cask/font-source-code-pro)                         |
-| [Ubuntu Nerd Font](https://formulae.brew.sh/cask/font-ubuntu-nerd-font)                       |
-| [FiraCode Nerd Font](https://formulae.brew.sh/cask/font-fira-code-nerd-font)                  |
-| [0xProto Nerd Font](https://formulae.brew.sh/cask/font-0xproto-nerd-font)                     |
+ ### Networking & Remote Access (Tailscale & OpenSSH)
+ - [How to Use Tailscale: Step-by-Step Setup Guide for Beginners](https://www.youtube.com/watch?v=tW50igaFZTQ) (23:37)
+ - [SSH for Beginners: Everything You Need to Get Started](https://www.youtube.com/watch?v=YS5Zh7KExvE) (1:28:00)
+ - [Getting Started with OpenSSH Key Management](https://www.youtube.com/watch?v=GxRu35fy-oY) (23:31)
