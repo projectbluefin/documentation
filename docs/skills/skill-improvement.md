@@ -124,6 +124,10 @@ checkout` stamps every tracked file with the current time and the TTL never
 - BuildStream-based SPDX SBOMs diverge in schema across products: Dakota emits `bst-element` in `externalRefs`, whereas Bluefin Server emits `collect_manifest` SPDX without `externalRefs` and encodes element paths into `SPDXID`. SBOM parsers must support both the referenceLocator suffix match and exact element prefix matching on `SPDXID` (`SPDXRef-freedesktop-sdk-components-linux-0`), and release backfillers must accept SemVer tags (`vYY.MM.build`) as well as dated tags.
 - Bluefin Classic images are published from `ublue-os/bluefin` to `ghcr.io/ublue-os/bluefin` and `ghcr.io/ublue-os/bluefin-nvidia-open`. Verification commands and catalog packages must point to `ublue-os`, not `projectbluefin`.
 - OCI container images with detached cosign signatures use `.sig` tag extensions (`sha256-<digest>.sig`) rather than referrers. When validating image signing in CI or scraper pipelines, inspect the actual manifest mediaType: a Sigstore bundle referrer carrying an in-toto SLSA predicate proves build provenance, not container key-signing.
+- Match the provenance command to the published subject. Pass a local path to
+  `gh attestation verify` for a downloaded release file and an `oci://` reference
+  for a registry artifact. For reusable workflows, verify the source repository
+  and ref separately from the signer workflow.
 - Troubleshooting and system diagnostics use `ublue-os/tap/linux-mcp-server`
   and Goose. Keep diagnostics zero-auth and local-first; external SaaS accounts
   and internal cluster/lab endpoints must never appear in public

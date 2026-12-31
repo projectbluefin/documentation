@@ -58,8 +58,9 @@ cosign verify-attestation ghcr.io/ublue-os/bluefin:stable \
 ### Verify Utah testing image provenance
 
 Use the digest of the Utah testing image you plan to install in place of
-`<digest>`. The attestation must come from Utah’s testing branch and be signed
-by Bluefin’s shared build workflow.
+`<digest>`. Replace the image name `utah` if you use another variant
+(`utah-nvidia`, `utah-gaming`, or `utah-nvidia-gaming`). The attestation must
+come from Utah’s testing branch and be signed by Bluefin’s shared build workflow.
 
 ```bash
 gh attestation verify 'oci://ghcr.io/projectbluefin/utah@sha256:<digest>' \
@@ -75,6 +76,18 @@ Bluefin Server publishes keyless build provenance for its release artifacts.
 Use the GitHub CLI to check that the artifact was built by the Server release
 workflow. Replace the example version with the one you plan to install, omitting
 the leading `v` from the [release tag](https://github.com/projectbluefin/server/releases).
+
+Verify the downloaded USB installer before writing it to a drive. Run the
+command from the directory containing the file or supply its full path.
+
+```bash
+gh attestation verify ./bluefin-server-installer_26.12.5743.raw \
+  --repo projectbluefin/server \
+  --signer-workflow projectbluefin/server/.github/workflows/build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
+If you pull the release from GHCR, verify the registry artifact separately:
 
 ```bash
 gh attestation verify oci://ghcr.io/projectbluefin/bluefin-server:26.12.5743 \
