@@ -248,7 +248,7 @@ flowchart LR
 
 ### 검토가 필요한 것을 찾는 곳
 
-[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io) — 검토가 필요한 PR — 읽기 전용 검토조차 가치 있습니다
+[pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29) — 검토가 필요한 PR — 읽기 전용 검토조차 가치 있습니다
 
 ### 인간이 검토에서 확인할 것
 

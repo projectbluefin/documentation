@@ -247,7 +247,7 @@ flowchart LR
 
 ### Where to find what needs review
 
-[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io) — PRs that need review — even read-only review is valuable
+[pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29) — PRs that need review — even read-only review is valuable
 
 ### What humans check in review
 
