@@ -7,7 +7,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFile } = require("child_process");
+const { execFile, execFileSync } = require("child_process");
 const { promisify } = require("util");
 const { githubToken } = require("../request-queue.js");
 
@@ -98,12 +98,15 @@ async function orasLogin() {
   const username = process.env.ORAS_USERNAME || "x-access-token";
 
   try {
-    await execFileAsync(
+    // Only the synchronous variants honour `input`; with execFile, oras waits
+    // for a password that never arrives until the timeout kills it.
+    execFileSync(
       "oras",
       ["login", "ghcr.io", "-u", username, "--password-stdin"],
       {
         input: token,
         env: { ...process.env },
+        stdio: ["pipe", "pipe", "pipe"],
         timeout: 15000,
       },
     );
