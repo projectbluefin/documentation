@@ -5,7 +5,7 @@
  * - Constants: SLSA_TYPE, OIDC_ISSUER
  * - getGhcrToken: auth headers (GITHUB_TOKEN, GH_TOKEN, anonymous), HTTP error handling
  * - fetchGhcrTags: single-page, multi-page (RFC 5988 / unquoted rel=next), relative URLs, error handling
- * - orasLogin: token detection, custom username, failure swallowing (best-effort)
+ * - orasLogin: token detection and delivery on stdin, custom username, failure swallowing (best-effort)
  * - verifyAttestation: cosign-sign vs verify-attestation, NDJSON payload decoding, error classifications
  * - selectAmd64DigestFromManifest: multi-arch manifest parsing, fallback to contentDigest
  * - downloadSbom: Step 0 amd64 resolution, Step 1 discover (artifactType / mediaType), Step 2 pull and file candidate resolution
@@ -15,6 +15,7 @@
 const { describe, it, beforeEach, afterEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const cp = require("node:child_process");
 const util = require("node:util");
@@ -329,62 +330,58 @@ describe("scripts/lib/sbom/api.js", () => {
   });
 
   describe("orasLogin", () => {
-    it("returns immediately without calling oras when no token in env", async () => {
-      let called = false;
-      execFileHandler = () => {
-        called = true;
+    // A stand-in oras on PATH, not a mock: only a real child process shows
+    // whether the token reaches its standard input.
+    function installFakeOras(exitCode = 0) {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fake-oras-"));
+      createdDirs.push(dir);
+      fs.writeFileSync(
+        path.join(dir, "oras"),
+        `#!/bin/sh\necho "$*" > "${dir}/args"\ncat > "${dir}/stdin"\nexit ${exitCode}\n`,
+        { mode: 0o755 },
+      );
+      process.env.PATH = `${dir}${path.delimiter}${process.env.PATH}`;
+      return {
+        called: () => fs.existsSync(path.join(dir, "args")),
+        args: () => fs.readFileSync(path.join(dir, "args"), "utf8").trim(),
+        stdin: () => fs.readFileSync(path.join(dir, "stdin"), "utf8"),
       };
+    }
+
+    it("returns immediately without calling oras when no token in env", async () => {
+      const oras = installFakeOras();
 
       await api.orasLogin();
-      assert.equal(called, false);
+      assert.equal(oras.called(), false);
     });
 
-    it("invokes oras login with default username x-access-token", async () => {
+    it("sends the token on stdin with default username x-access-token", async () => {
       process.env.GITHUB_TOKEN = "test-token";
-      let captured = null;
-
-      execFileHandler = (cmd, args, opts) => {
-        captured = { cmd, args, opts };
-        return { stdout: "", stderr: "" };
-      };
+      const oras = installFakeOras();
 
       await quietAsync(() => api.orasLogin());
-      assert.equal(captured.cmd, "oras");
-      assert.deepEqual(captured.args, [
-        "login",
-        "ghcr.io",
-        "-u",
-        "x-access-token",
-        "--password-stdin",
-      ]);
-      assert.equal(captured.opts.input, "test-token");
+      assert.equal(
+        oras.args(),
+        "login ghcr.io -u x-access-token --password-stdin",
+      );
+      assert.equal(oras.stdin(), "test-token");
     });
 
     it("uses ORAS_USERNAME if specified in env", async () => {
       process.env.GH_TOKEN = "test-token";
       process.env.ORAS_USERNAME = "custom-user";
-      let capturedArgs = null;
-
-      execFileHandler = (_cmd, args) => {
-        capturedArgs = args;
-        return { stdout: "", stderr: "" };
-      };
+      const oras = installFakeOras();
 
       await quietAsync(() => api.orasLogin());
-      assert.deepEqual(capturedArgs, [
-        "login",
-        "ghcr.io",
-        "-u",
-        "custom-user",
-        "--password-stdin",
-      ]);
+      assert.equal(
+        oras.args(),
+        "login ghcr.io -u custom-user --password-stdin",
+      );
     });
 
     it("swallows login failure and logs warning (best-effort)", async () => {
       process.env.GITHUB_TOKEN = "test-token";
-      execFileHandler = () => {
-        throw new Error("connection timed out");
-      };
+      installFakeOras(1);
 
       let warned = false;
       const origWarn = console.warn;
