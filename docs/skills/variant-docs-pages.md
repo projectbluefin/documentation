@@ -206,7 +206,11 @@ past testing prereleases so `/server` tracks only weekly promoted stable release
 When describing image signing across variants, check the signing repository’s
 `keyless` flag in `scripts/lib/signing-trust.js` against the [verification guide](/supply-chain).
 Check image signatures and provenance separately. Classic uses a signing key
-for the image and keyless signing for its provenance.
+for the image and keyless signing for its provenance. For GitHub artifact
+attestations, confirm the source repository and signer workflow upstream. A
+reusable workflow can sign on behalf of a different source repository, as it
+does for Utah testing images. Check a published digest or a successful upstream
+verification job before documenting provenance availability.
 
 ## Sidebar
 
