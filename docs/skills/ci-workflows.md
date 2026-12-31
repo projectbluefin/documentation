@@ -199,6 +199,13 @@ stops firing, or a cache entry that carries corrupt build state.
     it as the `server-docs` artifact so build shards set
     `SKIP_FETCH_SERVER_DOCS=1`.
 
+16. **Check dependency overrides against the installed tree.** After
+    `npm ci`, run `npm ls <package> --all` to check which version each parent
+    uses. An override can remove a nested lockfile entry when npm reuses a
+    top-level copy. On a fresh checkout, run `npm run fetch-data` before
+    typechecking, as in `pages.yml`. The site imports generated JSON from
+    `static/data/` even when the change only affects preview tools.
+
 ## Common Rationalizations
 
 - _"Caching all of `node_modules` is simpler."_ It archives rspack state that
