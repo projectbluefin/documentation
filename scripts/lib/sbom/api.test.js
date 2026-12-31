@@ -402,6 +402,33 @@ describe("scripts/lib/sbom/api.js", () => {
   describe("verifyAttestation", () => {
     const spec = { keyRepo: "ublue-os/bluefin" };
 
+    it("checks Utah provenance against the reusable build and its caller", async () => {
+      const { STREAM_SPECS } = require("../../fetch-github-sbom");
+      for (const stream of STREAM_SPECS.filter(
+        (s) => s.keyRepo === "projectbluefin/utah",
+      )) {
+        const image = `ghcr.io/projectbluefin/${stream.package}:testing`;
+        execFileHandler = (cmd, args) => {
+          assert.equal(cmd, "cosign");
+          assert.deepEqual(args, [
+            "verify-attestation",
+            "--type",
+            api.SLSA_TYPE,
+            "--certificate-oidc-issuer",
+            api.OIDC_ISSUER,
+            "--certificate-identity-regexp",
+            String.raw`^https://github\.com/projectbluefin/actions/\.github/workflows/reusable-build\.yml@.+$`,
+            "--certificate-github-workflow-repository",
+            "projectbluefin/utah",
+            image,
+          ]);
+          return { stdout: "", stderr: "" };
+        };
+        const result = await api.verifyAttestation(image, stream);
+        assert.equal(result.verified, true);
+      }
+    });
+
     it("key-signed stream without live attestation verifies with its own public key", async () => {
       execFileHandler = (cmd, args) => {
         assert.equal(cmd, "cosign");

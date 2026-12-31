@@ -18,7 +18,7 @@ const execFileAsync = promisify(execFile);
 // ---------------------------------------------------------------------------
 
 const SLSA_TYPE = "https://slsa.dev/provenance/v1";
-const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
+const { certificateArgs, OIDC_ISSUER } = require("../signing-trust");
 
 // ---------------------------------------------------------------------------
 // GHCR OCI distribution API — tag listing
@@ -130,32 +130,18 @@ async function orasLogin() {
  * present:false  → no attestation found for this image
  * verified:false → attestation found but signature check failed
  *
- * For streams with signingType: "cosign-sign", the image is signed with
- * `cosign sign` (not an SLSA attestation). Use `cosign verify` instead of
- * `cosign verify-attestation` — a verified signature is equivalent to
- * present:true / verified:true in the UI.
+ * Signature-only streams use cosign verify. A verified signature counts
+ * as present:true / verified:true in the UI.
  */
 async function verifyAttestation(imageRef, spec) {
-  const oidcIdentityRegexp = `^https://github.com/${spec.keyRepo}/.github/workflows/`;
-
-  // If the stream has live SLSA provenance (including key-signed images that publish keyless provenance like Classic),
-  // verify via keyless SLSA provenance. Otherwise, for keyless signature-only streams (like Dakota), use cosign verify.
-  // For key-signed images without provenance, verify with the public key.
   if (
     !spec.attestationLive &&
-    (spec.keyless === false || spec.signingType === "cosign-sign")
+    (spec.keyless !== undefined || spec.signingType === "cosign-sign")
   ) {
     const verifyArgs =
       spec.keyless === false
         ? ["verify", "--key", spec.cosignKeyUrl, imageRef]
-        : [
-            "verify",
-            "--certificate-oidc-issuer",
-            OIDC_ISSUER,
-            "--certificate-identity-regexp",
-            oidcIdentityRegexp,
-            imageRef,
-          ];
+        : ["verify", ...certificateArgs(spec.keyRepo), imageRef];
     try {
       await execFileAsync("cosign", verifyArgs, {
         env: { ...process.env },
@@ -191,10 +177,7 @@ async function verifyAttestation(imageRef, spec) {
     "verify-attestation",
     "--type",
     SLSA_TYPE,
-    "--certificate-oidc-issuer",
-    OIDC_ISSUER,
-    "--certificate-identity-regexp",
-    oidcIdentityRegexp,
+    ...certificateArgs(spec.keyRepo),
     imageRef,
   ];
 

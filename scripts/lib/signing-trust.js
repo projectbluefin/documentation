@@ -17,6 +17,7 @@
  *   keyless         true  → GitHub OIDC / Sigstore keyless signing.
  *                   false → key-based signing; cosignKeyUrl is required.
  *   cosignKeyUrl    Public key URL for key-based repos, null for keyless ones.
+ *   signerIdentity  Certificate identity regexp for a reusable signing workflow.
  *   attestationLive Whether SLSA provenance is published for the image.
  *   githubProvenance Optional GitHub Actions source ref and signer workflow
  *                    for verification with `gh attestation verify`.
@@ -31,7 +32,9 @@ const SIGNING_TRUST = {
     attestationLive: true,
   },
   // Utah: keyless signing and GitHub build provenance for testing images.
+  // It calls a shared workflow, so require its identity and the calling repo.
   "projectbluefin/utah": {
+    signerIdentity: String.raw`^https://github\.com/projectbluefin/actions/\.github/workflows/reusable-build\.yml@.+$`,
     keyless: true,
     cosignKeyUrl: null,
     attestationLive: true,
@@ -58,8 +61,8 @@ const SIGNING_TRUST = {
 /**
  * Look up the trust policy for a signing repo.
  *
- * @param {string} keyRepo  "owner/repo" of the repo whose workflows sign the image.
- * @returns {{keyless: boolean, cosignKeyUrl: string|null, attestationLive: boolean, githubProvenance?: {sourceRef: string, signerWorkflow: string}}|null}
+ * @param {string} keyRepo  "owner/repo" of the source repository for the image.
+ * @returns {{keyless: boolean, cosignKeyUrl: string|null, signerIdentity?: string, attestationLive: boolean, githubProvenance?: {sourceRef: string, signerWorkflow: string}}|null}
  *          null when the repo has no declared policy — callers decide whether
  *          that is fatal (spec normalisation) or a no-pipeline render.
  */
@@ -91,12 +94,30 @@ function requireTrustForRepo(keyRepo, context) {
   return entry;
 }
 
+const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
+
+function certificateArgs(keyRepo) {
+  const { signerIdentity } = requireTrustForRepo(keyRepo);
+  const args = [
+    "--certificate-oidc-issuer",
+    OIDC_ISSUER,
+    "--certificate-identity-regexp",
+    signerIdentity || `^https://github.com/${keyRepo}/.github/workflows/`,
+  ];
+  if (signerIdentity) {
+    args.push("--certificate-github-workflow-repository", keyRepo);
+  }
+  return args;
+}
+
 /** Every signing repo with a declared trust policy. */
 function knownSigningRepos() {
   return Object.keys(SIGNING_TRUST);
 }
 
 module.exports = {
+  OIDC_ISSUER,
+  certificateArgs,
   SIGNING_TRUST,
   trustForRepo,
   requireTrustForRepo,

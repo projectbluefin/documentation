@@ -7,7 +7,7 @@ const {
   lookupVersionsForStream,
   companionReleaseKeys,
 } = require("./lib/sbom-versions");
-const { trustForRepo } = require("./lib/signing-trust");
+const { certificateArgs, trustForRepo } = require("./lib/signing-trust");
 
 const execFileAsync = promisify(execFile);
 
@@ -408,13 +408,6 @@ function buildSecurityInfo(spec, inspectTag, isAvailable = true) {
   const cosignKeyUrl = trust?.cosignKeyUrl || null;
   const hasNoPipeline = !isKeyless && !cosignKeyUrl;
 
-  // Keyless: GitHub OIDC / Sigstore — certificate-based, no public key file.
-  // The OIDC identity is derived from keyRepo so each variant resolves to its own
-  // workflow repo automatically. We use --certificate-identity-regexp with a ^ anchor so
-  // any workflow file under .github/workflows/ in the signing repo is accepted (the exact
-  // workflow filename may differ across streams).
-  const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
-  const OIDC_IDENTITY_PREFIX = `^https://github.com/${spec.keyRepo}/.github/workflows/`;
   const SLSA_TYPE = "https://slsa.dev/provenance/v1";
 
   if (hasNoPipeline || !isAvailable) {
@@ -427,28 +420,22 @@ function buildSecurityInfo(spec, inspectTag, isAvailable = true) {
     };
   }
 
-  if (isKeyless) {
-    const githubProvenance = trust.githubProvenance;
-    const attestCommand = githubProvenance
-      ? `gh attestation verify oci://${imageRef} --repo ${spec.keyRepo} --source-ref ${githubProvenance.sourceRef} --signer-workflow ${githubProvenance.signerWorkflow} --predicate-type ${SLSA_TYPE}`
-      : `cosign verify-attestation --type ${SLSA_TYPE} --certificate-oidc-issuer ${OIDC_ISSUER} --certificate-identity-regexp '${OIDC_IDENTITY_PREFIX}' ${imageRef}`;
+  const certificateFlags = certificateArgs(spec.keyRepo)
+    .map((arg) => (arg.startsWith("^") ? `'${arg}'` : arg))
+    .join(" ");
 
-    return {
-      cosignKeyUrl: null,
-      verifyCommand: `cosign verify --certificate-oidc-issuer ${OIDC_ISSUER} --certificate-identity-regexp '${OIDC_IDENTITY_PREFIX}' ${imageRef}`,
-      attestCommand: attestationLive ? attestCommand : null,
-      hasAttestation: attestationLive,
-      sbomCommand: `oras discover ${imageRef}`,
-    };
-  }
+  const { githubProvenance } = trust;
 
-  // Key-based signatures: verify with key; attestations (if live) are verified keyless via OIDC.
   return {
     cosignKeyUrl,
-    verifyCommand: `cosign verify --key ${cosignKeyUrl} ${imageRef}`,
-    attestCommand: attestationLive
-      ? `cosign verify-attestation --type ${SLSA_TYPE} --certificate-oidc-issuer ${OIDC_ISSUER} --certificate-identity-regexp '${OIDC_IDENTITY_PREFIX}' ${imageRef}`
-      : null,
+    verifyCommand: isKeyless
+      ? `cosign verify ${certificateFlags} ${imageRef}`
+      : `cosign verify --key ${cosignKeyUrl} ${imageRef}`,
+    attestCommand: !attestationLive
+      ? null
+      : githubProvenance
+        ? `gh attestation verify oci://${imageRef} --repo ${spec.keyRepo} --source-ref ${githubProvenance.sourceRef} --signer-workflow ${githubProvenance.signerWorkflow} --predicate-type ${SLSA_TYPE}`
+        : `cosign verify-attestation --type ${SLSA_TYPE} ${certificateFlags} ${imageRef}`,
     hasAttestation: attestationLive,
     sbomCommand: `oras discover ${imageRef}`,
   };
