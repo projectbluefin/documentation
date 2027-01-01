@@ -43,8 +43,9 @@ added.
 
 1. **Run the generator:**
    The scheduled workflow (`.github/workflows/monthly-reports.yml`) runs on the
-   first day of each month at 10:00 UTC (`0 10 1 * *`), independent of day of
-   the week, and supports `workflow_dispatch` for manual runs.
+   sixth day of each month at 10:00 UTC (`0 10 6 * *`), independent of day of
+   the week. This gives Flathub time to publish the previous month’s final
+   daily totals. The workflow supports `workflow_dispatch` for manual runs.
 
    To run locally for the previous month (default):
 
