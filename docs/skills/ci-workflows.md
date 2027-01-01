@@ -1,7 +1,7 @@
 ---
 name: ci-workflows
-version: "1.2"
-last_updated: "2026-12-17"
+version: "1.3"
+last_updated: "2027-01-01"
 id: ci-workflows
 one_line_purpose: Edit GitHub Actions workflows without breaking caches, gates, or data.
 entry_point: docs/skills/ci-workflows.md
@@ -206,6 +206,28 @@ stops firing, or a cache entry that carries corrupt build state.
     typechecking, as in `pages.yml`. The site imports generated JSON from
     `static/data/` even when the change only affects preview tools.
 
+17. **Pass the workflow safety check (`audit-actions.yml`).** The
+    `Audit GitHub Actions` job runs zizmor on pull requests that change
+    `.github/`, and on every merge queue entry. It fails on findings of at least
+    medium severity and medium confidence, such as:
+    - an app token with no `permission-*` inputs (`github-app`);
+    - `secrets: inherit` (`secrets-inherit`);
+    - an expression such as `${{ matrix.part }}` pasted into `run:`
+      (`template-injection`; pass it through `env:` instead).
+
+    Fix the finding where you can. To accept one on purpose, put the rule name
+    in a comment on a line zizmor underlines, with the reason in a comment above:
+
+    ```yaml
+    # Reason: why this is safe here.
+    secrets: inherit # zizmor: ignore[secrets-inherit]
+    ```
+
+    The check is not required. Before a maintainer makes it required, remove the
+    `paths` filter under `pull_request`, or pull requests that leave `.github/`
+    alone wait forever for a result. Keep the `merge_group` trigger, or the merge
+    queue waits the same way.
+
 ## Common Rationalizations
 
 - _"Caching all of `node_modules` is simpler."_ It archives rspack state that
@@ -228,6 +250,8 @@ stops firing, or a cache entry that carries corrupt build state.
 ## Verification
 
 - `npx --yes @action-validator/cli@0.6.0 .github/workflows/<file>.yml`.
+- The `Audit GitHub Actions` check on the pull request, after editing anything
+  under `.github/` (step 17).
 - `node --test scripts/pages-sbom-refresh.test.js` checks the `pages.yml`
   `dakota-release` SBOM refresh and cache-save gates.
 - `node --test scripts/pages-cache-prune.test.js` checks that the
