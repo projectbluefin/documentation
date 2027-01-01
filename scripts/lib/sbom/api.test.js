@@ -434,6 +434,7 @@ describe("scripts/lib/sbom/api.js", () => {
         assert.equal(cmd, "cosign");
         assert.deepEqual(args, [
           "verify",
+          "--new-bundle-format=false",
           "--key",
           "https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub",
           "ghcr.io/ublue-os/bluefin:stable",
@@ -475,11 +476,12 @@ describe("scripts/lib/sbom/api.js", () => {
         error: null,
       });
       assert.equal(invokedArgs[0], "verify");
-      assert.equal(invokedArgs[1], "--certificate-oidc-issuer");
-      assert.equal(invokedArgs[2], api.OIDC_ISSUER);
-      assert.equal(invokedArgs[3], "--certificate-identity-regexp");
+      assert.equal(invokedArgs[1], "--new-bundle-format=false");
+      assert.equal(invokedArgs[2], "--certificate-oidc-issuer");
+      assert.equal(invokedArgs[3], api.OIDC_ISSUER);
+      assert.equal(invokedArgs[4], "--certificate-identity-regexp");
       assert.equal(
-        invokedArgs[4],
+        invokedArgs[5],
         "^https://github.com/ublue-os/bluefin/.github/workflows/",
       );
     });
@@ -543,6 +545,114 @@ describe("scripts/lib/sbom/api.js", () => {
         error: "x509: certificate has expired",
       });
     });
+
+    const keyUrl =
+      "https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub";
+    const signatureSpecs = {
+      "key-signed": {
+        spec: {
+          keyRepo: "ublue-os/bluefin",
+          keyless: false,
+          cosignKeyUrl: keyUrl,
+        },
+        identity: ["--key", keyUrl],
+      },
+      keyless: {
+        spec: { keyRepo: "ublue-os/bluefin", signingType: "cosign-sign" },
+        identity: [
+          "--certificate-oidc-issuer",
+          api.OIDC_ISSUER,
+          "--certificate-identity-regexp",
+          "^https://github.com/ublue-os/bluefin/.github/workflows/",
+        ],
+      },
+    };
+
+    // One outcome per cosign call: null succeeds, a string fails with that stderr.
+    async function verifyWithOutcomes(signatureSpec, outcomes) {
+      const calls = [];
+      execFileHandler = (cmd, args) => {
+        assert.equal(cmd, "cosign");
+        const stderr = outcomes[calls.length];
+        calls.push(args);
+        if (stderr === null) return { stdout: "", stderr: "" };
+        throw Object.assign(new Error("Command failed"), { stderr });
+      };
+      const result = await api.verifyAttestation(
+        "ghcr.io/ublue-os/bluefin:stable",
+        signatureSpec,
+      );
+      return { result, calls };
+    }
+
+    const unmatched = "Error: no matching signatures found";
+    const unsigned = "Error: no signatures found";
+    const outage = "Error: dial tcp: i/o timeout";
+
+    for (const [kind, { spec: signed, identity }] of Object.entries(
+      signatureSpecs,
+    )) {
+      const legacyArgs = [
+        "verify",
+        "--new-bundle-format=false",
+        ...identity,
+        "ghcr.io/ublue-os/bluefin:stable",
+      ];
+      const defaultArgs = [
+        "verify",
+        ...identity,
+        "ghcr.io/ublue-os/bluefin:stable",
+      ];
+
+      it(`${kind}: accepts a legacy signature on the first try`, async () => {
+        const { result, calls } = await verifyWithOutcomes(signed, [null]);
+        assert.equal(result.verified, true);
+        assert.deepEqual(calls, [legacyArgs]);
+      });
+
+      it(`${kind}: retries for a new-format signature with the same identity`, async () => {
+        const { result, calls } = await verifyWithOutcomes(signed, [
+          unsigned,
+          null,
+        ]);
+        assert.equal(result.verified, true);
+        assert.deepEqual(calls, [legacyArgs, defaultArgs]);
+      });
+    }
+
+    for (const [first, second] of [
+      [unmatched, unmatched],
+      [unsigned, unsigned],
+    ]) {
+      it(`reports no signature when both attempts say "${first}"`, async () => {
+        const { result, calls } = await verifyWithOutcomes(
+          signatureSpecs.keyless.spec,
+          [first, second],
+        );
+        assert.equal(calls.length, 2);
+        assert.equal(result.present, false);
+        assert.equal(result.error, "no signature");
+      });
+    }
+
+    for (const [first, second] of [
+      [outage, unmatched],
+      [unmatched, outage],
+    ]) {
+      it(`reports the tooling error for "${first}" then "${second}"`, async () => {
+        const { result } = await verifyWithOutcomes(
+          signatureSpecs.keyless.spec,
+          [first, second],
+        );
+        assert.deepEqual(result, {
+          present: null,
+          verified: false,
+          predicateType: null,
+          errorKind: "tooling",
+          error: outage,
+        });
+      });
+    }
 
     it("SLSA stream: extracts predicateType from base64 payload in NDJSON", async () => {
       const inner = { predicateType: "https://slsa.dev/provenance/v1" };

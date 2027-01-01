@@ -194,6 +194,10 @@ stops firing, or a cache entry that carries corrupt build state.
     `unavailable` before saving `github-data-sbom-v2-${{ github.run_id }}`, so
     subsequent builds keep the fresh SBOMs (`update-sbom-cache.yml` has no
     cron schedule and is manual-only).
+    Both workflows set `cosign-release` so the installer's default does not
+    decide the cosign version. `verifyAttestation` in `scripts/lib/sbom/api.js`
+    checks signature-only images with `--new-bundle-format=false` first, then
+    without it, using the same identity or key both times.
     In `data`, `pages.yml` sparse-checkouts `projectbluefin/server` (`docs/`),
     runs `scripts/fetch-server-docs.mjs` once into `docs/server/`, and uploads
     it as the `server-docs` artifact so build shards set
