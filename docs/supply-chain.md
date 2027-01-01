@@ -22,20 +22,22 @@ Verification depends on what you download.
 ### Verify Bluefin Classic (key-based)
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
+cosign verify --new-bundle-format=false \
+  --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
   ghcr.io/ublue-os/bluefin:stable
 ```
 
 :::note
 
-Classic still publishes legacy `.sig` tags, which only cosign v2.x can read. On cosign v3 and newer, verify the keyless SLSA provenance described below instead.
+The image signature commands on this page need cosign 2.5 or newer. The `--new-bundle-format=false` option tells cosign to read the legacy `.sig` signature, which cosign 3 otherwise skips. On an older cosign 2 release, remove that option. cosign has deprecated it, so a future release may drop it.
 
 :::
 
 ### Verify Dakota (keyless)
 
 ```bash
-cosign verify ghcr.io/projectbluefin/dakota:stable \
+cosign verify --new-bundle-format=false \
+  ghcr.io/projectbluefin/dakota:stable \
   --certificate-identity-regexp="https://github.com/projectbluefin/dakota/.github/workflows/publish.yml" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```

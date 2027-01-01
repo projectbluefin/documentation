@@ -376,15 +376,10 @@ function ProductDetails({
                 <CodeBlock language="bash">
                   {product.security.verifyCommand}
                 </CodeBlock>
-                {product.security.cosignKeyUrl && (
-                  <p className={styles.tabCopy}>
-                    Note: key-based signature verification of legacy{" "}
-                    <code>.sig</code> tags requires cosign v2.x (cosign v3+
-                    defaults to OCI 1.1 referrers). Use the{" "}
-                    <strong>Verify Provenance</strong> tab for keyless OIDC
-                    verification on cosign v3+.
-                  </p>
-                )}
+                <p className={styles.tabCopy}>
+                  This command needs cosign 2.5 or newer. On an older cosign 2
+                  release, remove <code>--new-bundle-format=false</code>.
+                </p>
               </>
             ) : (
               <p className={styles.emptyText}>
