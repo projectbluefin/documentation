@@ -361,9 +361,18 @@ row. It does not read the external `castrojo.github.io/bluefin-releases` feed.
 - `pages.yml` rebuilds the catalog on every `main` push and on its daily
   `0 6 * * *` schedule, caching the gitignored `.cache/firehose-apps.json`
   snapshot across runs (never cache the tracked seed `static/data/firehose-apps.json`).
-- On a refresh failure, keep the last good non-OS list and its real
-  `sourceGeneratedAt` timestamp (`keptFrom` + `stateReason`) rather than
-  presenting retained data as newly collected.
+- On a refresh failure — including widespread or systemic release-lookup
+  failures (GitHub rate limits, missing `GITHUB_TOKEN`/`GH_TOKEN`, or multiple
+  failing upstream endpoints) — keep the last good non-OS entries and their
+  real `sourceGeneratedAt` timestamp (`keptFrom` + `stateReason`), surface the
+  incomplete-refresh reason on `/factory/applications`, and never overwrite
+  `.cache/firehose-apps.json` with a degraded copy. An isolated single-app
+  lookup failure reuses that app's prior entry without holding back the rest
+  of the catalog.
+- For Homebrew packages, preserve the version Homebrew installs and only borrow
+  a release date from a matching upstream release tag so monorepo or prerelease
+  tags never overwrite the packaged version; resolve short formula aliases
+  (`nvim` → `neovim`, `kubectl` → `kubernetes-cli`) via `FORMULA_ALIASES`.
 - Freshness checks use `scripts/lib/seed-cache.js` (`generatedAt`), never file
   mtime, and never skip refetching a degraded or kept snapshot.
 

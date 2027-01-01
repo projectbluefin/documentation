@@ -582,9 +582,15 @@ async function fetchFirehoseData({
   const output = buildOutput(metadata, allApps, now);
   writeJsonAtomic(outputFile, output);
 
-  // Persist the last good snapshot into the gitignored CI cache file so a
-  // future failed refresh in CI keeps the newest good list with its real date.
-  if (!reconciled.unavailable && sanitizedNonOsApps.length > 0 && cacheFile) {
+  // Persist only a clean, complete snapshot into the gitignored CI cache file
+  // so an incomplete or degraded refresh never overwrites the last good copy.
+  if (
+    !reconciled.unavailable &&
+    !reconciled.keptFrom &&
+    !reconciled.stateReason &&
+    sanitizedNonOsApps.length > 0 &&
+    cacheFile
+  ) {
     try {
       writeJsonAtomic(cacheFile, output);
     } catch (err) {

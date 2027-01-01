@@ -199,6 +199,11 @@ export default function ApplicationsPanels(): React.JSX.Element {
           {catalogDate}. Newer releases are not listed.
         </p>
       ) : null}
+      {fhReady && !firehose.unavailable && firehose.stateReason ? (
+        <p className={styles.framing}>
+          Latest catalog refresh was incomplete: {firehose.stateReason}.
+        </p>
+      ) : null}
 
       {/* 2. KPI strip */}
       {fhReady ? (

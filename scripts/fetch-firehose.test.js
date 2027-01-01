@@ -23,11 +23,14 @@ const {
   convertFlathubReleases,
   buildMozillaReleases,
   deduplicateReleases,
+  releaseMatchesVersion,
   normalizeReleaseDates,
   computeCatalogStats,
   selectLastGoodSnapshot,
   reconcileCatalogSections,
   enrichWithGitHubReleases,
+  enrichWithGitLabReleases,
+  enrichWithMozillaReleases,
 } = require("./lib/firehose-catalog.js");
 
 test("buildOutput keeps the date the remote feed was built", () => {
@@ -411,6 +414,56 @@ test("deduplicateReleases and normalizeReleaseDates keep repo releases and propa
   assert.equal(apps[0].currentReleaseDate, "2026-10-01T00:00:00Z");
 });
 
+test("normalizeReleaseDates keeps Homebrew packaged version and only borrows matching release date", () => {
+  assert.equal(releaseMatchesVersion("v0.26.0", "0.26.0"), true);
+  assert.equal(releaseMatchesVersion("rust-v0.180.0", "0.180.0"), true);
+  assert.equal(
+    releaseMatchesVersion("rust-v0.181.0-alpha.34", "0.180.0"),
+    false,
+  );
+  assert.equal(releaseMatchesVersion("asusctl-6.5.0-4", "30.2-18"), false);
+  assert.equal(releaseMatchesVersion("dev0.26.0", "0.26.0"), false);
+
+  const normalized = normalizeReleaseDates([
+    {
+      id: "homebrew-codex",
+      packageType: "homebrew",
+      currentReleaseVersion: "0.180.0",
+      currentReleaseDate: null,
+      releases: [
+        {
+          version: "rust-v0.181.0-alpha.34",
+          date: "2027-01-01T00:00:00Z",
+          type: "github-release",
+        },
+        {
+          version: "rust-v0.180.0",
+          date: "2026-12-20T00:00:00Z",
+          type: "github-release",
+        },
+      ],
+    },
+    {
+      id: "homebrew-emacs-app-linux",
+      packageType: "homebrew",
+      currentReleaseVersion: "30.2-18",
+      currentReleaseDate: null,
+      releases: [
+        {
+          version: "asusctl-6.5.0-4",
+          date: "2026-12-30T00:00:00Z",
+          type: "github-release",
+        },
+      ],
+    },
+  ]);
+
+  assert.equal(normalized[0].currentReleaseVersion, "0.180.0");
+  assert.equal(normalized[0].currentReleaseDate, "2026-12-20T00:00:00Z");
+  assert.equal(normalized[1].currentReleaseVersion, "30.2-18");
+  assert.equal(normalized[1].currentReleaseDate, null);
+});
+
 test("reconcileCatalogSections never stamps retained data with a fresh collection date", () => {
   const lastGood = selectLastGoodSnapshot([
     {
@@ -507,7 +560,7 @@ test("enrichWithGitHubReleases sends pinned GitHub headers with token and skips 
   delete process.env.GITHUB_TOKEN;
   delete process.env.GH_TOKEN;
   let called = 0;
-  await enrichWithGitHubReleases(sampleApps, {
+  const skipped = await enrichWithGitHubReleases(sampleApps, {
     fetchImpl: async () => {
       called++;
       return new Response("[]", { status: 200 });
@@ -518,6 +571,8 @@ test("enrichWithGitHubReleases sends pinned GitHub headers with token and skips 
     0,
     "must skip GitHub release fan-out when unauthenticated",
   );
+  assert.equal(skipped[0].releaseRefreshFailed, true);
+  assert.equal(skipped[0].releaseRefreshSystemic, true);
 
   process.env.GITHUB_TOKEN = "ghs_example";
   let seenHeaders = null;
@@ -543,6 +598,31 @@ test("enrichWithGitHubReleases sends pinned GitHub headers with token and skips 
   assert.equal(seenHeaders["x-github-api-version"], "2022-11-28");
   assert.equal(seenHeaders.accept, "application/vnd.github+json");
   assert.equal(enriched[0].releases[0].version, "v0.26.0");
+});
+
+test("GitLab and Mozilla enrichment mark failed apps for reconciliation", async () => {
+  const glApps = [
+    {
+      id: "io.github.kolunmi.Bazaar",
+      sourceRepo: {
+        type: "gitlab",
+        url: "https://gitlab.gnome.org/World/bazaar",
+        owner: "World",
+        repo: "bazaar",
+      },
+      releases: [],
+    },
+  ];
+  const glOut = await enrichWithGitLabReleases(glApps, {
+    fetchImpl: async () => new Response("err", { status: 503 }),
+  });
+  assert.equal(glOut[0].releaseRefreshFailed, true);
+
+  const mozApps = [{ id: "org.mozilla.firefox", releases: [] }];
+  const mozOut = await enrichWithMozillaReleases(mozApps, {
+    fetchImpl: async () => new Response("err", { status: 503 }),
+  });
+  assert.equal(mozOut[0].releaseRefreshFailed, true);
 });
 
 test("pages.yml caches only gitignored .cache/firehose-apps.json and schedules daily refreshes", () => {

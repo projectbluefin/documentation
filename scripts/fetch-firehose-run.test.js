@@ -265,7 +265,7 @@ test("healthy refresh builds fresh catalog, keeps Bluefin OS row, and updates ca
   assert.equal(bazaar.currentReleaseDate, "2026-12-23T12:00:00.000Z");
 
   const bat = out.apps.find((a) => a.id === "homebrew-bat");
-  assert.equal(bat.currentReleaseVersion, "v0.26.0");
+  assert.equal(bat.currentReleaseVersion, "0.26.0");
   assert.equal(bat.currentReleaseDate, "2026-11-15T10:00:00.000Z");
 
   assert.ok(fs.existsSync(ws.cacheFile), "must persist last good cache file");
@@ -319,7 +319,8 @@ test("partial outage (Flatpak down, Homebrew up) retains old Flatpaks without ad
 
   const homebrewOnlyRoutes = HEALTHY_ROUTES.filter(
     (r) =>
-      !r.match.includes("preinstall") &&
+      !r.match.includes("flatpak/preinstall") &&
+      !r.match.includes(".preinstall") &&
       !r.match.includes("flathub") &&
       !r.match.includes("gitlab"),
   );
@@ -340,7 +341,12 @@ test("partial outage (Flatpak down, Homebrew up) retains old Flatpaks without ad
   assert.ok(out.apps.some((a) => a.id === "io.github.kolunmi.Bazaar"));
   assert.equal(
     out.apps.find((a) => a.id === "homebrew-bat").currentReleaseVersion,
-    "v0.26.0",
+    "0.26.0",
+  );
+  assert.equal(
+    fs.existsSync(ws.cacheFile),
+    false,
+    "degraded partial refresh must not write cache file",
   );
 });
 
@@ -454,4 +460,414 @@ test("CLI exits 0 on total offline outage and keeps last good seed intact", (t) 
   assert.equal(written.unavailable, false);
   assert.equal(written.sourceGeneratedAt, OLD_DATE);
   assert.ok(written.apps.some((a) => a.id === "io.github.kolunmi.Bazaar"));
+});
+
+function makeMultiGithubFixture(names) {
+  const apps = names.map((n) => ({
+    id: `homebrew-${n}`,
+    name: n,
+    summary: `Tool ${n}`,
+    currentReleaseVersion: "1.0.0",
+    currentReleaseDate: "2026-12-20T00:00:00.000Z",
+    updatedAt: "2026-12-20T00:00:00.000Z",
+    packageType: "homebrew",
+    appSet: null,
+    isVerified: false,
+    sourceRepo: {
+      type: "github",
+      url: `https://github.com/example/${n}`,
+      owner: "example",
+      repo: n,
+    },
+    releases: [
+      {
+        version: "v1.0.0",
+        title: "v1.0.0",
+        date: "2026-12-20T00:00:00.000Z",
+        description: null,
+        url: `https://github.com/example/${n}/releases/tag/v1.0.0`,
+        type: "github-release",
+      },
+    ],
+  }));
+
+  const snapshot = makeSeedSnapshot(CACHE_DATE, {
+    apps: [
+      makeSeedSnapshot(CACHE_DATE).apps[0],
+      makeSeedSnapshot(CACHE_DATE).apps[1],
+      ...apps,
+    ],
+  });
+
+  const baseRoutes = [
+    ...HEALTHY_ROUTES.filter(
+      (r) =>
+        r.match !== "homebrew/cli.Brewfile" &&
+        !r.match.includes("formula/bat.json") &&
+        !r.match.includes("sharkdp/bat"),
+    ),
+    {
+      match: "homebrew/cli.Brewfile",
+      body: names.map((n) => `brew "${n}"`).join("\n") + "\n",
+    },
+    ...names.map((n) => ({
+      match: `formulae.brew.sh/api/formula/${n}.json`,
+      body: {
+        name: n,
+        desc: `Tool ${n}`,
+        versions: { stable: "1.1.0" },
+        urls: {
+          stable: {
+            url: `https://github.com/example/${n}/archive/v1.1.0.tar.gz`,
+          },
+        },
+        bottle: { stable: { files: { x86_64_linux: {} } } },
+      },
+    })),
+  ];
+
+  return { snapshot, baseRoutes };
+}
+
+test("GitHub rate limit keeps last good release data, real date, stateReason, and leaves cache untouched", async (t) => {
+  const ws = makeWorkspace(t);
+  const tools = ["alpha", "bravo", "charlie", "delta", "echo"];
+  const { snapshot, baseRoutes } = makeMultiGithubFixture(tools);
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(snapshot));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const routes = [
+    ...baseRoutes,
+    ...tools.map((n) => ({
+      match: `repos/example/${n}/releases`,
+      status: 403,
+      body: { message: "API rate limit exceeded" },
+    })),
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.unavailable, false);
+  assert.equal(out.sourceGeneratedAt, CACHE_DATE);
+  assert.equal(out.keptFrom, CACHE_DATE);
+  assert.match(out.stateReason, /GitHub API rate-limited/);
+
+  for (const n of tools) {
+    const app = out.apps.find((a) => a.id === `homebrew-${n}`);
+    assert.ok(app, `${n} must stay present`);
+    assert.equal(
+      app.currentReleaseDate,
+      "2026-12-20T00:00:00.000Z",
+      `${n} must keep last good release date`,
+    );
+    assert.equal(app.releases.length, 1);
+  }
+
+  const cachedAfter = JSON.parse(fs.readFileSync(ws.cacheFile, "utf8"));
+  assert.equal(cachedAfter.sourceGeneratedAt, CACHE_DATE);
+  assert.equal(cachedAfter.stateReason, null);
+});
+
+test("missing GITHUB_TOKEN keeps last good release data with real date and never overwrites cache", async (t) => {
+  const ws = makeWorkspace(t);
+  const tools = ["alpha", "bravo", "charlie", "delta", "echo"];
+  const { snapshot, baseRoutes } = makeMultiGithubFixture(tools);
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(snapshot));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  const prevCli = process.env.GH_TOKEN;
+  delete process.env.GITHUB_TOKEN;
+  delete process.env.GH_TOKEN;
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+    if (prevCli === undefined) delete process.env.GH_TOKEN;
+    else process.env.GH_TOKEN = prevCli;
+  });
+
+  const { fetchImpl } = makeStubFetch(baseRoutes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.unavailable, false);
+  assert.equal(out.sourceGeneratedAt, CACHE_DATE);
+  assert.equal(out.keptFrom, CACHE_DATE);
+  assert.match(out.stateReason, /GITHUB_TOKEN\/GH_TOKEN/);
+  for (const n of tools) {
+    const app = out.apps.find((a) => a.id === `homebrew-${n}`);
+    assert.equal(app.currentReleaseDate, "2026-12-20T00:00:00.000Z");
+  }
+
+  const cachedAfter = JSON.parse(fs.readFileSync(ws.cacheFile, "utf8"));
+  assert.equal(cachedAfter.sourceGeneratedAt, CACHE_DATE);
+  assert.equal(cachedAfter.stateReason, null);
+});
+
+test("widespread non-rate-limit GitHub release errors keep last good release data and cache intact", async (t) => {
+  const ws = makeWorkspace(t);
+  const tools = ["alpha", "bravo", "charlie", "delta", "echo"];
+  const { snapshot, baseRoutes } = makeMultiGithubFixture(tools);
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(snapshot));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const failing = new Set(["alpha", "bravo", "charlie"]);
+  const routes = [
+    ...baseRoutes,
+    ...tools.map((n) =>
+      failing.has(n)
+        ? {
+            match: `repos/example/${n}/releases`,
+            status: 500,
+            body: { message: "Internal Server Error" },
+          }
+        : {
+            match: `repos/example/${n}/releases`,
+            body: [
+              {
+                tag_name: "v1.1.0",
+                name: "v1.1.0",
+                draft: false,
+                prerelease: false,
+                published_at: "2026-12-31T00:00:00Z",
+                html_url: `https://github.com/example/${n}/releases/tag/v1.1.0`,
+              },
+            ],
+          },
+    ),
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.unavailable, false);
+  assert.equal(out.sourceGeneratedAt, CACHE_DATE);
+  assert.equal(out.keptFrom, CACHE_DATE);
+  assert.match(out.stateReason, /3 release lookups failed/);
+  assert.equal(
+    out.apps.find((a) => a.id === "homebrew-alpha").currentReleaseDate,
+    "2026-12-20T00:00:00.000Z",
+  );
+  const cachedAfter = JSON.parse(fs.readFileSync(ws.cacheFile, "utf8"));
+  assert.equal(cachedAfter.sourceGeneratedAt, CACHE_DATE);
+});
+
+test("one app whose release lookup fails reuses its prior data without holding back all other apps", async (t) => {
+  const ws = makeWorkspace(t);
+  const tools = ["alpha", "bravo", "charlie", "delta", "echo"];
+  const { snapshot, baseRoutes } = makeMultiGithubFixture(tools);
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(snapshot));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const routes = [
+    ...baseRoutes,
+    ...tools.map((n) =>
+      n === "alpha"
+        ? {
+            match: `repos/example/${n}/releases`,
+            status: 500,
+            body: { message: "Temporary single-repo error" },
+          }
+        : {
+            match: `repos/example/${n}/releases`,
+            body: [
+              {
+                tag_name: "v1.1.0",
+                name: "v1.1.0",
+                draft: false,
+                prerelease: false,
+                published_at: "2026-12-31T00:00:00Z",
+                html_url: `https://github.com/example/${n}/releases/tag/v1.1.0`,
+              },
+            ],
+          },
+    ),
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.unavailable, false);
+  assert.equal(out.sourceGeneratedAt, NOW.toISOString());
+  assert.equal(out.stateReason, null);
+  assert.equal(out.keptFrom, undefined);
+
+  // The single failing app keeps its prior release data instead of going blank
+  const alpha = out.apps.find((a) => a.id === "homebrew-alpha");
+  assert.equal(alpha.currentReleaseDate, "2026-12-20T00:00:00.000Z");
+
+  // All other apps refresh cleanly
+  for (const n of ["bravo", "charlie", "delta", "echo"]) {
+    const app = out.apps.find((a) => a.id === `homebrew-${n}`);
+    assert.equal(app.currentReleaseVersion, "1.1.0");
+    assert.equal(app.currentReleaseDate, "2026-12-31T00:00:00.000Z");
+  }
+
+  // Cache updates because the catalog improved without losing release data
+  const cachedAfter = JSON.parse(fs.readFileSync(ws.cacheFile, "utf8"));
+  assert.equal(cachedAfter.sourceGeneratedAt, NOW.toISOString());
+});
+
+test("Homebrew formula aliases resolve nvim and kubectl via canonical formulae.brew.sh names", async (t) => {
+  const ws = makeWorkspace(t);
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const routes = [
+    ...HEALTHY_ROUTES.filter((r) => r.match !== "homebrew/cli.Brewfile"),
+    {
+      match: "homebrew/cli.Brewfile",
+      body: 'brew "nvim"\nbrew "kubectl"\n',
+    },
+    {
+      match: "formulae.brew.sh/api/formula/neovim.json",
+      body: {
+        name: "neovim",
+        desc: "Ambitious Vim-fork focused on extensibility and usability",
+        versions: { stable: "0.13.0" },
+        urls: {
+          stable: {
+            url: "https://github.com/neovim/neovim/archive/v0.13.0.tar.gz",
+          },
+        },
+        bottle: { stable: { files: { x86_64_linux: {} } } },
+      },
+    },
+    {
+      match: "formulae.brew.sh/api/formula/kubernetes-cli.json",
+      body: {
+        name: "kubernetes-cli",
+        desc: "Kubernetes command-line interface",
+        versions: { stable: "1.38.0" },
+        urls: {
+          stable: {
+            url: "https://github.com/kubernetes/kubernetes/archive/v1.38.0.tar.gz",
+          },
+        },
+        bottle: { stable: { files: { x86_64_linux: {} } } },
+      },
+    },
+    { match: "repos/neovim/neovim/releases", body: [] },
+    { match: "repos/kubernetes/kubernetes/releases", body: [] },
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(
+    out.apps.find((a) => a.id === "homebrew-nvim").currentReleaseVersion,
+    "0.13.0",
+  );
+  assert.equal(
+    out.apps.find((a) => a.id === "homebrew-kubectl").currentReleaseVersion,
+    "1.38.0",
+  );
+});
+
+test("Flathub 503 preserves affected apps from lastGood instead of dropping them", async (t) => {
+  const ws = makeWorkspace(t);
+  const seed = makeSeedSnapshot(CACHE_DATE);
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(seed));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const routes = [
+    ...HEALTHY_ROUTES.filter((r) => !r.match.includes("flathub.org")),
+    {
+      match: "flathub.org/api/v2/appstream/io.github.kolunmi.Bazaar",
+      status: 503,
+      body: { error: "Service Unavailable" },
+    },
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.unavailable, false);
+  assert.equal(out.sourceGeneratedAt, CACHE_DATE);
+  assert.equal(out.keptFrom, CACHE_DATE);
+  assert.match(out.stateReason, /kept previous Flatpak data/);
+  const bazaar = out.apps.find((a) => a.id === "io.github.kolunmi.Bazaar");
+  assert.ok(bazaar, "Bazaar must not disappear on Flathub 503");
+  assert.equal(bazaar.currentReleaseVersion, "0.9.1");
+  const cachedAfter = JSON.parse(fs.readFileSync(ws.cacheFile, "utf8"));
+  assert.equal(cachedAfter.sourceGeneratedAt, CACHE_DATE);
 });

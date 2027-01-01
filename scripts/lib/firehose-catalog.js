@@ -68,6 +68,15 @@ const MOZILLA_PRODUCT_DETAILS_BASE = "https://product-details.mozilla.org/1.0";
 const USER_AGENT = "Bluefin-Docs-Build";
 const REQUEST_TIMEOUT_MS = 15_000;
 const MAX_RELEASES_PER_APP = 5;
+const WIDESPREAD_MIN_FAILURES = 3;
+const WIDESPREAD_FAILURE_RATIO = 0.25;
+
+// Short Homebrew aliases used in Bluefin Brewfiles whose formulae.brew.sh JSON
+// endpoints live under the canonical formula name.
+const FORMULA_ALIASES = {
+  nvim: "neovim",
+  kubectl: "kubernetes-cli",
+};
 
 const SOURCE_OVERRIDES = SOURCE_OVERRIDES_FILE.overrides || {};
 
@@ -413,8 +422,29 @@ function deduplicateReleases(apps) {
 }
 
 /**
+ * Check whether an upstream release tag matches a Homebrew packaged version
+ * (e.g. `v0.26.0` or `rust-v0.180.0` matching `0.26.0`/`0.180.0`), while
+ * rejecting unrelated products or prereleases from the same repository.
+ */
+function releaseMatchesVersion(releaseVersion, packagedVersion) {
+  if (
+    typeof releaseVersion !== "string" ||
+    typeof packagedVersion !== "string"
+  ) {
+    return false;
+  }
+  const wanted = packagedVersion.split(",")[0].trim();
+  if (!wanted) return false;
+  const bare = wanted.replace(/^v/i, "");
+  const escaped = bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`(?:^|[^a-zA-Z0-9])v?${escaped}$`, "i");
+  return pattern.test(releaseVersion.trim());
+}
+
+/**
  * Sort each app's releases newest-first and propagate the latest release
- * version and date to top-level fields.
+ * version and date to top-level fields. For Homebrew packages, keep the
+ * version Homebrew installs and only borrow a date from a matching release.
  */
 function normalizeReleaseDates(apps) {
   return apps.map((app) => {
@@ -427,6 +457,18 @@ function normalizeReleaseDates(apps) {
       if (ad && !bd) return -1;
       return 0;
     });
+    if (app.packageType === "homebrew" && app.currentReleaseVersion) {
+      const match = sorted.find((r) =>
+        releaseMatchesVersion(r.version, app.currentReleaseVersion),
+      );
+      const date = match?.date || null;
+      return {
+        ...app,
+        releases: sorted,
+        currentReleaseDate: date,
+        updatedAt: date,
+      };
+    }
     const latest = sorted[0];
     return {
       ...app,
@@ -516,6 +558,7 @@ function nonOsAppsFrom(snapshot) {
 function selectLastGoodSnapshot(candidates) {
   let best = null;
   let bestTime = -Infinity;
+  let bestIsDegraded = true;
 
   for (const candidate of candidates) {
     if (!candidate || candidate.unavailable === true) continue;
@@ -523,8 +566,10 @@ function selectLastGoodSnapshot(candidates) {
     if (apps.length === 0) continue;
     const collectedAt = snapshotCollectedAt(candidate);
     const ts = collectedAt ? Date.parse(collectedAt) : 0;
-    if (ts > bestTime) {
+    const degraded = Boolean(candidate.stateReason || candidate.keptFrom);
+    if (ts > bestTime || (ts === bestTime && bestIsDegraded && !degraded)) {
       bestTime = ts;
+      bestIsDegraded = degraded;
       best = {
         apps,
         collectedAt,
@@ -536,10 +581,56 @@ function selectLastGoodSnapshot(candidates) {
   return best;
 }
 
+function stripInternalRefreshFlags(app) {
+  if (!app || typeof app !== "object") return app;
+  const {
+    refreshFailed: _rf,
+    refreshFailureReason: _rfr,
+    releaseRefreshFailed: _rrf,
+    releaseRefreshSystemic: _rrs,
+    releaseRefreshReason: _rrr,
+    ...clean
+  } = app;
+  return clean;
+}
+
+function isReleaseLookupCandidate(app) {
+  if (!app || app.refreshFailed) return false;
+  if (
+    app.sourceRepo?.type === "github" &&
+    app.sourceRepo.owner &&
+    app.sourceRepo.repo
+  ) {
+    return true;
+  }
+  if (
+    app.sourceRepo?.type === "gitlab" &&
+    app.sourceRepo.url &&
+    app.sourceRepo.owner &&
+    app.sourceRepo.repo
+  ) {
+    return true;
+  }
+  return (
+    app.id === "org.mozilla.firefox" || app.id === "org.mozilla.Thunderbird"
+  );
+}
+
+function hasReleaseData(app) {
+  return Boolean(
+    app &&
+    (app.currentReleaseDate ||
+      (Array.isArray(app.releases) && app.releases.length > 0)),
+  );
+}
+
 /**
  * Reconcile freshly fetched Flatpak and Homebrew sections against the last good
- * snapshot. Never replaces good retained data with empty arrays, and never
- * stamps retained data with a fresh collection date.
+ * snapshot. Never replaces good retained data with empty arrays or poorer
+ * release data, and never stamps retained data with a fresh collection date.
+ * Isolated single-app lookup failures reuse that app's prior entry without
+ * holding back the rest of the catalog; widespread or systemic failures keep
+ * the prior collection date and record an explicit stateReason.
  */
 function reconcileCatalogSections({
   flatpakResult,
@@ -603,7 +694,88 @@ function reconcileCatalogSections({
     }
   }
 
-  const apps = [...flatpaks, ...homebrew];
+  const priorById = new Map((lastGood?.apps || []).map((a) => [a.id, a]));
+  let totalMetadataCandidates = 0;
+  let metadataFailedCount = 0;
+  let releaseAttemptedCount = 0;
+  let releaseFailedCount = 0;
+  const systemicReasons = new Set();
+  const releaseFailureReasons = new Set();
+
+  const apps = [...flatpaks, ...homebrew].flatMap((app) => {
+    if (app.refreshFailed) {
+      totalMetadataCandidates++;
+      metadataFailedCount++;
+      const prior = priorById.get(app.id);
+      if (prior) return [stripInternalRefreshFlags(prior)];
+      return app.name ? [stripInternalRefreshFlags(app)] : [];
+    }
+
+    totalMetadataCandidates++;
+    if (isReleaseLookupCandidate(app)) {
+      releaseAttemptedCount++;
+    }
+
+    if (app.releaseRefreshFailed) {
+      releaseFailedCount++;
+      if (app.releaseRefreshSystemic && app.releaseRefreshReason) {
+        systemicReasons.add(app.releaseRefreshReason);
+      } else if (app.releaseRefreshReason) {
+        releaseFailureReasons.add(app.releaseRefreshReason);
+      }
+      const prior = priorById.get(app.id);
+      if (prior && hasReleaseData(prior)) {
+        return [stripInternalRefreshFlags(prior)];
+      }
+    }
+
+    return [stripInternalRefreshFlags(app)];
+  });
+
+  const widespreadMetadataFailure =
+    metadataFailedCount > 0 &&
+    (metadataFailedCount >= WIDESPREAD_MIN_FAILURES ||
+      (totalMetadataCandidates > 0 &&
+        metadataFailedCount / totalMetadataCandidates >=
+          WIDESPREAD_FAILURE_RATIO));
+
+  const widespreadReleaseFailure =
+    systemicReasons.size > 0 ||
+    (releaseFailedCount > 0 &&
+      (releaseFailedCount >= WIDESPREAD_MIN_FAILURES ||
+        (releaseAttemptedCount > 0 &&
+          releaseFailedCount / releaseAttemptedCount >=
+            WIDESPREAD_FAILURE_RATIO)));
+
+  if (widespreadMetadataFailure) {
+    if (priorAt) {
+      keptPrevious = true;
+      reasons.push(
+        `kept previous app data from ${priorAt}: ${metadataFailedCount} app lookups failed`,
+      );
+    } else {
+      reasons.push(
+        `incomplete catalog refresh: ${metadataFailedCount} app lookups failed`,
+      );
+    }
+  }
+
+  if (widespreadReleaseFailure) {
+    const detailParts =
+      systemicReasons.size > 0
+        ? [...systemicReasons]
+        : [...releaseFailureReasons];
+    const detail =
+      detailParts.length > 0
+        ? `${detailParts.join("; ")} (${releaseFailedCount} release lookups failed)`
+        : `${releaseFailedCount} release lookups failed`;
+    if (priorAt) {
+      keptPrevious = true;
+      reasons.push(`kept previous release data from ${priorAt}: ${detail}`);
+    } else {
+      reasons.push(`incomplete release refresh: ${detail}`);
+    }
+  }
 
   if (!flatpakOk && !homebrewOk) {
     if (apps.length > 0) {
@@ -630,6 +802,16 @@ function reconcileCatalogSections({
       // Do not present retained old entries as freshly collected
       sourceGeneratedAt: priorAt,
       keptFrom: priorAt,
+      unavailable: false,
+      stateReason: reasons.join("; "),
+    };
+  }
+
+  if (widespreadMetadataFailure || widespreadReleaseFailure) {
+    return {
+      apps,
+      sourceGeneratedAt: null,
+      keptFrom: null,
       unavailable: false,
       stateReason: reasons.join("; "),
     };
@@ -727,12 +909,8 @@ async function discoverFlatpakIds({ fetchImpl = fetch } = {}) {
               COMMON_BRANCH,
               `${FLATPAK_PREINSTALL_DIR}/${entry.name}`,
             );
-          try {
-            const { text } = await fetchText(rawUrl, { fetchImpl });
-            return parseFlatpakPreinstall(text);
-          } catch {
-            return null;
-          }
+          const { text } = await fetchText(rawUrl, { fetchImpl });
+          return parseFlatpakPreinstall(text);
         },
         { concurrency: 8 },
       );
@@ -817,14 +995,19 @@ async function fetchFlatpakApps({ fetchImpl = fetch, nowIso } = {}) {
         console.warn(
           `fetch-firehose: Flathub lookup failed for ${appId}: ${err.message}`,
         );
-        return null;
+        return {
+          id: appId,
+          packageType: "flatpak",
+          refreshFailed: true,
+          refreshFailureReason: `Flathub lookup failed (${err.message})`,
+        };
       }
     },
     { concurrency: 8 },
   );
 
   const apps = results.filter(Boolean);
-  if (apps.length === 0) {
+  if (apps.length === 0 || apps.every((app) => app.refreshFailed)) {
     throw new Error("Flathub AppStream API returned zero applications");
   }
   return apps;
@@ -849,7 +1032,7 @@ async function fetchCuratedHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
         console.warn(
           `fetch-firehose: failed to fetch ${filePath}: ${err.message}`,
         );
-        return [];
+        throw err;
       }
     },
     { concurrency: 5 },
@@ -895,10 +1078,12 @@ async function fetchCuratedHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
         };
       }
 
+      const lookupName =
+        kind === "formula" ? FORMULA_ALIASES[name] || name : name;
       const endpoint =
         kind === "cask"
-          ? `${HOMEBREW_API_BASE}/cask/${encodeURIComponent(name)}.json`
-          : `${HOMEBREW_API_BASE}/formula/${encodeURIComponent(name)}.json`;
+          ? `${HOMEBREW_API_BASE}/cask/${encodeURIComponent(lookupName)}.json`
+          : `${HOMEBREW_API_BASE}/formula/${encodeURIComponent(lookupName)}.json`;
 
       try {
         const { status, data } = await fetchJson(endpoint, { fetchImpl });
@@ -955,7 +1140,12 @@ async function fetchCuratedHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
         console.warn(
           `fetch-firehose: Homebrew API lookup failed for ${name}: ${err.message}`,
         );
-        return null;
+        return {
+          id: `homebrew-${name}`,
+          packageType: "homebrew",
+          refreshFailed: true,
+          refreshFailureReason: `Homebrew API lookup failed (${err.message})`,
+        };
       }
     },
     { concurrency: 8 },
@@ -1013,6 +1203,7 @@ async function fetchTapHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
         console.warn(
           `fetch-firehose: tap listing failed for ${target.owner}/${target.repo}/${target.dir}: ${err.message}`,
         );
+        throw err;
       }
     },
     { concurrency: 6 },
@@ -1048,7 +1239,7 @@ async function fetchTapHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
         console.warn(
           `fetch-firehose: failed to parse ${task.owner}/${task.repo}/${task.dir}/${task.filename}: ${err.message}`,
         );
-        return null;
+        throw err;
       }
     },
     { concurrency: 8 },
@@ -1077,7 +1268,7 @@ async function fetchHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
   }
 
   const apps = [...byId.values()];
-  if (apps.length === 0) {
+  if (apps.length === 0 || apps.every((app) => app.refreshFailed)) {
     throw new Error("Homebrew catalog sources returned zero packages");
   }
   return apps;
@@ -1085,22 +1276,16 @@ async function fetchHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
 
 /**
  * Enrich apps that have a GitHub sourceRepo with up to 5 latest releases.
- * Skips gracefully when no GITHUB_TOKEN/GH_TOKEN is available so anonymous
- * local runs do not burn the 60 req/hr quota.
+ * Skips network fan-out when no GITHUB_TOKEN/GH_TOKEN is available so anonymous
+ * local runs do not burn the 60 req/hr quota, marking GitHub-backed apps so
+ * reconciliation keeps last-good release data instead of stamping a fresh date.
  */
 async function enrichWithGitHubReleases(apps, { fetchImpl = fetch } = {}) {
-  const token = githubToken();
-  if (!token) {
-    console.warn(
-      "fetch-firehose: no GITHUB_TOKEN/GH_TOKEN set; skipping GitHub release enrichment",
-    );
-    return apps;
-  }
-
   const uniqueRepos = [];
   const seenRepos = new Set();
   for (const app of apps) {
     if (
+      !app.refreshFailed &&
       app.sourceRepo?.type === "github" &&
       app.sourceRepo.owner &&
       app.sourceRepo.repo
@@ -1117,14 +1302,44 @@ async function enrichWithGitHubReleases(apps, { fetchImpl = fetch } = {}) {
     }
   }
 
-  let rateLimited = false;
+  if (uniqueRepos.length === 0) return apps;
+
+  const token = githubToken();
+  if (!token) {
+    console.warn(
+      "fetch-firehose: no GITHUB_TOKEN/GH_TOKEN set; skipping GitHub release enrichment",
+    );
+    return apps.map((app) => {
+      if (
+        app.refreshFailed ||
+        app.sourceRepo?.type !== "github" ||
+        !app.sourceRepo.owner ||
+        !app.sourceRepo.repo
+      ) {
+        return app;
+      }
+      return {
+        ...app,
+        releaseRefreshFailed: true,
+        releaseRefreshSystemic: true,
+        releaseRefreshReason:
+          "GitHub release enrichment skipped (no GITHUB_TOKEN/GH_TOKEN)",
+      };
+    });
+  }
+
+  let stopReason = null;
   const repoReleases = new Map();
+  const failedRepos = new Map();
 
   await mapWithConcurrency(
     uniqueRepos,
     async ({ key, owner, repo }) => {
-      if (rateLimited) return;
-      const url = `https://api.github.com/repos/${owner}/${repo}/releases?per_page=10`;
+      if (stopReason) {
+        failedRepos.set(key, { reason: stopReason, systemic: true });
+        return;
+      }
+      const url = `https://api.github.com/repos/${owner}/${repo}/releases?per_page=20`;
       try {
         const { status, data } = await fetchJson(url, {
           headers: ghApiHeaders(),
@@ -1147,12 +1362,20 @@ async function enrichWithGitHubReleases(apps, { fetchImpl = fetch } = {}) {
         }));
         if (parsed.length > 0) repoReleases.set(key, parsed);
       } catch (err) {
-        if (err.status === 403 || err.status === 429) {
-          rateLimited = true;
+        if (err.status === 401 || err.status === 403 || err.status === 429) {
+          stopReason =
+            err.status === 401
+              ? "GitHub API authentication failed (401)"
+              : `GitHub API rate-limited (${err.status})`;
+          failedRepos.set(key, { reason: stopReason, systemic: true });
           console.warn(
-            `fetch-firehose: GitHub API rate-limited (${err.status}); stopping further GitHub release lookups`,
+            `fetch-firehose: ${stopReason}; stopping further GitHub release lookups`,
           );
         } else {
+          failedRepos.set(key, {
+            reason: "GitHub release lookup failed",
+            systemic: false,
+          });
           console.warn(
             `fetch-firehose: GitHub releases failed for ${key}: ${err.message}`,
           );
@@ -1164,6 +1387,7 @@ async function enrichWithGitHubReleases(apps, { fetchImpl = fetch } = {}) {
 
   return apps.map((app) => {
     if (
+      app.refreshFailed ||
       app.sourceRepo?.type !== "github" ||
       !app.sourceRepo.owner ||
       !app.sourceRepo.repo
@@ -1171,6 +1395,16 @@ async function enrichWithGitHubReleases(apps, { fetchImpl = fetch } = {}) {
       return app;
     }
     const key = `${app.sourceRepo.owner}/${app.sourceRepo.repo}`;
+    const failure = failedRepos.get(key);
+    if (failure) {
+      return {
+        ...app,
+        releaseRefreshFailed: true,
+        releaseRefreshSystemic:
+          Boolean(app.releaseRefreshSystemic) || failure.systemic,
+        releaseRefreshReason: failure.reason,
+      };
+    }
     const found = repoReleases.get(key);
     if (!found || found.length === 0) return app;
     return {
@@ -1189,6 +1423,7 @@ async function enrichWithGitLabReleases(apps, { fetchImpl = fetch } = {}) {
 
   for (const app of apps) {
     if (
+      !app.refreshFailed &&
       app.sourceRepo?.type === "gitlab" &&
       app.sourceRepo.url &&
       app.sourceRepo.owner &&
@@ -1203,6 +1438,7 @@ async function enrichWithGitLabReleases(apps, { fetchImpl = fetch } = {}) {
   }
 
   const repoReleases = new Map();
+  const failedRepos = new Set();
 
   await mapWithConcurrency(
     uniqueRepos,
@@ -1233,6 +1469,7 @@ async function enrichWithGitLabReleases(apps, { fetchImpl = fetch } = {}) {
           }));
         if (parsed.length > 0) repoReleases.set(key, parsed);
       } catch (err) {
+        failedRepos.add(key);
         console.warn(
           `fetch-firehose: GitLab releases failed for ${repo.url}: ${err.message}`,
         );
@@ -1242,8 +1479,22 @@ async function enrichWithGitLabReleases(apps, { fetchImpl = fetch } = {}) {
   );
 
   return apps.map((app) => {
-    if (app.sourceRepo?.type !== "gitlab" || !app.sourceRepo.url) return app;
-    const found = repoReleases.get(app.sourceRepo.url.toLowerCase());
+    if (
+      app.refreshFailed ||
+      app.sourceRepo?.type !== "gitlab" ||
+      !app.sourceRepo.url
+    ) {
+      return app;
+    }
+    const key = app.sourceRepo.url.toLowerCase();
+    if (failedRepos.has(key)) {
+      return {
+        ...app,
+        releaseRefreshFailed: true,
+        releaseRefreshReason: "GitLab release lookup failed",
+      };
+    }
+    const found = repoReleases.get(key);
     if (!found || found.length === 0) return app;
     return {
       ...app,
@@ -1257,11 +1508,16 @@ async function enrichWithGitLabReleases(apps, { fetchImpl = fetch } = {}) {
  * product-details JSON endpoints.
  */
 async function enrichWithMozillaReleases(apps, { fetchImpl = fetch } = {}) {
-  const needsFirefox = apps.some((a) => a.id === "org.mozilla.firefox");
-  const needsThunderbird = apps.some((a) => a.id === "org.mozilla.Thunderbird");
+  const needsFirefox = apps.some(
+    (a) => !a.refreshFailed && a.id === "org.mozilla.firefox",
+  );
+  const needsThunderbird = apps.some(
+    (a) => !a.refreshFailed && a.id === "org.mozilla.Thunderbird",
+  );
   if (!needsFirefox && !needsThunderbird) return apps;
 
   const mozillaMap = new Map();
+  const failedApps = new Set();
 
   async function fetchProduct(appId, product) {
     try {
@@ -1284,8 +1540,13 @@ async function enrichWithMozillaReleases(apps, { fetchImpl = fetch } = {}) {
         stability.data,
         product,
       );
-      if (releases.length > 0) mozillaMap.set(appId, releases);
+      if (releases.length > 0) {
+        mozillaMap.set(appId, releases);
+      } else {
+        failedApps.add(appId);
+      }
     } catch (err) {
+      failedApps.add(appId);
       console.warn(
         `fetch-firehose: Mozilla product-details failed for ${product}: ${err.message}`,
       );
@@ -1300,6 +1561,13 @@ async function enrichWithMozillaReleases(apps, { fetchImpl = fetch } = {}) {
   ]);
 
   return apps.map((app) => {
+    if (failedApps.has(app.id)) {
+      return {
+        ...app,
+        releaseRefreshFailed: true,
+        releaseRefreshReason: "Mozilla release lookup failed",
+      };
+    }
     const releases = mozillaMap.get(app.id);
     if (!releases) return app;
     return { ...app, releases };
@@ -1352,6 +1620,7 @@ module.exports = {
   FLATPAK_FALLBACK_BREWFILE,
   HOMEBREW_BREWFILES,
   HOMEBREW_TAPS,
+  FORMULA_ALIASES,
   SOURCE_OVERRIDES,
   parseFlatpakPreinstall,
   parseFlatpakBrewfile,
@@ -1364,6 +1633,7 @@ module.exports = {
   convertFlathubReleases,
   buildMozillaReleases,
   deduplicateReleases,
+  releaseMatchesVersion,
   normalizeReleaseDates,
   computeCatalogStats,
   snapshotCollectedAt,
