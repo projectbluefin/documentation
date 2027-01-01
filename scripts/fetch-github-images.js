@@ -426,11 +426,16 @@ function buildSecurityInfo(spec, inspectTag, isAvailable = true) {
 
   const { githubProvenance } = trust;
 
+  // Image signatures are read from the legacy `.sig` tag, which cosign 3 skips
+  // unless told to. The flag exists from cosign 2.5.0. Signature only: the
+  // attestation commands must keep the default bundle handling.
+  const verify = "cosign verify --new-bundle-format=false";
+
   return {
     cosignKeyUrl,
     verifyCommand: isKeyless
-      ? `cosign verify ${certificateFlags} ${imageRef}`
-      : `cosign verify --key ${cosignKeyUrl} ${imageRef}`,
+      ? `${verify} ${certificateFlags} ${imageRef}`
+      : `${verify} --key ${cosignKeyUrl} ${imageRef}`,
     attestCommand: !attestationLive
       ? null
       : githubProvenance

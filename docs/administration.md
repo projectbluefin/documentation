@@ -131,8 +131,11 @@ Bluefin and Aurora include Cockpit for machine management. We're hoping to inclu
 These images are signed with sigstore's [cosign](https://docs.sigstore.dev/cosign/). Bluefin Classic uses key-based signing, so verify it with the `cosign.pub` key from [ublue-os/bluefin](https://github.com/ublue-os/bluefin):
 
 ```sh
-cosign verify --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
+cosign verify --new-bundle-format=false \
+  --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
   ghcr.io/ublue-os/bluefin:stable
 ```
+
+This command needs cosign 2.5 or newer. On an older cosign 2 release, remove `--new-bundle-format=false`.
 
 Dakota and Utah are signed keylessly instead — see [Supply Chain Security](/supply-chain) for their verification commands.

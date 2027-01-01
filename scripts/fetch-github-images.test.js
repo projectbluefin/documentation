@@ -45,7 +45,7 @@ test("Classic catalog points at the published image and key-based signer", () =>
   );
   assert.match(
     security.verifyCommand,
-    /cosign verify --key .*ublue-os\/bluefin.* ghcr\.io\/ublue-os\/bluefin:stable/,
+    /cosign verify --new-bundle-format=false --key .*ublue-os\/bluefin.* ghcr\.io\/ublue-os\/bluefin:stable/,
   );
   assert.match(
     security.attestCommand,
@@ -439,12 +439,24 @@ test("buildSecurityInfo verifies Utah provenance with the shared testing workflo
   assert.equal(info.hasAttestation, true);
   assert.equal(
     info.verifyCommand,
-    String.raw`cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity-regexp '^https://github\.com/projectbluefin/actions/\.github/workflows/reusable-build\.yml@.+$' --certificate-github-workflow-repository projectbluefin/utah ghcr.io/projectbluefin/utah:testing`,
+    String.raw`cosign verify --new-bundle-format=false --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity-regexp '^https://github\.com/projectbluefin/actions/\.github/workflows/reusable-build\.yml@.+$' --certificate-github-workflow-repository projectbluefin/utah ghcr.io/projectbluefin/utah:testing`,
   );
   assert.equal(
     info.attestCommand,
     "gh attestation verify oci://ghcr.io/projectbluefin/utah:testing --repo projectbluefin/utah --source-ref refs/heads/testing --signer-workflow projectbluefin/actions/.github/workflows/reusable-build.yml --predicate-type https://slsa.dev/provenance/v1",
   );
+});
+
+test("displayed signature commands read legacy signatures, provenance does not change", () => {
+  for (const spec of PRODUCT_SPECS) {
+    const info = buildSecurityInfo(spec, "testing");
+    assert.match(
+      info.verifyCommand,
+      /^cosign verify --new-bundle-format=false /,
+      spec.id,
+    );
+    assert.doesNotMatch(info.attestCommand, /new-bundle-format/, spec.id);
+  }
 });
 
 test("buildSecurityInfo hides verification commands when tag is not available", () => {

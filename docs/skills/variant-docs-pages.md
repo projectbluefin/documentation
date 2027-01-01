@@ -216,6 +216,9 @@ workflow and check the calling repository separately. Utah calls
 `projectbluefin/actions/.github/workflows/reusable-build.yml` from
 `projectbluefin/utah`. Check both the catalog command and the arguments
 passed by the SBOM checker against the shared trust policy.
+Displayed `cosign verify` commands pass `--new-bundle-format=false` because
+cosign 3 otherwise skips legacy `.sig` signatures. The option needs cosign 2.5.0
+or newer and is deprecated. Do not add it to `verify-attestation` commands.
 
 ## Sidebar
 
