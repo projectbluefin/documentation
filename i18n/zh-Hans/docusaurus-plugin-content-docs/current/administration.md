@@ -163,8 +163,11 @@ Bluefin 和 Aurora 包含 Cockpit 用于机器管理。我们希望包含更多�
 这些镜像使用 sigstore 的 [cosign](https://docs.sigstore.dev/cosign/) 签名。Bluefin Classic 使用基于密钥的签名，因此使用来自 [ublue-os/bluefin](https://github.com/ublue-os/bluefin) 的 `cosign.pub` 密钥来验证：
 
 ```sh
-cosign verify --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
+cosign verify --new-bundle-format=false \
+  --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
   ghcr.io/ublue-os/bluefin:stable
 ```
+
+此命令需要 cosign 2.5 或更高版本。如果使用较早的 cosign 2 版本，请移除 `--new-bundle-format=false` 选项。
 
 Dakota 和 Utah 使用 keyless（无密钥）签名——参见 [Supply Chain Security](/supply-chain) 获取它们的验证命令。
