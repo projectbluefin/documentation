@@ -262,3 +262,58 @@ test("fetchReleaseEvents excludes draft and prerelease entries for projectbluefi
     ["v26.10.4951"],
   );
 });
+
+test("fetchReleaseEvents signs in to GitHub on every page when a token is set", async (t) => {
+  const savedToken = process.env.GITHUB_TOKEN;
+  t.after(() => {
+    if (savedToken === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = savedToken;
+  });
+  process.env.GITHUB_TOKEN = "test-token";
+
+  const pageTwoUrl = `${RELEASES_URL}?page=2`;
+  const seen = [];
+  await fetchReleaseEvents([RELEASE_ENTRY], PERIOD, async (url, options) => {
+    seen.push([url, options?.headers?.authorization]);
+    return {
+      ok: true,
+      headers: {
+        get: () =>
+          url === RELEASES_URL ? `<${pageTwoUrl}>; rel="next"` : null,
+      },
+      async json() {
+        return [];
+      },
+    };
+  });
+
+  assert.deepEqual(seen, [
+    [RELEASES_URL, "Bearer test-token"],
+    [pageTwoUrl, "Bearer test-token"],
+  ]);
+});
+
+test("fetchReleaseEvents rejects pagination outside the GitHub API", async () => {
+  const calls = [];
+  const result = await fetchReleaseEvents(
+    [RELEASE_ENTRY],
+    PERIOD,
+    async (url) => {
+      calls.push(url);
+      return {
+        ok: true,
+        headers: { get: () => '<https://example.com/releases>; rel="next"' },
+        async json() {
+          return [];
+        },
+      };
+    },
+  );
+
+  assert.deepEqual(calls, [RELEASES_URL]);
+  assert.equal(result.source.status, "unavailable");
+  assert.equal(
+    result.source.stateReason,
+    "GitHub releases pagination left the API origin",
+  );
+});
