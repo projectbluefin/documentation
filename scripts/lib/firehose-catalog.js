@@ -433,11 +433,13 @@ function releaseMatchesVersion(releaseVersion, packagedVersion) {
   ) {
     return false;
   }
-  const wanted = packagedVersion.split(",")[0].trim();
+  const [wanted, build] = packagedVersion.split(",").map((s) => s.trim());
   if (!wanted) return false;
-  const bare = wanted.replace(/^v/i, "");
-  const escaped = bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(`(?:^|[^a-zA-Z0-9])v?${escaped}$`, "i");
+  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escaped = escape(wanted.replace(/^v/i, ""));
+  // Casks write "6.5.0,4" where the release tag says "6.5.0-4".
+  const suffix = build ? `(?:-${escape(build)})?` : "";
+  const pattern = new RegExp(`(?:^|[^a-zA-Z0-9])v?${escaped}${suffix}$`, "i");
   return pattern.test(releaseVersion.trim());
 }
 
@@ -1239,7 +1241,13 @@ async function fetchTapHomebrewApps({ fetchImpl = fetch, nowIso } = {}) {
         console.warn(
           `fetch-firehose: failed to parse ${task.owner}/${task.repo}/${task.dir}/${task.filename}: ${err.message}`,
         );
-        throw err;
+        const tapShort = `${task.owner}/${task.repo.replace(/^homebrew-/, "")}`;
+        return {
+          id: `homebrew-${`${tapShort}/${task.pkgName}`.replace(/\//g, "-")}`,
+          packageType: "homebrew",
+          refreshFailed: true,
+          refreshFailureReason: `Tap file lookup failed (${err.message})`,
+        };
       }
     },
     { concurrency: 8 },

@@ -761,6 +761,210 @@ test("one app whose release lookup fails reuses its prior data without holding b
   assert.equal(cachedAfter.sourceGeneratedAt, NOW.toISOString());
 });
 
+test("one tap .rb file download failure reuses its prior data without holding back all other Homebrew apps", async (t) => {
+  const ws = makeWorkspace(t);
+  const tools = ["alpha", "bravo", "charlie", "delta", "echo"];
+  const { snapshot, baseRoutes } = makeMultiGithubFixture(tools);
+  snapshot.apps.push(
+    {
+      id: "homebrew-ublue-os-tap-good-cask",
+      name: "good-cask",
+      summary: "Good tap cask",
+      currentReleaseVersion: "1.0.0",
+      currentReleaseDate: "2026-12-20T00:00:00.000Z",
+      updatedAt: "2026-12-20T00:00:00.000Z",
+      packageType: "homebrew",
+      appSet: null,
+      isVerified: false,
+      sourceRepo: null,
+      releases: [],
+    },
+    {
+      id: "homebrew-ublue-os-tap-flaky-cask",
+      name: "flaky-cask",
+      summary: "Flaky tap cask",
+      currentReleaseVersion: "2.0.0",
+      currentReleaseDate: "2026-12-20T00:00:00.000Z",
+      updatedAt: "2026-12-20T00:00:00.000Z",
+      packageType: "homebrew",
+      appSet: null,
+      isVerified: false,
+      sourceRepo: null,
+      releases: [],
+    },
+  );
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(snapshot));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const routes = [
+    {
+      match: "repos/ublue-os/homebrew-tap/contents/Casks",
+      body: [
+        {
+          type: "file",
+          name: "good-cask.rb",
+          download_url: "https://example.test/taps/good-cask.rb",
+        },
+        {
+          type: "file",
+          name: "flaky-cask.rb",
+          download_url: "https://example.test/taps/flaky-cask.rb",
+        },
+      ],
+    },
+    {
+      match: "https://example.test/taps/good-cask.rb",
+      body: 'cask "good-cask" do\n  desc "Good tap cask"\n  version "1.1.0"\nend\n',
+    },
+    {
+      match: "https://example.test/taps/flaky-cask.rb",
+      status: 503,
+      body: "Service Unavailable",
+    },
+    ...baseRoutes,
+    ...tools.map((n) => ({
+      match: `repos/example/${n}/releases`,
+      body: [
+        {
+          tag_name: "v1.1.0",
+          name: "v1.1.0",
+          draft: false,
+          prerelease: false,
+          published_at: "2026-12-31T00:00:00Z",
+          html_url: `https://github.com/example/${n}/releases/tag/v1.1.0`,
+        },
+      ],
+    })),
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.unavailable, false);
+  assert.equal(out.sourceGeneratedAt, NOW.toISOString());
+  assert.equal(out.stateReason, null);
+  assert.equal(out.keptFrom, undefined);
+
+  // The single failing tap file keeps its prior entry
+  const flaky = out.apps.find(
+    (a) => a.id === "homebrew-ublue-os-tap-flaky-cask",
+  );
+  assert.ok(flaky, "flaky tap app must remain present from lastGood");
+  assert.equal(flaky.currentReleaseVersion, "2.0.0");
+  assert.equal(flaky.currentReleaseDate, "2026-12-20T00:00:00.000Z");
+
+  // Other tap apps and curated Homebrew apps still refresh
+  const good = out.apps.find((a) => a.id === "homebrew-ublue-os-tap-good-cask");
+  assert.equal(good.currentReleaseVersion, "1.1.0");
+  for (const n of tools) {
+    const app = out.apps.find((a) => a.id === `homebrew-${n}`);
+    assert.equal(app.currentReleaseVersion, "1.1.0");
+    assert.equal(app.currentReleaseDate, "2026-12-31T00:00:00.000Z");
+  }
+
+  const cachedAfter = JSON.parse(fs.readFileSync(ws.cacheFile, "utf8"));
+  assert.equal(cachedAfter.sourceGeneratedAt, NOW.toISOString());
+});
+
+test("widespread tap .rb file failures keep previous date and leave cache untouched", async (t) => {
+  const ws = makeWorkspace(t);
+  const tools = ["alpha", "bravo", "charlie", "delta", "echo"];
+  const { snapshot, baseRoutes } = makeMultiGithubFixture(tools);
+  const tapNames = ["tap-one", "tap-two", "tap-three"];
+  for (const name of tapNames) {
+    snapshot.apps.push({
+      id: `homebrew-ublue-os-tap-${name}`,
+      name,
+      summary: `Tap ${name}`,
+      currentReleaseVersion: "1.0.0",
+      currentReleaseDate: "2026-12-20T00:00:00.000Z",
+      updatedAt: "2026-12-20T00:00:00.000Z",
+      packageType: "homebrew",
+      appSet: null,
+      isVerified: false,
+      sourceRepo: null,
+      releases: [],
+    });
+  }
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(snapshot));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const routes = [
+    {
+      match: "repos/ublue-os/homebrew-tap/contents/Casks",
+      body: tapNames.map((name) => ({
+        type: "file",
+        name: `${name}.rb`,
+        download_url: `https://example.test/taps/${name}.rb`,
+      })),
+    },
+    ...tapNames.map((name) => ({
+      match: `https://example.test/taps/${name}.rb`,
+      status: 503,
+      body: "Service Unavailable",
+    })),
+    ...baseRoutes,
+    ...tools.map((n) => ({
+      match: `repos/example/${n}/releases`,
+      body: [
+        {
+          tag_name: "v1.1.0",
+          name: "v1.1.0",
+          draft: false,
+          prerelease: false,
+          published_at: "2026-12-31T00:00:00Z",
+          html_url: `https://github.com/example/${n}/releases/tag/v1.1.0`,
+        },
+      ],
+    })),
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.unavailable, false);
+  assert.equal(out.sourceGeneratedAt, CACHE_DATE);
+  assert.equal(out.keptFrom, CACHE_DATE);
+  assert.match(out.stateReason, /3 app lookups failed/);
+  for (const name of tapNames) {
+    const app = out.apps.find((a) => a.id === `homebrew-ublue-os-tap-${name}`);
+    assert.ok(app, `${name} must remain present from lastGood`);
+    assert.equal(app.currentReleaseVersion, "1.0.0");
+  }
+  const cachedAfter = JSON.parse(fs.readFileSync(ws.cacheFile, "utf8"));
+  assert.equal(cachedAfter.sourceGeneratedAt, CACHE_DATE);
+});
+
 test("Homebrew formula aliases resolve nvim and kubectl via canonical formulae.brew.sh names", async (t) => {
   const ws = makeWorkspace(t);
   const prevGh = process.env.GITHUB_TOKEN;

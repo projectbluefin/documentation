@@ -417,6 +417,9 @@ test("deduplicateReleases and normalizeReleaseDates keep repo releases and propa
 test("normalizeReleaseDates keeps Homebrew packaged version and only borrows matching release date", () => {
   assert.equal(releaseMatchesVersion("v0.26.0", "0.26.0"), true);
   assert.equal(releaseMatchesVersion("rust-v0.180.0", "0.180.0"), true);
+  assert.equal(releaseMatchesVersion("asusctl-6.5.0-4", "6.5.0,4"), true);
+  assert.equal(releaseMatchesVersion("asusctl-6.5.0-3", "6.5.0,4"), false);
+  assert.equal(releaseMatchesVersion("v1.0.4", "1.0.4,2"), true);
   assert.equal(
     releaseMatchesVersion("rust-v0.181.0-alpha.34", "0.180.0"),
     false,
@@ -456,12 +459,32 @@ test("normalizeReleaseDates keeps Homebrew packaged version and only borrows mat
         },
       ],
     },
+    {
+      id: "homebrew-ublue-os-tap-asusctl-linux",
+      packageType: "homebrew",
+      currentReleaseVersion: "6.5.0,4",
+      currentReleaseDate: null,
+      releases: [
+        {
+          version: "asusctl-6.5.0-4",
+          date: "2026-10-06T18:52:09.000Z",
+          type: "github-release",
+        },
+        {
+          version: "asusctl-6.3.8-3",
+          date: "2026-06-03T23:26:38.000Z",
+          type: "github-release",
+        },
+      ],
+    },
   ]);
 
   assert.equal(normalized[0].currentReleaseVersion, "0.180.0");
   assert.equal(normalized[0].currentReleaseDate, "2026-12-20T00:00:00Z");
   assert.equal(normalized[1].currentReleaseVersion, "30.2-18");
   assert.equal(normalized[1].currentReleaseDate, null);
+  assert.equal(normalized[2].currentReleaseVersion, "6.5.0,4");
+  assert.equal(normalized[2].currentReleaseDate, "2026-10-06T18:52:09.000Z");
 });
 
 test("reconcileCatalogSections never stamps retained data with a fresh collection date", () => {
