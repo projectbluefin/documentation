@@ -17,10 +17,10 @@ test("the monthly workflow commits every report snapshot input", () => {
   assert.doesNotMatch(workflow, /git add reports\//);
 });
 
-test("the monthly workflow runs on the first day of each month regardless of weekday", () => {
+test("the monthly workflow runs on the sixth day of each month regardless of weekday", () => {
   const workflow = readFileSync(workflowPath, "utf8");
 
-  assert.match(workflow, /cron:\s*"0 10 1 \* \*"/);
+  assert.match(workflow, /cron:\s*"0 10 6 \* \*"/);
   assert.doesNotMatch(workflow, /first Monday/i);
   assert.doesNotMatch(workflow, /^\s*gate:\s*$/m);
 });
