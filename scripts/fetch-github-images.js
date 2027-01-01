@@ -428,12 +428,15 @@ function buildSecurityInfo(spec, inspectTag, isAvailable = true) {
   }
 
   if (isKeyless) {
+    const githubProvenance = trust.githubProvenance;
+    const attestCommand = githubProvenance
+      ? `gh attestation verify oci://${imageRef} --repo ${spec.keyRepo} --source-ref ${githubProvenance.sourceRef} --signer-workflow ${githubProvenance.signerWorkflow} --predicate-type ${SLSA_TYPE}`
+      : `cosign verify-attestation --type ${SLSA_TYPE} --certificate-oidc-issuer ${OIDC_ISSUER} --certificate-identity-regexp '${OIDC_IDENTITY_PREFIX}' ${imageRef}`;
+
     return {
       cosignKeyUrl: null,
       verifyCommand: `cosign verify --certificate-oidc-issuer ${OIDC_ISSUER} --certificate-identity-regexp '${OIDC_IDENTITY_PREFIX}' ${imageRef}`,
-      attestCommand: attestationLive
-        ? `cosign verify-attestation --type ${SLSA_TYPE} --certificate-oidc-issuer ${OIDC_ISSUER} --certificate-identity-regexp '${OIDC_IDENTITY_PREFIX}' ${imageRef}`
-        : null,
+      attestCommand: attestationLive ? attestCommand : null,
       hasAttestation: attestationLive,
       sbomCommand: `oras discover ${imageRef}`,
     };

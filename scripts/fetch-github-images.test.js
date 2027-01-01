@@ -425,7 +425,7 @@ test("buildUnavailableOutput exposes an explicit fallback state", () => {
   assert.deepEqual(output.products, []);
 });
 
-test("buildSecurityInfo returns keyless verification commands for Utah with attestationLive false", () => {
+test("buildSecurityInfo verifies Utah provenance with the shared testing workflow", () => {
   const info = buildSecurityInfo(
     {
       keyRepo: "projectbluefin/utah",
@@ -436,9 +436,12 @@ test("buildSecurityInfo returns keyless verification commands for Utah with atte
   );
 
   assert.equal(info.cosignKeyUrl, null);
-  assert.equal(info.hasAttestation, false);
+  assert.equal(info.hasAttestation, true);
   assert.match(info.verifyCommand, /certificate-oidc-issuer/);
-  assert.equal(info.attestCommand, null);
+  assert.equal(
+    info.attestCommand,
+    "gh attestation verify oci://ghcr.io/projectbluefin/utah:testing --repo projectbluefin/utah --source-ref refs/heads/testing --signer-workflow projectbluefin/actions/.github/workflows/reusable-build.yml --predicate-type https://slsa.dev/provenance/v1",
+  );
 });
 
 test("buildSecurityInfo hides verification commands when tag is not available", () => {

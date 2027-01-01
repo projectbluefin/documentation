@@ -17,10 +17,9 @@
  *   keyless         true  → GitHub OIDC / Sigstore keyless signing.
  *                   false → key-based signing; cosignKeyUrl is required.
  *   cosignKeyUrl    Public key URL for key-based repos, null for keyless ones.
- *   attestationLive true  → SLSA provenance is published to the OCI registry
- *                           and `cosign verify-attestation` resolves today.
- *                   false → signing works but attestations are not published
- *                           yet, so the command is advisory.
+ *   attestationLive Whether SLSA provenance is published for the image.
+ *   githubProvenance Optional GitHub Actions source ref and signer workflow
+ *                    for verification with `gh attestation verify`.
  */
 
 const SIGNING_TRUST = {
@@ -31,11 +30,16 @@ const SIGNING_TRUST = {
       "https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub",
     attestationLive: true,
   },
-  // Utah: keyless, awaiting initial testing image release and OCI attestation.
+  // Utah: keyless signing and GitHub build provenance for testing images.
   "projectbluefin/utah": {
     keyless: true,
     cosignKeyUrl: null,
-    attestationLive: false,
+    attestationLive: true,
+    githubProvenance: {
+      sourceRef: "refs/heads/testing",
+      signerWorkflow:
+        "projectbluefin/actions/.github/workflows/reusable-build.yml",
+    },
   },
   // Dakota: keyless signing + live OCI-published SLSA provenance.
   "projectbluefin/dakota": {
@@ -55,14 +59,17 @@ const SIGNING_TRUST = {
  * Look up the trust policy for a signing repo.
  *
  * @param {string} keyRepo  "owner/repo" of the repo whose workflows sign the image.
- * @returns {{keyless: boolean, cosignKeyUrl: string|null, attestationLive: boolean}|null}
+ * @returns {{keyless: boolean, cosignKeyUrl: string|null, attestationLive: boolean, githubProvenance?: {sourceRef: string, signerWorkflow: string}}|null}
  *          null when the repo has no declared policy — callers decide whether
  *          that is fatal (spec normalisation) or a no-pipeline render.
  */
 function trustForRepo(keyRepo) {
   const entry = SIGNING_TRUST[keyRepo];
   if (!entry) return null;
-  return { ...entry };
+  const { githubProvenance } = entry;
+  return githubProvenance
+    ? { ...entry, githubProvenance: { ...githubProvenance } }
+    : { ...entry };
 }
 
 /**

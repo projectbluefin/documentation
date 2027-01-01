@@ -7,16 +7,17 @@ description: How Bluefin images are signed, verified, and attested using Sigstor
 
 # Supply Chain Security
 
-Every Bluefin image is signed and attested at build time. You can verify any image before installing it.
+You can verify Bluefin desktop image signatures and check build provenance before installing. For Bluefin Server, verify the release artifact’s build provenance.
 
 ## Signing paradigms
 
-Bluefin uses two signing methods depending on the image. The authoritative table lives in `scripts/lib/signing-trust.js`, which also generates the verify commands shown on the [Images](/images) page.
+Verification depends on what you download.
 
-| Paradigm                    | Images                                                              | Verification                                |
-| --------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
-| **Key-based**               | Bluefin Classic (`ghcr.io/ublue-os/bluefin`, `bluefin-nvidia-open`) | `cosign verify` with repo public key        |
-| **Keyless (OIDC/Sigstore)** | All Dakota, all Utah                                                | `cosign verify` with Rekor transparency log |
+| Paradigm                      | Images                                                              | Verification                                |
+| ----------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| **Key-based**                 | Bluefin Classic (`ghcr.io/ublue-os/bluefin`, `bluefin-nvidia-open`) | `cosign verify` with repo public key        |
+| **Keyless (OIDC/Sigstore)**   | All Dakota, all Utah                                                | `cosign verify` with Rekor transparency log |
+| **Keyless build attestation** | Bluefin Server release artifacts                                    | `gh attestation verify`                     |
 
 ### Verify Bluefin Classic (key-based)
 
@@ -43,7 +44,7 @@ Substitute your specific tag (e.g. `stable-20260501`) for `stable` to pin to a k
 
 ## SLSA provenance
 
-Bluefin Classic and Dakota publish [SLSA v1](https://slsa.dev/provenance/v1) provenance attestations alongside the image in GHCR. Provenance is always verified keylessly through the signing repo's GitHub Actions OIDC identity, even for a key-signed image like Classic. Utah does not publish provenance yet. The [Driver Versions](/driver-versions) page shows per-stream attestation status verified nightly.
+Bluefin Classic and Dakota publish [SLSA v1](https://slsa.dev/provenance/v1) provenance attestations alongside the image in GHCR. Provenance is always verified keylessly through the signing repo's GitHub Actions OIDC identity, even for a key-signed image like Classic. See below for Utah and Bluefin Server.
 
 Fetch and inspect provenance:
 
@@ -52,6 +53,47 @@ cosign verify-attestation ghcr.io/ublue-os/bluefin:stable \
   --type slsaprovenance1 \
   --certificate-identity-regexp="^https://github.com/ublue-os/bluefin/.github/workflows/" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com | jq -r '.payload' | base64 -d | jq
+```
+
+### Verify Utah testing image provenance
+
+Use the digest of the Utah testing image you plan to install in place of
+`<digest>`. Replace the image name `utah` if you use another variant
+(`utah-nvidia`, `utah-gaming`, or `utah-nvidia-gaming`). The attestation must
+come from Utah’s testing branch and be signed by Bluefin’s shared build workflow.
+
+```bash
+gh attestation verify 'oci://ghcr.io/projectbluefin/utah@sha256:<digest>' \
+  --repo projectbluefin/utah \
+  --source-ref refs/heads/testing \
+  --signer-workflow projectbluefin/actions/.github/workflows/reusable-build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
+### Verify Bluefin Server release provenance
+
+Bluefin Server publishes keyless build provenance for its release artifacts.
+Use the GitHub CLI to check that the artifact was built by the Server release
+workflow. Replace the example version with the one you plan to install, omitting
+the leading `v` from the [release tag](https://github.com/projectbluefin/server/releases).
+
+Verify the downloaded USB installer before writing it to a drive. Run the
+command from the directory containing the file or supply its full path.
+
+```bash
+gh attestation verify ./bluefin-server-installer_26.12.5743.raw \
+  --repo projectbluefin/server \
+  --signer-workflow projectbluefin/server/.github/workflows/build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
+If you pull the release from GHCR, verify the registry artifact separately:
+
+```bash
+gh attestation verify oci://ghcr.io/projectbluefin/bluefin-server:26.12.5743 \
+  --repo projectbluefin/server \
+  --signer-workflow projectbluefin/server/.github/workflows/build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
 ```
 
 ## SBOM
