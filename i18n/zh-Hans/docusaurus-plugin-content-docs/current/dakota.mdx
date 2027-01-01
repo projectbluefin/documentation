@@ -25,10 +25,13 @@ Dakota 处于后期 alpha 阶段。[提交问题](https://github.com/projectblue
 每个镜像都通过 GitHub Actions OIDC 使用 [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 无密钥签名进行签名。可用以下命令验证：
 
 ```bash
-cosign verify ghcr.io/projectbluefin/dakota:stable \
+cosign verify --new-bundle-format=false \
+  ghcr.io/projectbluefin/dakota:stable \
   --certificate-identity-regexp="https://github.com/projectbluefin/dakota/.github/workflows/publish.yml" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
+
+此命令需要 cosign 2.5 或更高版本。如果使用较早的 cosign 2 版本，请移除 `--new-bundle-format=false` 选项。
 
 ## 镜像流
 

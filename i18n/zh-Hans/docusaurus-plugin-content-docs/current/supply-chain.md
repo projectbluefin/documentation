@@ -21,20 +21,22 @@ Bluefin 根据镜像使用两种签名方式。权威表格位于 `scripts/lib/s
 ### 验证 Bluefin Classic（基于密钥）
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
+cosign verify --new-bundle-format=false \
+  --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
   ghcr.io/ublue-os/bluefin:stable
 ```
 
 :::note
 
-Classic 仍会发布遗留的 `.sig` 标签，只有 cosign v2.x 能读取。在 cosign v3 及更新版本中，改为验证下面描述的 keyless SLSA provenance。
+本页的镜像签名验证命令需要 cosign 2.5 或更高版本。`--new-bundle-format=false` 选项让 cosign 读取旧格式的 `.sig` 签名，否则 cosign 3 会跳过这些签名。如果使用较早的 cosign 2 版本，请移除此选项。此选项已弃用，未来版本可能会移除它。
 
 :::
 
 ### 验证 Dakota（keyless）
 
 ```bash
-cosign verify ghcr.io/projectbluefin/dakota:stable \
+cosign verify --new-bundle-format=false \
+  ghcr.io/projectbluefin/dakota:stable \
   --certificate-identity-regexp="https://github.com/projectbluefin/dakota/.github/workflows/publish.yml" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
