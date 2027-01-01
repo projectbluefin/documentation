@@ -25,10 +25,13 @@ Dakota는 late alpha 단계입니다. [이슈 제보](https://github.com/project
 이미지마다 [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 키리스 서명으로 서명되고 GitHub Actions OIDC를 사용합니다. 검증 방법:
 
 ```bash
-cosign verify ghcr.io/projectbluefin/dakota:stable \
+cosign verify --new-bundle-format=false \
+  ghcr.io/projectbluefin/dakota:stable \
   --certificate-identity-regexp="https://github.com/projectbluefin/dakota/.github/workflows/publish.yml" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
+
+이 명령은 cosign 2.5 이상이 필요합니다. 이전 버전의 cosign 2를 사용한다면 `--new-bundle-format=false` 옵션을 제거하세요.
 
 ## 이미지 스트림
 
