@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T19:44:52.247Z",
+  "generatedAt": "2027-01-01T10:12:12.921Z",
   "source": "https://data-analysis.fedoraproject.org/csv-reports/countme/totals.csv",
   "method": "upstream-peers-v2",
   "unit": "estimated weekly active systems",
@@ -230,6 +230,30 @@
       "fedora": 1270149,
       "bazzite": 93765,
       "aurora": 2939
+    },
+    {
+      "week": "2026-11-30",
+      "fedora": 1317448,
+      "bazzite": 93292,
+      "aurora": 3314
+    },
+    {
+      "week": "2026-12-07",
+      "fedora": 1329964,
+      "bazzite": 96310,
+      "aurora": 3201
+    },
+    {
+      "week": "2026-12-14",
+      "fedora": 1328321,
+      "bazzite": 98255,
+      "aurora": 3415
+    },
+    {
+      "week": "2026-12-21",
+      "fedora": 1223958,
+      "bazzite": 101224,
+      "aurora": 3515
     }
   ],
   "unavailable": false,
