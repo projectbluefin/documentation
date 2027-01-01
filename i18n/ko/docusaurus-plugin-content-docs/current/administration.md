@@ -163,8 +163,11 @@ Bluefin과 Aurora에는 기기 관리를 위한 Cockpit이 포함되어 있습�
 이 이미지는 sigstore의 [cosign](https://docs.sigstore.dev/cosign/)으로 서명됩니다. Bluefin Classic은 키 기반 서명을 사용하므로 [ublue-os/bluefin](https://github.com/ublue-os/bluefin)의 `cosign.pub` 키로 검증하세요:
 
 ```sh
-cosign verify --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
+cosign verify --new-bundle-format=false \
+  --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
   ghcr.io/ublue-os/bluefin:stable
 ```
+
+이 명령은 cosign 2.5 이상이 필요합니다. 이전 버전의 cosign 2를 사용한다면 `--new-bundle-format=false` 옵션을 제거하세요.
 
 반면 Dakota와 Utah는 키 없이(keyless) 서명됩니다. 검증 명령은 [공급망 보안](/supply-chain)을 확인하세요.

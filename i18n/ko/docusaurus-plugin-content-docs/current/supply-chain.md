@@ -21,20 +21,22 @@ Bluefin은 이미지에 따라 두 가지 서명 방식을 사용합니다. 권�
 ### Bluefin Classic 검증 (키 기반)
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
+cosign verify --new-bundle-format=false \
+  --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
   ghcr.io/ublue-os/bluefin:stable
 ```
 
 :::note
 
-Classic는 여전히 레거시 `.sig` 태그를 게시하며, 이 태그는 cosign v2.x에서만 읽을 수 있습니다. cosign v3 이상에서는 아래에 설명된 keyless SLSA 인증을 검증하세요.
+이 페이지의 이미지 서명 검증 명령은 cosign 2.5 이상이 필요합니다. `--new-bundle-format=false` 옵션을 사용하면 cosign 3에서 기본적으로 건너뛰는 기존 `.sig` 서명을 읽을 수 있습니다. 이전 버전의 cosign 2를 사용한다면 이 옵션을 제거하세요. 이 옵션은 더 이상 권장되지 않으며 향후 버전에서 제거될 수 있습니다.
 
 :::
 
 ### Dakota 검증 (keyless)
 
 ```bash
-cosign verify ghcr.io/projectbluefin/dakota:stable \
+cosign verify --new-bundle-format=false \
+  ghcr.io/projectbluefin/dakota:stable \
   --certificate-identity-regexp="https://github.com/projectbluefin/dakota/.github/workflows/publish.yml" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
