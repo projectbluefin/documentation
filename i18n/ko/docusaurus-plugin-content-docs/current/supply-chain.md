@@ -7,16 +7,17 @@ description: Bluefin 이미지가 Sigstore, SLSA, Syft를 사용해 어떻게 �
 
 # 공급망 보안
 
-모든 Bluefin 이미지는 빌드 시점에 서명되고 감사(attestation)됩니다. 설치하기 전에 모든 이미지를 검증할 수 있습니다.
+설치하기 전에 Bluefin 데스크톱 이미지 서명을 검증하고 빌드 위임 증명을 확인할 수 있습니다. Bluefin Server의 경우 릴리스 아티팩트의 빌드 위임 증명을 검증하세요.
 
 ## 서명 방식
 
-Bluefin은 이미지에 따라 두 가지 서명 방식을 사용합니다. 권위 있는 표는 `scripts/lib/signing-trust.js`에 있으며, 여기에서 [Images](/images) 페이지에 표시되는 검증 명령도 생성합니다.
+다운로드하는 대상에 따라 검증 방법이 다릅니다.
 
 | 방식                       | 이미지                                                              | 검증                                     |
 | -------------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
 | **키 기반**                | Bluefin Classic (`ghcr.io/ublue-os/bluefin`, `bluefin-nvidia-open`) | 저장소 공개 키로 `cosign verify` 실행    |
 | **키리스 (OIDC/Sigstore)** | 모든 Dakota, 모든 Utah                                              | Rekor 투명성 로그로 `cosign verify` 실행 |
+| **키리스 빌드 감사**       | Bluefin Server 릴리스 아티팩트                                      | `gh attestation verify` 실행             |
 
 ### Bluefin Classic 검증 (키 기반)
 
@@ -45,7 +46,7 @@ cosign verify --new-bundle-format=false \
 
 ## SLSA 위임 증명
 
-Bluefin Classic과 Dakota는 이미지와 함께 [SLSA v1](https://slsa.dev/provenance/v1) 위임 증명 감사를 GHCR에 게시합니다. 위임 증명은 항상 서명 저장소의 GitHub Actions OIDC 신원에 따라 keyless로 검증되며, Classic처럼 키로 서명된 이미지에서도 그렇습니다. Utah는 아직 위임 증명을 게시하지 않습니다. [Driver Versions](/driver-versions) 페이지에서 스트림별 감사 상태를 밤마다 검증합니다.
+Bluefin Classic과 Dakota는 이미지와 함께 [SLSA v1](https://slsa.dev/provenance/v1) 위임 증명 감사를 GHCR에 게시합니다. 위임 증명은 항상 서명 저장소의 GitHub Actions OIDC 신원에 따라 keyless로 검증되며, Classic처럼 키로 서명된 이미지에서도 그렇습니다. Utah와 Bluefin Server는 아래를 참고하세요.
 
 위임 증명을 가져와 확인하세요:
 
@@ -56,9 +57,43 @@ cosign verify-attestation ghcr.io/ublue-os/bluefin:stable \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com | jq -r '.payload' | base64 -d | jq
 ```
 
+### Utah testing 이미지 위임 증명 검증
+
+`<digest>` 자리에는 설치하려는 Utah testing 이미지의 다이제스트를 입력하세요. 다른 변형(`utah-nvidia`, `utah-gaming`, `utah-nvidia-gaming`)을 사용하는 경우 `utah` 이미지 이름을 해당 이름으로 바꾸세요. 감사는 Utah의 testing 브랜치에서 생성되고 Bluefin의 공유 빌드 워크플로우로 서명되어야 합니다.
+
+```bash
+gh attestation verify 'oci://ghcr.io/projectbluefin/utah@sha256:<digest>' \
+  --repo projectbluefin/utah \
+  --source-ref refs/heads/testing \
+  --signer-workflow projectbluefin/actions/.github/workflows/reusable-build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
+### Bluefin Server 릴리스 위임 증명 검증
+
+Bluefin Server는 릴리스 아티팩트에 대해 키리스 빌드 위임 증명을 게시합니다. GitHub CLI를 사용해 아티팩트가 Server 릴리스 워크플로우에서 빌드되었는지 확인하세요. [릴리스 태그](https://github.com/projectbluefin/server/releases)에서 맨 앞의 `v`를 제외하고, 예시 버전을 설치하려는 버전으로 바꾸세요.
+
+다운로드한 USB 설치 이미지는 드라이브에 기록하기 전에 검증하세요. 파일이 있는 디렉터리에서 명령을 실행하거나 전체 경로를 지정하세요.
+
+```bash
+gh attestation verify ./bluefin-server-installer_26.12.5743.raw \
+  --repo projectbluefin/server \
+  --signer-workflow projectbluefin/server/.github/workflows/build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
+GHCR에서 릴리스를 가져오는 경우 레지스트리 아티팩트를 별도로 검증하세요:
+
+```bash
+gh attestation verify oci://ghcr.io/projectbluefin/bluefin-server:26.12.5743 \
+  --repo projectbluefin/server \
+  --signer-workflow projectbluefin/server/.github/workflows/build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
 ## SBOM
 
-[Syft](https://github.com/anchore/syft) SPDX JSON SBOM이 각 이미지에 OCI 감사로 첨부됩니다. [Images](/images) 페이지에서는 밤마다 이 SBOM에서 추출한 주요 패키지 버를 표시합니다.
+[Syft](https://github.com/anchore/syft) SPDX JSON SBOM이 각 이미지에 OCI 감사로 첨부됩니다. [Images](/images) 페이지에서는 밤마다 이 SBOM에서 추출한 주요 패키지 버전을 표시합니다.
 
 모든 이미지의 SBOM을 가져오세요:
 
