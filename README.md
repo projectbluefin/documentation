@@ -6,7 +6,7 @@ These docs are intentionally concise because Bluefin aims to stay out of the way
 
 ## Prerequisites
 
-- **Node.js 20+** — see `package.json` `engines` field (`node >=20` is required)
+- **Node.js 22.19+ on the 22.x line, or Node.js 24+**, for local development. The site runtime requires Node.js 22.12 or later (see `engines.node` in `package.json`).
 - **[`just`](https://just.systems)** — `brew install just` or `cargo install just`
 - **`GITHUB_TOKEN` or `GH_TOKEN`** — required for data-fetch scripts that call the GitHub API (a [fine-grained token](https://github.com/settings/tokens?type=beta) with read-only public repo access is sufficient)
 

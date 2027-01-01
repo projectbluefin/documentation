@@ -147,6 +147,11 @@ checkout` stamps every tracked file with the current time and the TTL never
   same setup through more than one page, so updating only the feature guide can
   leave stale directions in place.
 
+- When documenting the Node.js minimum, check the engine ranges in the lockfile
+  for both production dependencies and development tools. The contributor setup
+  must account for the development tools even when the site runtime can use an
+  older release. Keep the root engine metadata in the manifest and lockfile in sync.
+
 Each is invisible from the source alone. Each would be paid again by the next
 agent. That is the bar.
 
