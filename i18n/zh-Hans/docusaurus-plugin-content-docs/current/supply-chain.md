@@ -1,22 +1,23 @@
 ---
 title: 供应链安全
-sidebar_label: Supply Chain
+sidebar_label: 供应链
 sidebar_position: 3
 description: Bluefin 镜像如何使用 Sigstore、SLSA 和 Syft 进行签名、验证和出具证明。
 ---
 
 # 供应链安全
 
-每个 Bluefin 镜像在构建时都会签名并出具证明。你可以在安装之前验证任何镜像。
+安装前，你可以验证 Bluefin 桌面镜像的签名和构建来源。对于 Bluefin Server，你可以验证发布文件的构建来源。
 
-## 签名范式
+## 签名方式
 
-Bluefin 根据镜像使用两种签名方式。权威表格位于 `scripts/lib/signing-trust.js`，它还会生成 [Images](/images) 页面上显示的验证命令。
+请根据下载的内容选择验证方式。
 
-| 范式                    | 镜像                                                              | 验证                                |
-| --------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
-| **Key-based**               | Bluefin Classic（`ghcr.io/ublue-os/bluefin`、`bluefin-nvidia-open`） | 使用仓库公钥的 `cosign verify`        |
-| **Keyless (OIDC/Sigstore)** | 所有 Dakota、所有 Utah                                                | 使用 Rekor 透明日志的 `cosign verify` |
+| 签名方式                    | 镜像或发布文件                                                       | 验证方式                                |
+| --------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
+| **基于密钥**                | Bluefin Classic（`ghcr.io/ublue-os/bluefin`、`bluefin-nvidia-open`） | 使用仓库公钥运行 `cosign verify`        |
+| **无密钥（OIDC/Sigstore）** | 所有 Dakota 和 Utah 镜像                                             | 使用 Rekor 透明日志运行 `cosign verify` |
+| **无密钥构建证明**          | Bluefin Server 发布文件                                              | `gh attestation verify`                 |
 
 ### 验证 Bluefin Classic（基于密钥）
 
@@ -32,7 +33,7 @@ cosign verify --new-bundle-format=false \
 
 :::
 
-### 验证 Dakota（keyless）
+### 验证 Dakota（无密钥）
 
 ```bash
 cosign verify --new-bundle-format=false \
@@ -43,17 +44,51 @@ cosign verify --new-bundle-format=false \
 
 将你的具体标签（例如 `stable-20260501`）替换 `stable`，以固定到已知的良好版本。
 
-## SLSA provenance
+## SLSA 构建来源
 
-Bluefin Classic 和 Dakota 在 GHCR 中与镜像一同发布 [SLSA v1](https://slsa.dev/provenance/v1) provenance 证明。provenance 始终以 keyless 方式验证，通过签名仓库的 GitHub Actions OIDC 身份进行验证，即便是像 Classic 这样基于密钥签名的镜像也是如此。Utah 目前尚未发布 provenance。[Driver Versions](/driver-versions) 页面显示每晚验证的按流证明状态。
+Bluefin Classic 和 Dakota 在 GHCR 中随镜像发布 [SLSA v1](https://slsa.dev/provenance/v1) 构建来源证明。即使镜像本身使用密钥签名（如 Classic），验证构建来源时也始终使用签名仓库的 GitHub Actions OIDC 身份，无需密钥。Utah 和 Bluefin Server 的验证步骤见下文。
 
-获取并检查 provenance：
+获取并检查构建来源证明：
 
 ```bash
 cosign verify-attestation ghcr.io/ublue-os/bluefin:stable \
   --type slsaprovenance1 \
   --certificate-identity-regexp="^https://github.com/ublue-os/bluefin/.github/workflows/" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com | jq -r '.payload' | base64 -d | jq
+```
+
+### 验证 Utah testing 镜像的构建来源
+
+将 `<digest>` 替换为你计划安装的 Utah testing 镜像的摘要。如果使用其他版本，请将镜像名 `utah` 替换为 `utah-nvidia`、`utah-gaming` 或 `utah-nvidia-gaming`。证明必须来自 Utah 仓库的 `testing` 分支，并由 Bluefin 的共享构建工作流签名。
+
+```bash
+gh attestation verify 'oci://ghcr.io/projectbluefin/utah@sha256:<digest>' \
+  --repo projectbluefin/utah \
+  --source-ref refs/heads/testing \
+  --signer-workflow projectbluefin/actions/.github/workflows/reusable-build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
+### 验证 Bluefin Server 发布文件的构建来源
+
+Bluefin Server 为发布文件提供无密钥构建来源证明。使用 GitHub CLI 检查文件是否由 Server 的发布工作流构建。请将示例中的版本号替换为你计划安装的版本号，去掉[发布标签](https://github.com/projectbluefin/server/releases)开头的 `v`。
+
+将下载的 USB 安装镜像写入 U 盘前，请先验证该文件。在文件所在目录运行以下命令，或指定文件的完整路径。
+
+```bash
+gh attestation verify ./bluefin-server-installer_26.12.5743.raw \
+  --repo projectbluefin/server \
+  --signer-workflow projectbluefin/server/.github/workflows/build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
+```
+
+如果从 GHCR 拉取镜像，请单独验证镜像仓库中的发布文件：
+
+```bash
+gh attestation verify oci://ghcr.io/projectbluefin/bluefin-server:26.12.5743 \
+  --repo projectbluefin/server \
+  --signer-workflow projectbluefin/server/.github/workflows/build.yml \
+  --predicate-type https://slsa.dev/provenance/v1
 ```
 
 ## SBOM
