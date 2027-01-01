@@ -247,7 +247,7 @@ flowchart LR
 
 ### 在哪里找到需要审查的内容
 
-[pullrequests.projectbluefin.io](https://pullrequests.projectbluefin.io) — 等待审查的 PR；只读审查也很有价值
+[pullrequests.projectbluefin.io](https://github.com/pulls?q=is%3Apr+is%3Aopen+%28org%3Aprojectbluefin+OR+repo%3Aublue-os%2Fbluefin+OR+repo%3Aublue-os%2Fbluefin-lts%29) — 等待审查的 PR；只读审查也很有价值
 
 ### 人类在审查中检查什么
 

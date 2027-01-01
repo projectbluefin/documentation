@@ -72,6 +72,12 @@ a `Translate docs: <language>` issue.
 4. A locale's first PR includes `index.md`: the locale is built only once it
    holds a translated docs page (see _How a translated build works_).
 
+When fixing a link, search for the old destination across the English guide
+and its translated copies. Check every occurrence, including links repeated in
+reference tables. For footer links, verify the destination in the site config
+and rendered footer. Translation JSON descriptions can retain old URLs after
+a footer item is removed.
+
 ### Translate UI strings
 
 Edit only the `"message"` values; the `"description"` fields are context.
