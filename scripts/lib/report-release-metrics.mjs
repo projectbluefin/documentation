@@ -1,3 +1,5 @@
+import { githubHeaders, githubToken } from "./gh.js";
+
 const GITHUB_API = "https://api.github.com";
 
 function reportWindow(period) {
@@ -165,6 +167,8 @@ export async function fetchReleaseEvents(
       entry.signals?.includes("releases"),
   );
 
+  const headers = githubHeaders(githubToken());
+
   const responses = await Promise.all(
     eligible.map(async ({ repository }) => {
       const url = releaseApiUrl(repository);
@@ -172,7 +176,7 @@ export async function fetchReleaseEvents(
         let nextUrl = url;
         const releases = [];
         while (nextUrl) {
-          const response = await fetchImpl(nextUrl);
+          const response = await fetchImpl(nextUrl, { headers });
           if (!response?.ok) {
             return {
               repository,
