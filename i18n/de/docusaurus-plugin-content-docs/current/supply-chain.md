@@ -21,20 +21,22 @@ Bluefin verwendet je nach Image zwei Signier-Methoden. Die verbindliche Tabelle 
 ### Bluefin Classic überprüfen (key-basiert)
 
 ```bash
-cosign verify --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
+cosign verify --new-bundle-format=false \
+  --key https://raw.githubusercontent.com/ublue-os/bluefin/main/cosign.pub \
   ghcr.io/ublue-os/bluefin:stable
 ```
 
 :::note
 
-Classic veröffentlicht noch legacy `.sig`-Tags, die nur cosign v2.x lesen kann. Bei cosign v3 und neuer die keyless SLSA-Provenanz unten überprüfen.
+Die Befehle zur Prüfung der Image-Signaturen auf dieser Seite erfordern cosign 2.5 oder neuer. Mit `--new-bundle-format=false` liest cosign die Signatur im älteren `.sig`-Format, die cosign 3 sonst überspringt. Entferne die Option bei älteren Versionen von cosign 2. Die Option ist veraltet und kann in einer späteren Version entfallen.
 
 :::
 
 ### Dakota überprüfen (keyless)
 
 ```bash
-cosign verify ghcr.io/projectbluefin/dakota:stable \
+cosign verify --new-bundle-format=false \
+  ghcr.io/projectbluefin/dakota:stable \
   --certificate-identity-regexp="https://github.com/projectbluefin/dakota/.github/workflows/publish.yml" \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
