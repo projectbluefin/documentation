@@ -2,7 +2,11 @@ name: Audit GitHub Actions
 
 # Workflow-safety gate: fail a change that gives a job rights it does not use,
 # passes on every secret, or pastes an expression into a shell command.
+#
+# Before making this a required check, remove the `paths` filter below. A pull
+# request outside `.github/` would otherwise wait for a result that never comes.
 on:
+  merge_group:
   pull_request:
     branches:
       - main
