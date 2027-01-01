@@ -103,9 +103,10 @@ test("buildSecurityInfo renders the command shape the shared table declares", ()
       );
       assert.ok(
         info.verifyCommand.includes(
-          `^https://github.com/${repo}/.github/workflows/`,
+          trust.signerIdentity ||
+            `^https://github.com/${repo}/.github/workflows/`,
         ),
-        `${repo} keyless identity regexp must be anchored to its own workflows`,
+        `${repo} must use the declared signing identity`,
       );
       assert.strictEqual(info.hasAttestation, trust.attestationLive);
     } else {

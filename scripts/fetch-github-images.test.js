@@ -437,7 +437,10 @@ test("buildSecurityInfo verifies Utah provenance with the shared testing workflo
 
   assert.equal(info.cosignKeyUrl, null);
   assert.equal(info.hasAttestation, true);
-  assert.match(info.verifyCommand, /certificate-oidc-issuer/);
+  assert.equal(
+    info.verifyCommand,
+    String.raw`cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity-regexp '^https://github\.com/projectbluefin/actions/\.github/workflows/reusable-build\.yml@.+$' --certificate-github-workflow-repository projectbluefin/utah ghcr.io/projectbluefin/utah:testing`,
+  );
   assert.equal(
     info.attestCommand,
     "gh attestation verify oci://ghcr.io/projectbluefin/utah:testing --repo projectbluefin/utah --source-ref refs/heads/testing --signer-workflow projectbluefin/actions/.github/workflows/reusable-build.yml --predicate-type https://slsa.dev/provenance/v1",

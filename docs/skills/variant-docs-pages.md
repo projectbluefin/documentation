@@ -211,6 +211,11 @@ attestations, confirm the source repository and signer workflow upstream. A
 reusable workflow can sign on behalf of a different source repository, as it
 does for Utah testing images. Check a published digest or a successful upstream
 verification job before documenting provenance availability.
+For a reusable workflow, compare the certificate identity with the called
+workflow and check the calling repository separately. Utah calls
+`projectbluefin/actions/.github/workflows/reusable-build.yml` from
+`projectbluefin/utah`. Check both the catalog command and the arguments
+passed by the SBOM checker against the shared trust policy.
 
 ## Sidebar
 
