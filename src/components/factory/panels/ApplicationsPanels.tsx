@@ -32,8 +32,10 @@ interface FirehoseApp {
 }
 
 interface FirehoseData {
-  /** When the app feed itself was built; absent from the committed seed. */
+  /** When the app catalog itself was collected; absent from legacy seeds. */
   sourceGeneratedAt?: string | null;
+  unavailable?: boolean;
+  stateReason?: string | null;
   stats: {
     appsTotal: number;
     appsWithGitHubRepo: number;
@@ -193,8 +195,8 @@ export default function ApplicationsPanels(): React.JSX.Element {
       </p>
       {catalogDate ? (
         <p className={styles.framing}>
-          Flatpak and Homebrew versions and release dates were last collected
-          on {catalogDate}. Newer releases are not listed.
+          Flatpak and Homebrew versions and release dates were last collected on{" "}
+          {catalogDate}. Newer releases are not listed.
         </p>
       ) : null}
 
@@ -427,6 +429,13 @@ export default function ApplicationsPanels(): React.JSX.Element {
             </tbody>
           </table>
         </div>
+      ) : firehose?.unavailable ? (
+        <Unavailable
+          what="Application catalog"
+          reason={firehose.stateReason ?? "Application catalog is unavailable."}
+        />
+      ) : fhReason ? (
+        <Unavailable what="Application catalog" reason={fhReason} />
       ) : (
         <Unavailable
           what="Application catalog"

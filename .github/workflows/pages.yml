@@ -113,6 +113,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
+            .cache/firehose-apps.json
             static/data/brew-analytics.json
             static/data/dora.json
             static/data/factory-stats.json
@@ -247,9 +248,10 @@ jobs:
           # versions stay current. The data is small (GitHub API call) and the
           # script's internal 168h TTL would otherwise serve stale cached data.
           DRIVER_VERSIONS_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
-          # Always re-fetch firehose app data on main builds so the changelogs
-          # page shows current releases. The committed seed is an empty array;
-          # without this the cache check sees a fresh mtime and skips the fetch.
+          # Always rebuild the firehose app catalog on main builds (push, daily
+          # schedule, release dispatch) so /factory/applications shows current
+          # Flatpak and Homebrew releases; .cache/firehose-apps.json holds the
+          # last good snapshot in case an upstream refresh fails.
           FIREHOSE_CACHE_HOURS: ${{ github.ref == 'refs/heads/main' && '0' || '24' }}
           # Always re-fetch projectbluefin GitHub releases on main builds so
           # /changelogs stays current.
@@ -267,6 +269,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
+            .cache/firehose-apps.json
             static/data/brew-analytics.json
             static/data/dora.json
             static/data/factory-stats.json

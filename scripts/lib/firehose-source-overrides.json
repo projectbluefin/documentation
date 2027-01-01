@@ -1,0 +1,231 @@
+{
+  "license": "Apache-2.0",
+  "attribution": "Derived from castrojo/bluefin-releases (internal/flathub/source-overrides.json), licensed under the Apache License, Version 2.0.",
+  "comment": "Source repository overrides for Flatpak apps where Flathub appstream URLs do not directly identify the upstream GitHub or GitLab repository.",
+  "overrides": {
+    "org.gnome.Characters": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-characters",
+      "owner": "GNOME",
+      "repo": "gnome-characters",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.SimpleScan": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/simple-scan",
+      "owner": "GNOME",
+      "repo": "simple-scan",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.font-viewer": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-font-viewer",
+      "owner": "GNOME",
+      "repo": "gnome-font-viewer",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.DejaDup": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/World/deja-dup",
+      "owner": "World",
+      "repo": "deja-dup",
+      "notes": "GNOME World app (third-party but GNOME-hosted)"
+    },
+    "org.gnome.SoundRecorder": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-sound-recorder",
+      "owner": "GNOME",
+      "repo": "gnome-sound-recorder",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Snapshot": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/snapshot",
+      "owner": "GNOME",
+      "repo": "snapshot",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Contacts": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-contacts",
+      "owner": "GNOME",
+      "repo": "gnome-contacts",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Connections": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/connections",
+      "owner": "GNOME",
+      "repo": "connections",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.TextEditor": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-text-editor",
+      "owner": "GNOME",
+      "repo": "gnome-text-editor",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Calculator": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-calculator",
+      "owner": "GNOME",
+      "repo": "gnome-calculator",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Loupe": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/loupe",
+      "owner": "GNOME",
+      "repo": "loupe",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.baobab": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/baobab",
+      "owner": "GNOME",
+      "repo": "baobab",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Builder": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-builder",
+      "owner": "GNOME",
+      "repo": "gnome-builder",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Showtime": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/showtime",
+      "owner": "GNOME",
+      "repo": "showtime",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Maps": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-maps",
+      "owner": "GNOME",
+      "repo": "gnome-maps",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Papers": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/papers",
+      "owner": "GNOME",
+      "repo": "papers",
+      "notes": "GNOME Papers document viewer hosted on GNOME GitLab"
+    },
+    "org.gnome.Weather": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-weather",
+      "owner": "GNOME",
+      "repo": "gnome-weather",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Calendar": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-calendar",
+      "owner": "GNOME",
+      "repo": "gnome-calendar",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Logs": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-logs",
+      "owner": "GNOME",
+      "repo": "gnome-logs",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.FileRoller": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/file-roller",
+      "owner": "GNOME",
+      "repo": "file-roller",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.clocks": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-clocks",
+      "owner": "GNOME",
+      "repo": "gnome-clocks",
+      "notes": "Standard GNOME app hosted on GitLab"
+    },
+    "org.gnome.Firmware": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/World/gnome-firmware",
+      "owner": "World",
+      "repo": "gnome-firmware",
+      "notes": "GNOME Firmware utility hosted on GNOME GitLab"
+    },
+    "org.gnome.Decibels": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/decibels",
+      "owner": "GNOME",
+      "repo": "decibels",
+      "notes": "GNOME Audio Player hosted on GNOME GitLab"
+    },
+    "org.gnome.NautilusPreviewer": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/GNOME/sushi",
+      "owner": "GNOME",
+      "repo": "sushi",
+      "notes": "Nautilus quick previewer (Sushi) hosted on GNOME GitLab"
+    },
+    "io.github.kolunmi.Bazaar": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/World/bazaar",
+      "owner": "World",
+      "repo": "bazaar",
+      "notes": "Bazaar app store hosted on GNOME GitLab"
+    },
+    "com.mattjakeman.ExtensionManager": {
+      "type": "github",
+      "url": "https://github.com/mjakeman/extension-manager",
+      "owner": "mjakeman",
+      "repo": "extension-manager",
+      "notes": "GNOME Shell Extension Manager"
+    },
+    "it.mijorus.smile": {
+      "type": "github",
+      "url": "https://github.com/mijorus/smile",
+      "owner": "mijorus",
+      "repo": "smile",
+      "notes": "Emoji picker app"
+    },
+    "page.tesk.Refine": {
+      "type": "gitlab",
+      "url": "https://gitlab.gnome.org/TheEvilSkeleton/Refine",
+      "owner": "TheEvilSkeleton",
+      "repo": "Refine",
+      "notes": "GNOME tweaking tool hosted on GNOME GitLab"
+    },
+    "com.github.PintaProject.Pinta": {
+      "type": "github",
+      "url": "https://github.com/PintaProject/Pinta",
+      "owner": "PintaProject",
+      "repo": "Pinta",
+      "notes": "Image editor"
+    },
+    "io.podman_desktop.PodmanDesktop": {
+      "type": "github",
+      "url": "https://github.com/podman-desktop/podman-desktop",
+      "owner": "podman-desktop",
+      "repo": "podman-desktop",
+      "notes": "Desktop app for managing Podman containers"
+    },
+    "io.missioncenter.MissionCenter": {
+      "type": "gitlab",
+      "url": "https://gitlab.com/mission-center-devs/mission-center",
+      "owner": "mission-center-devs",
+      "repo": "mission-center",
+      "notes": "System monitor app hosted on GitLab.com"
+    },
+    "io.gitlab.adhami3310.Impression": {
+      "type": "gitlab",
+      "url": "https://gitlab.com/adhami3310/Impression",
+      "owner": "adhami3310",
+      "repo": "Impression",
+      "notes": "USB image writer hosted on GitLab.com"
+    }
+  }
+}

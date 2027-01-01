@@ -393,3 +393,25 @@ test("unavailable GNOME extensions show the reason, not a loading message", () =
   assert.ok(html.includes("GNOME extensions API unavailable"));
   assert.ok(!html.includes("Loading the extension inventory"));
 });
+
+test("unavailable empty firehose catalog shows the reason, not a loading message", () => {
+  const html = render({
+    firehoseApps: {
+      sourceGeneratedAt: null,
+      unavailable: true,
+      stateReason: "Upstream catalog sources unreachable",
+      stats: {
+        appsTotal: 0,
+        appsWithGitHubRepo: 0,
+        appsWithGitLabRepo: 0,
+        appsWithChangelogs: 0,
+        totalReleases: 0,
+      },
+      apps: [],
+    },
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: GNOME_EXTENSIONS_FIXTURE,
+  });
+  assert.ok(html.includes("Upstream catalog sources unreachable"));
+  assert.ok(!html.includes("Loading the application catalog"));
+});

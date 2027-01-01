@@ -1,5 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const yaml = require("js-yaml");
 
 const {
   buildOsApp,
@@ -7,7 +10,25 @@ const {
   buildOutput,
   computePackageDiff,
   sanitizeRemoteApp,
+  isDegraded,
 } = require("./fetch-firehose.js");
+const {
+  parseFlatpakPreinstall,
+  parseFlatpakBrewfile,
+  parseHomebrewBrewfile,
+  extractRepoFromUrl,
+  extractSourceRepo,
+  parseRubyFormula,
+  isLinuxCompatibleFormula,
+  convertFlathubReleases,
+  buildMozillaReleases,
+  deduplicateReleases,
+  normalizeReleaseDates,
+  computeCatalogStats,
+  selectLastGoodSnapshot,
+  reconcileCatalogSections,
+  enrichWithGitHubReleases,
+} = require("./lib/firehose-catalog.js");
 
 test("buildOutput keeps the date the remote feed was built", () => {
   const now = new Date("2026-12-27T18:00:00Z");
@@ -202,4 +223,343 @@ test("sanitizeRemoteApp trims strings coerces booleans and limits release entrie
   assert.equal(app.description.length, 5000);
   assert.equal(app.releases.length, 50);
   assert.equal(app.releases[0].version, "v0");
+});
+
+test("parseFlatpakPreinstall reads app ID and IsRuntime flag", () => {
+  assert.deepEqual(
+    parseFlatpakPreinstall(
+      "# comment\n[Flatpak Preinstall io.github.kolunmi.Bazaar]\nBranch=stable\nIsRuntime=false\n",
+    ),
+    { appId: "io.github.kolunmi.Bazaar", isRuntime: false },
+  );
+  assert.deepEqual(
+    parseFlatpakPreinstall(
+      "[Flatpak Preinstall org.gtk.Gtk3theme.adw-gtk3]\nIsRuntime=true\n",
+    ),
+    { appId: "org.gtk.Gtk3theme.adw-gtk3", isRuntime: true },
+  );
+  assert.equal(parseFlatpakPreinstall("# empty"), null);
+});
+
+test("parseFlatpakBrewfile and parseHomebrewBrewfile ignore comments and deduplicate", () => {
+  assert.deepEqual(
+    parseFlatpakBrewfile(
+      '# flatpak "ignored"\nflatpak "org.gnome.Calculator"\nflatpak "org.gnome.Calculator"\nflatpak "org.mozilla.firefox"\n',
+    ),
+    ["org.gnome.Calculator", "org.mozilla.firefox"],
+  );
+  assert.deepEqual(
+    parseHomebrewBrewfile(
+      'tap "ublue-os/tap"\n# brew "ignored"\nbrew "bat"\ncask "claude-code"\nvscode "ext"\nbrew "bat"\n',
+    ),
+    [
+      { kind: "formula", name: "bat" },
+      { kind: "cask", name: "claude-code" },
+    ],
+  );
+});
+
+test("extractRepoFromUrl and extractSourceRepo prefer overrides and vcs_browser", () => {
+  assert.deepEqual(
+    extractRepoFromUrl("https://github.com/sharkdp/bat/archive/v0.26.0.tar.gz"),
+    {
+      type: "github",
+      url: "https://github.com/sharkdp/bat",
+      owner: "sharkdp",
+      repo: "bat",
+    },
+  );
+  assert.deepEqual(
+    extractRepoFromUrl("https://gitlab.gnome.org/World/bazaar/-/work_items"),
+    {
+      type: "gitlab",
+      url: "https://gitlab.gnome.org/World/bazaar",
+      owner: "World",
+      repo: "bazaar",
+    },
+  );
+  assert.deepEqual(
+    extractSourceRepo("org.gnome.Papers", {
+      urls: { homepage: "https://apps.gnome.org/Papers" },
+    }),
+    {
+      type: "gitlab",
+      url: "https://gitlab.gnome.org/GNOME/papers",
+      owner: "GNOME",
+      repo: "papers",
+    },
+  );
+  assert.deepEqual(
+    extractSourceRepo(
+      "org.example.NewApp",
+      {
+        urls: {
+          homepage: "https://example.org",
+          vcs_browser: "https://github.com/example/newapp.git",
+        },
+      },
+      {},
+    ),
+    {
+      type: "github",
+      url: "https://github.com/example/newapp",
+      owner: "example",
+      repo: "newapp",
+    },
+  );
+});
+
+test("parseRubyFormula extracts metadata and skips tap repositories", () => {
+  const rb = `
+cask "chairlift" do
+  desc "Bluefin system helper"
+  homepage "https://github.com/projectbluefin/chairlift"
+  version "1.2.3"
+  url "https://github.com/projectbluefin/homebrew-tap/raw/main/foo"
+  url "https://github.com/projectbluefin/chairlift/releases/download/v1.2.3/chairlift.tar.gz"
+end
+`;
+  assert.deepEqual(parseRubyFormula(rb), {
+    description: "Bluefin system helper",
+    homepage: "https://github.com/projectbluefin/chairlift",
+    version: "1.2.3",
+    sourceRepo: {
+      type: "github",
+      url: "https://github.com/projectbluefin/chairlift",
+      owner: "projectbluefin",
+      repo: "chairlift",
+    },
+  });
+});
+
+test("isLinuxCompatibleFormula rejects macOS-only bottles", () => {
+  assert.equal(
+    isLinuxCompatibleFormula({
+      bottle: { stable: { files: { arm64_sequoia: {} } } },
+    }),
+    false,
+  );
+  assert.equal(
+    isLinuxCompatibleFormula({
+      bottle: { stable: { files: { x86_64_linux: {} } } },
+    }),
+    true,
+  );
+  assert.equal(isLinuxCompatibleFormula({}), true);
+});
+
+test("convertFlathubReleases preserves timestamps and leaves missing dates null", () => {
+  const converted = convertFlathubReleases([
+    {
+      version: "1.2.0",
+      timestamp: "1797897600",
+      url: "https://example.test/1.2",
+    },
+    { version: "1.1.0", date: "2026-10-01" },
+    { version: "1.0.0" },
+  ]);
+  assert.equal(converted.length, 3);
+  assert.equal(converted[0].date, "2026-12-22T00:00:00.000Z");
+  assert.equal(converted[0].url, "https://example.test/1.2");
+  assert.equal(converted[1].date, "2026-10-01T00:00:00.000Z");
+  assert.equal(converted[2].date, null);
+});
+
+test("buildMozillaReleases builds dated release list with latest first", () => {
+  const rels = buildMozillaReleases(
+    { LATEST_FIREFOX_VERSION: "162.0.2" },
+    { "162.0": "2026-12-08", "161.0": "2026-11-24" },
+    {
+      "162.0.2": "2026-12-21",
+      "162.0.1": "2026-12-15",
+      "115.47.0": "2026-12-08",
+    },
+    "firefox",
+  );
+  assert.equal(rels[0].version, "162.0.2");
+  assert.equal(rels[0].date, "2026-12-21T00:00:00.000Z");
+  assert.equal(
+    rels[0].url,
+    "https://www.mozilla.org/en-US/firefox/162.0.2/releasenotes/",
+  );
+  assert.ok(!rels.some((r) => r.version === "115.47.0"), "old ESR excluded");
+});
+
+test("deduplicateReleases and normalizeReleaseDates keep repo releases and propagate newest date", () => {
+  const apps = normalizeReleaseDates(
+    deduplicateReleases([
+      {
+        id: "app.one",
+        releases: [
+          { version: "1.0", date: "2026-08-01T00:00:00Z", type: "appstream" },
+          {
+            version: "1.1",
+            date: "2026-09-01T00:00:00Z",
+            type: "github-release",
+          },
+          {
+            version: "1.2",
+            date: "2026-10-01T00:00:00Z",
+            type: "github-release",
+          },
+        ],
+      },
+    ]),
+  );
+  assert.equal(apps[0].releases.length, 2);
+  assert.equal(apps[0].currentReleaseVersion, "1.2");
+  assert.equal(apps[0].currentReleaseDate, "2026-10-01T00:00:00Z");
+});
+
+test("reconcileCatalogSections never stamps retained data with a fresh collection date", () => {
+  const lastGood = selectLastGoodSnapshot([
+    {
+      sourceGeneratedAt: "2026-07-14T00:44:17Z",
+      unavailable: false,
+      apps: [{ id: "old", packageType: "flatpak" }],
+    },
+    {
+      sourceGeneratedAt: "2026-12-28T06:00:00Z",
+      unavailable: false,
+      apps: [
+        { id: "fp", packageType: "flatpak" },
+        { id: "hb", packageType: "homebrew" },
+      ],
+    },
+  ]);
+  assert.equal(lastGood.collectedAt, "2026-12-28T06:00:00Z");
+
+  const bothFailed = reconcileCatalogSections({
+    flatpakResult: { apps: [], error: "Flathub 503" },
+    homebrewResult: { apps: [], error: "Homebrew 503" },
+    lastGood,
+    nowIso: "2027-01-01T06:00:00Z",
+  });
+  assert.equal(bothFailed.unavailable, false);
+  assert.equal(bothFailed.sourceGeneratedAt, "2026-12-28T06:00:00Z");
+  assert.equal(bothFailed.keptFrom, "2026-12-28T06:00:00Z");
+  assert.equal(bothFailed.apps.length, 2);
+
+  const stats = computeCatalogStats([
+    { id: "a", sourceRepo: { type: "github" }, releases: [{ version: "1" }] },
+    { id: "b", sourceRepo: { type: "gitlab" }, releases: [] },
+  ]);
+  assert.deepEqual(stats, {
+    appsTotal: 2,
+    appsWithGitHubRepo: 1,
+    appsWithGitLabRepo: 1,
+    appsWithChangelogs: 1,
+    totalReleases: 1,
+  });
+});
+
+test("isDegraded flags missing sourceGeneratedAt, stateReason, and empty catalogs", () => {
+  assert.equal(
+    isDegraded({
+      sourceGeneratedAt: "2027-01-01T00:00:00Z",
+      unavailable: false,
+      stateReason: null,
+      apps: [{ id: "fp", packageType: "flatpak" }],
+    }),
+    false,
+  );
+  assert.equal(
+    isDegraded({
+      generatedAt: "2027-01-01T00:00:00Z",
+      apps: [{ id: "fp", packageType: "flatpak" }],
+    }),
+    true,
+  );
+  assert.equal(
+    isDegraded({
+      sourceGeneratedAt: "2027-01-01T00:00:00Z",
+      unavailable: false,
+      stateReason: "kept previous data",
+      apps: [{ id: "fp", packageType: "flatpak" }],
+    }),
+    true,
+  );
+});
+
+test("enrichWithGitHubReleases sends pinned GitHub headers with token and skips cleanly without token", async (t) => {
+  const prevGh = process.env.GITHUB_TOKEN;
+  const prevCli = process.env.GH_TOKEN;
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+    if (prevCli === undefined) delete process.env.GH_TOKEN;
+    else process.env.GH_TOKEN = prevCli;
+  });
+
+  const sampleApps = [
+    {
+      id: "homebrew-bat",
+      sourceRepo: {
+        type: "github",
+        url: "https://github.com/sharkdp/bat",
+        owner: "sharkdp",
+        repo: "bat",
+      },
+      releases: [],
+    },
+  ];
+
+  delete process.env.GITHUB_TOKEN;
+  delete process.env.GH_TOKEN;
+  let called = 0;
+  await enrichWithGitHubReleases(sampleApps, {
+    fetchImpl: async () => {
+      called++;
+      return new Response("[]", { status: 200 });
+    },
+  });
+  assert.equal(
+    called,
+    0,
+    "must skip GitHub release fan-out when unauthenticated",
+  );
+
+  process.env.GITHUB_TOKEN = "ghs_example";
+  let seenHeaders = null;
+  const enriched = await enrichWithGitHubReleases(sampleApps, {
+    fetchImpl: async (_url, opts) => {
+      seenHeaders = opts.headers;
+      return new Response(
+        JSON.stringify([
+          {
+            tag_name: "v0.26.0",
+            name: "v0.26.0",
+            draft: false,
+            prerelease: false,
+            published_at: "2026-11-15T00:00:00Z",
+            html_url: "https://github.com/sharkdp/bat/releases/tag/v0.26.0",
+          },
+        ]),
+        { status: 200 },
+      );
+    },
+  });
+  assert.equal(seenHeaders.Authorization, "Bearer ghs_example");
+  assert.equal(seenHeaders["x-github-api-version"], "2022-11-28");
+  assert.equal(seenHeaders.accept, "application/vnd.github+json");
+  assert.equal(enriched[0].releases[0].version, "v0.26.0");
+});
+
+test("pages.yml caches only gitignored .cache/firehose-apps.json and schedules daily refreshes", () => {
+  const workflow = yaml.load(
+    fs.readFileSync(
+      path.join(__dirname, "..", ".github", "workflows", "pages.yml"),
+      "utf8",
+    ),
+  );
+  const schedules = workflow.on?.schedule ?? [];
+  assert.ok(schedules.length > 0, "pages.yml must keep a scheduled trigger");
+
+  const dataSteps = workflow.jobs.data.steps;
+  const restore = dataSteps.find((s) => s.name === "Restore GitHub data cache");
+  const save = dataSteps.find((s) => s.name === "Save GitHub data cache");
+  assert.match(restore.with.path, /\.cache\/firehose-apps\.json/);
+  assert.match(save.with.path, /\.cache\/firehose-apps\.json/);
+  assert.doesNotMatch(restore.with.path, /static\/data\/firehose-apps\.json/);
+  assert.doesNotMatch(save.with.path, /static\/data\/firehose-apps\.json/);
 });
