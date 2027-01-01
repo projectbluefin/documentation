@@ -494,8 +494,9 @@ jobs:
       - name: Build website (${{ matrix.part }})
         env:
           SKIP_FETCH_SERVER_DOCS: "1"
+          BUILD_PART: ${{ matrix.part }}
         run: |
-          if [ "${{ matrix.part }}" = "en" ]; then
+          if [ "$BUILD_PART" = "en" ]; then
             npm run typecheck &
             typecheck_pid=$!
             status=0
@@ -503,7 +504,7 @@ jobs:
             wait "$typecheck_pid" || status=1
             exit "$status"
           else
-            npm run build:ci -- --part "${{ matrix.part }}"
+            npm run build:ci -- --part "$BUILD_PART"
           fi
 
       - name: Upload build part

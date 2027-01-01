@@ -1,7 +1,8 @@
 name: Open Discussion on New Blog Post
 
 on:
-  workflow_run:
+  # Runs only after a push to main has deployed; checks out that main commit.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: ["Deploy to GitHub Pages"]
     types: [completed]
     branches:
@@ -11,7 +12,6 @@ on:
 permissions:
   actions: read
   contents: read
-  discussions: write
 
 jobs:
   open-discussion:
@@ -40,6 +40,7 @@ jobs:
           private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
           owner: projectbluefin
           repositories: discussions
+          permission-discussions: write
 
       - name: Open discussions for new blog posts
         env:
