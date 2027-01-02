@@ -150,7 +150,7 @@ Go to your fork on GitHub and click **Compare & pull request**. Fill in the temp
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.19+ on the 22.x line, or Node.js 24+. The site runtime requires Node.js 22.12 or later.
 - npm
 
 ### Setup
