@@ -761,6 +761,70 @@ test("one app whose release lookup fails reuses its prior data without holding b
   assert.equal(cachedAfter.sourceGeneratedAt, NOW.toISOString());
 });
 
+test("a 403 from one repository's own access rules does not stop the other GitHub lookups", async (t) => {
+  const ws = makeWorkspace(t);
+  // More tools than lookups in flight, so a stopped queue would skip some.
+  const tools = Array.from({ length: 12 }, (_, i) => `tool${i + 10}`);
+  const { snapshot, baseRoutes } = makeMultiGithubFixture(tools);
+  fs.writeFileSync(ws.outputFile, JSON.stringify(makeSeedSnapshot(OLD_DATE)));
+  fs.mkdirSync(path.dirname(ws.cacheFile), { recursive: true });
+  fs.writeFileSync(ws.cacheFile, JSON.stringify(snapshot));
+
+  const prevGh = process.env.GITHUB_TOKEN;
+  process.env.GITHUB_TOKEN = "test-token";
+  t.after(() => {
+    if (prevGh === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prevGh;
+  });
+
+  const [blocked, ...open] = tools;
+  const routes = [
+    ...baseRoutes,
+    {
+      match: `repos/example/${blocked}/releases`,
+      status: 403,
+      body: { message: "The organization has an IP allow list enabled" },
+    },
+    ...open.map((n) => ({
+      match: `repos/example/${n}/releases`,
+      body: [
+        {
+          tag_name: "v1.1.0",
+          name: "v1.1.0",
+          draft: false,
+          prerelease: false,
+          published_at: "2026-12-31T00:00:00Z",
+          html_url: `https://github.com/example/${n}/releases/tag/v1.1.0`,
+        },
+      ],
+    })),
+  ];
+
+  const { fetchImpl } = makeStubFetch(routes);
+  const out = await fetchFirehoseData({
+    outputFile: ws.outputFile,
+    cacheFile: ws.cacheFile,
+    sbomFile: ws.sbomFile,
+    fetchImpl,
+    now: NOW,
+    force: true,
+  });
+
+  assert.equal(out.sourceGeneratedAt, NOW.toISOString());
+  assert.equal(out.stateReason, null);
+  assert.equal(
+    out.apps.find((a) => a.id === `homebrew-${blocked}`).currentReleaseDate,
+    "2026-12-20T00:00:00.000Z",
+  );
+  for (const n of open) {
+    assert.equal(
+      out.apps.find((a) => a.id === `homebrew-${n}`).currentReleaseDate,
+      "2026-12-31T00:00:00.000Z",
+      `${n} must refresh`,
+    );
+  }
+});
+
 test("one tap .rb file download failure reuses its prior data without holding back all other Homebrew apps", async (t) => {
   const ws = makeWorkspace(t);
   const tools = ["alpha", "bravo", "charlie", "delta", "echo"];

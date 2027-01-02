@@ -368,7 +368,8 @@ row. It does not read the external `castrojo.github.io/bluefin-releases` feed.
   incomplete-refresh reason on `/factory/applications`, and never overwrite
   `.cache/firehose-apps.json` with a degraded copy. An isolated single-app
   lookup failure reuses that app's prior entry without holding back the rest
-  of the catalog.
+  of the catalog. A GitHub 403 counts as a rate limit only when its headers or
+  message say so; any other 403 is that one repository's own refusal.
 - For Homebrew packages, preserve the version Homebrew installs and only borrow
   a release date from a matching upstream release tag so monorepo or prerelease
   tags never overwrite the packaged version; resolve short formula aliases
