@@ -49,7 +49,12 @@ const repo = (id, name, overrides = {}) => ({
 });
 
 /** Hand-authored API responses, not a replacement collector or precomputed dataset. */
-function apiFixture({ fail, mutate, reverseDiscovery = false } = {}) {
+function apiFixture({
+  fail,
+  failStatus = 502,
+  mutate,
+  reverseDiscovery = false,
+} = {}) {
   const calls = [];
   const mainRepo = repo("R1", "main");
   const forkRepo = repo("R2", "fork", { isFork: true, isArchived: true });
@@ -274,7 +279,7 @@ function apiFixture({ fail, mutate, reverseDiscovery = false } = {}) {
   function response(body, { ok = true, link = "" } = {}) {
     return {
       ok,
-      status: ok ? 200 : 502,
+      status: ok ? 200 : failStatus,
       json: async () => structuredClone(body),
       headers: { get: (name) => (name.toLowerCase() === "link" ? link : null) },
     };
@@ -803,7 +808,12 @@ test("CLI honors generatedAt TTL and --force, writes atomically, and no-ops for 
     sentinel.toISOString(),
   );
   assert.equal(fs.existsSync(`${outputFile}.tmp`), false);
-  const failed = apiFixture({ fail: "ContributorReviews:P1:reviews-2" });
+  // main() waits for real between retries of a 5xx, so fail with a status it
+  // does not retry. The retries have their own tests, with the wait stubbed.
+  const failed = apiFixture({
+    fail: "ContributorReviews:P1:reviews-2",
+    failStatus: 404,
+  });
   const logs = [];
   const unavailable = await main({
     ...options,
