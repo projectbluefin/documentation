@@ -487,6 +487,44 @@ test("normalizeReleaseDates keeps Homebrew packaged version and only borrows mat
   assert.equal(normalized[2].currentReleaseDate, "2026-10-06T18:52:09.000Z");
 });
 
+test("failed GitLab lookup keeps the newer dated Flathub version and saved release history", () => {
+  const prior = {
+    id: "org.example.App",
+    packageType: "flatpak",
+    currentReleaseVersion: "1.0",
+    currentReleaseDate: "2026-12-01",
+    releases: [{ version: "1.0", date: "2026-12-01", type: "gitlab-release" }],
+  };
+  const fresh = {
+    ...prior,
+    currentReleaseVersion: "2.0",
+    currentReleaseDate: "2027-01-05",
+    releases: [{ version: "2.0", date: "2027-01-05", type: "appstream" }],
+    releaseRefreshFailed: true,
+    releaseRefreshReason: "GitLab release lookup failed",
+  };
+  const reconcile = (app) =>
+    reconcileCatalogSections({
+      flatpakResult: { apps: [app] },
+      homebrewResult: {
+        apps: [{ id: "homebrew-bat", packageType: "homebrew" }],
+      },
+      lastGood: { apps: [prior], collectedAt: "2026-12-02" },
+      nowIso: "2027-01-06",
+    }).apps[0];
+
+  const updated = reconcile(fresh);
+  assert.equal(updated.currentReleaseVersion, "2.0");
+  assert.equal(updated.currentReleaseDate, "2027-01-05");
+  assert.deepEqual(updated.releases, prior.releases);
+  assert.equal(updated.releaseRefreshFailed, undefined);
+  assert.deepEqual(
+    reconcile({ ...fresh, currentReleaseDate: "2026-11-30" }),
+    prior,
+  );
+  assert.deepEqual(reconcile({ ...fresh, currentReleaseVersion: null }), prior);
+});
+
 test("reconcileCatalogSections never stamps retained data with a fresh collection date", () => {
   const lastGood = selectLastGoodSnapshot([
     {
