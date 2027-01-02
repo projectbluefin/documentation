@@ -632,14 +632,21 @@ test("fetchContributors rejects when any tracked repository request fails", asyn
   }
 });
 
-test("fetchContributorWeeklyStats rejects when stats stay in computing state", async () => {
+test("fetchContributorWeeklyStats rejects when stats stay in computing state", async (t) => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ status: 202, ok: false });
+  // Record the retry waits instead of sitting through them (9 s in total).
+  const waits = [];
+  t.mock.method(globalThis, "setTimeout", (callback, milliseconds) => {
+    waits.push(milliseconds);
+    queueMicrotask(callback);
+  });
   try {
     await assert.rejects(
       () => fetchContributorWeeklyStats(["common"]),
       /common \(computing\)/,
     );
+    assert.deepEqual(waits, [1500, 3000, 4500]);
   } finally {
     globalThis.fetch = originalFetch;
   }
