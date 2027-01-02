@@ -446,7 +446,7 @@ function finalizeContributorStats(
  * raw weekly commit series (see finalizeContributorStats).
  *
  * The endpoint may return 202 while GitHub computes stats. We retry up to 3 times
- * with a 2-second back-off per repo.
+ * per repo, waiting 1.5, 3 and 4.5 seconds with an increasing back-off.
  *
  * Returns: { stats: { [login]: { total, lastWeek, lastMonth, last3Months, byRepo, weeks } },
  *            weekStarts: number[] }
