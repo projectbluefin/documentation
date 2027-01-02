@@ -138,39 +138,56 @@ async function verifyAttestation(imageRef, spec) {
     !spec.attestationLive &&
     (spec.keyless !== undefined || spec.signingType === "cosign-sign")
   ) {
-    const verifyArgs =
+    const identityArgs =
       spec.keyless === false
-        ? ["verify", "--key", spec.cosignKeyUrl, imageRef]
-        : ["verify", ...certificateArgs(spec.keyRepo), imageRef];
-    try {
-      await execFileAsync("cosign", verifyArgs, {
-        env: { ...process.env },
-        maxBuffer: 1 * 1024 * 1024,
-      });
-      return {
-        present: true,
-        verified: true,
-        predicateType: "cosign-sign",
-        error: null,
-      };
-    } catch (err) {
-      const msg = (err.stderr || err.message || "").toLowerCase();
-      if (msg.includes("no matching signatures") || msg.includes("not found")) {
+        ? ["--key", spec.cosignKeyUrl]
+        : certificateArgs(spec.keyRepo);
+    const failures = [];
+    // Images may carry a legacy `.sig` or a new-format signature. cosign needs
+    // this flag to reliably read the former, and the flag hides the latter, so
+    // try both with the same identity.
+    for (const formatArgs of [["--new-bundle-format=false"], []]) {
+      try {
+        await execFileAsync(
+          "cosign",
+          ["verify", ...formatArgs, ...identityArgs, imageRef],
+          { env: { ...process.env }, maxBuffer: 1 * 1024 * 1024 },
+        );
         return {
-          present: false,
-          verified: false,
-          predicateType: null,
-          error: "no signature",
+          present: true,
+          verified: true,
+          predicateType: "cosign-sign",
+          error: null,
         };
+      } catch (err) {
+        failures.push(err);
       }
+    }
+    // "Unsigned" only if neither attempt broke for some other reason, so an
+    // outage is never reported as a missing signature.
+    const toolingFailure = failures.find((err) => {
+      const msg = (err.stderr || err.message || "").toLowerCase();
+      return !(
+        msg.includes("no matching signatures") ||
+        msg.includes("no signatures found") ||
+        msg.includes("not found")
+      );
+    });
+    if (!toolingFailure) {
       return {
-        present: null,
+        present: false,
         verified: false,
         predicateType: null,
-        errorKind: "tooling",
-        error: String(err.stderr || err.message),
+        error: "no signature",
       };
     }
+    return {
+      present: null,
+      verified: false,
+      predicateType: null,
+      errorKind: "tooling",
+      error: String(toolingFailure.stderr || toolingFailure.message),
+    };
   }
 
   const args = [

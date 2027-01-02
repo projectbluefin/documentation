@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
+const { readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { test } = require("node:test");
 const yaml = require("js-yaml");
@@ -104,4 +104,28 @@ test("pages.yml prepares server docs once in data and skips re-fetch in build sh
     (s) => s.name === "Build website (${{ matrix.part }})",
   );
   assert.equal(buildStep.env.SKIP_FETCH_SERVER_DOCS, "1");
+});
+
+test("every cosign-installer step pins cosign-release", () => {
+  const workflowsDir = join(__dirname, "../.github/workflows");
+  const installSteps = readdirSync(workflowsDir)
+    .filter((name) => /\.ya?ml$/.test(name))
+    .flatMap((name) => {
+      const { jobs } = yaml.load(
+        readFileSync(join(workflowsDir, name), "utf8"),
+      );
+      return Object.values(jobs)
+        .flatMap((job) => job.steps ?? [])
+        .filter((step) => step.uses?.startsWith("sigstore/cosign-installer@"))
+        .map((step) => ({ name, step }));
+    });
+
+  assert.ok(installSteps.length > 0, "Expected cosign-installer steps");
+  for (const { name, step } of installSteps) {
+    assert.match(
+      step.with?.["cosign-release"] ?? "",
+      /^v\d+\.\d+\.\d+$/,
+      `${name} must set cosign-release`,
+    );
+  }
 });
