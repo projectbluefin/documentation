@@ -830,6 +830,23 @@ function reconcileCatalogSections({
 
 // ── Network fetchers ────────────────────────────────────────────────────────
 
+/**
+ * True when GitHub refused a request because of a rate limit. A 403 can also
+ * come from one owner's own access rules, which says nothing about the others.
+ */
+async function isRateLimitResponse(res) {
+  if (res.status === 429) return true;
+  if (res.status !== 403) return false;
+  if (
+    res.headers.get("x-ratelimit-remaining") === "0" ||
+    res.headers.has("retry-after")
+  ) {
+    return true;
+  }
+  const body = await res.text().catch(() => "");
+  return /rate limit/i.test(body);
+}
+
 async function fetchJson(url, { headers = {}, fetchImpl = fetch } = {}) {
   return retryWithBackoff(
     async () => {
@@ -841,6 +858,7 @@ async function fetchJson(url, { headers = {}, fetchImpl = fetch } = {}) {
       if (!res.ok) {
         const err = new Error(`HTTP ${res.status} ${res.statusText} (${url})`);
         err.status = res.status;
+        err.rateLimited = await isRateLimitResponse(res);
         throw err;
       }
       return { status: res.status, data: await res.json(), res };
@@ -1370,7 +1388,7 @@ async function enrichWithGitHubReleases(apps, { fetchImpl = fetch } = {}) {
         }));
         if (parsed.length > 0) repoReleases.set(key, parsed);
       } catch (err) {
-        if (err.status === 401 || err.status === 403 || err.status === 429) {
+        if (err.status === 401 || err.rateLimited) {
           stopReason =
             err.status === 401
               ? "GitHub API authentication failed (401)"
