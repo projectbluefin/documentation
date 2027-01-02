@@ -630,7 +630,7 @@ function hasReleaseData(app) {
  * Reconcile freshly fetched Flatpak and Homebrew sections against the last good
  * snapshot. Never replaces good retained data with empty arrays or poorer
  * release data, and never stamps retained data with a fresh collection date.
- * Isolated single-app lookup failures reuse that app's prior entry without
+ * Isolated single-app lookup failures retain prior release history without
  * holding back the rest of the catalog; widespread or systemic failures keep
  * the prior collection date and record an explicit stateReason.
  */
@@ -727,6 +727,23 @@ function reconcileCatalogSections({
       }
       const prior = priorById.get(app.id);
       if (prior && hasReleaseData(prior)) {
+        // Flathub can report a newer version even when the release host fails.
+        // Keep the saved history so the cache retains upstream release notes.
+        if (
+          app.packageType === "flatpak" &&
+          app.currentReleaseVersion?.trim() &&
+          Date.parse(app.currentReleaseDate) >
+            Date.parse(prior.currentReleaseDate)
+        ) {
+          return [
+            {
+              ...stripInternalRefreshFlags(prior),
+              currentReleaseVersion: app.currentReleaseVersion,
+              currentReleaseDate: app.currentReleaseDate,
+              updatedAt: app.currentReleaseDate,
+            },
+          ];
+        }
         return [stripInternalRefreshFlags(prior)];
       }
     }
