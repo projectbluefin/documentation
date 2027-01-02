@@ -393,3 +393,43 @@ test("unavailable GNOME extensions show the reason, not a loading message", () =
   assert.ok(html.includes("GNOME extensions API unavailable"));
   assert.ok(!html.includes("Loading the extension inventory"));
 });
+
+test("unavailable empty firehose catalog shows the reason, not a loading message", () => {
+  const html = render({
+    firehoseApps: {
+      sourceGeneratedAt: null,
+      unavailable: true,
+      stateReason: "Upstream catalog sources unreachable",
+      stats: {
+        appsTotal: 0,
+        appsWithGitHubRepo: 0,
+        appsWithGitLabRepo: 0,
+        appsWithChangelogs: 0,
+        totalReleases: 0,
+      },
+      apps: [],
+    },
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: GNOME_EXTENSIONS_FIXTURE,
+  });
+  assert.ok(html.includes("Upstream catalog sources unreachable"));
+  assert.ok(!html.includes("Loading the application catalog"));
+});
+
+test("incomplete firehose refresh shows both the last collection date and the reason", () => {
+  const html = render({
+    firehoseApps: {
+      ...FIREHOSE_FIXTURE,
+      sourceGeneratedAt: "2026-12-28T06:00:00Z",
+      unavailable: false,
+      stateReason:
+        "kept previous release data from 2026-12-28T06:00:00Z: GitHub API rate-limited (403) (42 release lookups failed)",
+    },
+    flathub: FLATHUB_FIXTURE,
+    gnomeExtensions: GNOME_EXTENSIONS_FIXTURE,
+  });
+  assert.match(html, /last collected on 2026-12-28/);
+  assert.match(html, /Latest catalog refresh was incomplete/);
+  assert.match(html, /GitHub API rate-limited/);
+  assert.ok(html.includes("July App"), "retained catalog rows stay visible");
+});

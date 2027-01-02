@@ -13,6 +13,7 @@
 .docusaurus-*
 /.locale-build
 .cache-loader
+/.cache
 
 # Synced from projectbluefin/server at build time (source of truth lives there)
 /docs/server/

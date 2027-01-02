@@ -5,6 +5,14 @@ const {
   buildNvidiaMapFromSbomStream,
   resolveCompanionNvidia,
 } = require("./fetch-github-driver-versions.js");
+const { seedIsFresh, seedAgeMs } = require("./lib/seed-cache.js");
+const {
+  collectCatalog,
+  computeCatalogStats,
+  nonOsAppsFrom,
+  selectLastGoodSnapshot,
+  reconcileCatalogSections,
+} = require("./lib/firehose-catalog.js");
 
 // HTML allowlist — keep in sync with src/utils/sanitizeHtml.ts (ALLOWED_TAGS /
 // ALLOWED_ATTR). External release-note HTML must be stripped of scripts,
@@ -90,14 +98,11 @@ function cleanHtml(v, maxLen = 5000) {
   return sanitizeHtml(v.slice(0, maxLen), SANITIZE_OPTIONS);
 }
 
-const OUTPUT_DIR = path.join(__dirname, "..", "static", "data");
+const REPO_ROOT = path.join(__dirname, "..");
+const OUTPUT_DIR = path.join(REPO_ROOT, "static", "data");
 const OUTPUT_FILE = path.join(OUTPUT_DIR, "firehose-apps.json");
+const DEFAULT_CACHE_FILE = path.join(REPO_ROOT, ".cache", "firehose-apps.json");
 const SBOM_FILE = path.join(OUTPUT_DIR, "sbom-attestations.json");
-const SOURCE_URL = "https://castrojo.github.io/bluefin-releases/apps.json";
-
-// Cache configuration — match the 6h pipeline schedule of bluefin-releases.
-// Set FIREHOSE_CACHE_HOURS=0 to always fetch (used in CI via pages.yml).
-const CACHE_MAX_AGE_HOURS = Number(process.env.FIREHOSE_CACHE_HOURS ?? 6);
 
 /**
  * SBOM stream ID → OS entry metadata mapping.
@@ -119,10 +124,10 @@ const OS_STREAM_SPECS = [
  * Read sbom-attestations.json from disk.
  * Returns null if the file is absent, empty (seed), or unparseable.
  */
-function readSbomCache() {
-  if (!fs.existsSync(SBOM_FILE)) return null;
+function readSbomCache(sbomFile = SBOM_FILE) {
+  if (!fs.existsSync(sbomFile)) return null;
   try {
-    const data = JSON.parse(fs.readFileSync(SBOM_FILE, "utf-8"));
+    const data = JSON.parse(fs.readFileSync(sbomFile, "utf-8"));
     // Empty seed: { generatedAt: null, streams: {} }
     if (
       !data.generatedAt ||
@@ -135,6 +140,47 @@ function readSbomCache() {
   } catch {
     return null;
   }
+}
+
+/**
+ * Read a JSON snapshot from disk, returning null if absent or unparseable.
+ */
+function readSnapshot(filePath) {
+  if (!filePath || !fs.existsSync(filePath)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when an existing firehose snapshot is empty, undated, unavailable, or
+ * carrying kept data from an earlier failed refresh — in all those cases, TTL
+ * must not skip refetching.
+ */
+function isDegraded(snapshot) {
+  if (!snapshot || typeof snapshot !== "object") return true;
+  if (snapshot.unavailable === true) return true;
+  if (snapshot.stateReason || snapshot.keptFrom) return true;
+  if (typeof snapshot.sourceGeneratedAt !== "string") return true;
+  if (!Number.isFinite(Date.parse(snapshot.sourceGeneratedAt))) return true;
+  return nonOsAppsFrom(snapshot).length === 0;
+}
+
+/**
+ * Write JSON atomically (temp file + rename) so an interruption never leaves a
+ * half-written catalog on disk.
+ */
+function writeJsonAtomic(filePath, payload) {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const tmpFile = `${filePath}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(payload, null, 2) + "\n", "utf-8");
+  fs.renameSync(tmpFile, filePath);
 }
 
 /**
@@ -351,9 +397,9 @@ function buildOsApp(spec, sbomCache) {
 }
 
 /**
- * Sanitize a remote app entry — only keep expected fields with expected types.
- * This prevents a compromised upstream feed from injecting unexpected data shapes
- * or oversized payloads into the site build.
+ * Sanitize a non-OS app entry — only keep expected fields with expected types.
+ * Prevents unexpected upstream data shapes or unsafe HTML from entering the
+ * static site build.
  */
 function sanitizeRemoteApp(app) {
   const str = (v, maxLen = 5000) =>
@@ -375,6 +421,20 @@ function sanitizeRemoteApp(app) {
     packageType: str(app.packageType, 50),
   };
 
+  if (
+    app.sourceRepo &&
+    typeof app.sourceRepo === "object" &&
+    typeof app.sourceRepo.type === "string" &&
+    typeof app.sourceRepo.url === "string"
+  ) {
+    sanitized.sourceRepo = {
+      type: str(app.sourceRepo.type, 50),
+      url: str(app.sourceRepo.url, 2000),
+      owner: str(app.sourceRepo.owner, 200),
+      repo: str(app.sourceRepo.repo, 200),
+    };
+  }
+
   // Sanitize releases array — limit count and field sizes
   sanitized.releases = arr(app.releases)
     .slice(0, 50)
@@ -392,118 +452,25 @@ function sanitizeRemoteApp(app) {
 
 /**
  * Assemble the file written to disk. `generatedAt` is when this script ran;
- * `sourceGeneratedAt` is when the remote feed was built, so a feed that has
- * stopped updating is not presented as current.
+ * `sourceGeneratedAt` is when the non-OS catalog data was actually collected,
+ * so retained data from an earlier run is never presented as newly collected.
  */
-function buildOutput(remoteMetadata, apps, now = new Date()) {
-  const sourceGeneratedAt = remoteMetadata.generatedAt;
+function buildOutput(metadata, apps, now = new Date()) {
+  const rawSourceDate =
+    metadata.sourceGeneratedAt !== undefined
+      ? metadata.sourceGeneratedAt
+      : metadata.generatedAt;
   return {
-    ...remoteMetadata,
+    ...metadata,
     generatedAt: now.toISOString(),
     sourceGeneratedAt:
-      typeof sourceGeneratedAt === "string"
-        ? sourceGeneratedAt.slice(0, 30)
-        : null,
+      typeof rawSourceDate === "string" ? rawSourceDate.slice(0, 30) : null,
     apps,
   };
 }
 
-async function fetchFirehoseData() {
-  // Check if existing cache is fresh enough.
-  // Always fetch if: cache is expired, --force is set, CACHE_MAX_AGE_HOURS=0,
-  // or the file contains an empty apps array (committed seed).
-  if (fs.existsSync(OUTPUT_FILE)) {
-    const stats = fs.statSync(OUTPUT_FILE);
-    const ageHours = (Date.now() - stats.mtimeMs) / (1000 * 60 * 60);
-
-    // Check whether file is the empty seed (0 apps) — always fetch in that case
-    let isEmpty = false;
-    try {
-      const existing = JSON.parse(fs.readFileSync(OUTPUT_FILE, "utf-8"));
-      isEmpty = !Array.isArray(existing.apps) || existing.apps.length === 0;
-    } catch {
-      isEmpty = true;
-    }
-
-    const isForced =
-      process.argv.includes("--force") || CACHE_MAX_AGE_HOURS === 0;
-
-    if (!isEmpty && !isForced && ageHours < CACHE_MAX_AGE_HOURS) {
-      console.log(
-        `✓ Firehose cache is ${ageHours.toFixed(1)}h old (max ${CACHE_MAX_AGE_HOURS}h). Skipping fetch.`,
-      );
-      console.log(`  Use --force flag or FIREHOSE_CACHE_HOURS=0 to bypass.`);
-      return;
-    } else if (isEmpty) {
-      console.log("Firehose seed file is empty — fetching fresh data...");
-    } else if (isForced) {
-      console.log("Forced fetch — fetching fresh firehose data...");
-    } else {
-      console.log(
-        `Firehose cache is ${ageHours.toFixed(1)}h old (max ${CACHE_MAX_AGE_HOURS}h). Fetching fresh data...`,
-      );
-    }
-  } else {
-    console.log("Fetching firehose data for the first time...");
-  }
-
-  // ── Step 1: Fetch non-OS apps from the remote feed ────────────────────────
-  let remoteApps = [];
-  let remoteMetadata = {};
-
-  try {
-    console.log(`Fetching ${SOURCE_URL}...`);
-    const response = await fetch(SOURCE_URL);
-
-    if (!response.ok) {
-      throw new Error(
-        `HTTP ${response.status} ${response.statusText} from ${SOURCE_URL}`,
-      );
-    }
-
-    const data = await response.json();
-
-    if (!data || !Array.isArray(data.apps)) {
-      throw new Error(
-        `Unexpected response shape — expected {apps: [...], metadata: {...}}`,
-      );
-    }
-
-    // Strip any os/os-release entries from the remote feed — we own those now
-    remoteApps = data.apps
-      .filter(
-        (app) => app.packageType !== "os" && app.packageType !== "os-release",
-      )
-      .map((app) => sanitizeRemoteApp(app));
-    remoteMetadata = data.metadata || {};
-
-    console.log(
-      `✓ Remote feed: ${data.apps.length} total, ${data.apps.length - remoteApps.length} OS entries stripped, ${remoteApps.length} non-OS apps kept`,
-    );
-  } catch (error) {
-    console.warn(`\n⚠️  Failed to fetch firehose data: ${error.message}`);
-    console.warn(
-      "   The changelogs page will use the committed seed file (empty app list).",
-    );
-    console.warn(
-      "   This is expected on first run before the bluefin-releases pipeline has deployed.\n",
-    );
-
-    if (!fs.existsSync(OUTPUT_FILE)) {
-      if (!fs.existsSync(OUTPUT_DIR)) {
-        fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-      }
-      fs.writeFileSync(
-        OUTPUT_FILE,
-        JSON.stringify({ apps: [], metadata: {} }, null, 2),
-        "utf-8",
-      );
-    }
-    return;
-  }
-
-  // ── Step 2: Build OS entries from sbom-attestations.json ─────────────────
-  const sbomCache = readSbomCache();
+function buildOsApps(sbomFile = SBOM_FILE) {
+  const sbomCache = readSbomCache(sbomFile);
 
   if (sbomCache) {
     console.log(`✓ SBOM cache loaded (generatedAt: ${sbomCache.generatedAt})`);
@@ -516,7 +483,7 @@ async function fetchFirehoseData() {
     );
   }
 
-  const osApps = OS_STREAM_SPECS.map((spec) => {
+  return OS_STREAM_SPECS.map((spec) => {
     const app = buildOsApp(spec, sbomCache);
     console.log(
       `  OS entry: ${spec.appId} — version: ${app.currentReleaseVersion || "(none)"}, ` +
@@ -524,31 +491,167 @@ async function fetchFirehoseData() {
     );
     return app;
   });
+}
 
-  // ── Step 3: Merge and write ───────────────────────────────────────────────
-  const allApps = [...osApps, ...remoteApps];
+async function fetchFirehoseData({
+  outputFile = OUTPUT_FILE,
+  cacheFile = process.env.FIREHOSE_CACHE_FILE || DEFAULT_CACHE_FILE,
+  sbomFile = SBOM_FILE,
+  fetchImpl = fetch,
+  now = new Date(),
+  force = process.argv.includes("--force"),
+  cacheMaxAgeHours = Number(process.env.FIREHOSE_CACHE_HOURS ?? 6),
+} = {}) {
+  const existingOutput = readSnapshot(outputFile);
+  const existingCache = readSnapshot(cacheFile);
+  const lastGood = selectLastGoodSnapshot([existingCache, existingOutput]);
 
-  // Ensure output directory exists
-  if (!fs.existsSync(OUTPUT_DIR)) {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  const isForced = force || cacheMaxAgeHours === 0;
+  if (
+    !isForced &&
+    cacheMaxAgeHours > 0 &&
+    !isDegraded(existingOutput) &&
+    seedIsFresh(outputFile, cacheMaxAgeHours, now.getTime())
+  ) {
+    const ageHours = (seedAgeMs(outputFile, now.getTime()) ?? 0) / 3_600_000;
+    console.log(
+      `✓ Firehose cache is ${ageHours.toFixed(1)}h old (max ${cacheMaxAgeHours}h). Skipping fetch.`,
+    );
+    console.log(`  Use --force flag or FIREHOSE_CACHE_HOURS=0 to bypass.`);
+    return existingOutput;
   }
 
-  const output = buildOutput(remoteMetadata, allApps);
+  console.log(
+    "Building Bluefin application catalog from public upstream sources...",
+  );
+  const startMs = Date.now();
+  const nowIso = now.toISOString();
 
-  // Atomic write: write to temp file, then rename to prevent corruption on interruption
-  const tmpFile = OUTPUT_FILE + ".tmp";
-  fs.writeFileSync(tmpFile, JSON.stringify(output, null, 2), "utf-8");
-  fs.renameSync(tmpFile, OUTPUT_FILE);
+  // ── Step 1: Collect non-OS catalog from public upstream sources ───────────
+  const { flatpakResult, homebrewResult } = await collectCatalog({
+    fetchImpl,
+    nowIso,
+  });
+
+  if (flatpakResult.error) {
+    console.warn(`⚠️  Flatpak collection failed: ${flatpakResult.error}`);
+  } else {
+    console.log(`✓ Flatpaks collected: ${flatpakResult.apps.length}`);
+  }
+
+  if (homebrewResult.error) {
+    console.warn(`⚠️  Homebrew collection failed: ${homebrewResult.error}`);
+  } else {
+    console.log(`✓ Homebrew packages collected: ${homebrewResult.apps.length}`);
+  }
+
+  const reconciled = reconcileCatalogSections({
+    flatpakResult,
+    homebrewResult,
+    lastGood,
+    nowIso,
+  });
+
+  if (reconciled.stateReason) {
+    console.warn(`⚠️  Catalog refresh degraded: ${reconciled.stateReason}`);
+  }
+
+  const sanitizedNonOsApps = reconciled.apps.map((app) =>
+    sanitizeRemoteApp(app),
+  );
+
+  // ── Step 2: Build OS entries from sbom-attestations.json ─────────────────
+  const osApps = buildOsApps(sbomFile);
+
+  // ── Step 3: Merge, compute stats, and write atomically ───────────────────
+  const allApps = [...osApps, ...sanitizedNonOsApps];
+  const stats = computeCatalogStats(allApps);
+  const buildDuration = `${((Date.now() - startMs) / 1000).toFixed(2)}s`;
+
+  const metadata = {
+    schemaVersion: "1.0.0",
+    generatedBy: "projectbluefin/documentation fetch-firehose",
+    buildDuration,
+    sourceGeneratedAt: reconciled.sourceGeneratedAt,
+    unavailable: reconciled.unavailable,
+    stateReason: reconciled.stateReason,
+    ...(reconciled.keptFrom ? { keptFrom: reconciled.keptFrom } : {}),
+    stats,
+  };
+
+  const output = buildOutput(metadata, allApps, now);
+  writeJsonAtomic(outputFile, output);
+
+  // Persist only a clean, complete snapshot into the gitignored CI cache file
+  // so an incomplete or degraded refresh never overwrites the last good copy.
+  if (
+    !reconciled.unavailable &&
+    !reconciled.keptFrom &&
+    !reconciled.stateReason &&
+    sanitizedNonOsApps.length > 0 &&
+    cacheFile
+  ) {
+    try {
+      writeJsonAtomic(cacheFile, output);
+    } catch (err) {
+      console.warn(
+        `⚠️  Could not update firehose cache file (${cacheFile}): ${err.message}`,
+      );
+    }
+  }
 
   console.log(
-    `✓ Firehose data saved: ${allApps.length} apps (${osApps.length} OS + ${remoteApps.length} other) to ${OUTPUT_FILE}`,
+    `✓ Firehose data saved: ${allApps.length} apps (${osApps.length} OS + ${sanitizedNonOsApps.length} other, collectedAt=${output.sourceGeneratedAt || "none"}) to ${outputFile}`,
   );
+  return output;
 }
 
 if (require.main === module) {
   fetchFirehoseData().catch((error) => {
-    console.error("Fatal error in fetch-firehose:", error);
-    process.exitCode = 1;
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error(`⚠️  Unexpected error in fetch-firehose: ${msg}`);
+    // Never fail the site build: preserve last good catalog if one exists,
+    // otherwise write an explicit unavailable payload and exit 0.
+    const cacheFile = process.env.FIREHOSE_CACHE_FILE || DEFAULT_CACHE_FILE;
+    const lastGood = selectLastGoodSnapshot([
+      readSnapshot(cacheFile),
+      readSnapshot(OUTPUT_FILE),
+    ]);
+    const now = new Date();
+    const osApps = buildOsApps(SBOM_FILE);
+
+    if (lastGood) {
+      const keptApps = lastGood.apps.map((app) => sanitizeRemoteApp(app));
+      const allApps = [...osApps, ...keptApps];
+      const output = buildOutput(
+        {
+          schemaVersion: "1.0.0",
+          generatedBy: "projectbluefin/documentation fetch-firehose",
+          sourceGeneratedAt: lastGood.collectedAt,
+          unavailable: false,
+          keptFrom: lastGood.collectedAt,
+          stateReason: `kept previous data from ${lastGood.collectedAt ?? "an earlier run"}: ${msg}`,
+          stats: computeCatalogStats(allApps),
+        },
+        allApps,
+        now,
+      );
+      writeJsonAtomic(OUTPUT_FILE, output);
+    } else {
+      const output = buildOutput(
+        {
+          schemaVersion: "1.0.0",
+          generatedBy: "projectbluefin/documentation fetch-firehose",
+          sourceGeneratedAt: null,
+          unavailable: true,
+          stateReason: `Application catalog unavailable: ${msg}`,
+          stats: computeCatalogStats(osApps),
+        },
+        osApps,
+        now,
+      );
+      writeJsonAtomic(OUTPUT_FILE, output);
+    }
   });
 }
 
@@ -559,4 +662,7 @@ module.exports = {
   buildOutput,
   computePackageDiff,
   sanitizeRemoteApp,
+  isDegraded,
+  readSnapshot,
+  fetchFirehoseData,
 };

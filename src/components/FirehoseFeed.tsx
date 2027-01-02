@@ -676,15 +676,8 @@ const FirehoseFeed: React.FC = () => {
         {isEmpty ? (
           <div className={styles.emptyState}>
             <p>
-              App release data is not available yet. The{" "}
-              <a
-                href="https://castrojo.github.io/bluefin-releases/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Bluefin Firehose
-              </a>{" "}
-              pipeline runs every 6 hours — check back soon.
+              App release data is not available yet — check back after the next
+              site build.
             </p>
           </div>
         ) : (

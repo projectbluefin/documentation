@@ -1,14 +1,12 @@
 /**
  * Type declaration for the firehose apps data file.
  *
- * static/data/firehose-apps.json is fetched at build time by
- * scripts/fetch-firehose.js from https://castrojo.github.io/bluefin-releases/apps.json
- * and committed as an empty seed {"apps":[],"metadata":{}} to allow builds
- * to succeed before the first fetch.
+ * static/data/firehose-apps.json is built at fetch time by
+ * scripts/fetch-firehose.js from Bluefin's Flatpak/Homebrew sources, Flathub,
+ * Homebrew APIs, upstream GitHub/GitLab/Mozilla releases, and SBOM attestations.
  *
  * The ambient declaration allows static import of this JSON file from
- * React components without TypeScript errors when the file contains
- * only the seed structure.
+ * React components without TypeScript errors.
  */
 
 declare module "@site/static/data/firehose-apps.json" {
